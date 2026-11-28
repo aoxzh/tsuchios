@@ -13,7 +13,7 @@ TsuchiOS 是一套完整的掌机系统：基于 Anbernic H700 内核的 BusyBox
 
 开机约两秒进入启动器；此时 SSH、JSON API 和设备自带的 agent 手册已经可用。
 
-![TsuchiOS 主界面](docs/img/home-ai.png)
+![TsuchiOS 主界面（Material 图标包）](docs/img/home-ai.png)
 
 ## 下载
 
@@ -115,16 +115,27 @@ bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 把 `work/stock/` 复制到系统卡的 `/mnt/system/stock/`。脚本也会在存在时复制
 原厂 PPSSPP、Drastic 和 OpenBOR app 树；启动器只在二进制存在时显示这些应用。
 
-## Agent 控制
+## Agent 与 LLM
 
-`osctl` 是控制面。查询命令输出 JSON，退出码固定：`0` 成功、`1` 失败、
-`2` 用法错误、`3` 启动器未运行。
+TsuchiOS 是交给 agent 用的：设备自带操作手册、JSON 能力清单和审计日志，
+LLM 可以先发现能做什么，再动手。
+
+### 连接与发现
 
 ```sh
 ssh root@tsuchi.local osctl doctor   # 健康检查 + 证据（JSON）
-ssh root@tsuchi.local osctl agents   # 设备上的操作手册
+ssh root@tsuchi.local osctl agents   # 设备上的操作手册（Markdown）
 ssh root@tsuchi.local osctl ai       # 能力清单（JSON）
 ```
+
+默认密码是 `root`。配置免密公钥登录：
+
+```sh
+ssh root@tsuchi.local "osctl ssh add-key '$(cat ~/.ssh/id_ed25519.pub)'"
+```
+
+只有 USB 时也能用：`adb shell osctl info`。设备手册在
+`os/overlay/usr/share/os/AGENTS.md`，内容和 `osctl agents` 打印的一致。
 
 常用操作：
 
@@ -144,25 +155,90 @@ osctl update <url|file> --reboot     # A/B 更新
 osctl logs agent                     # 之前的 agent 做了什么
 ```
 
-`osctl help --json` 列出全部命令。`tools/tsuchi-mcp/tsuchi_mcp.py` 把同一套
-能力暴露为 25 个 MCP 工具，支持 SSH/ADB，截图返回 PNG：
+查询命令输出 JSON，退出码固定：`0` 成功、`1` 失败、`2` 用法错误、
+`3` 启动器未运行。`osctl help --json` 列出全部命令。
+
+### 安装 Claude Code skill
+
+仓库自带 `.claude/skills/tsuchi-device/SKILL.md`。它由设备手册生成，两者不会
+漂移：
+
+```sh
+sh tools/os/sync-skill.sh            # 修改 AGENTS.md 后重新生成
+```
+
+不需要从市场下载，skill 就是一个 Markdown 文件。
+
+- **项目内：** 在 Claude Code 中打开本仓库，会自动加载
+  `.claude/skills/tsuchi-device/SKILL.md`。
+- **用户级（所有项目）：**
+
+  ```sh
+  mkdir -p ~/.claude/skills
+  cp -r .claude/skills/tsuchi-device ~/.claude/skills/
+  ```
+
+  PowerShell：
+
+  ```powershell
+  New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+  Copy-Item -Recurse .claude\skills\tsuchi-device "$env:USERPROFILE\.claude\skills\"
+  ```
+
+- **其他 agent：** 让它们读 `os/overlay/usr/share/os/AGENTS.md`，或在设备上
+  运行 `osctl agents`。Codex、Cursor、Aider 或普通 shell agent 都能用同一份
+  手册。
+
+### MCP server
+
+`tools/tsuchi-mcp/tsuchi_mcp.py` 把同一套能力暴露为 25 个 MCP 工具，支持
+SSH/ADB，截图返回 PNG。需要 Python 3。`paramiko` 是可选的：装了它可以用密码
+或公钥；不装则回退到系统的 `ssh`/`scp` 批处理模式，需要先配置公钥登录
+（`osctl ssh add-key`）。
+
+把下面这段加入 Claude Code（`.mcp.json`）、Claude Desktop 或任意 MCP 客户端的
+配置。脚本路径要用绝对路径：
 
 ```json
 {
   "mcpServers": {
     "tsuchi": {
-      "command": "python",
-      "args": ["tools/tsuchi-mcp/tsuchi_mcp.py"],
-      "env": {"TSUCHI_HOST": "tsuchi.local"}
+      "command": "python3",
+      "args": ["/absolute/path/to/tsuchi/tools/tsuchi-mcp/tsuchi_mcp.py"],
+      "env": {
+        "TSUCHI_HOST": "tsuchi.local",
+        "TSUCHI_USER": "root",
+        "TSUCHI_KEY": "/path/to/id_ed25519"
+      }
     }
   }
 }
 ```
 
-在仓库中打开 Claude Code 时，会自动加载
-`.claude/skills/tsuchi-device/SKILL.md`。
+常用环境变量：
 
-## 安全与隐私
+| 变量 | 含义 |
+|---|---|
+| `TSUCHI_HOST` | 主机名或 IP（默认 `tsuchi.local`） |
+| `TSUCHI_USER` | SSH 用户（默认 `root`） |
+| `TSUCHI_KEY` | 私钥文件 |
+| `TSUCHI_PASS` | 密码（默认 `root`；需要 `paramiko`） |
+| `TSUCHI_TRANSPORT` | `ssh`（默认）或 `adb` |
+| `TSUCHI_PORT` | SSH 端口（默认 `22`） |
+
+### 安全的 agent 循环
+
+1. **先看：** `osctl doctor`、`osctl info`、`osctl ui state`。
+2. **通过控制面操作：** `osctl ui key`、`osctl ui screen`、
+   `osctl ui launch`、`osctl settings`。
+3. **验证：** 用 `osctl shot` 截图，或读 `osctl ui state`。
+4. **留下记录：** 改变状态的命令会写入 `/data/os/agent.log`，用
+   `osctl logs agent` 查看。
+
+启动器使用请求/确认协议，`osctl ui key` 只在 UI 处理完输入后返回，所以脚本
+导航是确定的。启动器没运行时退出码是 `3`，用 `osctl frontend restart` 恢复。
+
+## 安全与隐私## 安全与隐私
 
 默认姿态是刻意开放的，方便 agent 接管新设备：SSH 和 ADB 默认开启，初始密码
 是 `root`。在不可信网络上使用前请先改密码；`osctl doctor` 会持续提示，直到

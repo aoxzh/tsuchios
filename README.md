@@ -15,7 +15,7 @@ boot. No Android, no systemd, no desktop stack.
 Power on and the launcher is on screen in about two seconds. SSH, a JSON API
 and the device's own operating manual are already running.
 
-![TsuchiOS home screen](docs/img/home-ai.png)
+![TsuchiOS home screen with the Material icon pack](docs/img/home-ai.png)
 
 ## Download
 
@@ -132,16 +132,28 @@ Copy `work/stock/` to `/mnt/system/stock/` on the system card. The same script
 copies the stock PPSSPP, Drastic and OpenBOR app trees when they are present;
 the launcher shows those apps only when their binaries exist.
 
-## Agent control
+## Agents and LLMs
 
-`osctl` is the control plane. Query commands print JSON; exit codes are stable:
-`0` ok, `1` failed, `2` usage, `3` launcher not running.
+TsuchiOS is meant to be handed to an agent, not just a person. The device
+carries its own operating manual, a JSON capability manifest and an audit log,
+so an LLM can discover what it can do before it does it.
+
+### Connect and discover
 
 ```sh
 ssh root@tsuchi.local osctl doctor   # health + evidence (JSON)
-ssh root@tsuchi.local osctl agents   # the operating manual
+ssh root@tsuchi.local osctl agents   # the operating manual (Markdown)
 ssh root@tsuchi.local osctl ai       # capability manifest (JSON)
 ```
+
+The default password is `root`. For prompt-free key login:
+
+```sh
+ssh root@tsuchi.local "osctl ssh add-key '$(cat ~/.ssh/id_ed25519.pub)'"
+```
+
+USB-only recovery works too: `adb shell osctl info`. The device manual is
+`os/overlay/usr/share/os/AGENTS.md`; it is the same text `osctl agents` prints.
 
 Common operations:
 
@@ -161,24 +173,92 @@ osctl update <url|file> --reboot     # A/B update
 osctl logs agent                     # what earlier agents did
 ```
 
-`osctl help --json` lists every command. `tools/tsuchi-mcp/tsuchi_mcp.py`
-exposes the same surface as 25 MCP tools over SSH or ADB, including screenshots
-as PNG:
+Query commands print JSON; exit codes are stable: `0` ok, `1` failed, `2`
+usage, `3` launcher not running. `osctl help --json` lists every command.
+
+### Install the Claude Code skill
+
+The repository contains a ready-to-use skill at
+`.claude/skills/tsuchi-device/SKILL.md`. It is generated from the device manual,
+so the two cannot drift:
+
+```sh
+sh tools/os/sync-skill.sh            # regenerate after editing AGENTS.md
+```
+
+There is nothing to download from a marketplace; the skill is a plain Markdown
+file.
+
+- **Project-local:** open this repository in Claude Code. It loads
+  `.claude/skills/tsuchi-device/SKILL.md` automatically.
+- **User-wide (all projects):**
+
+  ```sh
+  mkdir -p ~/.claude/skills
+  cp -r .claude/skills/tsuchi-device ~/.claude/skills/
+  ```
+
+  PowerShell:
+
+  ```powershell
+  New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+  Copy-Item -Recurse .claude\skills\tsuchi-device "$env:USERPROFILE\.claude\skills\"
+  ```
+
+- **Other agents:** point them at `os/overlay/usr/share/os/AGENTS.md`, or have
+  them run `osctl agents` on the device. The same manual works for Codex,
+  Cursor, Aider or a plain shell agent.
+
+### MCP server
+
+`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 25 MCP tools over
+SSH or ADB, including screenshots as PNG. It needs Python 3. `paramiko` is
+optional: with it, password or key auth works; without it the server uses the
+system `ssh`/`scp` in batch mode, which needs key login (`osctl ssh add-key`).
+
+Add this to the MCP configuration of Claude Code (`.mcp.json`), Claude Desktop
+or any MCP client. Use an absolute path to the script:
 
 ```json
 {
   "mcpServers": {
     "tsuchi": {
-      "command": "python",
-      "args": ["tools/tsuchi-mcp/tsuchi_mcp.py"],
-      "env": {"TSUCHI_HOST": "tsuchi.local"}
+      "command": "python3",
+      "args": ["/absolute/path/to/tsuchi/tools/tsuchi-mcp/tsuchi_mcp.py"],
+      "env": {
+        "TSUCHI_HOST": "tsuchi.local",
+        "TSUCHI_USER": "root",
+        "TSUCHI_KEY": "/path/to/id_ed25519"
+      }
     }
   }
 }
 ```
 
-Claude Code loads `.claude/skills/tsuchi-device/SKILL.md` automatically when
-the repository is opened.
+Useful environment variables:
+
+| Variable | Meaning |
+|---|---|
+| `TSUCHI_HOST` | hostname or IP (default `tsuchi.local`) |
+| `TSUCHI_USER` | SSH user (default `root`) |
+| `TSUCHI_KEY` | private key file |
+| `TSUCHI_PASS` | password (default `root`; requires `paramiko`) |
+| `TSUCHI_TRANSPORT` | `ssh` (default) or `adb` |
+| `TSUCHI_PORT` | SSH port (default `22`) |
+
+### A safe agent loop
+
+1. **Look first:** `osctl doctor`, `osctl info`, `osctl ui state`.
+2. **Act through the control plane:** `osctl ui key`, `osctl ui screen`,
+   `osctl ui launch`, `osctl settings`.
+3. **Verify:** take a screenshot with `osctl shot`, or read `osctl ui state`.
+4. **Leave a trail:** state-changing commands are appended to
+   `/data/os/agent.log`; read it with `osctl logs agent`.
+
+The launcher speaks a request/ack protocol, so `osctl ui key` returns only after
+the UI handled the input. That makes scripted navigation deterministic. If the
+launcher is down, exit code `3` says so and `osctl frontend restart` brings it
+back.
 
 ## Security and privacy
 
