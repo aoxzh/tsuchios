@@ -1,0 +1,62 @@
+#!/bin/sh
+# Switch the display between the built-in panel and HDMI.
+#
+#   tsuchi-hdmi on    HDMI 720p60, the launcher draws its 720x720 UI centred
+#   tsuchi-hdmi off   back to the panel
+#
+# Run by the launcher's power daemon on cable hot-plug (system.conf hdmi=1).
+# The switch goes through the Allwinner display driver's debug interface, the
+# same way muOS does it on the H700 (script/device/hdmi.sh, DISPLAY_WRITE in
+# script/var/display.sh). The launcher resizes the framebuffer itself from
+# /tmp/tsuchi.display when it re-initialises. Games started while HDMI is on
+# pick the larger framebuffer up on their own.
+set -u
+
+DBG=/sys/kernel/debug/dispdbg
+STATE=/tmp/tsuchi.display
+
+dispdbg() {
+	grep -q " /sys/kernel/debug debugfs " /proc/mounts || mount -t debugfs debugfs /sys/kernel/debug 2>/dev/null
+	[ -w "$DBG/name" ] || return 1
+	printf '%s' disp0 > "$DBG/name"
+	printf '%s' "$1" > "$DBG/command"
+	printf '%s' "$2" > "$DBG/param"
+	printf '1\n' > "$DBG/start"
+}
+
+hpd() {
+	for p in /sys/class/extcon/hdmi/cable.0/state /sys/class/extcon/hdmi/state /sys/class/switch/hdmi/state; do
+		[ -r "$p" ] || continue
+		v=$(cat "$p"); v=${v##*=}
+		[ "$v" = 1 ] && return 0
+		return 1
+	done
+	return 1
+}
+
+case "${1:-}" in
+on)
+	hpd || { echo "tsuchi-hdmi: no HDMI sink" >&2; exit 1; }
+	# output type 4 (HDMI), TV mode 5 (720p60)
+	dispdbg switch "4 5" || exit 1
+	ok=0
+	for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+		grep -q "hdmi output" /sys/class/disp/disp/attr/sys 2>/dev/null && { ok=1; break; }
+		sleep 0.1
+	done
+	if [ "$ok" != 1 ]; then
+		dispdbg switch "1 0"
+		echo "tsuchi-hdmi: the display driver did not switch" >&2
+		exit 1
+	fi
+	echo "1280 720" > "$STATE"
+	;;
+off)
+	rm -f "$STATE"
+	dispdbg switch "1 0"
+	;;
+*)
+	echo "usage: tsuchi-hdmi on|off" >&2
+	exit 2
+	;;
+esac

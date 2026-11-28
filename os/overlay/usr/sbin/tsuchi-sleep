@@ -1,0 +1,93 @@
+#!/bin/sh
+# Suspend-to-RAM for TsuchiOS.
+#
+# Run by the launcher's power daemon (tsuchi --powerd) after it has paused the
+# game, turned the backlight and the lights off. This script does the rest and
+# returns once the device is awake again; the daemon then restores the screen.
+# Adapted from muOS's script/system/suspend.sh (MustardOS/internal), cut down
+# to what BaseOS has: no pipewire, no module juggling, BusyBox tools.
+#
+#   TSUCHI_OFF_AFTER_H  hours asleep before powering off instead (0 = never)
+#
+# Exit 3 means the RTC alarm fired and a power-off is under way.
+set -u
+
+OFF_AFTER_H=${TSUCHI_OFF_AFTER_H:-0}
+LOCK=/run/tsuchi-sleep.lock
+LOG=${TSUCHI_CONFIG:-/data/tsuchi}/sleep.log
+
+log() { echo "$(date '+%m-%d %H:%M:%S' 2>/dev/null) $*" >> "$LOG" 2>/dev/null; }
+
+# One at a time: a second POWER press while suspending must not stack.
+[ -e "$LOCK" ] && exit 0
+: > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
+
+# --- before --------------------------------------------------------------
+# Audio: mute the codec so suspend and resume do not pop, restore after.
+VOL=
+if command -v amixer >/dev/null 2>&1; then
+	VOL=$(amixer -c 0 sget 'digital volume' 2>/dev/null | sed -n 's/.*\[\([0-9]*\)%\].*/\1/p' | head -n 1)
+	amixer -q -c 0 sset 'digital volume' 0% >/dev/null 2>&1
+fi
+
+# Wi-Fi: take the interface down so the 8821cs driver suspends cleanly; the
+# supplicant stays and reassociates when the link comes back.
+WIFI=0
+if [ -r /sys/class/net/wlan0/operstate ] && [ "$(cat /sys/class/net/wlan0/operstate)" = up ]; then
+	WIFI=1
+	ifconfig wlan0 down 2>/dev/null || ip link set wlan0 down 2>/dev/null
+fi
+
+# "Power off after N hours asleep": an RTC alarm wakes us at the deadline.
+RTC=
+DEADLINE=0
+# Only an RTC that may wake the system will do. rgcubexx has two: rtc0 is the
+# external pcf8563 (wakeup disabled) and rtc1 the SoC's sunxi-rtc; taking the
+# first one with a wakealarm file armed rtc0, so the alarm never woke us.
+for r in /sys/class/rtc/rtc*; do
+	[ -w "$r/wakealarm" ] || continue
+	[ "$(cat "$r/device/power/wakeup" 2>/dev/null)" = enabled ] || continue
+	RTC=$r; break
+done
+if [ "$OFF_AFTER_H" -gt 0 ] 2>/dev/null && [ -n "$RTC" ]; then
+	NOW=$(cat "$RTC/since_epoch" 2>/dev/null || echo 0)
+	if [ "$NOW" -gt 0 ]; then
+		DEADLINE=$((NOW + OFF_AFTER_H * 3600))
+		echo 0 > "$RTC/wakealarm" 2>/dev/null
+		echo "$DEADLINE" > "$RTC/wakealarm" 2>/dev/null || DEADLINE=0
+	fi
+fi
+
+sync
+log "suspend (wifi=$WIFI vol=${VOL:-?} off_after=${OFF_AFTER_H}h)"
+
+# --- sleep ---------------------------------------------------------------
+STATE=${TSUCHI_POWER_STATE:-/sys/power/state}   # tests point this at a file
+echo mem > "$STATE" 2>/dev/null || log "suspend refused: $(cat "$STATE" 2>/dev/null)"
+
+# --- after ---------------------------------------------------------------
+if [ "$DEADLINE" -gt 0 ]; then
+	NOW=$(cat "$RTC/since_epoch" 2>/dev/null || echo 0)
+	echo 0 > "$RTC/wakealarm" 2>/dev/null
+	if [ "$NOW" -ge "$DEADLINE" ]; then
+		log "asleep ${OFF_AFTER_H}h: powering off"
+		/usr/sbin/poweroff >/dev/null 2>&1 &
+		exit 3
+	fi
+fi
+log "resume"
+
+[ -n "$VOL" ] && amixer -q -c 0 sset 'digital volume' "${VOL}%" >/dev/null 2>&1
+
+if [ "$WIFI" = 1 ]; then
+	ifconfig wlan0 up 2>/dev/null || ip link set wlan0 up 2>/dev/null
+	# The launcher's supplicant (System/wifi-up.sh) listens on this socket.
+	if [ -S /tmp/tsuchi-wifi/wlan0 ]; then
+		wpa_cli -p /tmp/tsuchi-wifi -i wlan0 reconnect >/dev/null 2>&1
+	fi
+	# No DHCP here: the address is kept across sleep, and the supplicant's
+	# CONNECTED hook (wpa_action.sh) asks udhcpc to renew once the link is
+	# really up. A renew sent now, before reassociation, is just lost.
+fi
+exit 0

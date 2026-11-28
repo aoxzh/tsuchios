@@ -1,0 +1,141 @@
+/* AI control guide and the first-run checklist. Both are pure pages: the
+ * actual SSH/network actions are public entry points in their own modules. */
+#include "tsuchi.h"
+#include "ui_internal.h"
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+static void ai_line(App*a,int x,int y,int size,px_t col,const char*s){ draw_text(a,x,y,size,col,tr(s)); }
+void ui_draw_ai(App*a){
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    char sub[128];
+    snprintf(sub,sizeof(sub),"%s · %s",a->ssh_on?tr("SSH 已开启"):tr("SSH 已关闭"),
+             a->wifi_ip[0]?a->wifi_ip:"tsuchi.local");
+    ui_page_header(a,p,tr("AI 控制"),sub);
+    int pg=a->ai_page<0?0:a->ai_page%4;
+    if(pg==0){
+        draw_text(a,40,138,28,p.text,tr("把这台掌机交给 AI"));
+        draw_text(a,40,180,15,p.dim,tr("不用装 App：任何能 SSH 的电脑端 agent 都能控制它。"));
+        const char*rows[]={
+            "看屏幕、按键、翻页、启动游戏",
+            "改设置、亮度、音量、主题、按键",
+            "管理合集、收藏、存档、备份",
+            "Wi-Fi / 蓝牙 / 休眠 / 唤醒 / 日志",
+            "直接跑 shell（root），整个系统都开放",
+        };
+        for(int i=0;i<5;i++){
+            fill_round(c,46,224+i*34,7,7,3,p.accent);
+            ai_line(a,66,218+i*34,17,p.text,rows[i]);
+        }
+        fill_round(c,40,406,640,136,16,rgb(30,31,37)); stroke_round(c,40,406,640,136,16,p.text,40);
+        ai_line(a,62,424,14,p.dim,"SSH 入口");
+        char b[80]; snprintf(b,sizeof(b),"root@%s",a->wifi_ip[0]?a->wifi_ip:"tsuchi.local");
+        draw_text(a,62,448,22,p.text,b);
+        ai_line(a,62,482,13,p.dim,"密码在 TF1 卡的 baseos.conf：ssh_password");
+        ai_line(a,62,508,13,p.dim,"系统 → SSH / 远程：开关、改密码、看地址");
+        draw_text_center(a,360,584,15,p.accent,tr("A 打开 SSH 设置"));
+    } else if(pg==1){
+        draw_text(a,40,138,28,p.text,tr("三分钟上手"));
+        const char*cmds[]={
+            "ssh root@tsuchi.local",
+            "osctl doctor                 # 先看状态",
+            "osctl ai                     # AI 能力清单",
+            "osctl ui screen home",
+            "osctl shot /tmp/a.bmp        # 截图",
+            "osctl ui launch \"火影\"",
+            "osctl settings",
+            "osctl collections list",
+            "osctl power sleep",
+        };
+        for(int i=0;i<9;i++) draw_text(a,46,196+i*38,15,i<3?p.accent:p.text,cmds[i]);
+        draw_text(a,40,566,13,p.dim,tr("提示：也可以把这些留给 agent，它会自己组合命令。"));
+    } else if(pg==2){
+        draw_text(a,40,138,28,p.text,tr("让 agent 自己来"));
+        draw_text(a,40,180,15,p.dim,tr("把下面任一句直接发给它："));
+        const char*asks[]={
+            "先 osctl agents 读说明书，再 osctl doctor 看状态",
+            "帮我找洛克人并启动",
+            "截图看看现在在哪一页",
+            "把亮度调到 60%，开夜间色温",
+            "建一个“通勤”合集，把最近玩的加进去",
+            "看看 /data/os/agent.log 你上次改了什么",
+        };
+        for(int i=0;i<6;i++){
+            fill_round(c,46,222+i*44,7,7,3,p.accent);
+            ai_line(a,66,214+i*44,16,p.text,asks[i]);
+        }
+        ai_line(a,40,522,13,p.dim,"改动会写进 /data/os/agent.log；动系统前先 osctl backup --saves。");
+        ai_line(a,40,552,13,p.dim,"规则和边界：osctl agents（不要 fsck/mkfs/dd 卡、不要 rm -rf /mnt）。");
+    } else {
+        draw_text(a,40,138,28,p.text,tr("MCP 配置"));
+        ai_line(a,40,178,13,p.dim,"Claude Desktop / Cursor 里注册一次：");
+        const char*js[]={
+            "{\"mcpServers\":{\"tsuchi\":{",
+            "  \"command\":\"python\",",
+            "  \"args\":[\"<repo>/tools/tsuchi-mcp/tsuchi_mcp.py\"],",
+            "  \"env\":{\"TSUCHI_HOST\":\"tsuchi.local\"}}}}",
+        };
+        fill_round(c,34,206,652,116,12,rgb(20,21,26)); stroke_round(c,34,206,652,116,12,p.text,35);
+        for(int i=0;i<4;i++) draw_text(a,48,220+i*25,13,p.text,js[i]);
+        ai_line(a,40,346,13,p.dim,"工具：doctor info logs screenshot state press go_to");
+        ai_line(a,40,372,13,p.dim,"launch open wifi settings collections power backup shell");
+        ai_line(a,40,414,13,p.dim,"机器可读清单：osctl ai（JSON） · 说明书：osctl agents");
+        ai_line(a,40,456,13,p.dim,"ADB 也能用：adb shell osctl doctor（无需网络）");
+        draw_text_center(a,360,520,15,p.accent,tr("先让 agent 读 osctl agents，再让它动手"));
+    }
+    char pn[24]; snprintf(pn,sizeof(pn),"%d / 4",pg+1);
+    draw_text_right(a,680,676,15,p.dim,pn);
+    draw_text_center(a,360,676,15,p.dim,tr("← → 翻页   B 返回"));
+}
+void ui_ai_key(App*a,int key){
+    if(key==K_LEFT) a->ai_page=(a->ai_page+3)%4;
+    else if(key==K_RIGHT) a->ai_page=(a->ai_page+1)%4;
+    else if(key==K_A&&a->ai_page==0){ a->screen=SCR_SSH; ui_ssh_refresh(a); }
+    else if(key==K_B) a->screen=SCR_APPS;
+    a->dirty=1;
+}
+/* First-run checklist: the four things that make a new card usable. Shown
+ * only when there is no settings.bin yet, so an existing install never sees
+ * it again. */
+static void setup_done(App*a){
+    char p[600]; snprintf(p,sizeof(p),"%s/.setup-done",a->config);
+    FILE*f=fopen(p,"w"); if(f){ fprintf(f,"ok\n"); fclose(f); }
+    a->screen=SCR_APPS; a->dirty=1;
+}
+void ui_draw_setup(App*a){
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    ui_page_header(a,p,tr("首次设置"),tr("第一次开机，先设好这几样"));
+    char v[5][64];
+    snprintf(v[0],sizeof(v[0]),"%s",a->set.lang?"English":"中文");
+    if(a->wifi) snprintf(v[1],sizeof(v[1]),"%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"));
+    else snprintf(v[1],sizeof(v[1]),"%s",tr("未连接"));
+    time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
+    snprintf(v[2],sizeof(v[2]),"%02d:%02d",tm.tm_hour,tm.tm_min);
+    snprintf(v[3],sizeof(v[3]),tr("%d 款 / %d 机种"),a->ngames,a->nsys);
+    snprintf(v[4],sizeof(v[4]),"%s",tr("开始使用"));
+    const char*labels[5]={tr("语言"),tr("Wi-Fi"),tr("时间"),tr("游戏库"),tr("完成")};
+    for(int i=0;i<5;i++){
+        int y=150+i*70, sel=(i==a->setup_sel);
+        fill_round(c,40,y,640,58,14,sel?p.accent:rgb(36,37,43));
+        if(!sel)stroke_round(c,40,y,640,58,14,p.text,28);
+        draw_text(a,64,y+12,20,sel?rgb(20,20,24):p.text,labels[i]);
+        draw_text_right(a,640,y+16,18,sel?rgb(20,20,24):(i==4?p.accent:p.dim),v[i]);
+    }
+    draw_text_center(a,360,590,14,p.dim,tr("语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。"));
+    draw_text_center(a,360,676,15,p.dim,tr("A 进入   B 完成"));
+}
+void ui_setup_key(App*a,int key){
+    if(key==K_UP) a->setup_sel=(a->setup_sel+4)%5;
+    else if(key==K_DOWN) a->setup_sel=(a->setup_sel+1)%5;
+    else if(key==K_A){
+        int s=a->setup_sel;
+        if(s==0) ui_set_lang(a,!a->set.lang);
+        else if(s==1){ a->setup_return=1; ui_net_scan(a); a->screen=SCR_NET; }
+        else if(s==2){ a->setup_return=1; a->time_sel=0; a->screen=SCR_TIME; }
+        else if(s==3) a->screen=SCR_HOME;
+        else setup_done(a);
+    }
+    else if(key==K_B) setup_done(a);
+    a->dirty=1;
+}

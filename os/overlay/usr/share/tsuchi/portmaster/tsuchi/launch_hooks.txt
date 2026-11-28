@@ -1,0 +1,42 @@
+#!/bin/bash
+#
+# SPDX-License-Identifier: MIT
+#
+# TsuchiOS launcher hooks, sourced by utils/pm_launch.txt (see there for what each hook does).
+#
+# Paths: /roms/ports is a symlink to the games card's Roms/PORTS, so the generic
+# control.txt finds this folder as /roms/ports/PortMaster and harbourmaster's
+# defaults (tools, ports and scripts all in /roms/ports) are already right.
+
+pm_hook_env() {
+  source "$controlfolder/control.txt"
+  [ -f "${controlfolder}/mod_${CFW_NAME}.txt" ] && source "${controlfolder}/mod_${CFW_NAME}.txt"
+
+  get_controls
+}
+
+## The image's SDL2 (Mali fbdev) and its add-on libraries.
+pm_hook_gui_env() {
+  export PYSDL2_DLL_PATH="/usr/lib"
+}
+
+## The folder lives on FAT, where every file is already executable and chmod
+## only costs time.
+pm_hook_pre_launch() {
+  export TERM=linux
+
+  echo "Starting PortMaster." > $CUR_TTY
+}
+
+## A self-update may have replaced control.txt: make it load our mod again
+## before any port runs.
+pm_hook_post_launch() {
+  [ -x /usr/sbin/tsuchi-portmaster ] && /usr/sbin/tsuchi-portmaster glue >/dev/null 2>&1
+  :
+}
+
+## The launcher rescans Roms/PORTS by itself whenever the folder changes.
+pm_hook_frontend_refresh() {
+  rm -f "${controlfolder}"/.*-refresh 2>/dev/null
+  :
+}

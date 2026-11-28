@@ -1,0 +1,585 @@
+# TsuchiOS launcher - English
+# One entry per line: the Chinese source string, a TAB, the translation.
+# Keys are matched exactly (format strings keep their %d / %s in the same
+# order). Lines starting with # are comments. Missing entries stay Chinese.
+# Regenerate the key list: python tools/lang/extract.py
+未知设备	Unknown device
+正在扫描…	Scanning…
+扫描完成 · %d 个设备	Scan done · %d devices
+没有发现设备	No devices found
+蓝牙没有启动	Bluetooth is not running
+正在配对 %s…	Pairing %s…
+已连接 %s	Connected to %s
+连接失败，检查设备是否在可配对状态	Connection failed - is the device in pairing mode?
+正在断开…	Disconnecting…
+已断开	Disconnected
+蓝牙已关闭	Bluetooth off
+蓝牙已开启	Bluetooth on
+蓝牙启动失败	Bluetooth failed to start
+红白机	Famicom
+超任	Super Famicom
+世嘉MD	Mega Drive
+街机	Arcade
+世嘉SMS	Master System
+独立游戏	Indie
+竖屏街机	Arcade (vertical)
+RPG制作大师	RPG Maker
+磁碟机	Disk System
+%u 小时 %u 分	%uh %um
+%u 小时	%uh
+%u 分钟	%u min
+不到 1 分钟	under a minute
+玩过 %u 次 · %s	Played %u× · %s
+经典	Classic
+周日	Sun
+周一	Mon
+周二	Tue
+周三	Wed
+周四	Thu
+周五	Fri
+周六	Sat
+%d月%d日 %s	%d/%d %s
+最近	Recent
+★ 已收藏	★ Favorite
+★ 已收藏  	★ Favorite
+仅收藏	Favorites only
+仅收藏  	Favorites only
+没有找到游戏	No games found
+把 ROM 放进卡里的 Roms/<机种>/ 目录	Put ROMs in Roms/<system>/ on the card
+还没有收藏	No favorites yet
+暂无游戏	No games
+这个机种下没有找到 ROM	No ROMs for this system
+开始	Play
+返回	Back
+收藏	Favorite
+搜索	Search
+机种	Systems
+栏目	Sections
+随机	Random
+随机：%s	Random: %s
+设置	Settings
+主题	Theme
+图标	Icons
+排序	Sort
+音量	Volume
+亮度	Brightness
+只显示收藏	Favorites only
+回到原厂启动器	Stock launcher
+重启设备	Restart
+关机	Power off
+语言	Language
+# the language chip names itself in each language
+中文	中文
+名称	Name
+最近玩	Recent
+玩得最久	Most played
+深蓝	Navy
+石墨	Graphite
+开启	On
+关闭	Off
+选择机种	Systems
+第 %d / %d 页	Page %d / %d
+A 选择   B 返回   ←→↑↓ 移动   L/R 翻页	A Select   B Back   ←→↑↓ Move   L/R Page
+回到原厂启动器？	Switch to the stock launcher?
+确定重启设备？	Restart the device?
+确定关机？	Power off?
+设备会立即执行，请确认已保存游戏进度	This happens right away - save your game first
+取消	Cancel
+确认	OK
+←→ 选择   A 确认   B 取消	←→ Choose   A OK   B Cancel
+游戏	Games
+系统	System
+网络	Network
+蓝牙	Bluetooth
+阅读	Reader
+应用	Apps
+电源	Power
+SSH 服务	SSH
+远程登录 / 改密码	Remote login / password
+截图	Screenshot
+保存当前画面到卡	Save the screen to the card
+模拟器核心	Emulator cores
+TF1 卡上的 libretro 核心	libretro cores on card 1
+重启前端	Restart launcher
+重新加载 tsuchi	Reload tsuchi
+原厂 32 位模拟器	Stock 32-bit emulators
+PSP 模拟器	PSP emulator
+NDS 模拟器	NDS emulator
+清版动作引擎	Beat 'em up engine
+音乐	Music
+本地音乐	Local music
+视频	Video
+本地视频	Local video
+电子书	E-books
+PDF 阅读	PDF reader
+文件管理	Files
+双面板文件管理器	Two-pane file manager
+哔哩哔哩	Bilibili
+wiliwili 客户端	wiliwili client
+应用 · launch.sh	Apps · launch.sh
+%d 个 · 内置 + 卡上 apps/	%d · built-in + apps/ on the card
+A 启动   B 返回	A Open   B Back
+把 apps/<名字>/launch.sh 放进卡里即可出现	Put apps/<name>/launch.sh on the card to add one
+已开启	On
+已关闭	Off
+SSH / 远程	SSH / remote
+地址	Address
+密码	Password
+未连接	Not connected
+密码来自 TF1 的 baseos.conf（ssh_password）。	The password is ssh_password in baseos.conf on card 1.
+X 修改会写回卡一；改完立即生效，无需重启。	X changes it on card 1; takes effect at once.
+A 开关   X 改密码   B 返回	A On/off   X Password   B Back
+截图: %s	Screenshot: %s
+截图失败: %s	Screenshot failed: %s
+没有找到: %s	Not found: %s
+没有这个应用: %s	No such app: %s
+SSH 已开启	SSH on
+SSH 已关闭	SSH off
+SSH 密码已更新	SSH password updated
+密码更新失败（TF1 不可写？）	Could not update the password (card 1 read-only?)
+没有找到 WiFi 管理进程	Wi-Fi service not found
+正在扫描 WiFi…	Scanning Wi-Fi…
+WiFi 还没就绪，请稍后再试	Wi-Fi is not ready yet, try again shortly
+没有扫描到网络	No networks found
+连接失败，请检查网络	Connection failed, check the network
+请输入 WiFi 密码	Enter the Wi-Fi password
+连接失败，请检查密码	Connection failed, check the password
+A 打开   ←→↑↓ 选择   B 游戏   Y 搜索   START 设置	A Open   ←→↑↓ Select   B Games   Y Search   START Settings
+显示	Display
+声音	Sound
+时间	Time
+存储	Storage
+关于	About
+已连接	Connected
+SD 剩余 %.1f GB	SD %.1f GB free
+查看	View
+执行	Run
+A 执行   ←→ 调整   B 返回	A Run   ←→ Adjust   B Back
+按 Y 扫描 WiFi 网络	Press Y to scan for Wi-Fi
+信号 %d%%  %s%s	Signal %d%%  %s%s
+加密	Secured
+开放	Open
+  · 已连接	  · Connected
+A 连接   Y 扫描   B 返回	A Connect   Y Scan   B Back
+正在启动/扫描…	Starting / scanning…
+按 Y 扫描	Press Y to scan
+已就绪 · Y 扫描	Ready · Y to scan
+已关闭 · START 开启	Off · START to turn on
+正在扫描附近的蓝牙设备…	Scanning for Bluetooth devices…
+按 Y 扫描；配对过的设备会留在这里	Press Y to scan; paired devices stay here
+ · 已连接	 · Connected
+ · 已配对	 · Paired
+ · 新设备	 · New
+正在处理…	Working…
+A 配对/连接   X 断开   Y 扫描   START 开关   B 返回	A Pair   X Disconnect   Y Scan   START On/off   B Back
+%u 时 %02u 分	%uh %02um
+%u 分	%um
+游戏时长	Play time
+还没有记录	Nothing yet
+玩过的游戏会出现在这里	Games you play show up here
+共 %d 款游戏	%d played
+型号: %s	Model: %s
+系统: %s	System: %s
+内核: %s	Kernel: %s
+内存: %llu MB 可用	Memory: %llu MB free
+电池: %d%%	Battery: %d%%
+屏幕: %d × %d @ 60Hz	Screen: %d × %d @ 60Hz
+存储: SD 剩余 %.1f GB	Storage: %.1f GB free
+游戏: %d 款 / %d 机种	Games: %d / %d systems
+封面: %d / %d	Covers: %d / %d
+运行: %ld 小时 %ld 分	Uptime: %ldh %ldm
+默认密码未修改 · X 修改	Default password not changed · X to change
+密码已修改	Password changed
+作者 @aoxzh · 关注 x.com/aoxzh	by @aoxzh · follow x.com/aoxzh
+电脑上：ssh root@tsuchi.local osctl info	From a computer: ssh root@tsuchi.local osctl info
+SSH 密码	SSH password
+WiFi 密码	Wi-Fi password
+写入 TF1 的 baseos.conf	Saved to baseos.conf on card 1
+输入 WiFi 密码	Enter the Wi-Fi password
+符号键盘	Symbols
+字母键盘	Letters
+大写	Upper
+小写	Lower
+A 输入   B 返回   X 退格   L 大小写   R 符号	A Type   B Back   X Delete   L Case   R Symbols
+START 连接	START Connect
+未找到 .txt 书籍	No .txt books found
+把文本放到 /mnt/sdcard/Books	Put text files in /mnt/sdcard/Books
+支持 UTF-8 中文	UTF-8 text supported
+A 打开   B 返回	A Open   B Back
+↑↓ 翻页   A 下一页   B 书架	↑↓ Page   A Next   B Shelf
+商店	Store
+应用商店未安装	No app store installed
+可通过 SSH 安装 APK / 工具	Install tools over SSH
+B 返回	B Back
+拼音首字母 / 英文 / 数字	Pinyin initials / English / digits
+共 %d 条结果	%d results
+输入拼音首字母、英文或数字开始搜索	Type pinyin initials, English or digits to search
+没有找到匹配的游戏	No matching games
+A 输入/启动   B 返回   X 退格   Y 清空   START 切换	A Type/Play   B Back   X Delete   Y Clear   START Switch
+已取消收藏	Removed from favorites
+已收藏	Added to favorites
+只显示收藏 · %d 款	Favorites only · %d
+显示全部游戏	Showing all games
+没有可启动的游戏	Nothing to play
+没有模拟器启动脚本，请配置 TSUCHI_LAUNCH	No emulator launcher - set TSUCHI_LAUNCH
+该机种暂不支持启动	This system cannot be launched yet
+无法写入启动脚本	Could not write the launch script
+已生成 /tmp/.next	Wrote /tmp/.next
+音量 %d%%	Volume %d%%
+已请求同步时间	Time sync requested
+请稍候…	Please wait…
+
+# Settings: sections and rows (v0.2)
+外观	Appearance
+开机动画	Boot animation
+电量百分比	Battery percentage
+显示与声音	Display & sound
+色温	Color temperature
+灯光	Lights
+灯光亮度	Light brightness
+自动熄屏	Screen off after
+自动休眠	Sleep after
+休眠后自动关机	Power off after sleeping
+电源键短按	Power button press
+性能模式	Performance
+控制	Controls
+A/B 键对调	Swap A/B
+X/Y 键对调	Swap X/Y
+按键映射	Button mapping
+游戏热键	Game hotkeys
+震动反馈	Vibration
+时区	Time zone
+日期与时间	Date & time
+HDMI 输出	HDMI output
+USB 功能	USB mode
+U 盘模式	USB drive mode
+恢复出厂设置	Factory reset
+永不	Never
+%d 小时	%d h
+%d 分钟	%d min
+标准	Neutral
+本机没有灯光	No lights on this device
+休眠	Sleep
+电源菜单	Power menu
+无动作	Nothing
+插入时自动切换	Switch when plugged in
+仅充电（重启生效）	Charge only (after restart)
+ADB 调试	ADB debugging
+A/B 已对调（界面与游戏）	A/B swapped (menus and games)
+A/B 已恢复	A/B restored
+重启后生效	Takes effect after a restart
+省电	Power saving
+均衡	Balanced
+性能	Performance
+跟随主题	Theme color
+白色	White
+红色	Red
+蓝色	Blue
+绿色	Green
+紫色	Purple
+琥珀	Amber
+# Time zones
+北京 / 上海	Beijing / Shanghai
+香港	Hong Kong
+台北	Taipei
+东京	Tokyo
+首尔	Seoul
+新加坡	Singapore
+曼谷	Bangkok
+印度	India
+迪拜	Dubai
+莫斯科	Moscow
+柏林	Berlin
+巴黎	Paris
+伦敦	London
+圣保罗	São Paulo
+纽约	New York
+芝加哥	Chicago
+丹佛	Denver
+洛杉矶	Los Angeles
+檀香山	Honolulu
+悉尼	Sydney
+奥克兰	Auckland
+# Button mapping / hotkeys
+左边是游戏里的按键，右边是按下的实体键；界面和游戏都生效	Left: the button a game sees. Right: the key you press. Menus and games.
+实体键	Key
+已改	changed
+A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
+←→ 换实体键   Y 全部恢复   B 返回	←→ Change key   Y Reset all   B Back
+按键映射已恢复默认	Button mapping reset
+游戏菜单	Game menu
+退出游戏	Quit game
+即时存档	Save state
+即时读档	Load state
+快进	Fast forward
+显示帧率	Show FPS
+单按 MENU	MENU alone
+游戏中按住 MENU 再按对应键；下次启动游戏生效	Hold MENU in a game and press the key. Applies from the next game.
+固定：MENU + 音量 调亮度，MENU + ←/→ 切换存档位，音量键 调音量	Fixed: MENU + volume = brightness, MENU + ←/→ = save slot, volume keys = volume
+长按电源键：存档并退出游戏，然后打开电源菜单	Hold POWER: save, quit the game, then open the power menu
+←→ 换按键   Y 恢复默认   B 返回	←→ Change   Y Reset   B Back
+热键已恢复默认	Hotkeys reset
+# Date and time
+手动设置会关闭网络对时；联网后可在 系统 > 时间同步 重新对时	Setting it by hand turns network time off; System > Time sync turns it back on
+年	Year
+月	Month
+日	Day
+时	Hour
+分	Min
+↑↓ 调整   ←→ 选择   A 保存   B 取消	↑↓ Adjust   ←→ Select   A Save   B Cancel
+时间已设置	Time set
+# Power menu and confirmations
+重启	Restart
+↑↓ 选择   A 确认   B 取消	↑↓ Select   A OK   B Cancel
+恢复出厂设置？	Factory reset?
+清除设置、Wi-Fi 和按键，保留游戏、存档、收藏	Clears settings, Wi-Fi and buttons; keeps games, saves, favorites
+进入 U 盘模式？	Enter USB drive mode?
+重启后用数据线连电脑；弹出后重启回到系统	Restarts as a USB drive for your computer; eject, then restart
+# Game options (X on the home screen)
+选项	Options
+游戏选项	Game options
+开始游戏	Start game
+核心	Core
+是	Yes
+否	No
+A 启动	A Start
+← → 或 A 切换	← → or A to change
+自动（按机种）	Auto (per system)
+# Accessibility
+无障碍	Accessibility
+减少动画	Reduce motion
+高对比度	High contrast
+大字模式	Large text
+存档	Save state
+不使用	Off
+槽 %d	Slot %d
+没有存档	No save states
+存档预览	Save preview
+没有缩略图	No thumbnail
+启动时从这一槽读取	Starts from this slot
+还没有存档 · 游戏里按热键保存	No save states yet · use the in-game hotkey
+合集	Collections
+新建合集	New collection
+新建合集…	New collection…
+输入合集名称	Name for the new collection
+START 创建	START Create
+请输入合集名称	Enter a name
+合集已满或名称无效	Collection list is full or the name is invalid
+无	None
+%d 个	%d
+已加入 %s	Added to %s
+已移出 %s	Removed from %s
+合集操作失败	Collection change failed
+A 加入/移出   X 新建   B 返回	A Add/Remove   X New   B Back
+合集是空的	This collection is empty
+游戏页按 X → 合集 加入当前游戏	Press X on a game → Collections to add it
+AI 控制	AI control
+自动存档	Auto save
+启动续玩	Resume on start
+BIOS 未找到	BIOS not found
+设置向导	Setup guide
+语言 / 网络 / 时间 / 游戏库	Language / network / time / library
+SSH / MCP 控制这台掌机	SSH / MCP control for this handheld
+游戏切换	Game switcher
+最近玩过 · A 继续 · X 重新开始	Recent games · A continue · X restart
+无预览	No preview
+无自动存档 · A 从头开始	No auto save · A starts fresh
+A 继续   X 从头开始   L/R 翻页   B 返回	A continue   X restart   L/R page   B back
+还没有玩过的游戏	No games played yet
+主题管理	Theme manager
+本地主题	Local theme
+使用中	In use
+内置	Built-in
+本地主题包 · A 导入并应用	Local package · A import and apply
+已导入	Imported
+主题包导入失败	Package import failed
+已下载	Downloaded
+主题下载失败	Theme download failed
+已刷新主题列表	Theme list refreshed
+↑↓ 选择   A 应用/导入/下载   X 刷新   Y 更新在线目录   B 返回	↑↓ select   A apply/import/download   X refresh   Y update catalog   B back
+在线目录	Online catalog
+A 下载并安装	A downloads and installs
+未配置 theme-store.conf 的 catalog=	No catalog= in theme-store.conf
+主题目录已更新	Theme catalog updated
+下载主题目录失败	Theme catalog download failed
+写入主题目录缓存失败	Could not write the theme catalog cache
+目录 URL 无效	Invalid catalog URL
+在线刮削	Online scraper
+未配置 scraper.conf	scraper.conf not configured
+当前游戏	Current game
+服务	Service
+配置	Config
+先在游戏列表里选一个游戏	Select a game in the library first
+scraper.conf · X 生成模板	scraper.conf · X creates a template
+已生成模板	Template created
+scraper.conf 已存在	scraper.conf already exists
+无法写入 scraper.conf	Cannot write scraper.conf
+url 可用 %NAME% %CRC% %SYSTEM% %SYSTEMEID%；结果缓存到 gamelist.xml 和本地截图。	url may use %NAME% %CRC% %SYSTEM% %SYSTEMEID%; results cache to gamelist.xml and a local screenshot.
+A 刮削当前游戏   X 模板   B 返回	A scrape current game   X template   B back
+A 开始游戏   X 收藏   Y 刮削   L 视频   B 返回	A play   X favourite   Y scrape   L video   B back
+有	yes
+播放	play
+没有视频 · 刮削时可记录 URL，或放 media/videos/<游戏名>.mp4	No video · scraping can store a URL, or put media/videos/<game>.mp4 next to the ROM
+没有可播放的视频	Nothing to play
+未安装视频播放器（mpv / ffplay）	No video player installed (mpv / ffplay)
+播放器退出异常	The player exited with an error
+播放结束	Playback finished
+快捷菜单	Quick menu
+已暂停	Paused
+游戏已暂停	Game paused
+暂停时已保存状态并截图	Saved the state and a screenshot while pausing
+继续游戏	Continue game
+读取状态	Load state
+保存到槽位	Save to slot
+游戏详情	Game details
+退出到菜单	Exit to menu
+回到游戏列表	Back to the game list
+没有即时存档，继续会从头启动	No save state; continuing starts from the beginning
+没有可继续的游戏	No game to continue
+空	empty
+A 查看	A view
+槽	Slot
+已准备自动存档，槽	Auto state ready, slot
+写入自动存档失败	Could not write the auto state
+没有可用的即时存档	No usable save state
+写入存档失败	Could not write the save state
+已保存到槽	Saved to slot
+↑↓ 选择   A 执行   读取/保存槽位用 ←→   B 返回	↑↓ select   A run   ←→ choose slot for load/save   B back
+存档共享	Save sharing
+共享已开启	Sharing is on
+共享未开启	Sharing is off
+共享已经在运行	Sharing is already running
+无法启动共享	Could not start sharing
+共享已关闭	Sharing stopped
+已刷新	Refreshed
+开启共享	Start sharing
+关闭共享	Stop sharing
+导入已接收	Import received
+说明	Help
+未配置 save-peer.txt	No save-peer.txt
+局域网 · 无账号	LAN · no account
+全部存档	All saves
+没有可发送的游戏	No game to send
+↑↓ 选择   A 执行   X 刷新   B 返回	↑↓ select   A run   X refresh   B back
+发送到游戏机	Send to handheld
+电脑网页互传	Computer web transfer
+浏览器上传/下载	Upload/download in a browser
+电脑浏览器打开	Open this on the computer
+电脑不用装软件：浏览器打开地址，就能下载存档，或选文件发送到游戏机。	No software on the PC: open the address in a browser to download saves or upload a file to the handheld.
+先配置 save-peer.txt：对方 IP[:端口]	Configure save-peer.txt: peer IP[:port]
+电脑 / 手机 / 另一台 TsuchiOS 用浏览器打开即可下载	Open this on a computer, phone or another TsuchiOS to download
+电脑或另一台游戏机都能连；只共享存档文件	Computers and other handhelds can connect; only save files are shared
+A 开启后，本机存档可通过局域网下载	A starts sharing; saves are downloadable on the LAN
+刮削	Scrape
+首次设置	First setup
+第一次开机，先设好这几样	Set these up on the first boot
+游戏库	Game library
+完成	Done
+开始使用	Start using it
+%d 款 / %d 机种	%d games / %d systems
+语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。	Language can be changed in Settings → Language; network and time live there too.
+A 进入   B 完成	A open   B done
+SSH 已开启	SSH on
+SSH 已关闭	SSH off
+SSH 入口	SSH
+密码在 TF1 卡的 baseos.conf：ssh_password	Password: ssh_password in baseos.conf on the TF1 card
+系统 → SSH / 远程：开关、改密码、看地址	System → SSH/remote: toggle, change password, see the address
+A 打开 SSH 设置	A Open SSH settings
+把这台掌机交给 AI	Hand the handheld to an AI
+不用装 App：任何能 SSH 的电脑端 agent 都能控制它。	No app to install: any agent that can SSH can drive it.
+看屏幕、按键、翻页、启动游戏	See the screen, press buttons, change pages, start games
+改设置、亮度、音量、主题、按键	Change settings, brightness, volume, theme and buttons
+管理合集、收藏、存档、备份	Manage collections, favourites, saves and backups
+Wi-Fi / 蓝牙 / 休眠 / 唤醒 / 日志	Wi-Fi, Bluetooth, sleep, wake and logs
+直接跑 shell（root），整个系统都开放	Run a root shell: the whole system is open
+三分钟上手	Three-minute start
+提示：也可以把这些留给 agent，它会自己组合命令。	Tip: leave these to the agent; it combines them itself.
+让 agent 自己来	Let the agent drive
+把下面任一句直接发给它：	Send it any one of these:
+先 osctl agents 读说明书，再 osctl doctor 看状态	Read osctl agents first, then check osctl doctor
+帮我找洛克人并启动	Find Mega Man and start it
+截图看看现在在哪一页	Take a screenshot to see the current page
+把亮度调到 60%，开夜间色温	Set brightness to 60% and warm colour temperature
+建一个“通勤”合集，把最近玩的加进去	Make a "commute" collection with recent games
+看看 /data/os/agent.log 你上次改了什么	Check /data/os/agent.log for your last changes
+改动会写进 /data/os/agent.log；动系统前先 osctl backup --saves。	Changes go to /data/os/agent.log; run osctl backup --saves first.
+规则和边界：osctl agents（不要 fsck/mkfs/dd 卡、不要 rm -rf /mnt）。	Rules: osctl agents (no fsck/mkfs/dd on cards, no rm -rf /mnt).
+MCP 配置	MCP setup
+Claude Desktop / Cursor 里注册一次：	Register once in Claude Desktop / Cursor:
+工具：doctor info logs screenshot state press go_to	Tools: doctor info logs screenshot state press go_to
+机器可读清单：osctl ai（JSON） · 说明书：osctl agents	Machine-readable: osctl ai (JSON) · manual: osctl agents
+ADB 也能用：adb shell osctl doctor（无需网络）	ADB works too: adb shell osctl doctor (no network needed)
+先让 agent 读 osctl agents，再让它动手	Have the agent read osctl agents first
+← → 翻页   B 返回	← → pages   B back
+
+详情	Info
+SSH / MCP · 远程按键、截图、启动游戏	SSH / MCP · remote keys, screenshots, launch games
+%d 项  ·  L / R 跳分组	%d items · L / R sections
+A 确认    B 返回    ↑↓ 选择    ←→ 调整    L/R 分组	A OK    B Back    ↑↓ Select    ←→ Adjust    L/R Section
+密码: baseos.conf 的 ssh_password	Password: ssh_password in baseos.conf
+蓝牙 PIN	Bluetooth PIN
+输入配对码	Enter pairing code
+START 配对	START pair
+需要 PIN/确认码时按 SELECT 输入	Press SELECT to enter a PIN / confirmation code
+
+# --- UI strings added after the 0.3.2 release ---
+%d 项 · 当前 %s	%d items - current %s
+<本机 IP>	<device IP>
+<本机IP>	<device IP>
+A 启动   ↑↓ 选择   B 返回	A start   Up/Down select   B back
+A 打开   ↑↓ 选择   B 返回	A open   Up/Down select   B back
+A 连接   ↑↓ 选择   Y 扫描   B 返回	A connect   Up/Down select   Y scan   B back
+A 配对/连接   ↑↓ 选择   X 断开   Y 扫描   B 返回	A pair/connect   Up/Down select   X disconnect   Y scan   B back
+START 保存	START save
+TF1 核心: %d 个	TF1 cores: %d
+TXT 书籍 · 书架	TXT books - shelf
+TsuchiOS 不内置在线商店	TsuchiOS has no built-in store
+gamelist/截图缓存	gamelist/screenshot cache
+osctl ai                     # AI 能力清单	osctl ai                     # AI capability manifest
+osctl doctor                 # 先看状态	osctl doctor                 # check status first
+osctl shot /tmp/a.bmp        # 截图	osctl shot /tmp/a.bmp        # screenshot
+osctl ui launch "火影"	osctl ui launch "Naruto"
+↑↓ 选择   A 执行   Y 详情   B 返回	Up/Down select   A run   Y details   B back
+下载元数据失败	Metadata download failed
+不是存档文件	Not a save file
+人数	Players
+从头开始	Start fresh
+从游戏内 MENU+SELECT 退出会自动存档	Exiting with MENU+SELECT in-game auto-saves
+休眠方式	Sleep mode
+保持联网	Stay connected
+写入 gamelist.xml 失败	Writing gamelist.xml failed
+发售	Released
+发行	Publisher
+发送失败	Send failed
+启动失败	Launch failed
+存档文件不可读或过大	Save file is unreadable or too large
+对方拒绝或网络中断	Peer refused or the network dropped
+局域网 · 发送/接收存档	LAN - send/receive saves
+已发送	Sent
+开发	Developer
+打不开存档	Cannot open save file
+执行 ›	Run >
+把 .zip 主题包放进 tsuchi/themes/ 后按 X 刷新	Put .zip theme packs in tsuchi/themes/ and press X to refresh
+无截图	No screenshot
+最新存档	Newest save
+最近玩过 · 自动存档	Recently played - auto saves
+未知	Unknown
+未配置	Not configured
+正在用配对码连接 %s…	Pairing with %s using a code…
+没有找到主题	No themes found
+没有找到匹配的元数据	No matching metadata found
+没有接收目录	No incoming folder
+没有简介 · 把 gamelist.xml 或 <游戏名>.txt 放到 ROM 目录	No description - put gamelist.xml or <game>.txt in the ROM folder
+没有选中的游戏	No game selected
+深度休眠	Deep sleep
+游戏页里按 X → 收藏，或 START → 设置 关闭「只显示收藏」	Press X on a game page to favourite, or turn off Favourites only in START > Settings
+简介	Description
+类型	Genre
+自定义	Custom
+解析主机失败	Cannot resolve host
+评分	Rating
+还没有收藏，游戏页按 X → 收藏	No favourites yet - press X on a game to favourite it
+这个游戏还没有存档	This game has no saves yet
+连接对方失败	Cannot connect to peer
+配对码连接失败，确认设备处于配对模式	Code pairing failed - check the device is in pairing mode
+高对比	High contrast

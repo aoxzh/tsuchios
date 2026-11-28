@@ -1,0 +1,5177 @@
+{
+  "version": 1,
+  "name": "IELTS · TOEFL 核心",
+  "description": "120 个雅思/托福高频学术词，按主题分为 6 组。",
+  "source": "Word Atlas · https://github.com/designfuchen/word-atlas",
+  "license": "Word text, illustrations and recordings: CC BY 4.0",
+  "groups": [
+    "Academic",
+    "Science",
+    "Society",
+    "Work",
+    "Environment",
+    "Health"
+  ],
+  "words": [
+    {
+      "id": "academic",
+      "word": "academic",
+      "phonetic_uk": "/ˌækəˈdemɪk/",
+      "phonetic_us": "/ˌækəˈdemɪk/",
+      "pos": "adj.",
+      "zh": "学业的；学术的",
+      "en": "related to education, study, or research",
+      "example_en": "The school praised her academic progress this year.",
+      "example_zh": "学校表扬了她今年在学业上的进步。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "作名词指大学教师或研究者，通常不指大学生。",
+      "collocations": [
+        "academic achievement｜学业成就",
+        "academic research｜学术研究"
+      ],
+      "group": "Academic",
+      "image": "assets/img/academic.jpg",
+      "audio": "assets/audio/academic.wav",
+      "options": [
+        {
+          "word": "hypothesis",
+          "zh": "假说；假设",
+          "correct": false
+        },
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": false
+        },
+        {
+          "word": "evidence",
+          "zh": "证据；迹象",
+          "correct": false
+        },
+        {
+          "word": "academic",
+          "zh": "学业的；学术的",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "word": "analysis",
+      "phonetic_uk": "/əˈnæləsɪs/",
+      "phonetic_us": "/əˈnæləsɪs/",
+      "pos": "n.",
+      "zh": "分析；解析",
+      "en": "Careful examination of something to understand its parts or meaning",
+      "example_en": "A soil analysis showed why my plants were struggling.",
+      "example_zh": "土壤分析揭示了我的植物长势不佳的原因。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "复数为analyses；英式动词为analyse。",
+      "collocations": [
+        "data analysis｜数据分析",
+        "detailed analysis｜详细分析"
+      ],
+      "group": "Academic",
+      "image": "assets/img/analysis.jpg",
+      "audio": "assets/audio/analysis.wav",
+      "options": [
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": false
+        },
+        {
+          "word": "analysis",
+          "zh": "分析；解析",
+          "correct": true
+        },
+        {
+          "word": "thesis",
+          "zh": "学位论文",
+          "correct": false
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "assessment",
+      "word": "assessment",
+      "phonetic_uk": "/əˈsesmənt/",
+      "phonetic_us": "/əˈsesmənt/",
+      "pos": "n.",
+      "zh": "评估；评价",
+      "en": "A judgement about something based on careful examination.",
+      "example_en": "The mechanic's assessment was that the brakes needed replacing.",
+      "example_zh": "修理工的判断是刹车需要更换。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "评估某事用assessment of；动词形式是assess。",
+      "collocations": [
+        "risk assessment｜风险评估",
+        "continuous assessment｜持续性考核"
+      ],
+      "group": "Academic",
+      "image": "assets/img/assessment.jpg",
+      "audio": "assets/audio/assessment.wav",
+      "options": [
+        {
+          "word": "critical",
+          "zh": "至关重要的；关键的",
+          "correct": false
+        },
+        {
+          "word": "reference",
+          "zh": "参考；引文出处",
+          "correct": false
+        },
+        {
+          "word": "literacy",
+          "zh": "读写能力",
+          "correct": false
+        },
+        {
+          "word": "assessment",
+          "zh": "评估；评价",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "comprehension",
+      "word": "comprehension",
+      "phonetic_uk": "/ˌkɒmprɪˈhenʃən/",
+      "phonetic_us": "/ˌkɑːmprɪˈhenʃən/",
+      "pos": "n.",
+      "zh": "理解；理解力",
+      "en": "The ability to understand something, especially language or ideas.",
+      "example_en": "Drawing a simple diagram helped my comprehension of the instructions.",
+      "example_zh": "画一张简单的图帮助我理解了操作说明。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "通常不可数；comprehensive意为“全面的”。",
+      "collocations": [
+        "reading comprehension｜阅读理解",
+        "listening comprehension｜听力理解"
+      ],
+      "group": "Academic",
+      "image": "assets/img/comprehension.jpg",
+      "audio": "assets/audio/comprehension.wav",
+      "options": [
+        {
+          "word": "comprehension",
+          "zh": "理解；理解力",
+          "correct": true
+        },
+        {
+          "word": "hypothesis",
+          "zh": "假说；假设",
+          "correct": false
+        },
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": false
+        },
+        {
+          "word": "analysis",
+          "zh": "分析；解析",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "word": "consistency",
+      "phonetic_uk": "/kənˈsɪstənsi/",
+      "phonetic_us": "/kənˈsɪstənsi/",
+      "pos": "n.",
+      "zh": "一致性；稳定性",
+      "en": "The quality of staying similar in behaviour, standards, or results.",
+      "example_en": "Our coach values consistency more than occasional brilliant performances.",
+      "example_zh": "我们的教练更看重稳定发挥，而不是偶尔的出色表现。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "表示某方面的一致性用 consistency in。",
+      "collocations": [
+        "consistency in quality｜质量的稳定性",
+        "maintain consistency｜保持一致性"
+      ],
+      "group": "Academic",
+      "image": "assets/img/consistency.jpg",
+      "audio": "assets/audio/consistency.wav",
+      "options": [
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": false
+        },
+        {
+          "word": "consistency",
+          "zh": "一致性；稳定性",
+          "correct": true
+        },
+        {
+          "word": "academic",
+          "zh": "学业的；学术的",
+          "correct": false
+        },
+        {
+          "word": "thesis",
+          "zh": "学位论文",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "critical",
+      "word": "critical",
+      "phonetic_uk": "/ˈkrɪtɪkəl/",
+      "phonetic_us": "/ˈkrɪtɪkəl/",
+      "pos": "adj.",
+      "zh": "至关重要的；关键的",
+      "en": "extremely important to the success or outcome of something",
+      "example_en": "Your support was critical when I started my business.",
+      "example_zh": "我创业时，你的支持至关重要。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "critical of表示批评；critical to表示对……至关重要。",
+      "collocations": [
+        "critical to success｜对成功至关重要",
+        "critical thinking｜批判性思维"
+      ],
+      "group": "Academic",
+      "image": "assets/img/critical.jpg",
+      "audio": "assets/audio/critical.wav",
+      "options": [
+        {
+          "word": "critical",
+          "zh": "至关重要的；关键的",
+          "correct": true
+        },
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": false
+        },
+        {
+          "word": "theory",
+          "zh": "理论；学说",
+          "correct": false
+        },
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "curriculum",
+      "word": "curriculum",
+      "phonetic_uk": "/kəˈrɪkjələm/",
+      "phonetic_us": "/kəˈrɪkjələm/",
+      "pos": "n.",
+      "zh": "课程体系；全部课程",
+      "en": "the subjects and content included in a programme of study",
+      "example_en": "Our school has added cooking to the curriculum.",
+      "example_zh": "我们学校已将烹饪加入课程体系。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "复数为curricula或curriculums；不等于单门课。",
+      "collocations": [
+        "school curriculum｜学校课程体系",
+        "national curriculum｜国家课程"
+      ],
+      "group": "Academic",
+      "image": "assets/img/curriculum.jpg",
+      "audio": "assets/audio/curriculum.wav",
+      "options": [
+        {
+          "word": "curriculum",
+          "zh": "课程体系；全部课程",
+          "correct": true
+        },
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": false
+        },
+        {
+          "word": "motivation",
+          "zh": "积极性；动力",
+          "correct": false
+        },
+        {
+          "word": "logic",
+          "zh": "逻辑；推理方式",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "discipline",
+      "word": "discipline",
+      "phonetic_uk": "/ˈdɪsəplɪn/",
+      "phonetic_us": "/ˈdɪsəplɪn/",
+      "pos": "n.",
+      "zh": "纪律；自律",
+      "en": "Controlled behaviour achieved by following rules or managing yourself.",
+      "example_en": "Practising the piano every morning takes patience and discipline.",
+      "example_zh": "每天早晨练钢琴需要耐心和自律。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "表示纪律通常不可数；表示学科时可数。",
+      "collocations": [
+        "self-discipline｜自律",
+        "maintain discipline｜维持纪律"
+      ],
+      "group": "Academic",
+      "image": "assets/img/discipline.jpg",
+      "audio": "assets/audio/discipline.wav",
+      "options": [
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": true
+        },
+        {
+          "word": "hypothesis",
+          "zh": "假说；假设",
+          "correct": false
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": false
+        },
+        {
+          "word": "consistency",
+          "zh": "一致性；稳定性",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "word": "evidence",
+      "phonetic_uk": "/ˈevɪdəns/",
+      "phonetic_us": "/ˈevɪdəns/",
+      "pos": "n.",
+      "zh": "证据；迹象",
+      "en": "Facts or signs that help establish whether something is true.",
+      "example_en": "The muddy footprints were evidence that someone had entered.",
+      "example_zh": "泥脚印表明有人进来过。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "作名词通常不可数：一项证据用a piece of evidence。",
+      "collocations": [
+        "strong evidence｜有力证据",
+        "scientific evidence｜科学证据"
+      ],
+      "group": "Academic",
+      "image": "assets/img/evidence.jpg",
+      "audio": "assets/audio/evidence.wav",
+      "options": [
+        {
+          "word": "logic",
+          "zh": "逻辑；推理方式",
+          "correct": false
+        },
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": false
+        },
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": false
+        },
+        {
+          "word": "evidence",
+          "zh": "证据；迹象",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "explanation",
+      "word": "explanation",
+      "phonetic_uk": "/ˌekspləˈneɪʃən/",
+      "phonetic_us": "/ˌekspləˈneɪʃən/",
+      "pos": "n.",
+      "zh": "解释；说明",
+      "en": "information that makes something easier to understand",
+      "example_en": "Her simple explanation helped me understand the new game.",
+      "example_zh": "她简单的讲解让我明白了这个新游戏。",
+      "cefr": "B1",
+      "topic": "education",
+      "tip": "explanation of多说明内容，for多解释原因。",
+      "collocations": [
+        "clear explanation｜清楚的解释",
+        "give an explanation｜作出解释"
+      ],
+      "group": "Academic",
+      "image": "assets/img/explanation.jpg",
+      "audio": "assets/audio/explanation.wav",
+      "options": [
+        {
+          "word": "literacy",
+          "zh": "读写能力",
+          "correct": false
+        },
+        {
+          "word": "comprehension",
+          "zh": "理解；理解力",
+          "correct": false
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": true
+        },
+        {
+          "word": "consistency",
+          "zh": "一致性；稳定性",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "hypothesis",
+      "word": "hypothesis",
+      "phonetic_uk": "/haɪˈpɒθəsɪs/",
+      "phonetic_us": "/haɪˈpɑːθəsɪs/",
+      "pos": "n.",
+      "zh": "假说；假设",
+      "en": "A proposed explanation that can be tested through research",
+      "example_en": "Our experiment tested the hypothesis that plants prefer sunlight.",
+      "example_zh": "我们的实验检验了植物更喜欢阳光这一假设。",
+      "cefr": "C1",
+      "topic": "science",
+      "tip": "复数为hypotheses；假说须经证据检验。",
+      "collocations": [
+        "test a hypothesis｜检验假设",
+        "formulate a hypothesis｜提出假说"
+      ],
+      "group": "Academic",
+      "image": "assets/img/hypothesis.jpg",
+      "audio": "assets/audio/hypothesis.wav",
+      "options": [
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": false
+        },
+        {
+          "word": "analysis",
+          "zh": "分析；解析",
+          "correct": false
+        },
+        {
+          "word": "hypothesis",
+          "zh": "假说；假设",
+          "correct": true
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "literacy",
+      "word": "literacy",
+      "phonetic_uk": "/ˈlɪtərəsi/",
+      "phonetic_us": "/ˈlɪtərəsi/",
+      "pos": "n.",
+      "zh": "读写能力",
+      "en": "The ability to read and write.",
+      "example_en": "The library offers free literacy classes for local adults.",
+      "example_zh": "图书馆为当地成年人提供免费的读写课程。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "不可数；digital literacy指数字素养，不只是识字。",
+      "collocations": [
+        "adult literacy｜成人读写能力",
+        "literacy rates｜识字率"
+      ],
+      "group": "Academic",
+      "image": "assets/img/literacy.jpg",
+      "audio": "assets/audio/literacy.wav",
+      "options": [
+        {
+          "word": "literacy",
+          "zh": "读写能力",
+          "correct": true
+        },
+        {
+          "word": "scholar",
+          "zh": "学者",
+          "correct": false
+        },
+        {
+          "word": "critical",
+          "zh": "至关重要的；关键的",
+          "correct": false
+        },
+        {
+          "word": "academic",
+          "zh": "学业的；学术的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "logic",
+      "word": "logic",
+      "phonetic_uk": "/ˈlɒdʒɪk/",
+      "phonetic_us": "/ˈlɑːdʒɪk/",
+      "pos": "n.",
+      "zh": "逻辑；推理方式",
+      "en": "Reasoning that connects ideas in a clear, consistent way.",
+      "example_en": "I understand the logic behind your plan to save money.",
+      "example_zh": "我理解你这个省钱计划背后的思路。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "通常不可数；the logic behind表示背后的道理。",
+      "collocations": [
+        "the logic behind something｜某事背后的逻辑",
+        "sound logic｜严密的逻辑"
+      ],
+      "group": "Academic",
+      "image": "assets/img/logic.jpg",
+      "audio": "assets/audio/logic.wav",
+      "options": [
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": false
+        },
+        {
+          "word": "logic",
+          "zh": "逻辑；推理方式",
+          "correct": true
+        },
+        {
+          "word": "evidence",
+          "zh": "证据；迹象",
+          "correct": false
+        },
+        {
+          "word": "literacy",
+          "zh": "读写能力",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "motivation",
+      "word": "motivation",
+      "phonetic_uk": "/ˌməʊtɪˈveɪʃən/",
+      "phonetic_us": "/ˌmoʊtɪˈveɪʃən/",
+      "pos": "n.",
+      "zh": "积极性；动力",
+      "en": "The desire and energy that make you want to act.",
+      "example_en": "Training with a friend gives me motivation to keep running.",
+      "example_zh": "和朋友一起训练让我有动力坚持跑步。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "动力常不可数；具体动机可数，常接for或behind。",
+      "collocations": [
+        "lack of motivation｜缺乏动力",
+        "intrinsic motivation｜内在动力"
+      ],
+      "group": "Academic",
+      "image": "assets/img/motivation.jpg",
+      "audio": "assets/audio/motivation.wav",
+      "options": [
+        {
+          "word": "motivation",
+          "zh": "积极性；动力",
+          "correct": true
+        },
+        {
+          "word": "theory",
+          "zh": "理论；学说",
+          "correct": false
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": false
+        },
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "qualification",
+      "word": "qualification",
+      "phonetic_uk": "/ˌkwɒlɪfɪˈkeɪʃən/",
+      "phonetic_us": "/ˌkwɑːlɪfɪˈkeɪʃən/",
+      "pos": "n.",
+      "zh": "学历；资格证书",
+      "en": "An official award showing successful completion of education or training.",
+      "example_en": "This qualification helped me find work at a nursery.",
+      "example_zh": "这个资格证书帮助我在一家幼儿园找到了工作。",
+      "cefr": "B1",
+      "topic": "work",
+      "tip": "谈学历或资历常用复数qualifications。",
+      "collocations": [
+        "academic qualifications｜学历",
+        "professional qualification｜职业资格"
+      ],
+      "group": "Academic",
+      "image": "assets/img/qualification.jpg",
+      "audio": "assets/audio/qualification.wav",
+      "options": [
+        {
+          "word": "consistency",
+          "zh": "一致性；稳定性",
+          "correct": false
+        },
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": true
+        },
+        {
+          "word": "logic",
+          "zh": "逻辑；推理方式",
+          "correct": false
+        },
+        {
+          "word": "scholar",
+          "zh": "学者",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "word": "reference",
+      "phonetic_uk": "/ˈrefrəns/",
+      "phonetic_us": "/ˈrefərəns/",
+      "pos": "n.",
+      "zh": "参考；引文出处",
+      "en": "consultation for information, or a source used in writing",
+      "example_en": "Academic essays should include accurate references so readers can locate the original sources of information.",
+      "example_zh": "学术文章应包含准确的引文出处，以便读者找到信息的原始来源。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "reference to表示提及；for reference表示供参考。",
+      "collocations": [
+        "make reference to｜提及",
+        "for future reference｜供日后参考"
+      ],
+      "group": "Academic",
+      "image": "assets/img/reference.jpg",
+      "audio": "assets/audio/reference.wav",
+      "options": [
+        {
+          "word": "assessment",
+          "zh": "评估；评价",
+          "correct": false
+        },
+        {
+          "word": "scholar",
+          "zh": "学者",
+          "correct": false
+        },
+        {
+          "word": "academic",
+          "zh": "学业的；学术的",
+          "correct": false
+        },
+        {
+          "word": "reference",
+          "zh": "参考；引文出处",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "word": "research",
+      "phonetic_uk": "/rɪˈsɜːtʃ/",
+      "phonetic_us": "/ˈriːsɝːtʃ/",
+      "pos": "n.",
+      "zh": "研究；调查",
+      "en": "Careful study aimed at discovering facts or developing knowledge.",
+      "example_en": "I did some research before choosing my new bicycle.",
+      "example_zh": "挑选新自行车之前，我做了一番调查。",
+      "cefr": "B1",
+      "topic": "science",
+      "tip": "名词通常不可数；说a study，不说a research。",
+      "collocations": [
+        "conduct research｜开展研究",
+        "research into｜对……的研究"
+      ],
+      "group": "Academic",
+      "image": "assets/img/research.jpg",
+      "audio": "assets/audio/research.wav",
+      "options": [
+        {
+          "word": "comprehension",
+          "zh": "理解；理解力",
+          "correct": false
+        },
+        {
+          "word": "explanation",
+          "zh": "解释；说明",
+          "correct": false
+        },
+        {
+          "word": "analysis",
+          "zh": "分析；解析",
+          "correct": false
+        },
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "scholar",
+      "word": "scholar",
+      "phonetic_uk": "/ˈskɒlə/",
+      "phonetic_us": "/ˈskɑːlər/",
+      "pos": "n.",
+      "zh": "学者",
+      "en": "A person with deep knowledge of an academic subject.",
+      "example_en": "The scholar carefully examined an old book in the library.",
+      "example_zh": "这位学者在图书馆仔细研究一本古书。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "scholar通常指学者，不是普通学生。",
+      "collocations": [
+        "a leading scholar｜杰出学者",
+        "a visiting scholar｜访问学者"
+      ],
+      "group": "Academic",
+      "image": "assets/img/scholar.jpg",
+      "audio": "assets/audio/scholar.wav",
+      "options": [
+        {
+          "word": "research",
+          "zh": "研究；调查",
+          "correct": false
+        },
+        {
+          "word": "critical",
+          "zh": "至关重要的；关键的",
+          "correct": false
+        },
+        {
+          "word": "hypothesis",
+          "zh": "假说；假设",
+          "correct": false
+        },
+        {
+          "word": "scholar",
+          "zh": "学者",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "theory",
+      "word": "theory",
+      "phonetic_uk": "/ˈθɪəri/",
+      "phonetic_us": "/ˈθɪri/",
+      "pos": "n.",
+      "zh": "理论；学说",
+      "en": "an organized explanation of facts or how something works",
+      "example_en": "My theory is that the cat knocked the cup over.",
+      "example_zh": "我猜是猫把杯子碰倒了。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "in theory意为“理论上”，常与in practice对比。",
+      "collocations": [
+        "in theory｜理论上",
+        "support a theory｜支持一种理论"
+      ],
+      "group": "Academic",
+      "image": "assets/img/theory.jpg",
+      "audio": "assets/audio/theory.wav",
+      "options": [
+        {
+          "word": "logic",
+          "zh": "逻辑；推理方式",
+          "correct": false
+        },
+        {
+          "word": "critical",
+          "zh": "至关重要的；关键的",
+          "correct": false
+        },
+        {
+          "word": "discipline",
+          "zh": "纪律；自律",
+          "correct": false
+        },
+        {
+          "word": "theory",
+          "zh": "理论；学说",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "thesis",
+      "word": "thesis",
+      "phonetic_uk": "/ˈθiːsɪs/",
+      "phonetic_us": "/ˈθiːsɪs/",
+      "pos": "n.",
+      "zh": "学位论文",
+      "en": "A long research paper written for a university degree.",
+      "example_en": "Leila spent the weekend checking references for her thesis.",
+      "example_zh": "莱拉整个周末都在核对学位论文的参考文献。",
+      "cefr": "C1",
+      "topic": "education",
+      "tip": "复数是theses；既可指学位论文，也可指核心论点。",
+      "collocations": [
+        "doctoral thesis｜博士论文",
+        "write a thesis｜撰写学位论文"
+      ],
+      "group": "Academic",
+      "image": "assets/img/thesis.jpg",
+      "audio": "assets/audio/thesis.wav",
+      "options": [
+        {
+          "word": "qualification",
+          "zh": "学历；资格证书",
+          "correct": false
+        },
+        {
+          "word": "thesis",
+          "zh": "学位论文",
+          "correct": true
+        },
+        {
+          "word": "reference",
+          "zh": "参考；引文出处",
+          "correct": false
+        },
+        {
+          "word": "comprehension",
+          "zh": "理解；理解力",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "accuracy",
+      "word": "accuracy",
+      "phonetic_uk": "/ˈækjərəsi/",
+      "phonetic_us": "/ˈækjərəsi/",
+      "pos": "n.",
+      "zh": "准确性；精确度",
+      "en": "the quality of being correct or free from errors",
+      "example_en": "Please check the accuracy of these measurements before cutting.",
+      "example_zh": "裁剪之前，请检查这些测量数据是否准确。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "通常为不可数名词；形容词是accurate。",
+      "collocations": [
+        "check the accuracy of｜核查……的准确性",
+        "improve accuracy｜提高准确性"
+      ],
+      "group": "Science",
+      "image": "assets/img/accuracy.jpg",
+      "audio": "assets/audio/accuracy.wav",
+      "options": [
+        {
+          "word": "digital",
+          "zh": "数字技术的；数码的",
+          "correct": false
+        },
+        {
+          "word": "accurate",
+          "zh": "准确的；精确的",
+          "correct": false
+        },
+        {
+          "word": "experiment",
+          "zh": "实验；试验",
+          "correct": false
+        },
+        {
+          "word": "accuracy",
+          "zh": "准确性；精确度",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "accurate",
+      "word": "accurate",
+      "phonetic_uk": "/ˈækjərət/",
+      "phonetic_us": "/ˈækjərət/",
+      "pos": "adj.",
+      "zh": "准确的；精确的",
+      "en": "correct and free from mistakes",
+      "example_en": "This kitchen scale is accurate enough for baking bread.",
+      "example_zh": "这台厨房秤的精度足以用来做面包。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "accurate强调准确无误；precise更强调细节精确。",
+      "collocations": [
+        "accurate information｜准确信息",
+        "accurate measurements｜精确测量"
+      ],
+      "group": "Science",
+      "image": "assets/img/accurate.jpg",
+      "audio": "assets/audio/accurate.wav",
+      "options": [
+        {
+          "word": "accurate",
+          "zh": "准确的；精确的",
+          "correct": true
+        },
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        },
+        {
+          "word": "accuracy",
+          "zh": "准确性；精确度",
+          "correct": false
+        },
+        {
+          "word": "radiation",
+          "zh": "辐射；辐射能",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "automatic",
+      "word": "automatic",
+      "phonetic_uk": "/ˌɔːtəˈmætɪk/",
+      "phonetic_us": "/ˌɔːtəˈmætɪk/",
+      "pos": "adj.",
+      "zh": "自动的",
+      "en": "Working by itself without direct human control.",
+      "example_en": "The automatic doors opened as I approached the supermarket.",
+      "example_zh": "我走近超市时，自动门打开了。",
+      "cefr": "B1",
+      "topic": "technology",
+      "tip": "可指机器自动运作，也可指人未经思考的反应。",
+      "collocations": [
+        "automatic doors｜自动门",
+        "automatic response｜本能反应"
+      ],
+      "group": "Science",
+      "image": "assets/img/automatic.jpg",
+      "audio": "assets/audio/automatic.wav",
+      "options": [
+        {
+          "word": "sustainable",
+          "zh": "不破坏环境的；可持续的",
+          "correct": false
+        },
+        {
+          "word": "automatic",
+          "zh": "自动的",
+          "correct": true
+        },
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": false
+        },
+        {
+          "word": "procedure",
+          "zh": "程序；手续；步骤",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "carbon",
+      "word": "carbon",
+      "phonetic_uk": "/ˈkɑːbən/",
+      "phonetic_us": "/ˈkɑːrbən/",
+      "pos": "n.",
+      "zh": "碳",
+      "en": "A chemical element present in all living things.",
+      "example_en": "Diamonds and the graphite in pencils both contain carbon.",
+      "example_zh": "钻石和铅笔里的石墨都含有碳。",
+      "cefr": "B1",
+      "topic": "science",
+      "tip": "carbon是碳元素；carbon dioxide才是二氧化碳。",
+      "collocations": [
+        "carbon dioxide｜二氧化碳",
+        "carbon emissions｜碳排放"
+      ],
+      "group": "Science",
+      "image": "assets/img/carbon.jpg",
+      "audio": "assets/audio/carbon.wav",
+      "options": [
+        {
+          "word": "variable",
+          "zh": "变量；可变因素",
+          "correct": false
+        },
+        {
+          "word": "carbon",
+          "zh": "碳",
+          "correct": true
+        },
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        },
+        {
+          "word": "experiment",
+          "zh": "实验；试验",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "climate",
+      "word": "climate",
+      "phonetic_uk": "/ˈklaɪmət/",
+      "phonetic_us": "/ˈklaɪmət/",
+      "pos": "n.",
+      "zh": "气候",
+      "en": "The typical weather conditions of a place over many years.",
+      "example_en": "These plants grow well in a warm, dry climate.",
+      "example_zh": "这些植物在温暖干燥的气候中长得很好。",
+      "cefr": "B1",
+      "topic": "environment",
+      "tip": "climate指长期气候，weather指具体天气。",
+      "collocations": [
+        "climate change｜气候变化",
+        "mild climate｜温和的气候"
+      ],
+      "group": "Science",
+      "image": "assets/img/climate.jpg",
+      "audio": "assets/audio/climate.wav",
+      "options": [
+        {
+          "word": "sustainable",
+          "zh": "不破坏环境的；可持续的",
+          "correct": false
+        },
+        {
+          "word": "pollution",
+          "zh": "污染",
+          "correct": false
+        },
+        {
+          "word": "climate",
+          "zh": "气候",
+          "correct": true
+        },
+        {
+          "word": "efficiency",
+          "zh": "效率；效能",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "word": "digital",
+      "phonetic_uk": "/ˈdɪdʒɪtəl/",
+      "phonetic_us": "/ˈdɪdʒɪtəl/",
+      "pos": "adj.",
+      "zh": "数字技术的；数码的",
+      "en": "using electronic systems that store and process information as digits",
+      "example_en": "She keeps digital copies of all her family photos.",
+      "example_zh": "她保存着所有家庭照片的电子副本。",
+      "cefr": "A2",
+      "topic": "technology",
+      "tip": "digital侧重数字技术；表示“数字上的”常用numerical。",
+      "collocations": [
+        "digital technology｜数字技术",
+        "digital skills｜数字技能"
+      ],
+      "group": "Science",
+      "image": "assets/img/digital.jpg",
+      "audio": "assets/audio/digital.wav",
+      "options": [
+        {
+          "word": "digital",
+          "zh": "数字技术的；数码的",
+          "correct": true
+        },
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        },
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": false
+        },
+        {
+          "word": "radiation",
+          "zh": "辐射；辐射能",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ecosystem",
+      "word": "ecosystem",
+      "phonetic_uk": "/ˈiːkəʊsɪstəm/",
+      "phonetic_us": "/ˈiːkoʊsɪstəm/",
+      "pos": "n.",
+      "zh": "生态系统",
+      "en": "Living things and their environment interacting as a connected system.",
+      "example_en": "This small pond supports a surprisingly rich ecosystem.",
+      "example_zh": "这个小池塘维系着一个丰富得令人惊讶的生态系统。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "指生物与环境共同构成的系统，不只是生物群体。",
+      "collocations": [
+        "marine ecosystem｜海洋生态系统",
+        "fragile ecosystem｜脆弱的生态系统"
+      ],
+      "group": "Science",
+      "image": "assets/img/ecosystem.jpg",
+      "audio": "assets/audio/ecosystem.wav",
+      "options": [
+        {
+          "word": "innovation",
+          "zh": "创新；革新",
+          "correct": false
+        },
+        {
+          "word": "renewable",
+          "zh": "（能源、资源）可再生的",
+          "correct": false
+        },
+        {
+          "word": "procedure",
+          "zh": "程序；手续；步骤",
+          "correct": false
+        },
+        {
+          "word": "ecosystem",
+          "zh": "生态系统",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "efficiency",
+      "word": "efficiency",
+      "phonetic_uk": "/ɪˈfɪʃnsi/",
+      "phonetic_us": "/ɪˈfɪʃnsi/",
+      "pos": "n.",
+      "zh": "效率；效能",
+      "en": "The ability to achieve results without wasting time, energy, or resources",
+      "example_en": "Organising my tools improved the efficiency of my work.",
+      "example_zh": "把工具整理好提高了我的工作效率。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "efficiency强调少浪费；effectiveness强调达到效果。",
+      "collocations": [
+        "energy efficiency｜能源利用效率",
+        "improve efficiency｜提高效率"
+      ],
+      "group": "Science",
+      "image": "assets/img/efficiency.jpg",
+      "audio": "assets/audio/efficiency.wav",
+      "options": [
+        {
+          "word": "efficiency",
+          "zh": "效率；效能",
+          "correct": true
+        },
+        {
+          "word": "sustainable",
+          "zh": "不破坏环境的；可持续的",
+          "correct": false
+        },
+        {
+          "word": "mechanism",
+          "zh": "机制；运作方式",
+          "correct": false
+        },
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "word": "experiment",
+      "phonetic_uk": "/ɪkˈsperɪmənt/",
+      "phonetic_us": "/ɪkˈsperəmənt/",
+      "pos": "n.",
+      "zh": "实验；试验",
+      "en": "a test designed to discover something or check an idea",
+      "example_en": "Our science experiment showed how roots grow towards water.",
+      "example_zh": "我们的科学实验展示了植物根部如何朝水源生长。",
+      "cefr": "B1",
+      "topic": "science",
+      "tip": "动词接with表示尝试；名词重音在第二音节。",
+      "collocations": [
+        "conduct an experiment｜进行实验",
+        "a controlled experiment｜对照实验"
+      ],
+      "group": "Science",
+      "image": "assets/img/experiment.jpg",
+      "audio": "assets/audio/experiment.wav",
+      "options": [
+        {
+          "word": "experiment",
+          "zh": "实验；试验",
+          "correct": true
+        },
+        {
+          "word": "accurate",
+          "zh": "准确的；精确的",
+          "correct": false
+        },
+        {
+          "word": "variable",
+          "zh": "变量；可变因素",
+          "correct": false
+        },
+        {
+          "word": "efficiency",
+          "zh": "效率；效能",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "formula",
+      "word": "formula",
+      "phonetic_uk": "/ˈfɔːmjələ/",
+      "phonetic_us": "/ˈfɔːrmjələ/",
+      "pos": "n.",
+      "zh": "公式",
+      "en": "a mathematical rule expressed using symbols",
+      "example_en": "Our teacher showed us a formula for calculating area.",
+      "example_zh": "老师给我们讲解了一个计算面积的公式。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "复数可用formulas或formulae；方法常接for。",
+      "collocations": [
+        "mathematical formula｜数学公式",
+        "formula for success｜成功之道"
+      ],
+      "group": "Science",
+      "image": "assets/img/formula.jpg",
+      "audio": "assets/audio/formula.wav",
+      "options": [
+        {
+          "word": "radiation",
+          "zh": "辐射；辐射能",
+          "correct": false
+        },
+        {
+          "word": "digital",
+          "zh": "数字技术的；数码的",
+          "correct": false
+        },
+        {
+          "word": "climate",
+          "zh": "气候",
+          "correct": false
+        },
+        {
+          "word": "formula",
+          "zh": "公式",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "habitat",
+      "word": "habitat",
+      "phonetic_uk": "/ˈhæbɪtæt/",
+      "phonetic_us": "/ˈhæbɪtæt/",
+      "pos": "n.",
+      "zh": "栖息地；生存环境",
+      "en": "the natural environment where an animal or plant lives",
+      "example_en": "This pond provides a perfect habitat for frogs.",
+      "example_zh": "这个池塘为青蛙提供了理想的栖息地。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "habit 是习惯，habitat 是动植物的栖息地。",
+      "collocations": [
+        "natural habitat｜自然栖息地",
+        "habitat loss｜栖息地丧失"
+      ],
+      "group": "Science",
+      "image": "assets/img/habitat.jpg",
+      "audio": "assets/audio/habitat.wav",
+      "options": [
+        {
+          "word": "pollution",
+          "zh": "污染",
+          "correct": false
+        },
+        {
+          "word": "variable",
+          "zh": "变量；可变因素",
+          "correct": false
+        },
+        {
+          "word": "innovation",
+          "zh": "创新；革新",
+          "correct": false
+        },
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "innovation",
+      "word": "innovation",
+      "phonetic_uk": "/ˌɪnəˈveɪʃən/",
+      "phonetic_us": "/ˌɪnəˈveɪʃən/",
+      "pos": "n.",
+      "zh": "创新；革新",
+      "en": "the introduction of new ideas, methods, or products",
+      "example_en": "Our kitchen encourages innovation, so we often try unusual recipes.",
+      "example_zh": "我们家的厨房鼓励创新，所以我们经常尝试新奇的食谱。",
+      "cefr": "B2",
+      "topic": "technology",
+      "tip": "表示创新过程时不可数；表示具体新成果时可数。",
+      "collocations": [
+        "technological innovation｜技术创新",
+        "encourage innovation｜鼓励创新"
+      ],
+      "group": "Science",
+      "image": "assets/img/innovation.jpg",
+      "audio": "assets/audio/innovation.wav",
+      "options": [
+        {
+          "word": "carbon",
+          "zh": "碳",
+          "correct": false
+        },
+        {
+          "word": "mechanism",
+          "zh": "机制；运作方式",
+          "correct": false
+        },
+        {
+          "word": "sustainable",
+          "zh": "不破坏环境的；可持续的",
+          "correct": false
+        },
+        {
+          "word": "innovation",
+          "zh": "创新；革新",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "mechanism",
+      "word": "mechanism",
+      "phonetic_uk": "/ˈmekənɪzəm/",
+      "phonetic_us": "/ˈmekənɪzəm/",
+      "pos": "n.",
+      "zh": "机制；运作方式",
+      "en": "a process or system through which something works or happens",
+      "example_en": "The club needs a fair mechanism for resolving disputes.",
+      "example_zh": "俱乐部需要一个公平的争议解决机制。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "mechanism for doing表示“做某事的机制或办法”。",
+      "collocations": [
+        "coping mechanism｜应对机制",
+        "defence mechanism｜防御机制"
+      ],
+      "group": "Science",
+      "image": "assets/img/mechanism.jpg",
+      "audio": "assets/audio/mechanism.wav",
+      "options": [
+        {
+          "word": "efficiency",
+          "zh": "效率；效能",
+          "correct": false
+        },
+        {
+          "word": "mechanism",
+          "zh": "机制；运作方式",
+          "correct": true
+        },
+        {
+          "word": "procedure",
+          "zh": "程序；手续；步骤",
+          "correct": false
+        },
+        {
+          "word": "digital",
+          "zh": "数字技术的；数码的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "pollution",
+      "word": "pollution",
+      "phonetic_uk": "/pəˈluːʃən/",
+      "phonetic_us": "/pəˈluːʃən/",
+      "pos": "n.",
+      "zh": "污染",
+      "en": "damage to the environment caused by harmful substances or energy",
+      "example_en": "Air pollution makes the distant hills difficult to see.",
+      "example_zh": "空气污染让远处的山丘难以看清。",
+      "cefr": "B1",
+      "topic": "environment",
+      "tip": "pollution不可数；具体污染物用pollutant。",
+      "collocations": [
+        "air pollution｜空气污染",
+        "water pollution｜水污染"
+      ],
+      "group": "Science",
+      "image": "assets/img/pollution.jpg",
+      "audio": "assets/audio/pollution.wav",
+      "options": [
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        },
+        {
+          "word": "pollution",
+          "zh": "污染",
+          "correct": true
+        },
+        {
+          "word": "accuracy",
+          "zh": "准确性；精确度",
+          "correct": false
+        },
+        {
+          "word": "carbon",
+          "zh": "碳",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "procedure",
+      "word": "procedure",
+      "phonetic_uk": "/prəˈsiːdʒə/",
+      "phonetic_us": "/prəˈsiːdʒər/",
+      "pos": "n.",
+      "zh": "程序；手续；步骤",
+      "en": "an established series of actions for completing a task",
+      "example_en": "The receptionist explained the procedure for joining the gym.",
+      "example_zh": "接待员说明了办理健身房会员的手续。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "procedure 强调规定步骤；process 更侧重整个过程。",
+      "collocations": [
+        "follow a procedure｜遵循程序",
+        "standard procedure｜标准程序"
+      ],
+      "group": "Science",
+      "image": "assets/img/procedure.jpg",
+      "audio": "assets/audio/procedure.wav",
+      "options": [
+        {
+          "word": "innovation",
+          "zh": "创新；革新",
+          "correct": false
+        },
+        {
+          "word": "efficiency",
+          "zh": "效率；效能",
+          "correct": false
+        },
+        {
+          "word": "procedure",
+          "zh": "程序；手续；步骤",
+          "correct": true
+        },
+        {
+          "word": "formula",
+          "zh": "公式",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "radiation",
+      "word": "radiation",
+      "phonetic_uk": "/ˌreɪdiˈeɪʃən/",
+      "phonetic_us": "/ˌreɪdiˈeɪʃən/",
+      "pos": "n.",
+      "zh": "辐射；辐射能",
+      "en": "Energy travelling through space or matter as waves or particles.",
+      "example_en": "This special glass blocks much of the sun's ultraviolet radiation.",
+      "example_zh": "这种特殊玻璃能阻挡大部分太阳紫外线辐射。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "通常不可数；辐射不只指核辐射，也包括阳光。",
+      "collocations": [
+        "ultraviolet radiation｜紫外线辐射",
+        "exposure to radiation｜受到辐射照射"
+      ],
+      "group": "Science",
+      "image": "assets/img/radiation.jpg",
+      "audio": "assets/audio/radiation.wav",
+      "options": [
+        {
+          "word": "pollution",
+          "zh": "污染",
+          "correct": false
+        },
+        {
+          "word": "carbon",
+          "zh": "碳",
+          "correct": false
+        },
+        {
+          "word": "radiation",
+          "zh": "辐射；辐射能",
+          "correct": true
+        },
+        {
+          "word": "accuracy",
+          "zh": "准确性；精确度",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "renewable",
+      "word": "renewable",
+      "phonetic_uk": "/rɪˈnjuːəbl/",
+      "phonetic_us": "/rɪˈnuːəbl/",
+      "pos": "adj.",
+      "zh": "（能源、资源）可再生的",
+      "en": "Naturally replaced and therefore available for continued use.",
+      "example_en": "Our new solar panels provide renewable energy for the house.",
+      "example_zh": "我们新装的太阳能板为房子提供可再生能源。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "名词renewables用复数，指可再生能源。",
+      "collocations": [
+        "renewable energy｜可再生能源",
+        "renewable resources｜可再生资源"
+      ],
+      "group": "Science",
+      "image": "assets/img/renewable.jpg",
+      "audio": "assets/audio/renewable.wav",
+      "options": [
+        {
+          "word": "renewable",
+          "zh": "（能源、资源）可再生的",
+          "correct": true
+        },
+        {
+          "word": "ecosystem",
+          "zh": "生态系统",
+          "correct": false
+        },
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": false
+        },
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "satellite",
+      "word": "satellite",
+      "phonetic_uk": "/ˈsætəlaɪt/",
+      "phonetic_us": "/ˈsætəlaɪt/",
+      "pos": "n.",
+      "zh": "人造卫星",
+      "en": "A device orbiting Earth or another body, collecting or transmitting information.",
+      "example_en": "The satellite sent back clear pictures of the storm.",
+      "example_zh": "这颗卫星传回了风暴的清晰图像。",
+      "cefr": "B2",
+      "topic": "technology",
+      "tip": "可指人造或天然卫星；月球是地球的天然卫星。",
+      "collocations": [
+        "launch a satellite｜发射卫星",
+        "communications satellite｜通信卫星"
+      ],
+      "group": "Science",
+      "image": "assets/img/satellite.jpg",
+      "audio": "assets/audio/satellite.wav",
+      "options": [
+        {
+          "word": "accurate",
+          "zh": "准确的；精确的",
+          "correct": false
+        },
+        {
+          "word": "pollution",
+          "zh": "污染",
+          "correct": false
+        },
+        {
+          "word": "experiment",
+          "zh": "实验；试验",
+          "correct": false
+        },
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "sustainable",
+      "word": "sustainable",
+      "phonetic_uk": "/səˈsteɪnəbl/",
+      "phonetic_us": "/səˈsteɪnəbl/",
+      "pos": "adj.",
+      "zh": "不破坏环境的；可持续的",
+      "en": "Using resources without exhausting them or causing lasting environmental damage.",
+      "example_en": "She chooses sustainable products with little or no plastic packaging.",
+      "example_zh": "她选择塑料包装很少或不用塑料包装的环保产品。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "renewable强调可再生；sustainable强调可持续。",
+      "collocations": [
+        "sustainable development｜可持续发展",
+        "sustainable agriculture｜可持续农业"
+      ],
+      "group": "Science",
+      "image": "assets/img/sustainable.jpg",
+      "audio": "assets/audio/sustainable.wav",
+      "options": [
+        {
+          "word": "habitat",
+          "zh": "栖息地；生存环境",
+          "correct": false
+        },
+        {
+          "word": "formula",
+          "zh": "公式",
+          "correct": false
+        },
+        {
+          "word": "variable",
+          "zh": "变量；可变因素",
+          "correct": false
+        },
+        {
+          "word": "sustainable",
+          "zh": "不破坏环境的；可持续的",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "variable",
+      "word": "variable",
+      "phonetic_uk": "/ˈveəriəbəl/",
+      "phonetic_us": "/ˈveriəbəl/",
+      "pos": "n.",
+      "zh": "变量；可变因素",
+      "en": "A quantity or factor that can take different values.",
+      "example_en": "Researchers must control other variables when investigating how class size affects students' progress in primary education.",
+      "example_zh": "研究班级规模如何影响小学生的学习进步时，研究人员必须控制其他变量。",
+      "cefr": "B2",
+      "topic": "science",
+      "tip": "作形容词指可变的；作可数名词指变量。",
+      "collocations": [
+        "variable costs｜可变成本",
+        "variable weather｜多变的天气"
+      ],
+      "group": "Science",
+      "image": "assets/img/variable.jpg",
+      "audio": "assets/audio/variable.wav",
+      "options": [
+        {
+          "word": "satellite",
+          "zh": "人造卫星",
+          "correct": false
+        },
+        {
+          "word": "accuracy",
+          "zh": "准确性；精确度",
+          "correct": false
+        },
+        {
+          "word": "ecosystem",
+          "zh": "生态系统",
+          "correct": false
+        },
+        {
+          "word": "variable",
+          "zh": "变量；可变因素",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "campaign",
+      "word": "campaign",
+      "phonetic_uk": "/kæmˈpeɪn/",
+      "phonetic_us": "/kæmˈpeɪn/",
+      "pos": "n.",
+      "zh": "有组织的运动；宣传活动",
+      "en": "A series of organised activities aimed at achieving a goal",
+      "example_en": "Our school launched a campaign to reduce food waste.",
+      "example_zh": "我们学校发起了一项减少食物浪费的活动。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "动词后接for表示争取，接against表示反对。",
+      "collocations": [
+        "launch a campaign｜发起活动",
+        "an advertising campaign｜广告宣传活动"
+      ],
+      "group": "Society",
+      "image": "assets/img/campaign.jpg",
+      "audio": "assets/audio/campaign.wav",
+      "options": [
+        {
+          "word": "participant",
+          "zh": "参与者；参加者",
+          "correct": false
+        },
+        {
+          "word": "law",
+          "zh": "法律；法规",
+          "correct": false
+        },
+        {
+          "word": "migration",
+          "zh": "人口迁移；移居",
+          "correct": false
+        },
+        {
+          "word": "campaign",
+          "zh": "有组织的运动；宣传活动",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "word": "community",
+      "phonetic_uk": "/kəˈmjuːnəti/",
+      "phonetic_us": "/kəˈmjuːnəti/",
+      "pos": "n.",
+      "zh": "社区；当地居民",
+      "en": "people living in the same area",
+      "example_en": "Our community gathers every spring to clean the park.",
+      "example_zh": "我们社区的居民每年春天都会一起清理公园。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "既指同地区居民，也指有共同背景或兴趣的群体。",
+      "collocations": [
+        "local community｜当地社区",
+        "community centre｜社区活动中心"
+      ],
+      "group": "Society",
+      "image": "assets/img/community.jpg",
+      "audio": "assets/audio/community.wav",
+      "options": [
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        },
+        {
+          "word": "community",
+          "zh": "社区；当地居民",
+          "correct": true
+        },
+        {
+          "word": "campaign",
+          "zh": "有组织的运动；宣传活动",
+          "correct": false
+        },
+        {
+          "word": "participant",
+          "zh": "参与者；参加者",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "word": "culture",
+      "phonetic_uk": "/ˈkʌltʃə/",
+      "phonetic_us": "/ˈkʌltʃər/",
+      "pos": "n.",
+      "zh": "文化；习俗",
+      "en": "the shared beliefs, customs and ways of life of a group",
+      "example_en": "Sharing traditional meals helps children learn about their culture.",
+      "example_zh": "分享传统餐食有助于孩子了解自己的文化。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "泛指文化通常不可数；不同文化可用cultures。",
+      "collocations": [
+        "local culture｜本土文化",
+        "cultural exchange｜文化交流"
+      ],
+      "group": "Society",
+      "image": "assets/img/culture.jpg",
+      "audio": "assets/audio/culture.wav",
+      "options": [
+        {
+          "word": "diversity",
+          "zh": "多样性；差异性",
+          "correct": false
+        },
+        {
+          "word": "culture",
+          "zh": "文化；习俗",
+          "correct": true
+        },
+        {
+          "word": "economy",
+          "zh": "经济；经济体",
+          "correct": false
+        },
+        {
+          "word": "community",
+          "zh": "社区；当地居民",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "currency",
+      "word": "currency",
+      "phonetic_uk": "/ˈkʌrənsi/",
+      "phonetic_us": "/ˈkɜːrənsi/",
+      "pos": "n.",
+      "zh": "货币；通货",
+      "en": "The money used in a particular country.",
+      "example_en": "We exchanged our money for local currency at the airport.",
+      "example_zh": "我们在机场把钱兑换成了当地货币。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "货币种类可数；泛指货币通常不可数。",
+      "collocations": [
+        "foreign currency｜外币",
+        "local currency｜当地货币"
+      ],
+      "group": "Society",
+      "image": "assets/img/currency.jpg",
+      "audio": "assets/audio/currency.wav",
+      "options": [
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": true
+        },
+        {
+          "word": "income",
+          "zh": "收入；收益",
+          "correct": false
+        },
+        {
+          "word": "culture",
+          "zh": "文化；习俗",
+          "correct": false
+        },
+        {
+          "word": "community",
+          "zh": "社区；当地居民",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "democracy",
+      "word": "democracy",
+      "phonetic_uk": "/dɪˈmɒkrəsi/",
+      "phonetic_us": "/dɪˈmɑːkrəsi/",
+      "pos": "n.",
+      "zh": "民主；民主政体",
+      "en": "A system of government in which people choose their leaders.",
+      "example_en": "Our teacher explained democracy through a classroom vote.",
+      "example_zh": "老师通过一次班级投票向我们解释了民主。",
+      "cefr": "B2",
+      "topic": "government",
+      "tip": "指制度通常不可数；指民主国家可数。",
+      "collocations": [
+        "parliamentary democracy｜议会民主制",
+        "representative democracy｜代议民主制"
+      ],
+      "group": "Society",
+      "image": "assets/img/democracy.jpg",
+      "audio": "assets/audio/democracy.wav",
+      "options": [
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": false
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": true
+        },
+        {
+          "word": "economy",
+          "zh": "经济；经济体",
+          "correct": false
+        },
+        {
+          "word": "diversity",
+          "zh": "多样性；差异性",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "diversity",
+      "word": "diversity",
+      "phonetic_uk": "/daɪˈvɜːsəti/",
+      "phonetic_us": "/daɪˈvɜːrsəti/",
+      "pos": "n.",
+      "zh": "多样性；差异性",
+      "en": "The presence of many different types of people or things.",
+      "example_en": "Our garden attracts a surprising diversity of colourful birds.",
+      "example_zh": "我们的花园吸引了种类多得惊人的彩色鸟儿。",
+      "cefr": "B2",
+      "topic": "society",
+      "tip": "通常为不可数名词；a diversity of表示多种多样的。",
+      "collocations": [
+        "cultural diversity｜文化多样性",
+        "biological diversity｜生物多样性"
+      ],
+      "group": "Society",
+      "image": "assets/img/diversity.jpg",
+      "audio": "assets/audio/diversity.wav",
+      "options": [
+        {
+          "word": "campaign",
+          "zh": "有组织的运动；宣传活动",
+          "correct": false
+        },
+        {
+          "word": "welfare",
+          "zh": "健康幸福；福祉",
+          "correct": false
+        },
+        {
+          "word": "diversity",
+          "zh": "多样性；差异性",
+          "correct": true
+        },
+        {
+          "word": "inflation",
+          "zh": "通货膨胀",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "economy",
+      "word": "economy",
+      "phonetic_uk": "/ɪˈkɒnəmi/",
+      "phonetic_us": "/ɪˈkɑːnəmi/",
+      "pos": "n.",
+      "zh": "经济；经济体",
+      "en": "the system of producing, trading, and using goods and services",
+      "example_en": "Tourists support the local economy by shopping here.",
+      "example_zh": "游客在这里购物，为当地经济提供支持。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "economic指经济的；economical指节省的、划算的。",
+      "collocations": [
+        "local economy｜地方经济",
+        "global economy｜全球经济"
+      ],
+      "group": "Society",
+      "image": "assets/img/economy.jpg",
+      "audio": "assets/audio/economy.wav",
+      "options": [
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        },
+        {
+          "word": "economy",
+          "zh": "经济；经济体",
+          "correct": true
+        },
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": false
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "word": "identity",
+      "phonetic_uk": "/aɪˈdentəti/",
+      "phonetic_us": "/aɪˈdentəti/",
+      "pos": "n.",
+      "zh": "身份",
+      "en": "who a person is",
+      "example_en": "The receptionist checked my identity before handing me the key.",
+      "example_zh": "接待员核实我的身份后，才把钥匙交给我。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "identity指身份；identify是识别、确认身份的动词。",
+      "collocations": [
+        "proof of identity｜身份证明",
+        "cultural identity｜文化认同"
+      ],
+      "group": "Society",
+      "image": "assets/img/identity.jpg",
+      "audio": "assets/audio/identity.wav",
+      "options": [
+        {
+          "word": "policy",
+          "zh": "政策；方针；原则",
+          "correct": false
+        },
+        {
+          "word": "identity",
+          "zh": "身份",
+          "correct": true
+        },
+        {
+          "word": "tradition",
+          "zh": "传统；惯例",
+          "correct": false
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "word": "income",
+      "phonetic_uk": "/ˈɪnkʌm/",
+      "phonetic_us": "/ˈɪnkʌm/",
+      "pos": "n.",
+      "zh": "收入；收益",
+      "en": "Money received regularly from work, investments, or other sources.",
+      "example_en": "My weekend job gives me a small extra income.",
+      "example_zh": "我的周末兼职给我带来一小笔额外收入。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "income范围比salary广，也包括租金、投资收益。",
+      "collocations": [
+        "low income｜低收入",
+        "household income｜家庭收入"
+      ],
+      "group": "Society",
+      "image": "assets/img/income.jpg",
+      "audio": "assets/audio/income.wav",
+      "options": [
+        {
+          "word": "inflation",
+          "zh": "通货膨胀",
+          "correct": false
+        },
+        {
+          "word": "welfare",
+          "zh": "健康幸福；福祉",
+          "correct": false
+        },
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        },
+        {
+          "word": "income",
+          "zh": "收入；收益",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "inflation",
+      "word": "inflation",
+      "phonetic_uk": "/ɪnˈfleɪʃən/",
+      "phonetic_us": "/ɪnˈfleɪʃən/",
+      "pos": "n.",
+      "zh": "通货膨胀",
+      "en": "A general rise in prices that reduces money's purchasing power.",
+      "example_en": "Inflation means our weekly shopping costs more now.",
+      "example_zh": "通货膨胀意味着我们现在每周购物花的钱更多了。",
+      "cefr": "B2",
+      "topic": "economy",
+      "tip": "经济语境指物价普遍上涨，不只某件商品涨价。",
+      "collocations": [
+        "the rate of inflation｜通货膨胀率",
+        "rising inflation｜不断加剧的通胀"
+      ],
+      "group": "Society",
+      "image": "assets/img/inflation.jpg",
+      "audio": "assets/audio/inflation.wav",
+      "options": [
+        {
+          "word": "campaign",
+          "zh": "有组织的运动；宣传活动",
+          "correct": false
+        },
+        {
+          "word": "inflation",
+          "zh": "通货膨胀",
+          "correct": true
+        },
+        {
+          "word": "policy",
+          "zh": "政策；方针；原则",
+          "correct": false
+        },
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "institution",
+      "word": "institution",
+      "phonetic_uk": "/ˌɪnstɪˈtjuːʃən/",
+      "phonetic_us": "/ˌɪnstɪˈtuːʃən/",
+      "pos": "n.",
+      "zh": "机构；院校",
+      "en": "An established organisation serving an educational, financial, or public purpose.",
+      "example_en": "My sister works at a respected institution near home.",
+      "example_zh": "我姐姐在家附近一家备受尊重的机构工作。",
+      "cefr": "B2",
+      "topic": "society",
+      "tip": "可指具体机构，也可指婚姻等社会制度。",
+      "collocations": [
+        "educational institution｜教育机构",
+        "financial institution｜金融机构"
+      ],
+      "group": "Society",
+      "image": "assets/img/institution.jpg",
+      "audio": "assets/audio/institution.wav",
+      "options": [
+        {
+          "word": "welfare",
+          "zh": "健康幸福；福祉",
+          "correct": false
+        },
+        {
+          "word": "institution",
+          "zh": "机构；院校",
+          "correct": true
+        },
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        },
+        {
+          "word": "economy",
+          "zh": "经济；经济体",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "investment",
+      "word": "investment",
+      "phonetic_uk": "/ɪnˈvestmənt/",
+      "phonetic_us": "/ɪnˈvestmənt/",
+      "pos": "n.",
+      "zh": "投资；投资款",
+      "en": "Money put into something with the aim of future profit.",
+      "example_en": "Buying better tools was a good investment for our bakery.",
+      "example_zh": "购买更好的工具对我们面包店来说是一笔不错的投资。",
+      "cefr": "B2",
+      "topic": "economy",
+      "tip": "通常搭配in；表示投资行为时常作不可数名词。",
+      "collocations": [
+        "investment in infrastructure｜基础设施投资",
+        "foreign investment｜外国投资"
+      ],
+      "group": "Society",
+      "image": "assets/img/investment.jpg",
+      "audio": "assets/audio/investment.wav",
+      "options": [
+        {
+          "word": "diversity",
+          "zh": "多样性；差异性",
+          "correct": false
+        },
+        {
+          "word": "community",
+          "zh": "社区；当地居民",
+          "correct": false
+        },
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        },
+        {
+          "word": "investment",
+          "zh": "投资；投资款",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "law",
+      "word": "law",
+      "phonetic_uk": "/lɔː/",
+      "phonetic_us": "/lɔː/",
+      "pos": "n.",
+      "zh": "法律；法规",
+      "en": "an official rule, or the system of such rules",
+      "example_en": "The law requires drivers to stop at red lights.",
+      "example_zh": "法律要求驾驶员在红灯前停车。",
+      "cefr": "A2",
+      "topic": "government",
+      "tip": "具体一条法律可数；法学用不可数的law。",
+      "collocations": [
+        "break the law｜违法",
+        "enforce the law｜执法"
+      ],
+      "group": "Society",
+      "image": "assets/img/law.jpg",
+      "audio": "assets/audio/law.wav",
+      "options": [
+        {
+          "word": "law",
+          "zh": "法律；法规",
+          "correct": true
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        },
+        {
+          "word": "economy",
+          "zh": "经济；经济体",
+          "correct": false
+        },
+        {
+          "word": "population",
+          "zh": "人口；全体居民",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "migration",
+      "word": "migration",
+      "phonetic_uk": "/maɪˈɡreɪʃən/",
+      "phonetic_us": "/maɪˈɡreɪʃən/",
+      "pos": "n.",
+      "zh": "人口迁移；移居",
+      "en": "The movement of people to live in another place.",
+      "example_en": "We watched the birds during their annual autumn migration.",
+      "example_zh": "我们观察了正在进行一年一度秋季迁徙的鸟儿。",
+      "cefr": "B2",
+      "topic": "society",
+      "tip": "migration泛指迁移；immigration侧重迁入。",
+      "collocations": [
+        "rural-to-urban migration｜农村向城市的人口迁移",
+        "seasonal migration｜季节性迁徙"
+      ],
+      "group": "Society",
+      "image": "assets/img/migration.jpg",
+      "audio": "assets/audio/migration.wav",
+      "options": [
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": false
+        },
+        {
+          "word": "migration",
+          "zh": "人口迁移；移居",
+          "correct": true
+        },
+        {
+          "word": "population",
+          "zh": "人口；全体居民",
+          "correct": false
+        },
+        {
+          "word": "inflation",
+          "zh": "通货膨胀",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "participant",
+      "word": "participant",
+      "phonetic_uk": "/pɑːˈtɪsɪpənt/",
+      "phonetic_us": "/pɑːrˈtɪsɪpənt/",
+      "pos": "n.",
+      "zh": "参与者；参加者",
+      "en": "Someone who takes part in an activity or event.",
+      "example_en": "Each participant brought a homemade dish to the cooking workshop.",
+      "example_zh": "每位参与者都带了一道自制菜来参加烹饪工作坊。",
+      "cefr": "B2",
+      "topic": "society",
+      "tip": "常作名词；表示某活动的参与者用participant in。",
+      "collocations": [
+        "active participant｜积极参与者",
+        "participant in a study｜研究参与者"
+      ],
+      "group": "Society",
+      "image": "assets/img/participant.jpg",
+      "audio": "assets/audio/participant.wav",
+      "options": [
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": false
+        },
+        {
+          "word": "participant",
+          "zh": "参与者；参加者",
+          "correct": true
+        },
+        {
+          "word": "institution",
+          "zh": "机构；院校",
+          "correct": false
+        },
+        {
+          "word": "population",
+          "zh": "人口；全体居民",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "word": "policy",
+      "phonetic_uk": "/ˈpɒləsi/",
+      "phonetic_us": "/ˈpɑːləsi/",
+      "pos": "n.",
+      "zh": "政策；方针；原则",
+      "en": "an agreed plan or rule guiding decisions and actions",
+      "example_en": "Our school has a policy of serving fresh fruit daily.",
+      "example_zh": "我们学校规定每天供应新鲜水果。",
+      "cefr": "B1",
+      "topic": "government",
+      "tip": "policy是政策或保险单；politics指政治。",
+      "collocations": [
+        "government policy｜政府政策",
+        "implement a policy｜实施政策"
+      ],
+      "group": "Society",
+      "image": "assets/img/policy.jpg",
+      "audio": "assets/audio/policy.wav",
+      "options": [
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": false
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        },
+        {
+          "word": "policy",
+          "zh": "政策；方针；原则",
+          "correct": true
+        },
+        {
+          "word": "currency",
+          "zh": "货币；通货",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "population",
+      "word": "population",
+      "phonetic_uk": "/ˌpɒpjuˈleɪʃən/",
+      "phonetic_us": "/ˌpɑːpjuˈleɪʃən/",
+      "pos": "n.",
+      "zh": "人口；全体居民",
+      "en": "all people living in an area, or their total number",
+      "example_en": "The village population grows when families move here.",
+      "example_zh": "有家庭搬来时，村里的人口就会增加。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "人口多或少用large或small，不用many或few。",
+      "collocations": [
+        "population growth｜人口增长",
+        "ageing population｜老龄化人口"
+      ],
+      "group": "Society",
+      "image": "assets/img/population.jpg",
+      "audio": "assets/audio/population.wav",
+      "options": [
+        {
+          "word": "income",
+          "zh": "收入；收益",
+          "correct": false
+        },
+        {
+          "word": "tradition",
+          "zh": "传统；惯例",
+          "correct": false
+        },
+        {
+          "word": "population",
+          "zh": "人口；全体居民",
+          "correct": true
+        },
+        {
+          "word": "investment",
+          "zh": "投资；投资款",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "subsidy",
+      "word": "subsidy",
+      "phonetic_uk": "/ˈsʌbsədi/",
+      "phonetic_us": "/ˈsʌbsədi/",
+      "pos": "n.",
+      "zh": "补贴；补助金",
+      "en": "Money provided to support activities or keep prices lower.",
+      "example_en": "A government subsidy helped us install solar panels at home.",
+      "example_zh": "政府补贴帮助我们在家里安装了太阳能板。",
+      "cefr": "C1",
+      "topic": "economy",
+      "tip": "可数名词，复数为subsidies；常与for搭配。",
+      "collocations": [
+        "government subsidy｜政府补贴",
+        "agricultural subsidies｜农业补贴"
+      ],
+      "group": "Society",
+      "image": "assets/img/subsidy.jpg",
+      "audio": "assets/audio/subsidy.wav",
+      "options": [
+        {
+          "word": "institution",
+          "zh": "机构；院校",
+          "correct": false
+        },
+        {
+          "word": "population",
+          "zh": "人口；全体居民",
+          "correct": false
+        },
+        {
+          "word": "income",
+          "zh": "收入；收益",
+          "correct": false
+        },
+        {
+          "word": "subsidy",
+          "zh": "补贴；补助金",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "tradition",
+      "word": "tradition",
+      "phonetic_uk": "/trəˈdɪʃən/",
+      "phonetic_us": "/trəˈdɪʃən/",
+      "pos": "n.",
+      "zh": "传统；惯例",
+      "en": "A belief or custom passed down through generations.",
+      "example_en": "Making dumplings together is a tradition in our family.",
+      "example_zh": "一起包饺子是我们家的传统。",
+      "cefr": "B1",
+      "topic": "society",
+      "tip": "具体习俗可数；泛指传统时可不可数，如break with tradition。",
+      "collocations": [
+        "family tradition｜家庭传统",
+        "preserve a tradition｜保留传统"
+      ],
+      "group": "Society",
+      "image": "assets/img/tradition.jpg",
+      "audio": "assets/audio/tradition.wav",
+      "options": [
+        {
+          "word": "investment",
+          "zh": "投资；投资款",
+          "correct": false
+        },
+        {
+          "word": "institution",
+          "zh": "机构；院校",
+          "correct": false
+        },
+        {
+          "word": "tradition",
+          "zh": "传统；惯例",
+          "correct": true
+        },
+        {
+          "word": "community",
+          "zh": "社区；当地居民",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "welfare",
+      "word": "welfare",
+      "phonetic_uk": "/ˈwelfeə/",
+      "phonetic_us": "/ˈwelfer/",
+      "pos": "n.",
+      "zh": "健康幸福；福祉",
+      "en": "The health, happiness, and good living conditions of people.",
+      "example_en": "The shelter puts the welfare of its animals first.",
+      "example_zh": "这家收容所把动物的健康和幸福放在首位。",
+      "cefr": "B2",
+      "topic": "society",
+      "tip": "不可数名词；作前置修饰语时也仍是名词。",
+      "collocations": [
+        "animal welfare｜动物福利",
+        "social welfare｜社会福利"
+      ],
+      "group": "Society",
+      "image": "assets/img/welfare.jpg",
+      "audio": "assets/audio/welfare.wav",
+      "options": [
+        {
+          "word": "welfare",
+          "zh": "健康幸福；福祉",
+          "correct": true
+        },
+        {
+          "word": "democracy",
+          "zh": "民主；民主政体",
+          "correct": false
+        },
+        {
+          "word": "diversity",
+          "zh": "多样性；差异性",
+          "correct": false
+        },
+        {
+          "word": "investment",
+          "zh": "投资；投资款",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "word": "administration",
+      "phonetic_uk": "/ədˌmɪnɪˈstreɪʃən/",
+      "phonetic_us": "/ədˌmɪnɪˈstreɪʃən/",
+      "pos": "n.",
+      "zh": "管理；行政工作",
+      "en": "The work of organising and running an institution or business.",
+      "example_en": "She handles the administration for our local sports club.",
+      "example_zh": "她负责我们当地体育俱乐部的行政工作。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "指管理工作时通常不可数；指一届政府时可数。",
+      "collocations": [
+        "public administration｜公共行政",
+        "business administration｜工商管理"
+      ],
+      "group": "Work",
+      "image": "assets/img/administration.jpg",
+      "audio": "assets/audio/administration.wav",
+      "options": [
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": true
+        },
+        {
+          "word": "supply",
+          "zh": "供应；提供",
+          "correct": false
+        },
+        {
+          "word": "negotiate",
+          "zh": "谈判；协商达成",
+          "correct": false
+        },
+        {
+          "word": "entrepreneur",
+          "zh": "创业者；企业家",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "word": "budget",
+      "phonetic_uk": "/ˈbʌdʒɪt/",
+      "phonetic_us": "/ˈbʌdʒɪt/",
+      "pos": "n.",
+      "zh": "预算；预算额",
+      "en": "A plan for spending money, or the amount available.",
+      "example_en": "We have a small budget for our weekend trip.",
+      "example_zh": "我们周末旅行的预算不多。",
+      "cefr": "B2",
+      "topic": "economy",
+      "tip": "budget for后接预计开支；on a budget指经费有限。",
+      "collocations": [
+        "on a tight budget｜预算紧张",
+        "within budget｜在预算内"
+      ],
+      "group": "Work",
+      "image": "assets/img/budget.jpg",
+      "audio": "assets/audio/budget.wav",
+      "options": [
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": true
+        },
+        {
+          "word": "recruit",
+          "zh": "招聘；招募",
+          "correct": false
+        },
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "professional",
+          "zh": "专业的；职业的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "business",
+      "word": "business",
+      "phonetic_uk": "/ˈbɪznəs/",
+      "phonetic_us": "/ˈbɪznəs/",
+      "pos": "n.",
+      "zh": "商业；生意",
+      "en": "The activity of buying and selling goods or services.",
+      "example_en": "Business is usually slow at the café on Mondays.",
+      "example_zh": "这家咖啡馆周一的生意通常比较清淡。",
+      "cefr": "A1",
+      "topic": "work",
+      "tip": "指商业活动时不可数；指具体企业时可数。",
+      "collocations": [
+        "do business with｜与……做生意",
+        "run a business｜经营企业"
+      ],
+      "group": "Work",
+      "image": "assets/img/business.jpg",
+      "audio": "assets/audio/business.wav",
+      "options": [
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": false
+        },
+        {
+          "word": "deadline",
+          "zh": "截止日期；最后期限",
+          "correct": false
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": true
+        },
+        {
+          "word": "management",
+          "zh": "管理；经营",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "candidate",
+      "word": "candidate",
+      "phonetic_uk": "/ˈkændɪdət/",
+      "phonetic_us": "/ˈkændɪdət/",
+      "pos": "n.",
+      "zh": "候选人；求职者",
+      "en": "Someone competing for a job or an elected position.",
+      "example_en": "Each candidate waited outside the office before their interview.",
+      "example_zh": "每位求职者都在面试前等候在办公室外。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "candidate for后接所竞聘的职位或所竞选的职务。",
+      "collocations": [
+        "candidate for a position｜某职位的候选人",
+        "suitable candidate｜合适的人选"
+      ],
+      "group": "Work",
+      "image": "assets/img/candidate.jpg",
+      "audio": "assets/audio/candidate.wav",
+      "options": [
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "staff",
+          "zh": "全体员工；工作人员",
+          "correct": false
+        },
+        {
+          "word": "facility",
+          "zh": "设施；专用场所",
+          "correct": false
+        },
+        {
+          "word": "candidate",
+          "zh": "候选人；求职者",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "word": "consumer",
+      "phonetic_uk": "/kənˈsjuːmə/",
+      "phonetic_us": "/kənˈsuːmər/",
+      "pos": "n.",
+      "zh": "消费者",
+      "en": "A person who buys goods or services for personal use.",
+      "example_en": "As a consumer, I always compare prices before buying.",
+      "example_zh": "作为消费者，我总会在购买前比较价格。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "consumer强调消费身份；customer强调与商家的交易关系。",
+      "collocations": [
+        "consumer rights｜消费者权益",
+        "consumer demand｜消费需求"
+      ],
+      "group": "Work",
+      "image": "assets/img/consumer.jpg",
+      "audio": "assets/audio/consumer.wav",
+      "options": [
+        {
+          "word": "recruit",
+          "zh": "招聘；招募",
+          "correct": false
+        },
+        {
+          "word": "strategy",
+          "zh": "策略；战略",
+          "correct": false
+        },
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "consumer",
+          "zh": "消费者",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "word": "contract",
+      "phonetic_uk": "/ˈkɒntrækt/",
+      "phonetic_us": "/ˈkɑːntrækt/",
+      "pos": "n.",
+      "zh": "合同；契约",
+      "en": "A legally binding agreement between people or organisations.",
+      "example_en": "Read the contract carefully before you agree to sign it.",
+      "example_zh": "同意签字之前，要仔细阅读合同。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "名词重音在前；动词英/kənˈtrækt/，美同。",
+      "collocations": [
+        "sign a contract｜签订合同",
+        "employment contract｜劳动合同"
+      ],
+      "group": "Work",
+      "image": "assets/img/contract.jpg",
+      "audio": "assets/audio/contract.wav",
+      "options": [
+        {
+          "word": "profit",
+          "zh": "利润；盈利",
+          "correct": false
+        },
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        },
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "contract",
+          "zh": "合同；契约",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "deadline",
+      "word": "deadline",
+      "phonetic_uk": "/ˈdedlaɪn/",
+      "phonetic_us": "/ˈdedlaɪn/",
+      "pos": "n.",
+      "zh": "截止日期；最后期限",
+      "en": "The latest time by which something must be completed",
+      "example_en": "I stayed up late to meet the application deadline.",
+      "example_zh": "我熬夜赶在截止日期前完成了申请。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "按期完成用meet a deadline，不用catch。",
+      "collocations": [
+        "meet a deadline｜按期完成",
+        "miss a deadline｜错过截止期限"
+      ],
+      "group": "Work",
+      "image": "assets/img/deadline.jpg",
+      "audio": "assets/audio/deadline.wav",
+      "options": [
+        {
+          "word": "deadline",
+          "zh": "截止日期；最后期限",
+          "correct": true
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": false
+        },
+        {
+          "word": "negotiate",
+          "zh": "谈判；协商达成",
+          "correct": false
+        },
+        {
+          "word": "entrepreneur",
+          "zh": "创业者；企业家",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "demand",
+      "word": "demand",
+      "phonetic_uk": "/dɪˈmɑːnd/",
+      "phonetic_us": "/dɪˈmænd/",
+      "pos": "n.",
+      "zh": "需求",
+      "en": "the desire or need for particular goods or services",
+      "example_en": "Demand for cold drinks rises sharply during hot weather.",
+      "example_zh": "天气炎热时，冷饮的需求量急剧上升。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "要求做某事用demand to do，不用demand sb to do。",
+      "collocations": [
+        "demand for housing｜住房需求",
+        "meet demand｜满足需求"
+      ],
+      "group": "Work",
+      "image": "assets/img/demand.jpg",
+      "audio": "assets/audio/demand.wav",
+      "options": [
+        {
+          "word": "recruit",
+          "zh": "招聘；招募",
+          "correct": false
+        },
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        },
+        {
+          "word": "demand",
+          "zh": "需求",
+          "correct": true
+        },
+        {
+          "word": "supply",
+          "zh": "供应；提供",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "entrepreneur",
+      "word": "entrepreneur",
+      "phonetic_uk": "/ˌɒntrəprəˈnɜː/",
+      "phonetic_us": "/ˌɑːntrəprəˈnɝː/",
+      "pos": "n.",
+      "zh": "创业者；企业家",
+      "en": "someone who starts a business and takes financial risks",
+      "example_en": "The young entrepreneur opened a bakery near our station.",
+      "example_zh": "那位年轻创业者在我们车站附近开了一家面包店。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "强调创办企业并承担风险，不泛指经理。",
+      "collocations": [
+        "a successful entrepreneur｜成功的企业家",
+        "a young entrepreneur｜年轻创业者"
+      ],
+      "group": "Work",
+      "image": "assets/img/entrepreneur.jpg",
+      "audio": "assets/audio/entrepreneur.wav",
+      "options": [
+        {
+          "word": "profit",
+          "zh": "利润；盈利",
+          "correct": false
+        },
+        {
+          "word": "entrepreneur",
+          "zh": "创业者；企业家",
+          "correct": true
+        },
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        },
+        {
+          "word": "strategy",
+          "zh": "策略；战略",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "facility",
+      "word": "facility",
+      "phonetic_uk": "/fəˈsɪləti/",
+      "phonetic_us": "/fəˈsɪləti/",
+      "pos": "n.",
+      "zh": "设施；专用场所",
+      "en": "A place or equipment provided for a particular purpose.",
+      "example_en": "The new sports facility has a bright indoor pool.",
+      "example_zh": "这座新体育设施里有一个明亮的室内泳池。",
+      "cefr": "B2",
+      "topic": "city",
+      "tip": "泛指配套设施常用复数facilities。",
+      "collocations": [
+        "sports facilities｜体育设施",
+        "healthcare facilities｜医疗设施"
+      ],
+      "group": "Work",
+      "image": "assets/img/facility.jpg",
+      "audio": "assets/audio/facility.wav",
+      "options": [
+        {
+          "word": "facility",
+          "zh": "设施；专用场所",
+          "correct": true
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": false
+        },
+        {
+          "word": "demand",
+          "zh": "需求",
+          "correct": false
+        },
+        {
+          "word": "negotiate",
+          "zh": "谈判；协商达成",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "goods",
+      "word": "goods",
+      "phonetic_uk": "/ɡʊdz/",
+      "phonetic_us": "/ɡʊdz/",
+      "pos": "n.",
+      "zh": "商品；货物",
+      "en": "Things produced for sale or transported for trade.",
+      "example_en": "The shop sells handmade goods from nearby villages.",
+      "example_zh": "这家店出售附近村庄制作的手工商品。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "goods是复数名词；一件商品可说an item。",
+      "collocations": [
+        "consumer goods｜消费品",
+        "luxury goods｜奢侈品"
+      ],
+      "group": "Work",
+      "image": "assets/img/goods.jpg",
+      "audio": "assets/audio/goods.wav",
+      "options": [
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": false
+        },
+        {
+          "word": "goods",
+          "zh": "商品；货物",
+          "correct": true
+        },
+        {
+          "word": "contract",
+          "zh": "合同；契约",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "management",
+      "word": "management",
+      "phonetic_uk": "/ˈmænɪdʒmənt/",
+      "phonetic_us": "/ˈmænɪdʒmənt/",
+      "pos": "n.",
+      "zh": "管理；经营",
+      "en": "The work of organising and controlling activities or resources.",
+      "example_en": "Good time management leaves me free to relax.",
+      "example_zh": "良好的时间管理让我有空放松。",
+      "cefr": "B1",
+      "topic": "work",
+      "tip": "指管理工作时不可数；the management可指管理层。",
+      "collocations": [
+        "time management｜时间管理",
+        "waste management｜废物管理"
+      ],
+      "group": "Work",
+      "image": "assets/img/management.jpg",
+      "audio": "assets/audio/management.wav",
+      "options": [
+        {
+          "word": "management",
+          "zh": "管理；经营",
+          "correct": true
+        },
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        },
+        {
+          "word": "consumer",
+          "zh": "消费者",
+          "correct": false
+        },
+        {
+          "word": "staff",
+          "zh": "全体员工；工作人员",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "word": "market",
+      "phonetic_uk": "/ˈmɑːkɪt/",
+      "phonetic_us": "/ˈmɑːrkɪt/",
+      "pos": "n.",
+      "zh": "集市；市场",
+      "en": "a place where people buy and sell goods",
+      "example_en": "We bought fresh peaches at the market this morning.",
+      "example_zh": "今天早上我们在集市买了新鲜桃子。",
+      "cefr": "A1",
+      "topic": "economy",
+      "tip": "a market for sth指对某物的市场需求。",
+      "collocations": [
+        "local market｜当地集市",
+        "job market｜就业市场"
+      ],
+      "group": "Work",
+      "image": "assets/img/market.jpg",
+      "audio": "assets/audio/market.wav",
+      "options": [
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": true
+        },
+        {
+          "word": "profit",
+          "zh": "利润；盈利",
+          "correct": false
+        },
+        {
+          "word": "goods",
+          "zh": "商品；货物",
+          "correct": false
+        },
+        {
+          "word": "budget",
+          "zh": "预算；预算额",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "negotiate",
+      "word": "negotiate",
+      "phonetic_uk": "/nɪˈɡəʊʃieɪt/",
+      "phonetic_us": "/nɪˈɡoʊʃieɪt/",
+      "pos": "v.",
+      "zh": "谈判；协商达成",
+      "en": "Discuss terms with others to reach an agreement.",
+      "example_en": "We negotiated a lower price for the secondhand sofa.",
+      "example_zh": "我们经过协商，以更低的价格买下了那张二手沙发。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "与某人谈判用with；也可直接接agreement。",
+      "collocations": [
+        "negotiate an agreement｜协商达成协议",
+        "negotiate with employers｜与雇主谈判"
+      ],
+      "group": "Work",
+      "image": "assets/img/negotiate.jpg",
+      "audio": "assets/audio/negotiate.wav",
+      "options": [
+        {
+          "word": "facility",
+          "zh": "设施；专用场所",
+          "correct": false
+        },
+        {
+          "word": "negotiate",
+          "zh": "谈判；协商达成",
+          "correct": true
+        },
+        {
+          "word": "supply",
+          "zh": "供应；提供",
+          "correct": false
+        },
+        {
+          "word": "staff",
+          "zh": "全体员工；工作人员",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "professional",
+      "word": "professional",
+      "phonetic_uk": "/prəˈfeʃənəl/",
+      "phonetic_us": "/prəˈfeʃənəl/",
+      "pos": "adj.",
+      "zh": "专业的；职业的",
+      "en": "Relating to skilled work or an activity done for payment.",
+      "example_en": "We hired a professional photographer for our wedding.",
+      "example_zh": "我们为婚礼聘请了一位专业摄影师。",
+      "cefr": "B1",
+      "topic": "work",
+      "tip": "与amateur对比强调职业；形容态度时强调专业得体。",
+      "collocations": [
+        "professional advice｜专业建议",
+        "professional development｜专业发展"
+      ],
+      "group": "Work",
+      "image": "assets/img/professional.jpg",
+      "audio": "assets/audio/professional.wav",
+      "options": [
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": false
+        },
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "candidate",
+          "zh": "候选人；求职者",
+          "correct": false
+        },
+        {
+          "word": "professional",
+          "zh": "专业的；职业的",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "profit",
+      "word": "profit",
+      "phonetic_uk": "/ˈprɒfɪt/",
+      "phonetic_us": "/ˈprɑːfɪt/",
+      "pos": "n.",
+      "zh": "利润；盈利",
+      "en": "Money earned after paying the costs of a business.",
+      "example_en": "The bakery made a small profit this month.",
+      "example_zh": "这家面包店这个月赚了一点钱。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "profit是扣除成本后的利润，不等于收入revenue。",
+      "collocations": [
+        "make a profit｜盈利",
+        "net profit｜净利润"
+      ],
+      "group": "Work",
+      "image": "assets/img/profit.jpg",
+      "audio": "assets/audio/profit.wav",
+      "options": [
+        {
+          "word": "management",
+          "zh": "管理；经营",
+          "correct": false
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": false
+        },
+        {
+          "word": "demand",
+          "zh": "需求",
+          "correct": false
+        },
+        {
+          "word": "profit",
+          "zh": "利润；盈利",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "recruit",
+      "word": "recruit",
+      "phonetic_uk": "/rɪˈkruːt/",
+      "phonetic_us": "/rɪˈkruːt/",
+      "pos": "v.",
+      "zh": "招聘；招募",
+      "en": "to find and employ workers or attract new members",
+      "example_en": "The animal shelter is recruiting volunteers for weekend shifts.",
+      "example_zh": "这家动物收容所正在招募周末值班的志愿者。",
+      "cefr": "B2",
+      "topic": "work",
+      "tip": "recruit可作动词或可数名词；招聘活动用recruitment。",
+      "collocations": [
+        "recruit staff｜招聘员工",
+        "recruit volunteers｜招募志愿者"
+      ],
+      "group": "Work",
+      "image": "assets/img/recruit.jpg",
+      "audio": "assets/audio/recruit.wav",
+      "options": [
+        {
+          "word": "recruit",
+          "zh": "招聘；招募",
+          "correct": true
+        },
+        {
+          "word": "demand",
+          "zh": "需求",
+          "correct": false
+        },
+        {
+          "word": "staff",
+          "zh": "全体员工；工作人员",
+          "correct": false
+        },
+        {
+          "word": "contract",
+          "zh": "合同；契约",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "word": "staff",
+      "phonetic_uk": "/stɑːf/",
+      "phonetic_us": "/stæf/",
+      "pos": "n.",
+      "zh": "全体员工；工作人员",
+      "en": "The people employed by an organisation.",
+      "example_en": "The hotel staff helped us carry our heavy bags.",
+      "example_zh": "酒店的工作人员帮我们搬了沉重的行李。",
+      "cefr": "B1",
+      "topic": "work",
+      "tip": "单个员工用a member of staff，不说a staff。",
+      "collocations": [
+        "a member of staff｜一名员工",
+        "staff training｜员工培训"
+      ],
+      "group": "Work",
+      "image": "assets/img/staff.jpg",
+      "audio": "assets/audio/staff.wav",
+      "options": [
+        {
+          "word": "staff",
+          "zh": "全体员工；工作人员",
+          "correct": true
+        },
+        {
+          "word": "profit",
+          "zh": "利润；盈利",
+          "correct": false
+        },
+        {
+          "word": "deadline",
+          "zh": "截止日期；最后期限",
+          "correct": false
+        },
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "strategy",
+      "word": "strategy",
+      "phonetic_uk": "/ˈstrætədʒi/",
+      "phonetic_us": "/ˈstrætədʒi/",
+      "pos": "n.",
+      "zh": "策略；战略",
+      "en": "a planned approach for achieving a particular goal",
+      "example_en": "Our strategy was to save a little every week.",
+      "example_zh": "我们的策略是每周存一点钱。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "常用a strategy for doing sth表示做某事的策略。",
+      "collocations": [
+        "develop a strategy｜制定策略",
+        "implement a strategy｜实施策略"
+      ],
+      "group": "Work",
+      "image": "assets/img/strategy.jpg",
+      "audio": "assets/audio/strategy.wav",
+      "options": [
+        {
+          "word": "management",
+          "zh": "管理；经营",
+          "correct": false
+        },
+        {
+          "word": "strategy",
+          "zh": "策略；战略",
+          "correct": true
+        },
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": false
+        },
+        {
+          "word": "business",
+          "zh": "商业；生意",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "supply",
+      "word": "supply",
+      "phonetic_uk": "/səˈplaɪ/",
+      "phonetic_us": "/səˈplaɪ/",
+      "pos": "v.",
+      "zh": "供应；提供",
+      "en": "to provide something that someone needs",
+      "example_en": "A nearby farm supplies fresh eggs to our shop.",
+      "example_zh": "附近一家农场给我们的商店供应新鲜鸡蛋。",
+      "cefr": "B1",
+      "topic": "economy",
+      "tip": "supply A with B＝supply B to A；物资常用supplies。",
+      "collocations": [
+        "supply someone with something｜向某人供应某物",
+        "water supply｜供水"
+      ],
+      "group": "Work",
+      "image": "assets/img/supply.jpg",
+      "audio": "assets/audio/supply.wav",
+      "options": [
+        {
+          "word": "market",
+          "zh": "集市；市场",
+          "correct": false
+        },
+        {
+          "word": "goods",
+          "zh": "商品；货物",
+          "correct": false
+        },
+        {
+          "word": "administration",
+          "zh": "管理；行政工作",
+          "correct": false
+        },
+        {
+          "word": "supply",
+          "zh": "供应；提供",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "congestion",
+      "word": "congestion",
+      "phonetic_uk": "/kənˈdʒestʃən/",
+      "phonetic_us": "/kənˈdʒestʃən/",
+      "pos": "n.",
+      "zh": "交通拥堵；拥塞",
+      "en": "a situation where overcrowding prevents easy movement",
+      "example_en": "We left early to avoid congestion near the bridge.",
+      "example_zh": "我们早早出发，以避开桥附近的拥堵。",
+      "cefr": "B2",
+      "topic": "city",
+      "tip": "通常不可数；traffic congestion指交通拥堵。",
+      "collocations": [
+        "traffic congestion｜交通拥堵",
+        "ease congestion｜缓解拥堵"
+      ],
+      "group": "Environment",
+      "image": "assets/img/congestion.jpg",
+      "audio": "assets/audio/congestion.wav",
+      "options": [
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": true
+        },
+        {
+          "word": "conservation",
+          "zh": "自然环境保护",
+          "correct": false
+        },
+        {
+          "word": "fertilizer",
+          "zh": "肥料",
+          "correct": false
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "conservation",
+      "word": "conservation",
+      "phonetic_uk": "/ˌkɒnsəˈveɪʃən/",
+      "phonetic_us": "/ˌkɑːnsɚˈveɪʃən/",
+      "pos": "n.",
+      "zh": "自然环境保护",
+      "en": "the protection of wildlife and natural environments",
+      "example_en": "Our class joined a conservation project to protect local frogs.",
+      "example_zh": "我们班参加了一个保护当地青蛙的自然保护项目。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "通常不可数；可指保护自然，也可指节约能源。",
+      "collocations": [
+        "wildlife conservation｜野生动物保护",
+        "energy conservation｜节能"
+      ],
+      "group": "Environment",
+      "image": "assets/img/conservation.jpg",
+      "audio": "assets/audio/conservation.wav",
+      "options": [
+        {
+          "word": "conservation",
+          "zh": "自然环境保护",
+          "correct": true
+        },
+        {
+          "word": "drought",
+          "zh": "干旱；旱灾",
+          "correct": false
+        },
+        {
+          "word": "species",
+          "zh": "物种",
+          "correct": false
+        },
+        {
+          "word": "fertilizer",
+          "zh": "肥料",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "consumption",
+      "word": "consumption",
+      "phonetic_uk": "/kənˈsʌmpʃən/",
+      "phonetic_us": "/kənˈsʌmpʃən/",
+      "pos": "n.",
+      "zh": "消耗；消费",
+      "en": "the use of resources, energy, goods, or services",
+      "example_en": "Our electricity consumption rises when we use the heater.",
+      "example_zh": "使用暖气时，我们的用电量就会上升。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "通常不可数；消费的人是consumer，不是consumption。",
+      "collocations": [
+        "energy consumption｜能源消耗",
+        "water consumption｜用水量"
+      ],
+      "group": "Environment",
+      "image": "assets/img/consumption.jpg",
+      "audio": "assets/audio/consumption.wav",
+      "options": [
+        {
+          "word": "transport",
+          "zh": "交通运输；交通工具",
+          "correct": false
+        },
+        {
+          "word": "extinction",
+          "zh": "灭绝；消亡",
+          "correct": false
+        },
+        {
+          "word": "consumption",
+          "zh": "消耗；消费",
+          "correct": true
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "destination",
+      "word": "destination",
+      "phonetic_uk": "/ˌdestɪˈneɪʃən/",
+      "phonetic_us": "/ˌdestɪˈneɪʃən/",
+      "pos": "n.",
+      "zh": "目的地；终点",
+      "en": "the place someone or something is travelling to",
+      "example_en": "We finally reached our destination just before sunset.",
+      "example_zh": "我们终于在日落前抵达了目的地。",
+      "cefr": "B1",
+      "topic": "travel",
+      "tip": "reach a destination不加to；arrive at后接目的地。",
+      "collocations": [
+        "reach your destination｜抵达目的地",
+        "tourist destination｜旅游目的地"
+      ],
+      "group": "Environment",
+      "image": "assets/img/destination.jpg",
+      "audio": "assets/audio/destination.wav",
+      "options": [
+        {
+          "word": "landfill",
+          "zh": "垃圾填埋场",
+          "correct": false
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": true
+        },
+        {
+          "word": "urban",
+          "zh": "城市的；城镇的",
+          "correct": false
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "drought",
+      "word": "drought",
+      "phonetic_uk": "/draʊt/",
+      "phonetic_us": "/draʊt/",
+      "pos": "n.",
+      "zh": "干旱；旱灾",
+      "en": "A long period with little or no rain.",
+      "example_en": "The river dried up during the long drought.",
+      "example_zh": "在那场持续很久的干旱中，河流干涸了。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "读音押韵于out；不要与draught混淆。",
+      "collocations": [
+        "severe drought｜严重干旱",
+        "prolonged drought｜长期干旱"
+      ],
+      "group": "Environment",
+      "image": "assets/img/drought.jpg",
+      "audio": "assets/audio/drought.wav",
+      "options": [
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        },
+        {
+          "word": "consumption",
+          "zh": "消耗；消费",
+          "correct": false
+        },
+        {
+          "word": "organic",
+          "zh": "有机种植的；有机的",
+          "correct": false
+        },
+        {
+          "word": "drought",
+          "zh": "干旱；旱灾",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "emission",
+      "word": "emission",
+      "phonetic_uk": "/ɪˈmɪʃən/",
+      "phonetic_us": "/ɪˈmɪʃən/",
+      "pos": "n.",
+      "zh": "排放物；排放量",
+      "en": "A substance released into the environment, especially a polluting gas.",
+      "example_en": "The mechanic checked my car's emissions this morning.",
+      "example_zh": "今天早上，修理工检查了我汽车的尾气排放。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "指废气或排放量常用复数emissions；动词是emit。",
+      "collocations": [
+        "carbon emissions｜碳排放",
+        "exhaust emissions｜尾气排放"
+      ],
+      "group": "Environment",
+      "image": "assets/img/emission.jpg",
+      "audio": "assets/audio/emission.wav",
+      "options": [
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        },
+        {
+          "word": "emission",
+          "zh": "排放物；排放量",
+          "correct": true
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        },
+        {
+          "word": "extinction",
+          "zh": "灭绝；消亡",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "extinction",
+      "word": "extinction",
+      "phonetic_uk": "/ɪkˈstɪŋkʃən/",
+      "phonetic_us": "/ɪkˈstɪŋkʃən/",
+      "pos": "n.",
+      "zh": "灭绝；消亡",
+      "en": "the complete disappearance of a species or type of thing",
+      "example_en": "These rare birds face extinction if their forest disappears.",
+      "example_zh": "如果这片森林消失，这些珍稀鸟类就会面临灭绝。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "extinct是形容词；extinction是通常不可数的名词。",
+      "collocations": [
+        "face extinction｜面临灭绝",
+        "on the brink of extinction｜濒临灭绝"
+      ],
+      "group": "Environment",
+      "image": "assets/img/extinction.jpg",
+      "audio": "assets/audio/extinction.wav",
+      "options": [
+        {
+          "word": "urban",
+          "zh": "城市的；城镇的",
+          "correct": false
+        },
+        {
+          "word": "conservation",
+          "zh": "自然环境保护",
+          "correct": false
+        },
+        {
+          "word": "transport",
+          "zh": "交通运输；交通工具",
+          "correct": false
+        },
+        {
+          "word": "extinction",
+          "zh": "灭绝；消亡",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "fertilizer",
+      "word": "fertilizer",
+      "phonetic_uk": "/ˈfɜːtəlaɪzə/",
+      "phonetic_us": "/ˈfɝːtəlaɪzər/",
+      "pos": "n.",
+      "zh": "肥料",
+      "en": "a substance added to soil to help plants grow",
+      "example_en": "We added fertilizer to help the tomato plants grow.",
+      "example_zh": "我们施了肥，帮助番茄植株生长。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "英式也拼作fertiliser；泛指肥料时常不可数。",
+      "collocations": [
+        "chemical fertilizer｜化肥",
+        "organic fertilizer｜有机肥"
+      ],
+      "group": "Environment",
+      "image": "assets/img/fertilizer.jpg",
+      "audio": "assets/audio/fertilizer.wav",
+      "options": [
+        {
+          "word": "species",
+          "zh": "物种",
+          "correct": false
+        },
+        {
+          "word": "fertilizer",
+          "zh": "肥料",
+          "correct": true
+        },
+        {
+          "word": "emission",
+          "zh": "排放物；排放量",
+          "correct": false
+        },
+        {
+          "word": "drought",
+          "zh": "干旱；旱灾",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "word": "flood",
+      "phonetic_uk": "/flʌd/",
+      "phonetic_us": "/flʌd/",
+      "pos": "n.",
+      "zh": "洪水；水灾",
+      "en": "Water covering land that is normally dry.",
+      "example_en": "The flood left our garden covered in thick mud.",
+      "example_zh": "洪水退去后，我们的花园覆满了厚厚的淤泥。",
+      "cefr": "B1",
+      "topic": "environment",
+      "tip": "读音与 blood 的元音相同，不与 food 押韵。",
+      "collocations": [
+        "flash flood｜山洪；暴洪",
+        "flood defences｜防洪设施"
+      ],
+      "group": "Environment",
+      "image": "assets/img/flood.jpg",
+      "audio": "assets/audio/flood.wav",
+      "options": [
+        {
+          "word": "flood",
+          "zh": "洪水；水灾",
+          "correct": true
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        },
+        {
+          "word": "suburb",
+          "zh": "城郊；近郊住宅区",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "landfill",
+      "word": "landfill",
+      "phonetic_uk": "/ˈlændfɪl/",
+      "phonetic_us": "/ˈlændfɪl/",
+      "pos": "n.",
+      "zh": "垃圾填埋场",
+      "en": "A place where waste is buried in the ground.",
+      "example_en": "The truck carried our rubbish to a nearby landfill.",
+      "example_zh": "卡车把我们的垃圾运到了附近的填埋场。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "指填埋场时可数；指填埋处理时通常不可数。",
+      "collocations": [
+        "landfill site｜垃圾填埋场",
+        "send waste to landfill｜将垃圾送去填埋"
+      ],
+      "group": "Environment",
+      "image": "assets/img/landfill.jpg",
+      "audio": "assets/audio/landfill.wav",
+      "options": [
+        {
+          "word": "landfill",
+          "zh": "垃圾填埋场",
+          "correct": true
+        },
+        {
+          "word": "consumption",
+          "zh": "消耗；消费",
+          "correct": false
+        },
+        {
+          "word": "extinction",
+          "zh": "灭绝；消亡",
+          "correct": false
+        },
+        {
+          "word": "organic",
+          "zh": "有机种植的；有机的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "marine",
+      "word": "marine",
+      "phonetic_uk": "/məˈriːn/",
+      "phonetic_us": "/məˈriːn/",
+      "pos": "adj.",
+      "zh": "海洋的；海生的",
+      "en": "Relating to the sea or organisms living in it",
+      "example_en": "We watched a documentary about marine life last night.",
+      "example_zh": "我们昨晚看了一部关于海洋生物的纪录片。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "marine侧重海洋；海军的通常用naval。",
+      "collocations": [
+        "marine life｜海洋生物",
+        "marine ecosystem｜海洋生态系统"
+      ],
+      "group": "Environment",
+      "image": "assets/img/marine.jpg",
+      "audio": "assets/audio/marine.wav",
+      "options": [
+        {
+          "word": "suburb",
+          "zh": "城郊；近郊住宅区",
+          "correct": false
+        },
+        {
+          "word": "drought",
+          "zh": "干旱；旱灾",
+          "correct": false
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "organic",
+      "word": "organic",
+      "phonetic_uk": "/ɔːˈɡænɪk/",
+      "phonetic_us": "/ɔːrˈɡænɪk/",
+      "pos": "adj.",
+      "zh": "有机种植的；有机的",
+      "en": "produced without artificial fertilizers or most synthetic pesticides",
+      "example_en": "She buys organic carrots from a nearby farm.",
+      "example_zh": "她从附近的农场购买有机胡萝卜。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "食品语境指有机生产；化学语境通常指含碳化合物。",
+      "collocations": [
+        "organic food｜有机食品",
+        "organic farming｜有机农业"
+      ],
+      "group": "Environment",
+      "image": "assets/img/organic.jpg",
+      "audio": "assets/audio/organic.wav",
+      "options": [
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        },
+        {
+          "word": "landfill",
+          "zh": "垃圾填埋场",
+          "correct": false
+        },
+        {
+          "word": "organic",
+          "zh": "有机种植的；有机的",
+          "correct": true
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "polar",
+      "word": "polar",
+      "phonetic_uk": "/ˈpəʊlə/",
+      "phonetic_us": "/ˈpoʊlər/",
+      "pos": "adj.",
+      "zh": "极地的",
+      "en": "Relating to the regions around the Earth's poles.",
+      "example_en": "We watched a film about animals in polar regions.",
+      "example_zh": "我们看了一部关于极地动物的影片。",
+      "cefr": "B2",
+      "topic": "environment",
+      "tip": "polar指两极地区；polar opposites表示截然相反。",
+      "collocations": [
+        "polar regions｜极地地区",
+        "polar ice caps｜极地冰盖"
+      ],
+      "group": "Environment",
+      "image": "assets/img/polar.jpg",
+      "audio": "assets/audio/polar.wav",
+      "options": [
+        {
+          "word": "polar",
+          "zh": "极地的",
+          "correct": true
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        },
+        {
+          "word": "landfill",
+          "zh": "垃圾填埋场",
+          "correct": false
+        },
+        {
+          "word": "conservation",
+          "zh": "自然环境保护",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "recycle",
+      "word": "recycle",
+      "phonetic_uk": "/ˌriːˈsaɪkəl/",
+      "phonetic_us": "/ˌriːˈsaɪkəl/",
+      "pos": "v.",
+      "zh": "回收利用",
+      "en": "to process used materials so they can be used again",
+      "example_en": "We recycle glass bottles at the centre near our house.",
+      "example_zh": "我们把玻璃瓶送到家附近的回收中心回收。",
+      "cefr": "B1",
+      "topic": "environment",
+      "tip": "recycle指回收加工再利用，reuse侧重直接再次使用。",
+      "collocations": [
+        "recycle household waste｜回收生活垃圾",
+        "recycled paper｜再生纸"
+      ],
+      "group": "Environment",
+      "image": "assets/img/recycle.jpg",
+      "audio": "assets/audio/recycle.wav",
+      "options": [
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        },
+        {
+          "word": "recycle",
+          "zh": "回收利用",
+          "correct": true
+        },
+        {
+          "word": "emission",
+          "zh": "排放物；排放量",
+          "correct": false
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "species",
+      "word": "species",
+      "phonetic_uk": "/ˈspiːʃiːz/",
+      "phonetic_us": "/ˈspiːʃiːz/",
+      "pos": "n.",
+      "zh": "物种",
+      "en": "A biological group whose members can usually breed with one another.",
+      "example_en": "Several species of butterfly visit our garden each summer.",
+      "example_zh": "每年夏天都有几种蝴蝶来到我们的花园。",
+      "cefr": "B2",
+      "topic": "nature",
+      "tip": "单复数同形：one species，many species。",
+      "collocations": [
+        "endangered species｜濒危物种",
+        "native species｜本地物种"
+      ],
+      "group": "Environment",
+      "image": "assets/img/species.jpg",
+      "audio": "assets/audio/species.wav",
+      "options": [
+        {
+          "word": "species",
+          "zh": "物种",
+          "correct": true
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "suburb",
+      "word": "suburb",
+      "phonetic_uk": "/ˈsʌbɜːb/",
+      "phonetic_us": "/ˈsʌbɜːrb/",
+      "pos": "n.",
+      "zh": "城郊；近郊住宅区",
+      "en": "A mainly residential area outside a city's central part.",
+      "example_en": "They moved to a quiet suburb near the river.",
+      "example_zh": "他们搬到了河边一处安静的近郊住宅区。",
+      "cefr": "B1",
+      "topic": "city",
+      "tip": "常用in the suburbs；suburb不等于乡村。",
+      "collocations": [
+        "a residential suburb｜城郊住宅区",
+        "live in the suburbs｜住在郊区"
+      ],
+      "group": "Environment",
+      "image": "assets/img/suburb.jpg",
+      "audio": "assets/audio/suburb.wav",
+      "options": [
+        {
+          "word": "suburb",
+          "zh": "城郊；近郊住宅区",
+          "correct": true
+        },
+        {
+          "word": "emission",
+          "zh": "排放物；排放量",
+          "correct": false
+        },
+        {
+          "word": "consumption",
+          "zh": "消耗；消费",
+          "correct": false
+        },
+        {
+          "word": "fertilizer",
+          "zh": "肥料",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "tourism",
+      "word": "tourism",
+      "phonetic_uk": "/ˈtʊərɪzəm/",
+      "phonetic_us": "/ˈtʊrɪzəm/",
+      "pos": "n.",
+      "zh": "旅游业；观光旅游",
+      "en": "travel for pleasure and the businesses serving people who travel",
+      "example_en": "Tourism brings many visitors to our village each summer.",
+      "example_zh": "每年夏天，旅游业都会为我们村带来许多游客。",
+      "cefr": "A2",
+      "topic": "travel",
+      "tip": "tourism通常不可数；表示一个游客用a tourist。",
+      "collocations": [
+        "sustainable tourism｜可持续旅游",
+        "mass tourism｜大众旅游"
+      ],
+      "group": "Environment",
+      "image": "assets/img/tourism.jpg",
+      "audio": "assets/audio/tourism.wav",
+      "options": [
+        {
+          "word": "species",
+          "zh": "物种",
+          "correct": false
+        },
+        {
+          "word": "tourism",
+          "zh": "旅游业；观光旅游",
+          "correct": true
+        },
+        {
+          "word": "marine",
+          "zh": "海洋的；海生的",
+          "correct": false
+        },
+        {
+          "word": "destination",
+          "zh": "目的地；终点",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "word": "transport",
+      "phonetic_uk": "/ˈtrænspɔːt/",
+      "phonetic_us": "/ˈtrænspɔːrt/",
+      "pos": "n.",
+      "zh": "交通运输；交通工具",
+      "en": "Vehicles or systems used to move people and goods.",
+      "example_en": "We rely on public transport to get around town.",
+      "example_zh": "我们在城里出行靠公共交通。",
+      "cefr": "A2",
+      "topic": "travel",
+      "tip": "上列为名词音标；动词重音后移，英/t/前为/n/。",
+      "collocations": [
+        "public transport｜公共交通",
+        "transport links｜交通联系"
+      ],
+      "group": "Environment",
+      "image": "assets/img/transport.jpg",
+      "audio": "assets/audio/transport.wav",
+      "options": [
+        {
+          "word": "landfill",
+          "zh": "垃圾填埋场",
+          "correct": false
+        },
+        {
+          "word": "recycle",
+          "zh": "回收利用",
+          "correct": false
+        },
+        {
+          "word": "organic",
+          "zh": "有机种植的；有机的",
+          "correct": false
+        },
+        {
+          "word": "transport",
+          "zh": "交通运输；交通工具",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "urban",
+      "word": "urban",
+      "phonetic_uk": "/ˈɜːbən/",
+      "phonetic_us": "/ˈɝːbən/",
+      "pos": "adj.",
+      "zh": "城市的；城镇的",
+      "en": "Relating to cities or towns rather than the countryside.",
+      "example_en": "Our urban garden sits between two tall apartment buildings.",
+      "example_zh": "我们的城市花园位于两栋高层公寓楼之间。",
+      "cefr": "B2",
+      "topic": "city",
+      "tip": "urban指城镇的，rural指乡村的。",
+      "collocations": [
+        "urban development｜城市发展",
+        "urban areas｜城市地区"
+      ],
+      "group": "Environment",
+      "image": "assets/img/urban.jpg",
+      "audio": "assets/audio/urban.wav",
+      "options": [
+        {
+          "word": "wildlife",
+          "zh": "野生动物；野生生物",
+          "correct": false
+        },
+        {
+          "word": "consumption",
+          "zh": "消耗；消费",
+          "correct": false
+        },
+        {
+          "word": "congestion",
+          "zh": "交通拥堵；拥塞",
+          "correct": false
+        },
+        {
+          "word": "urban",
+          "zh": "城市的；城镇的",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "wildlife",
+      "word": "wildlife",
+      "phonetic_uk": "/ˈwaɪldlaɪf/",
+      "phonetic_us": "/ˈwaɪldlaɪf/",
+      "pos": "n.",
+      "zh": "野生动物；野生生物",
+      "en": "Animals and other living things in their natural surroundings.",
+      "example_en": "We watched the wildlife quietly from behind the trees.",
+      "example_zh": "我们躲在树后，静静地观察野生动物。",
+      "cefr": "B1",
+      "topic": "nature",
+      "tip": "不可数名词；wildlife park中作名词定语。",
+      "collocations": [
+        "protect wildlife｜保护野生生物",
+        "wildlife conservation｜野生生物保护"
+      ],
+      "group": "Environment",
+      "image": "assets/img/wildlife.jpg",
+      "audio": "assets/audio/wildlife.wav",
+      "options": [
+        {
+          "word": "urban",
+          "zh": "城市的；城镇的",
+          "correct": false
+        },
+        {
+          "word": "drought",
+          "zh": "干旱；旱灾",
+          "correct": false
+        },
+        {
+          "word": "wildlife",
+          "zh": "野生动物；野生生物",
+          "correct": true
+        },
+        {
+          "word": "polar",
+          "zh": "极地的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "diagnose",
+      "word": "diagnose",
+      "phonetic_uk": "/ˈdaɪəɡnəʊz/",
+      "phonetic_us": "/ˌdaɪəɡˈnoʊs/",
+      "pos": "v.",
+      "zh": "诊断疾病",
+      "en": "to identify an illness by examining symptoms and test results",
+      "example_en": "The doctor diagnosed asthma after checking my breathing.",
+      "example_zh": "医生检查我的呼吸情况后，诊断我患有哮喘。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "诊断某人患病用diagnose someone with某病。",
+      "collocations": [
+        "diagnose a disease｜诊断疾病",
+        "be diagnosed with｜被诊断患有"
+      ],
+      "group": "Health",
+      "image": "assets/img/diagnose.jpg",
+      "audio": "assets/audio/diagnose.wav",
+      "options": [
+        {
+          "word": "obesity",
+          "zh": "肥胖症",
+          "correct": false
+        },
+        {
+          "word": "immune",
+          "zh": "有免疫力的",
+          "correct": false
+        },
+        {
+          "word": "diagnose",
+          "zh": "诊断疾病",
+          "correct": true
+        },
+        {
+          "word": "perspective",
+          "zh": "观点；视角",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "digestion",
+      "word": "digestion",
+      "phonetic_uk": "/daɪˈdʒestʃən/",
+      "phonetic_us": "/daɪˈdʒestʃən/",
+      "pos": "n.",
+      "zh": "消化；消化能力",
+      "en": "the process of breaking down food so the body absorbs nutrients",
+      "example_en": "Drinking enough water helps keep your digestion working well.",
+      "example_zh": "喝足够的水有助于维持良好的消化功能。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "通常不可数；消化不良常用 indigestion。",
+      "collocations": [
+        "aid digestion｜帮助消化",
+        "healthy digestion｜健康的消化功能"
+      ],
+      "group": "Health",
+      "image": "assets/img/digestion.jpg",
+      "audio": "assets/audio/digestion.wav",
+      "options": [
+        {
+          "word": "prevention",
+          "zh": "预防；防止",
+          "correct": false
+        },
+        {
+          "word": "digestion",
+          "zh": "消化；消化能力",
+          "correct": true
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        },
+        {
+          "word": "immune",
+          "zh": "有免疫力的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "disease",
+      "word": "disease",
+      "phonetic_uk": "/dɪˈziːz/",
+      "phonetic_us": "/dɪˈziːz/",
+      "pos": "n.",
+      "zh": "疾病",
+      "en": "An illness affecting humans, animals or plants",
+      "example_en": "The vet checked our rabbit for signs of disease.",
+      "example_zh": "兽医检查了我们的兔子，看是否有患病迹象。",
+      "cefr": "A2",
+      "topic": "health",
+      "tip": "重音在第二音节；泛指疾病可不加冠词。",
+      "collocations": [
+        "heart disease｜心脏病",
+        "infectious diseases｜传染病"
+      ],
+      "group": "Health",
+      "image": "assets/img/disease.jpg",
+      "audio": "assets/audio/disease.wav",
+      "options": [
+        {
+          "word": "remedy",
+          "zh": "疗法；药物",
+          "correct": false
+        },
+        {
+          "word": "disease",
+          "zh": "疾病",
+          "correct": true
+        },
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": false
+        },
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "fitness",
+      "word": "fitness",
+      "phonetic_uk": "/ˈfɪtnəs/",
+      "phonetic_us": "/ˈfɪtnəs/",
+      "pos": "n.",
+      "zh": "身体健康；体能",
+      "en": "The condition of being physically healthy and strong.",
+      "example_en": "Swimming every morning has really improved my fitness.",
+      "example_zh": "每天早晨游泳确实提高了我的体能。",
+      "cefr": "B1",
+      "topic": "health",
+      "tip": "不可数名词；fitness for表示对某事的适合程度。",
+      "collocations": [
+        "physical fitness｜身体素质",
+        "fitness level｜体能水平"
+      ],
+      "group": "Health",
+      "image": "assets/img/fitness.jpg",
+      "audio": "assets/audio/fitness.wav",
+      "options": [
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": false
+        },
+        {
+          "word": "fitness",
+          "zh": "身体健康；体能",
+          "correct": true
+        },
+        {
+          "word": "nutrition",
+          "zh": "营养；营养摄取",
+          "correct": false
+        },
+        {
+          "word": "prevention",
+          "zh": "预防；防止",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "immune",
+      "word": "immune",
+      "phonetic_uk": "/ɪˈmjuːn/",
+      "phonetic_us": "/ɪˈmjuːn/",
+      "pos": "adj.",
+      "zh": "有免疫力的",
+      "en": "Protected against a particular disease.",
+      "example_en": "The vet explained that vaccination would make our puppy immune.",
+      "example_zh": "兽医解释说，接种疫苗会让我们的小狗获得免疫力。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "immune to指不受影响；immune from常指获豁免。",
+      "collocations": [
+        "immune to infection｜对感染有免疫力的",
+        "the immune system｜免疫系统"
+      ],
+      "group": "Health",
+      "image": "assets/img/immune.jpg",
+      "audio": "assets/audio/immune.wav",
+      "options": [
+        {
+          "word": "therapy",
+          "zh": "治疗；疗法",
+          "correct": false
+        },
+        {
+          "word": "immune",
+          "zh": "有免疫力的",
+          "correct": true
+        },
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": false
+        },
+        {
+          "word": "insight",
+          "zh": "洞察力；深入了解",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "insight",
+      "word": "insight",
+      "phonetic_uk": "/ˈɪnsaɪt/",
+      "phonetic_us": "/ˈɪnsaɪt/",
+      "pos": "n.",
+      "zh": "洞察力；深入了解",
+      "en": "a clear, deep understanding of a person or situation",
+      "example_en": "Helping at the bakery gave me insight into running a business.",
+      "example_zh": "在面包店帮忙让我深入了解了如何经营一家店。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "常用insight into；泛指理解力时通常不可数。",
+      "collocations": [
+        "insight into｜对……的深入了解",
+        "gain insight｜获得深入了解"
+      ],
+      "group": "Health",
+      "image": "assets/img/insight.jpg",
+      "audio": "assets/audio/insight.wav",
+      "options": [
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": false
+        },
+        {
+          "word": "philosophy",
+          "zh": "哲学",
+          "correct": false
+        },
+        {
+          "word": "diagnose",
+          "zh": "诊断疾病",
+          "correct": false
+        },
+        {
+          "word": "insight",
+          "zh": "洞察力；深入了解",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "lifestyle",
+      "word": "lifestyle",
+      "phonetic_uk": "/ˈlaɪfstaɪl/",
+      "phonetic_us": "/ˈlaɪfstaɪl/",
+      "pos": "n.",
+      "zh": "生活方式",
+      "en": "the habits and activities that shape how someone lives",
+      "example_en": "Cycling to work is part of her healthy lifestyle.",
+      "example_zh": "骑车上班是她健康生活方式的一部分。",
+      "cefr": "B1",
+      "topic": "health",
+      "tip": "可数名词：常说lead a healthy lifestyle。",
+      "collocations": [
+        "healthy lifestyle｜健康的生活方式",
+        "sedentary lifestyle｜久坐的生活方式"
+      ],
+      "group": "Health",
+      "image": "assets/img/lifestyle.jpg",
+      "audio": "assets/audio/lifestyle.wav",
+      "options": [
+        {
+          "word": "lifestyle",
+          "zh": "生活方式",
+          "correct": true
+        },
+        {
+          "word": "diagnose",
+          "zh": "诊断疾病",
+          "correct": false
+        },
+        {
+          "word": "prevention",
+          "zh": "预防；防止",
+          "correct": false
+        },
+        {
+          "word": "disease",
+          "zh": "疾病",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "mental",
+      "word": "mental",
+      "phonetic_uk": "/ˈmentəl/",
+      "phonetic_us": "/ˈmentəl/",
+      "pos": "adj.",
+      "zh": "精神的；心理的",
+      "en": "Relating to the mind and emotional wellbeing.",
+      "example_en": "A quiet walk helps me protect my mental health.",
+      "example_zh": "安静地散步有助于我保持心理健康。",
+      "cefr": "B1",
+      "topic": "health",
+      "tip": "mental侧重心理或脑力；口语中形容人疯狂可能冒犯。",
+      "collocations": [
+        "mental health｜心理健康",
+        "mental wellbeing｜心理幸福感"
+      ],
+      "group": "Health",
+      "image": "assets/img/mental.jpg",
+      "audio": "assets/audio/mental.wav",
+      "options": [
+        {
+          "word": "fitness",
+          "zh": "身体健康；体能",
+          "correct": false
+        },
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": true
+        },
+        {
+          "word": "philosophy",
+          "zh": "哲学",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "motivate",
+      "word": "motivate",
+      "phonetic_uk": "/ˈməʊtɪveɪt/",
+      "phonetic_us": "/ˈmoʊtɪveɪt/",
+      "pos": "v.",
+      "zh": "激励；激发积极性",
+      "en": "to make someone eager to do something",
+      "example_en": "Training with a friend motivates me to exercise regularly.",
+      "example_zh": "和朋友一起训练能激励我坚持锻炼。",
+      "cefr": "B2",
+      "topic": "education",
+      "tip": "常用motivate sb to do；by后可接动机。",
+      "collocations": [
+        "motivate someone to do something｜激励某人做某事",
+        "highly motivated｜积极性很高的"
+      ],
+      "group": "Health",
+      "image": "assets/img/motivate.jpg",
+      "audio": "assets/audio/motivate.wav",
+      "options": [
+        {
+          "word": "diagnose",
+          "zh": "诊断疾病",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        },
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": true
+        },
+        {
+          "word": "stress",
+          "zh": "精神压力；紧张",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "nutrition",
+      "word": "nutrition",
+      "phonetic_uk": "/njuˈtrɪʃən/",
+      "phonetic_us": "/nuˈtrɪʃən/",
+      "pos": "n.",
+      "zh": "营养；营养摄取",
+      "en": "the process of obtaining and using food for health",
+      "example_en": "Good nutrition helps children grow and stay active.",
+      "example_zh": "良好的营养有助于儿童成长并保持活力。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "nutrition不可数；nutrient指具体的营养物质。",
+      "collocations": [
+        "good nutrition｜良好的营养",
+        "adequate nutrition｜充足的营养"
+      ],
+      "group": "Health",
+      "image": "assets/img/nutrition.jpg",
+      "audio": "assets/audio/nutrition.wav",
+      "options": [
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": false
+        },
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": false
+        },
+        {
+          "word": "disease",
+          "zh": "疾病",
+          "correct": false
+        },
+        {
+          "word": "nutrition",
+          "zh": "营养；营养摄取",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "obesity",
+      "word": "obesity",
+      "phonetic_uk": "/əʊˈbiːsəti/",
+      "phonetic_us": "/oʊˈbiːsəti/",
+      "pos": "n.",
+      "zh": "肥胖症",
+      "en": "A condition involving excess body fat that can harm health.",
+      "example_en": "The clinic offers supportive care for people with obesity.",
+      "example_zh": "这家诊所为肥胖症患者提供支持性照护。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "不可数名词；可用people with obesity称患者。",
+      "collocations": [
+        "childhood obesity｜儿童肥胖症",
+        "obesity prevention｜肥胖症预防"
+      ],
+      "group": "Health",
+      "image": "assets/img/obesity.jpg",
+      "audio": "assets/audio/obesity.wav",
+      "options": [
+        {
+          "word": "protein",
+          "zh": "蛋白质",
+          "correct": false
+        },
+        {
+          "word": "perspective",
+          "zh": "观点；视角",
+          "correct": false
+        },
+        {
+          "word": "obesity",
+          "zh": "肥胖症",
+          "correct": true
+        },
+        {
+          "word": "insight",
+          "zh": "洞察力；深入了解",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "perspective",
+      "word": "perspective",
+      "phonetic_uk": "/pəˈspektɪv/",
+      "phonetic_us": "/pərˈspektɪv/",
+      "pos": "n.",
+      "zh": "观点；视角",
+      "en": "A particular way of considering a situation or issue.",
+      "example_en": "Hearing her story gave me a completely different perspective.",
+      "example_zh": "听了她的故事，我对事情有了完全不同的看法。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "从某一视角用from a perspective，不用in。",
+      "collocations": [
+        "from a different perspective｜从不同视角",
+        "broaden your perspective｜拓宽视野"
+      ],
+      "group": "Health",
+      "image": "assets/img/perspective.jpg",
+      "audio": "assets/audio/perspective.wav",
+      "options": [
+        {
+          "word": "perspective",
+          "zh": "观点；视角",
+          "correct": true
+        },
+        {
+          "word": "lifestyle",
+          "zh": "生活方式",
+          "correct": false
+        },
+        {
+          "word": "remedy",
+          "zh": "疗法；药物",
+          "correct": false
+        },
+        {
+          "word": "digestion",
+          "zh": "消化；消化能力",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "philosophy",
+      "word": "philosophy",
+      "phonetic_uk": "/fɪˈlɒsəfi/",
+      "phonetic_us": "/fɪˈlɑːsəfi/",
+      "pos": "n.",
+      "zh": "哲学",
+      "en": "The study of knowledge, existence, reality, and moral values",
+      "example_en": "My sister studies philosophy and enjoys discussing difficult questions.",
+      "example_zh": "我姐姐学习哲学，喜欢讨论难解的问题。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "指学科通常不可数；指某套理念可用a philosophy。",
+      "collocations": [
+        "study philosophy｜学习哲学",
+        "moral philosophy｜道德哲学"
+      ],
+      "group": "Health",
+      "image": "assets/img/philosophy.jpg",
+      "audio": "assets/audio/philosophy.wav",
+      "options": [
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        },
+        {
+          "word": "protein",
+          "zh": "蛋白质",
+          "correct": false
+        },
+        {
+          "word": "motivate",
+          "zh": "激励；激发积极性",
+          "correct": false
+        },
+        {
+          "word": "philosophy",
+          "zh": "哲学",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "prevention",
+      "word": "prevention",
+      "phonetic_uk": "/prɪˈvenʃən/",
+      "phonetic_us": "/prɪˈvenʃən/",
+      "pos": "n.",
+      "zh": "预防；防止",
+      "en": "Action taken to stop something unwanted from happening.",
+      "example_en": "Regular handwashing is a simple method of infection prevention.",
+      "example_zh": "经常洗手是一种简单的预防感染的方法。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "通常不可数；动词搭配为prevent sb from doing。",
+      "collocations": [
+        "disease prevention｜疾病预防",
+        "crime prevention｜犯罪预防"
+      ],
+      "group": "Health",
+      "image": "assets/img/prevention.jpg",
+      "audio": "assets/audio/prevention.wav",
+      "options": [
+        {
+          "word": "obesity",
+          "zh": "肥胖症",
+          "correct": false
+        },
+        {
+          "word": "therapy",
+          "zh": "治疗；疗法",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        },
+        {
+          "word": "prevention",
+          "zh": "预防；防止",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "principle",
+      "word": "principle",
+      "phonetic_uk": "/ˈprɪnsəpəl/",
+      "phonetic_us": "/ˈprɪnsəpəl/",
+      "pos": "n.",
+      "zh": "原则；行为准则",
+      "en": "A belief or rule that guides decisions and behaviour.",
+      "example_en": "I refused the extra money as a matter of principle.",
+      "example_zh": "出于原则，我拒绝了那笔额外的钱。",
+      "cefr": "B2",
+      "topic": "thinking",
+      "tip": "勿混principal：它可指“主要的”或“校长”。",
+      "collocations": [
+        "basic principle｜基本原则；基本原理",
+        "in principle｜原则上；理论上"
+      ],
+      "group": "Health",
+      "image": "assets/img/principle.jpg",
+      "audio": "assets/audio/principle.wav",
+      "options": [
+        {
+          "word": "principle",
+          "zh": "原则；行为准则",
+          "correct": true
+        },
+        {
+          "word": "fitness",
+          "zh": "身体健康；体能",
+          "correct": false
+        },
+        {
+          "word": "therapy",
+          "zh": "治疗；疗法",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "protein",
+      "word": "protein",
+      "phonetic_uk": "/ˈprəʊtiːn/",
+      "phonetic_us": "/ˈproʊtiːn/",
+      "pos": "n.",
+      "zh": "蛋白质",
+      "en": "A nutrient needed for growth and repair of body tissues.",
+      "example_en": "These beans add protein to our vegetable soup.",
+      "example_zh": "这些豆子为我们的蔬菜汤增添了蛋白质。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "作营养物质通常不可数；指不同种类时可数。",
+      "collocations": [
+        "high in protein｜富含蛋白质",
+        "a source of protein｜蛋白质来源"
+      ],
+      "group": "Health",
+      "image": "assets/img/protein.jpg",
+      "audio": "assets/audio/protein.wav",
+      "options": [
+        {
+          "word": "remedy",
+          "zh": "疗法；药物",
+          "correct": false
+        },
+        {
+          "word": "perspective",
+          "zh": "观点；视角",
+          "correct": false
+        },
+        {
+          "word": "diagnose",
+          "zh": "诊断疾病",
+          "correct": false
+        },
+        {
+          "word": "protein",
+          "zh": "蛋白质",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "remedy",
+      "word": "remedy",
+      "phonetic_uk": "/ˈremədi/",
+      "phonetic_us": "/ˈremədi/",
+      "pos": "n.",
+      "zh": "疗法；药物",
+      "en": "A treatment or medicine used to relieve an illness.",
+      "example_en": "Warm lemon water is her favourite remedy for colds.",
+      "example_zh": "温柠檬水是她最喜欢的缓解感冒的方法。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "名词常接for；动词直接接问题，不加for。",
+      "collocations": [
+        "home remedy｜家庭疗法",
+        "a remedy for｜针对……的疗法或办法"
+      ],
+      "group": "Health",
+      "image": "assets/img/remedy.jpg",
+      "audio": "assets/audio/remedy.wav",
+      "options": [
+        {
+          "word": "immune",
+          "zh": "有免疫力的",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        },
+        {
+          "word": "remedy",
+          "zh": "疗法；药物",
+          "correct": true
+        },
+        {
+          "word": "obesity",
+          "zh": "肥胖症",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "stress",
+      "word": "stress",
+      "phonetic_uk": "/stres/",
+      "phonetic_us": "/stres/",
+      "pos": "n.",
+      "zh": "精神压力；紧张",
+      "en": "Mental strain caused by difficult situations or too many demands",
+      "example_en": "A short walk helps me deal with work stress.",
+      "example_zh": "散一小会儿步有助于我缓解工作压力。",
+      "cefr": "B1",
+      "topic": "health",
+      "tip": "人感到压力用stressed；事情令人紧张用stressful。",
+      "collocations": [
+        "under stress｜承受压力",
+        "reduce stress｜减轻压力"
+      ],
+      "group": "Health",
+      "image": "assets/img/stress.jpg",
+      "audio": "assets/audio/stress.wav",
+      "options": [
+        {
+          "word": "philosophy",
+          "zh": "哲学",
+          "correct": false
+        },
+        {
+          "word": "obesity",
+          "zh": "肥胖症",
+          "correct": false
+        },
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": false
+        },
+        {
+          "word": "stress",
+          "zh": "精神压力；紧张",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "id": "symptom",
+      "word": "symptom",
+      "phonetic_uk": "/ˈsɪmptəm/",
+      "phonetic_us": "/ˈsɪmptəm/",
+      "pos": "n.",
+      "zh": "症状",
+      "en": "a physical or mental change that suggests an illness",
+      "example_en": "A sore throat was her first symptom of illness.",
+      "example_zh": "喉咙痛是她生病后出现的第一个症状。",
+      "cefr": "B1",
+      "topic": "health",
+      "tip": "常用a symptom of；症状缓解用relieve symptoms。",
+      "collocations": [
+        "common symptom｜常见症状",
+        "symptom of illness｜疾病症状"
+      ],
+      "group": "Health",
+      "image": "assets/img/symptom.jpg",
+      "audio": "assets/audio/symptom.wav",
+      "options": [
+        {
+          "word": "symptom",
+          "zh": "症状",
+          "correct": true
+        },
+        {
+          "word": "digestion",
+          "zh": "消化；消化能力",
+          "correct": false
+        },
+        {
+          "word": "protein",
+          "zh": "蛋白质",
+          "correct": false
+        },
+        {
+          "word": "mental",
+          "zh": "精神的；心理的",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "therapy",
+      "word": "therapy",
+      "phonetic_uk": "/ˈθerəpi/",
+      "phonetic_us": "/ˈθerəpi/",
+      "pos": "n.",
+      "zh": "治疗；疗法",
+      "en": "Treatment intended to improve physical or mental health.",
+      "example_en": "After her injury, regular therapy helped her walk comfortably again.",
+      "example_zh": "受伤后，定期治疗帮助她重新自如地行走。",
+      "cefr": "B2",
+      "topic": "health",
+      "tip": "泛指治疗通常不可数；具体疗法可用复数。",
+      "collocations": [
+        "speech therapy｜言语治疗",
+        "physical therapy｜物理治疗"
+      ],
+      "group": "Health",
+      "image": "assets/img/therapy.jpg",
+      "audio": "assets/audio/therapy.wav",
+      "options": [
+        {
+          "word": "therapy",
+          "zh": "治疗；疗法",
+          "correct": true
+        },
+        {
+          "word": "prevention",
+          "zh": "预防；防止",
+          "correct": false
+        },
+        {
+          "word": "protein",
+          "zh": "蛋白质",
+          "correct": false
+        },
+        {
+          "word": "stress",
+          "zh": "精神压力；紧张",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

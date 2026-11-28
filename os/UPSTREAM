@@ -1,0 +1,7 @@
+upstream: https://github.com/pvaibhav/BaseOS
+commit:   63137af (Merge pull request #36 from xpank/fix/fat-shutdown-upstream)
+imported: 2026-11-22
+
+This directory is our own OS, forked from BaseOS. The first commit that adds
+it is the unmodified upstream tree; every later change under os/ is ours.
+To look at what upstream did since:  git -C <baseos clone> log 63137af..

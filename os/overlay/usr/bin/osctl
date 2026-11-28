@@ -1,0 +1,731 @@
+#!/bin/sh
+# osctl - TsuchiOS control surface for people and AI agents (docs/agent-control.md).
+#
+# Lives in the rootfs, so it works when the launcher has crashed, the games
+# card is broken or the system card did not mount. Query commands print JSON.
+# Exit codes: 0 ok, 1 failed, 2 usage, 3 the launcher is not running.
+# Every command that changes state is appended to /data/os/agent.log.
+set -u
+export LC_ALL=C.UTF-8 2>/dev/null
+
+FIFO=/tmp/tsuchi.input
+STATE=/tmp/tsuchi.state
+ACK=/tmp/tsuchi.ack
+POWERD_PID=/tmp/tsuchi-powerd.pid
+STANDBY=/tmp/tsuchi.standby
+WPA_SOCK=/tmp/tsuchi-wifi
+OSDIR=/data/os
+TRAIL=$OSDIR/boot.log
+FRONTEND_LOG=$OSDIR/frontend.log
+AUDIT=$OSDIR/agent.log
+AGENTS_MD=/usr/share/os/AGENTS.md
+
+die() { echo "osctl: $*" >&2; exit 1; }
+usage() { echo "osctl: $*" >&2; echo "try: osctl help" >&2; exit 2; }
+
+# JSON string: quotes, backslashes, tabs, newlines and control bytes escaped.
+js() {
+	printf '"%s"' "$(printf '%s' "$1" | awk '
+		BEGIN { ORS = "" }
+		{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, "")
+		  gsub(/[\001-\037]/, "")
+		  if (NR > 1) print "\\n"; print }')"
+}
+jbool() { if "$@" >/dev/null 2>&1; then echo true; else echo false; fi; }
+jnum() { case "${1:-}" in ''|*[!0-9-]*) echo null ;; *) echo "$1" ;; esac; }
+
+audit() {
+	mkdir -p "$OSDIR" 2>/dev/null
+	who=local
+	[ -z "${SSH_CLIENT:-}" ] || who="ssh:${SSH_CLIENT%% *}"
+	[ -z "${ANDROID_SOCKET_adbd:-}${ADB_SESSION:-}" ] || who=adb
+	printf '%s up=%s %s osctl %s\n' "$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" \
+		"$(cut -d' ' -f1 /proc/uptime 2>/dev/null)" "$who" "$*" >> "$AUDIT" 2>/dev/null || :
+}
+
+launcher_up() { pidof tsuchi >/dev/null 2>&1 && [ -p "$FIFO" ]; }
+need_launcher() { launcher_up || { echo "osctl: the launcher is not running (osctl doctor)" >&2; exit 3; }; }
+send() { printf '%s\n' "$1" > "$FIFO"; }
+# The launcher writes "<sequence> <command>" after it handles a FIFO line.
+# Wait for a new sequence so a remote caller can tell delivery from a slow frame.
+ack_seq() { sed -n '1s/ .*//p' "$ACK" 2>/dev/null; }
+wait_ack() { # previous sequence; prints the new one
+	before=${1:-}; n=0
+	while [ "$n" -lt 40 ]; do
+		now=$(ack_seq)
+		if [ -n "$now" ] && [ "$now" != "$before" ]; then printf '%s\n' "$now"; return 0; fi
+		sleep 0.05 2>/dev/null || sleep 1
+		n=$((n + 1))
+	done
+	return 1
+}
+
+readf() { [ -r "$1" ] && head -n1 "$1" 2>/dev/null | tr -d '\r\n' || :; }
+launcher_bin() {
+	[ -n "${TSUCHI_BIN:-}" ] && [ -x "$TSUCHI_BIN" ] && { printf '%s\n' "$TSUCHI_BIN"; return 0; }
+	for p in /mnt/system/System/tsuchi /mnt/sdcard/System/tsuchi /mnt/mmc/System/tsuchi; do
+		[ -x "$p" ] && { printf '%s\n' "$p"; return 0; }
+	done
+	return 1
+}
+ui_val() { [ -s "$STATE" ] && sed -n "s/.*\"$1\":\([-0-9][0-9]*\).*/\1/p" "$STATE" | head -n1; }
+
+wlan_ip() { ip -4 addr show dev wlan0 2>/dev/null | awk '/inet /{sub(/\/.*/, "", $2); print $2; exit}'; }
+wlan_ssid() {
+	if [ -S "$WPA_SOCK/wlan0" ]; then
+		wpa_cli -p "$WPA_SOCK" -i wlan0 status 2>/dev/null | sed -n 's/^ssid=//p' | head -n1
+	fi
+}
+
+mount_json() { # mountpoint
+	mp=$1
+	line=$(awk -v m="$mp" '$2 == m { print $1, $4; exit }' /proc/mounts 2>/dev/null)
+	if [ -z "$line" ]; then
+		printf '{"path":%s,"mounted":false}' "$(js "$mp")"
+		return
+	fi
+	dev=${line%% *} opts=${line#* }
+	case ",$opts," in *,ro,*) rw=false ;; *) rw=true ;; esac
+	sz=$(df -k "$mp" 2>/dev/null | awk 'NR == 2 { print $2 }')
+	fr=$(df -k "$mp" 2>/dev/null | awk 'NR == 2 { print $4 }')
+	printf '{"path":%s,"mounted":true,"device":%s,"writable":%s,"size_kb":%s,"free_kb":%s}' \
+		"$(js "$mp")" "$(js "$dev")" "$rw" "$(jnum "$sz")" "$(jnum "$fr")"
+}
+cards_json() {
+	printf '{"layout":%s,"system":%s,"games":%s,"games_card_checking":%s}' \
+		"$(js "$(readf /run/os-card-mode)")" \
+		"$(mount_json /mnt/system)" "$(mount_json /mnt/sdcard)" \
+		"$(jbool test -e /run/os-tf2-checking)"
+}
+
+cmd_info() {
+	[ ! -r /etc/baseos-release ] || . /etc/baseos-release
+	bat=/sys/class/power_supply/axp2202-battery
+	printf '{"os":"TsuchiOS","version":%s,"base":%s,"target":%s,"build":%s,"hostname":%s,"author":"@aoxzh","author_url":"https://x.com/aoxzh",' \
+		"$(js "$(sed -n 's/^TSUCHIOS_VERSION=//p' /etc/os-release 2>/dev/null)")" \
+		"$(js "${BASEOS_VERSION:-}")" "$(js "${BASEOS_TARGET:-}")" "$(js "${BASEOS_BUILD:-}")" \
+		"$(js "$(hostname 2>/dev/null)")"
+	printf '"uptime_s":%s,"battery":{"percent":%s,"status":%s},' \
+		"$(jnum "$(cut -d. -f1 /proc/uptime 2>/dev/null)")" \
+		"$(jnum "$(readf $bat/capacity)")" "$(js "$(readf $bat/status)")"
+	printf '"wifi":{"ip":%s,"ssid":%s},' "$(js "$(wlan_ip)")" "$(js "$(wlan_ssid)")"
+	printf '"services":{"launcher":%s,"ssh":%s,"adb":%s},' \
+		"$(jbool pidof tsuchi)" "$(jbool pidof dropbear)" "$(jbool pidof adbd)"
+	printf '"cards":%s}\n' "$(cards_json)"
+}
+
+# Problems an agent should look at first, with the evidence beside them.
+cmd_doctor() {
+	probs=
+	add() { probs="$probs${probs:+,}{\"level\":\"$1\",\"what\":$(js "$2")}"; }
+	mountpoint -q /mnt/system 2>/dev/null || add error "system card (TF1 p7) is not mounted at /mnt/system"
+	[ -f /mnt/system/System/launch_frontend.sh ] || add error "no launcher on the system card (System/launch_frontend.sh)"
+	if [ -b /dev/mmcblk1 ] && [ "$(readf /run/os-card-mode)" != two ]; then
+		add error "a games card is inserted but not in use (see fsck in /data/os/fsck-tf2.log)"
+	fi
+	[ ! -e /run/os-tf2-checking ] || add warn "games card check (fsck) still running"
+	launcher_up || add error "launcher is not running"
+	last_exit=$(grep 'Frontend exited' "$TRAIL" 2>/dev/null | tail -n1)
+	case "$last_exit" in *'rc=0 '*|'') ;; *) add warn "last launcher exit: ${last_exit#* }" ;; esac
+	fails=$(readf /run/os-frontend-fails)
+	[ "${fails:-0}" -lt 3 ] 2>/dev/null || add error "launcher failed $fails times in a row"
+	grep -q ' /data ext4 ' /proc/mounts || add error "/data is not the ext4 data partition: nothing persists this boot"
+	[ -d /mnt/system/stock/deep/retro ] || add warn "stock RetroArch runtime missing on the system card"
+	[ -n "$(wlan_ip)" ] || add warn "no Wi-Fi address"
+	grep -qs '^[[:space:]]*ssh_password[[:space:]]*=' /mnt/system/baseos.conf \
+		|| add warn "SSH still uses the default password; set ssh_password= in baseos.conf"
+	cap=$(readf /sys/class/power_supply/axp2202-battery/capacity)
+	[ -z "$cap" ] || [ "$cap" -ge 15 ] 2>/dev/null || add warn "battery at ${cap}%"
+	ok=true
+	case "$probs" in *'"error"'*) ok=false ;; esac
+	boot=$(awk '/=== boot /{buf=""} {buf = buf $0 "\n"} END {printf "%s", buf}' "$TRAIL" 2>/dev/null | tail -n 25)
+	printf '{"ok":%s,"problems":[%s],"this_boot":%s,"launcher_output_tail":%s}\n' \
+		"$ok" "$probs" "$(js "$boot")" "$(js "$(tail -n 15 "$FRONTEND_LOG" 2>/dev/null)")"
+}
+
+cmd_logs() {
+	n=${2:-50}
+	case "${1:-boot}" in
+		boot) f=$TRAIL ;;
+		frontend|launcher) f=$FRONTEND_LOG ;;
+		agent|audit) f=$AUDIT ;;
+		kernel) dmesg 2>/dev/null | tail -n "$n"; return ;;
+		*) usage "logs boot|frontend|agent|kernel [n]" ;;
+	esac
+	tail -n "$n" "$f" 2>/dev/null || die "no $f yet"
+}
+
+cmd_ui() {
+	sub=${1:-}; shift 2>/dev/null || :
+	case "$sub" in
+		state)
+			need_launcher
+			before=$(stat -c %Y "$STATE" 2>/dev/null || echo 0)
+			send state
+			n=0
+			while [ "$n" -lt 20 ]; do
+				now=$(stat -c %Y "$STATE" 2>/dev/null || echo 0)
+				[ "$now" = "$before" ] || break
+				sleep 0.1 2>/dev/null || sleep 1
+				n=$((n + 1))
+			done
+			cat "$STATE" 2>/dev/null || echo '{}'
+			;;
+		key|screen|launch|open)
+			[ -n "${1:-}" ] || usage "ui $sub <value>"
+			need_launcher
+			audit ui "$sub" "$*"
+			before=$(ack_seq)
+			case "$sub" in
+				key) for k in "$@"; do send "$k"; sleep 0.08 2>/dev/null || :; done ;;
+				*) send "$sub=$*" ;;
+			esac
+			now=$(wait_ack "$before") || die "the launcher did not acknowledge the command"
+			printf '{"ok":true,"ack":%s}\n' "$now"
+			;;
+		*) usage "ui state|key <k>...|screen <page>|launch <text>|open <app>" ;;
+	esac
+}
+
+cmd_shot() {
+	dir=/mnt/sdcard/screenshots
+	[ -w /mnt/sdcard ] || dir=/tmp
+	mkdir -p "$dir" 2>/dev/null
+	stamp=$(date +%Y%m%d-%H%M%S 2>/dev/null || echo now)
+	if launcher_up; then
+		p=${1:-$dir/shot-$stamp.bmp}
+		rm -f "$p"
+		send "shot=$p"
+		n=0
+		while [ ! -s "$p" ] && [ "$n" -lt 40 ]; do sleep 0.1 2>/dev/null || sleep 1; n=$((n + 1)); done
+		[ -s "$p" ] || die "the launcher did not write $p"
+		printf '{"path":%s,"format":"bmp"}\n' "$(js "$p")"
+		return
+	fi
+	# No launcher: copy the framebuffer itself. Geometry from sysfs; the
+	# visible page may be either half of a double-buffered fb.
+	fb=/sys/class/graphics/fb0
+	[ -r /dev/fb0 ] || die "no /dev/fb0"
+	mode=$(readf $fb/modes); mode=${mode#*:}; mode=${mode%%p*}; mode=${mode%%-*}
+	w=${mode%x*}; h=${mode#*x}
+	bpp=$(readf $fb/bits_per_pixel); stride=$(readf $fb/stride)
+	[ -n "$stride" ] || stride=$((w * bpp / 8))
+	case "$w$h" in *[!0-9]*|'') vs=$(readf $fb/virtual_size); w=${vs%,*}; h=$w ;; esac
+	p=${1:-$dir/fb-$stamp.raw}
+	dd if=/dev/fb0 of="$p" bs="$stride" count="$h" 2>/dev/null || die "framebuffer read failed"
+	printf '{"path":%s,"format":"raw","width":%s,"height":%s,"bpp":%s,"stride":%s,"pixel":"bgra"}\n' \
+		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
+}
+
+cmd_games() {
+	q=${1:-}
+	for root in /mnt/sdcard/Roms /mnt/system/Roms; do
+		[ -d "$root" ] || continue
+		for sysdir in "$root"/*/; do
+			[ -d "$sysdir" ] || continue
+			sys=${sysdir%/}; sys=${sys##*/}
+			for f in "$sysdir"*; do
+				[ -f "$f" ] || continue
+				case "${f##*/}" in .*|*.txt|*.png|*.jpg) continue ;; esac
+				printf '%s\t%s\n' "$sys" "$f"
+			done
+		done
+	done | { if [ -n "$q" ]; then grep -iF -- "$q"; else cat; fi; }
+}
+
+wpa() { wpa_cli -p "$WPA_SOCK" -i wlan0 "$@" 2>/dev/null; }
+cmd_wifi() {
+	case "${1:-status}" in
+		status)
+			state=$(wpa status | sed -n 's/^wpa_state=//p')
+			printf '{"interface":%s,"supplicant":%s,"state":%s,"ssid":%s,"ip":%s}\n' \
+				"$(jbool test -d /sys/class/net/wlan0)" "$(jbool test -S "$WPA_SOCK/wlan0")" \
+				"$(js "$state")" "$(js "$(wlan_ssid)")" "$(js "$(wlan_ip)")"
+			;;
+		connect)
+			[ -n "${2:-}" ] || usage "wifi connect <ssid> [password]"
+			[ -S "$WPA_SOCK/wlan0" ] || die "no Wi-Fi supplicant running (the launcher starts it)"
+			audit wifi connect "$2"
+			id=$(wpa add_network | tail -n1)
+			case "$id" in *[!0-9]*|'') die "add_network failed" ;; esac
+			wpa set_network "$id" ssid "\"$2\"" | grep -q OK || die "bad ssid"
+			if [ -n "${3:-}" ]; then
+				wpa set_network "$id" psk "\"$3\"" | grep -q OK || die "bad password (8-63 chars)"
+			else
+				wpa set_network "$id" key_mgmt NONE >/dev/null
+			fi
+			wpa select_network "$id" >/dev/null
+			wpa save_config >/dev/null
+			n=0
+			while [ -z "$(wlan_ip)" ] && [ "$n" -lt 30 ]; do sleep 1; n=$((n + 1)); done
+			cmd_wifi status
+			[ -n "$(wlan_ip)" ]
+			;;
+		*) usage "wifi status|connect <ssid> [password]" ;;
+	esac
+}
+
+cmd_ssh() {
+	case "${1:-status}" in
+		status)
+			printf '{"running":%s,"enabled":%s,"keys":%s,"hostname":%s,"ip":%s}\n' \
+				"$(jbool pidof dropbear)" \
+				"$( { [ -e $OSDIR/ssh.off ] || [ -e /data/tsuchi/ssh.off ]; } && echo false || echo true)" \
+				"$(jnum "$(grep -c . /data/ssh/authorized_keys 2>/dev/null || echo 0)")" \
+				"$(js "$(hostname 2>/dev/null).local")" "$(js "$(wlan_ip)")"
+			;;
+		on)
+			audit ssh on
+			rm -f $OSDIR/ssh.off /data/tsuchi/ssh.off
+			pidof dropbear >/dev/null 2>&1 || dropbear -r /data/dropbear/dropbear_rsa_host_key \
+				-r /data/dropbear/dropbear_ed25519_host_key -B 2>/dev/null
+			cmd_ssh status
+			;;
+		off)
+			audit ssh off
+			mkdir -p $OSDIR; : > $OSDIR/ssh.off
+			echo "ssh disabled from the next boot; current sessions stay. Run 'killall dropbear' to stop it now."
+			;;
+		add-key)
+			shift
+			key="$*"
+			case "$key" in ssh-*|ecdsa-*|sk-*) ;; *) usage "ssh add-key '<ssh-ed25519 AAAA... comment>'" ;; esac
+			audit ssh add-key "${key##* }"
+			mkdir -p /data/ssh; chmod 700 /data/ssh
+			touch /data/ssh/authorized_keys; chmod 600 /data/ssh/authorized_keys
+			grep -qxF "$key" /data/ssh/authorized_keys || printf '%s\n' "$key" >> /data/ssh/authorized_keys
+			[ -L /root/.ssh ] || { rm -rf /root/.ssh; ln -s /data/ssh /root/.ssh; }
+			echo "key added"
+			;;
+		*) usage "ssh status|on|off|add-key <key>" ;;
+	esac
+}
+
+cmd_frontend() {
+	case "${1:-}" in
+		restart)
+			audit frontend restart
+			rm -f /run/os-frontend-hold /run/os-frontend-fails
+			killall retroarch retroarch32 2>/dev/null
+			killall tsuchi 2>/dev/null || echo "launcher was not running; init starts it"
+			;;
+		stop)
+			audit frontend stop
+			: > /run/os-frontend-hold
+			killall retroarch retroarch32 2>/dev/null
+			killall tsuchi 2>/dev/null
+			echo "launcher stopped until 'osctl frontend start' or reboot; the screen keeps its last frame"
+			;;
+		start)
+			audit frontend start
+			rm -f /run/os-frontend-hold /run/os-frontend-fails
+			echo "launcher starting"
+			;;
+		*) usage "frontend restart|stop|start" ;;
+	esac
+}
+
+cmd_syscard() {
+	case "${1:-}" in
+		rw) audit syscard rw; mount -o remount,rw /mnt/system || die "remount failed"; echo "system card writable (its normal state)" ;;
+		ro) audit syscard ro; sync; mount -o remount,ro /mnt/system || die "remount failed"; echo "system card read-only" ;;
+		*) usage "syscard rw|ro" ;;
+	esac
+}
+
+# Backup = what makes this handheld *yours* and is not on a card: launcher
+# state (settings, favourites, history, play time), SSH keys, OS switches.
+# ROMs live on the games card; save states normally do too, so they are opt-in
+# with --saves (useful when moving to a new card). Archive paths are relative
+# to / and restore refuses anything outside these roots.
+BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
+backup_list() {
+	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/history.txt \
+		data/tsuchi/playtime.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		[ -e "/$f" ] && printf '%s\n' "$f"
+	done
+	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
+}
+cmd_backup() {
+	with_saves=0
+	case ${1:-} in --saves) with_saves=1; shift ;; esac
+	dest=${1:-}
+	items=$(backup_list "$with_saves")
+	[ -n "$items" ] || die "nothing to back up yet"
+	if [ "$dest" = - ]; then
+		audit backup -
+		# shellcheck disable=SC2086
+		exec tar -C / -czf - $items
+	fi
+	if [ -z "$dest" ]; then
+		dir=/mnt/sdcard/Backup
+		awk '$2 == "/mnt/sdcard" && $4 ~ /^rw/ { f = 1 } END { exit !f }' /proc/mounts 2>/dev/null ||
+			die "games card is not writable; give a path or use 'osctl backup -' over ssh"
+		mkdir -p "$dir" || die "cannot create $dir"
+		dest="$dir/tsuchi-$(hostname 2>/dev/null || echo device)-$(date +%Y%m%d-%H%M%S 2>/dev/null || echo now).tar.gz"
+	fi
+	audit backup "$dest"
+	# shellcheck disable=SC2086
+	tar -C / -czf "$dest.tmp" $items || { rm -f "$dest.tmp"; die "tar failed"; }
+	mv "$dest.tmp" "$dest" && sync
+	n=$(printf '%s\n' "$items" | wc -l | tr -d ' ')
+	printf '{"file":%s,"bytes":%s,"items":%s}\n' "$(js "$dest")" "$(jnum "$(wc -c < "$dest" | tr -d ' ')")" "$(jnum "$n")"
+}
+cmd_restore() {
+	src=${1:-}
+	[ -n "$src" ] || usage "restore <file.tar.gz> | restore - (archive on stdin)"
+	tmp=/tmp/osctl-restore.$$.tgz
+	if [ "$src" = - ]; then cat > "$tmp" || die "could not read stdin"; else cp "$src" "$tmp" 2>/dev/null || die "cannot read $src"; fi
+	bad=$(tar -tzf "$tmp" 2>/dev/null | awk -v roots="$BACKUP_ROOTS" '
+		BEGIN { n = split(roots, r, " ") }
+		{ p = $0; sub(/^\.\//, "", p); ok = 0
+		  for (i = 1; i <= n; i++) if (p == r[i] || index(p, r[i] "/") == 1) ok = 1
+		  if (!ok || p ~ /(^|\/)\.\.(\/|$)/) { print p; exit } }')
+	tar -tzf "$tmp" >/dev/null 2>&1 || { rm -f "$tmp"; die "not a tar.gz archive"; }
+	# Links could point a later member outside the roots (x -> /mnt/system,
+	# then x/...); a backup never contains any.
+	if tar -tvzf "$tmp" 2>/dev/null | grep -q '^[lh]'; then
+		rm -f "$tmp"; die "refusing archive: it contains links"
+	fi
+	[ -z "$bad" ] || { rm -f "$tmp"; die "refusing archive: $bad is outside $BACKUP_ROOTS"; }
+	audit restore "$src"
+	tar -C / -xzf "$tmp" || { rm -f "$tmp"; die "extract failed"; }
+	rm -f "$tmp"; sync
+	echo "restored; run 'osctl frontend restart' (launcher state) and reboot for SSH keys"
+}
+
+cmd_update() {
+	src=${1:-}; [ -n "$src" ] || usage "update <url|file> [--reboot]"
+	reboot=0; [ "${2:-}" = "--reboot" ] && reboot=1
+	card=/mnt/sdcard
+	[ -d "$card" ] || die "games card is not mounted at /mnt/sdcard"
+	tmp="$card/tsuchios-update.bosupd.part"
+	dst="$card/tsuchios-update.bosupd"
+	case "$src" in
+		http://*|https://*)
+			if command -v curl >/dev/null 2>&1; then
+				curl -fL --connect-timeout 15 -o "$tmp" "$src" || die "download failed"
+			elif command -v wget >/dev/null 2>&1; then
+				wget -O "$tmp" "$src" || die "download failed"
+			else
+				die "no curl/wget; copy the .bosupd with scp and run 'osctl update /path'"
+			fi ;;
+		*)
+			[ -f "$src" ] || die "no file: $src"
+			cp "$src" "$tmp" || die "copy failed" ;;
+	esac
+	[ -s "$tmp" ] || die "empty update payload"
+	tar -xOf "$tmp" manifest >/tmp/tsuchios-upd-manifest 2>/dev/null || die "not a TsuchiOS .bosupd"
+	grep -q '^format=baseos-update/1$' /tmp/tsuchios-upd-manifest || die "unsupported update format"
+	tar -tf "$tmp" 2>/dev/null | grep -qx rootfs.img.gz || die "payload has no rootfs.img.gz"
+	mv "$tmp" "$dst" || die "cannot install update on the games card"
+	sync
+	audit update "$src"
+	printf '{"file":%s,"bytes":%s,"reboot":%s}\n' "$(js "$dst")" "$(jnum "$(wc -c < "$dst" | tr -d ' ')")" "$(jbool test "$reboot" = 1)"
+	[ "$reboot" = 1 ] && { sync; /sbin/reboot; }
+	return 0
+}
+
+cmd_ai() {
+	. /etc/os-release 2>/dev/null || :
+	ip=$(wlan_ip)
+	host=${ip:-$(hostname 2>/dev/null || echo tsuchi.local)}
+	node=$(hostname 2>/dev/null || echo tsuchi)
+	printf '{"os":"TsuchiOS","version":%s,"hostname":%s,"author":"@aoxzh","author_url":"https://x.com/aoxzh",' "$(js "${TSUCHIOS_VERSION:-}")" "$(js "$node")"
+	printf '"ssh":{"user":"root","host":%s,"port":22},' "$(js "$host")"
+	printf '"mcp":{"transport":"ssh","command":"python","args":["tools/tsuchi-mcp/tsuchi_mcp.py"],"env":{"TSUCHI_HOST":%s}},' "$(js "$host")"
+	printf '"launcher_running":%s,"manual":"osctl agents","open":["launcher UI","settings","collections","saves","Wi-Fi/Bluetooth","power","files under /mnt/sdcard and /data","root shell"],"help":' "$(jbool launcher_up)"
+	cmd_help --json | tr -d '\n'
+	printf '}\n'
+}
+
+cmd_settings() {
+	action=${1:-get}
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	case "$action" in
+	get)
+		key=${2:-}
+		if [ -z "$key" ]; then
+			printf '{"system":'; "$bin" --get | tr -d '\n'; printf ',"ui":'
+			if [ -s "$STATE" ]; then tr -d '\n' < "$STATE"; else printf '{}'; fi
+			printf '}\n'
+			return 0
+		fi
+		case "$key" in
+		theme|volume|brightness|lang|sort|contrast|motion|ssh|battery|wifi|ip)
+			v=$(ui_val "$key")
+			[ -n "$v" ] || need_launcher
+			printf '%s\n' "$v"
+			;;
+		*)
+			"$bin" --get | sed -n "s/.*\"$key\":\([-0-9][0-9]*\).*/\1/p"
+			;;
+		esac
+		;;
+	set)
+		[ $# -eq 3 ] || usage "settings set <key> <value>"
+		key=$2 val=$3
+		audit settings set "$key" "$val"
+		case "$key" in
+		brightness)
+			case "$val" in ''|*[!0-9]*) usage "brightness is 0..100" ;; esac
+			[ "$val" -le 100 ] || usage "brightness is 0..100"
+			need_launcher
+			send "brightness=$(( val * 235 / 100 + 20 ))"
+			;;
+		theme|volume|lang|sort|contrast|motion)
+			need_launcher
+			send "$key=$val"
+			;;
+		large_text)
+			need_launcher
+			send "text=$val"
+			;;
+		*)
+			"$bin" --set "$key=$val" >/dev/null || die "unknown setting: $key"
+			;;
+		esac
+		sleep 0.2 2>/dev/null || sleep 1
+		printf '{"ok":true,"key":%s,"value":%s}\n' "$(js "$key")" "$(jnum "$val")"
+		;;
+	*) usage "settings [get [key]] | settings set <key> <value>" ;;
+	esac
+}
+
+cmd_collections() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	case "${1:-list}" in
+	list) exec "$bin" --collection-list ;;
+	add)
+		[ $# -ge 2 ] || usage "collections add <name>"
+		audit collections add "$2"
+		exec "$bin" --collection-add "$2"
+		;;
+	toggle)
+		[ $# -ge 3 ] || usage "collections toggle <name> <rom>"
+		audit collections toggle "$2"
+		exec "$bin" --collection-toggle "$2" "$3"
+		;;
+	remove)
+		[ $# -ge 3 ] || usage "collections remove <name> <rom>"
+		audit collections remove "$2"
+		exec "$bin" --collection-remove "$2" "$3"
+		;;
+	*) usage "collections list|add NAME|toggle NAME ROM|remove NAME ROM" ;;
+	esac
+}
+
+cmd_power() {
+	case "${1:-status}" in
+	status) [ -e "$STANDBY" ] && echo standby || echo awake ;;
+	sleep)
+		pid=$(readf "$POWERD_PID")
+		[ -n "$pid" ] || die "power daemon not running"
+		audit power sleep
+		kill -USR1 "$pid" 2>/dev/null || die "power daemon did not accept sleep"
+		;;
+	wake)
+		[ -e "$STANDBY" ] || { echo "not in standby"; exit 0; }
+		pid=$(readf "$POWERD_PID")
+		[ -n "$pid" ] || die "power daemon not running"
+		audit power wake
+		kill -USR2 "$pid" 2>/dev/null || die "power daemon did not accept wake"
+		n=0
+		while [ -e "$STANDBY" ] && [ "$n" -lt 50 ]; do
+			sleep 0.1 2>/dev/null || sleep 1
+			n=$((n + 1))
+		done
+		[ -e "$STANDBY" ] && die "still in standby"
+		echo awake
+		;;
+	*) usage "power status|sleep|wake" ;;
+	esac
+}
+
+cmd_game() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	act=${1:-status}
+	case "$act" in
+	status) exec "$bin" --ra-cmd status ;;
+	save|load|shot|menu|pause|fast|reset)
+		audit game "$act"
+		exec "$bin" --ra-cmd "$act"
+		;;
+	exit)
+		# Leave safely: save first, then QUIT.
+		audit game exit
+		"$bin" --ra-cmd save >/dev/null 2>&1 || :
+		sleep 0.3 2>/dev/null || sleep 1
+		exec "$bin" --ra-cmd exit
+		;;
+	*) usage "game status|save|load|shot|menu|pause|fast|reset|exit" ;;
+	esac
+}
+
+cmd_save() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	saves=/mnt/sdcard/Saves
+	pidf=/tmp/tsuchi.saveshare.pid
+	peerf=/data/tsuchi/save-peer.txt
+	act=${1:-status}
+	case "$act" in
+	status)
+		pid=0
+		[ -r "$pidf" ] && pid=$(head -n1 "$pidf" 2>/dev/null)
+		run=false
+		[ -n "$pid" ] && [ "$pid" -gt 0 ] 2>/dev/null && kill -0 "$pid" 2>/dev/null && run=true
+		ip=$(wlan_ip)
+		peer=$(head -n1 "$peerf" 2>/dev/null | tr -d '\r\n')
+		pc=$(head -n1 /data/tsuchi/save-pc.txt 2>/dev/null | tr -d '\r\n')
+		inc=0
+		[ -d "$saves/incoming" ] && inc=$(find "$saves/incoming" -maxdepth 1 -type f 2>/dev/null | wc -l | tr -d ' ')
+		printf '{"running":%s,"pid":%s,"port":8787,"url":%s,"peer":%s,"pc":%s,"incoming":%s}\n' \
+			"$run" "$(jnum "$pid")" "$(js "http://${ip:-<ip>}:8787/")" "$(js "$peer")" "$(js "$pc")" "$(jnum "$inc")"
+		;;
+	on)
+		port=${2:-8787}
+		audit save on "$port"
+		mkdir -p "$saves/incoming" 2>/dev/null
+		setsid "$bin" --saveserve "$saves" "$saves/incoming" "$port" \
+			>/tmp/tsuchi.saveshare.log 2>&1 &
+		n=0
+		while [ ! -s "$pidf" ] && [ "$n" -lt 30 ]; do sleep 0.1 2>/dev/null || sleep 1; n=$((n + 1)); done
+		[ -s "$pidf" ] || die "save sharing did not start (see /tmp/tsuchi.saveshare.log)"
+		cmd_save status
+		;;
+	off)
+		audit save off
+		if [ -r "$pidf" ]; then
+			pid=$(head -n1 "$pidf" 2>/dev/null)
+			[ -n "$pid" ] && kill "$pid" 2>/dev/null || :
+			rm -f "$pidf"
+		fi
+		echo "save sharing stopped"
+		;;
+	peer)
+		[ -n "${2:-}" ] || usage "save peer <host[:port]>"
+		audit save peer "$2"
+		mkdir -p /data/tsuchi
+		printf '%s\n' "$2" > "$peerf"
+		echo "peer set to $2"
+		;;
+	pc)
+		[ -n "${2:-}" ] || usage "save pc <host[:port]>"
+		audit save pc "$2"
+		mkdir -p /data/tsuchi
+		printf '%s\n' "$2" > /data/tsuchi/save-pc.txt
+		echo "computer set to $2"
+		;;
+	send)
+		[ $# -ge 3 ] || usage "save send <host[:port]> <file>"
+		audit save send "$2"
+		host=$2 port=8787
+		case "$host" in *:*) port=${host##*:}; host=${host%:*} ;; esac
+		exec "$bin" --savesend "$host" "$port" "$3"
+		;;
+	*) usage "save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>" ;;
+	esac
+}
+
+# Same roots and order as apps_scan() in src/ui.c; the launcher's app page is
+# the authority for what an app folder looks like.
+cmd_apps() {
+	for d in /mnt/system/apps /mnt/sdcard/apps /mnt/sdcard/Roms/APPS \
+	         /mnt/system/Roms/APPS /mnt/sdcard/APPS; do
+		[ -d "$d" ] || continue
+		for x in "$d"/*/launch.sh "$d"/*/run.sh; do
+			[ -f "$x" ] || continue
+			n=${x%/launch.sh}; n=${n%/run.sh}
+			printf '%s\t%s\n' "${n##*/}" "$x"
+		done
+	done
+}
+# Installed libretro cores. The stock runtime keeps them at
+# stock/deep/retro/cores (play.sh's authority); Emus/h700 covers the stock OS
+# layout and a games card that carries its own Emus tree.
+cmd_cores() {
+	for d in /mnt/system/stock/deep/retro/cores /mnt/vendor/deep/retro/cores \
+	         /mnt/system/Emus/h700 /mnt/sdcard/Emus/h700; do
+		[ -d "$d" ] || continue
+		for f in "$d"/*.so; do
+			[ -f "$f" ] && printf '%s\n' "${f##*/}"
+		done
+	done | sort -u
+}
+
+HELP='info                         device, cards, battery, Wi-Fi, services (JSON)
+doctor                       health check and evidence; run this first (JSON)
+logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
+cards                        card layout, mounts, free space (JSON)
+ui state                     launcher page and selection (JSON)
+ui key <k> [k...]            up down left right a b x y l r start select mode volup voldown esc
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store
+ui launch <text>             start the first game whose title matches
+ui open <app>                run an app from the apps page
+ai                           capability manifest for agents (JSON)
+update <url|file> [--reboot]  install a .bosupd onto the games card; reboot applies it
+settings [get [key]]         system.conf + launcher UI values
+settings set KEY VALUE       e.g. theme 2, volume 60, brightness 70, cpu 2
+collections list|add NAME|toggle NAME ROM|remove NAME ROM
+power status|sleep|wake      standby (Wi-Fi/SSH stay up) or wake it
+game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (RetroArch command port)
+save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
+apps | cores                 discovered apps and libretro cores
+shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
+games [text]                 list ROMs: system<TAB>path
+wifi status | connect <ssid> [password]
+ssh status|on|off|add-key <key>
+frontend restart|stop|start  the launcher process (init restarts it)
+syscard rw|ro                make the system card writable for an update, then back
+backup [--saves] [file|-]    settings, favourites, history, play time, SSH keys -> games card Backup/ (JSON), or stdout; --saves adds Saves/
+restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
+reboot | poweroff
+agents                       the operating manual for AI agents
+help [--json]                this table'
+
+cmd_help() {
+	if [ "${1:-}" = --json ]; then
+		printf '{"tool":"osctl","exit_codes":{"0":"ok","1":"failed","2":"usage","3":"launcher not running"},"commands":['
+		printf '%s\n' "$HELP" | awk -F'  +' '
+			{ c = $1; d = $2; gsub(/\\/, "\\\\", d); gsub(/"/, "\\\"", d); gsub(/"/, "\\\"", c)
+			  printf "%s{\"usage\":\"%s\",\"what\":\"%s\"}", (NR > 1 ? "," : ""), c, d }'
+		printf ']}\n'
+	else
+		echo "osctl - control this handheld (exit 0 ok, 1 failed, 2 usage, 3 launcher not running)"
+		echo
+		printf '%s\n' "$HELP" | sed 's/^/  osctl /'
+	fi
+}
+
+cmd=${1:-help}
+shift 2>/dev/null || :
+case "$cmd" in
+	info) cmd_info ;;
+	doctor) cmd_doctor ;;
+	logs|log) cmd_logs "$@" ;;
+	cards) cards_json; echo ;;
+	ui) cmd_ui "$@" ;;
+	shot|screenshot) cmd_shot "$@" ;;
+	games) cmd_games "$@" ;;
+	wifi) cmd_wifi "$@" ;;
+	ssh) cmd_ssh "$@" ;;
+	frontend) cmd_frontend "$@" ;;
+	syscard) cmd_syscard "$@" ;;
+	backup) cmd_backup "$@" ;;
+	restore) cmd_restore "$@" ;;
+	ai) cmd_ai ;;
+	update) cmd_update "$@" ;;
+	settings) cmd_settings "$@" ;;
+	collections|collection) cmd_collections "$@" ;;
+	power) cmd_power "$@" ;;
+	game|ingame) cmd_game "$@" ;;
+	save|saves) cmd_save "$@" ;;
+	apps) cmd_apps ;;
+	cores) cmd_cores ;;
+	guide) cat "$AGENTS_MD" 2>/dev/null || die "missing $AGENTS_MD" ;;
+	reboot) audit reboot; sync; exec /sbin/reboot ;;
+	poweroff) audit poweroff; sync; exec /sbin/poweroff ;;
+	agents) cat "$AGENTS_MD" 2>/dev/null || die "missing $AGENTS_MD" ;;
+	help|-h|--help) cmd_help "$@" ;;
+	*) usage "unknown command: $cmd" ;;
+esac

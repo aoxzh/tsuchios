@@ -1,0 +1,85 @@
+#!/bin/sh
+# play.sh must hand the stock RetroArch only options it accepts.
+# Regression: it passed `--shader <relative preset>` (and `--overlay`), which
+# RetroArch 1.22 does not know; it printed "unrecognized option" and exited,
+# so no game with a default shader (every console in shaders.conf) started.
+# Accepted per `retroarch --help` on the device: -L, --config, --set-shader=,
+# --appendconfig= (several files joined with '|').
+#
+#   sh tools/tests/test-play-args.sh        (any POSIX sh, no device needed)
+set -eu
+R=$(cd "$(dirname "$0")/../.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+CARD=$T/card
+mkdir -p "$CARD/System" "$CARD/stock/deep/retro/cores" "$CARD/stock/deep/retro/shaders/crt" \
+	"$CARD/stock/deep/retro/overlays/ov" "$T/cfg" "$T/Roms/FC"
+cp "$R/tools/baseos/System/play.sh" "$CARD/System/"
+printf '#!/bin/sh\n' > "$CARD/stock/deep/retro/retroarch"; chmod +x "$CARD/stock/deep/retro/retroarch"
+: > "$CARD/stock/deep/retro/cores/fceumm_libretro.so"
+: > "$CARD/stock/deep/retro/shaders/crt/crt-aperture.glslp"
+: > "$CARD/stock/deep/retro/overlays/ov/frame.cfg"
+# fake run.sh: record the arguments exactly as RetroArch would get them
+printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done > %s/args\n' "$T" > "$CARD/stock/run.sh"
+: > "$T/cfg/retroarch-override.cfg"
+ROM="$T/Roms/FC/000 C 测试 game.nes"; : > "$ROM"
+
+check() {   # $1 = shaders.conf line for FC, $2.. = expected argument list
+	printf 'FC = %s\n' "$1" > "$CARD/System/shaders.conf"; shift
+	rm -f "$T/args"
+	TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+	[ -f "$T/args" ] || { echo "FAIL: run.sh was not called"; cat "$CARD"/tsuchi-play.log 2>/dev/null; exit 1; }
+	want=$(for a in "$@"; do printf '%s\n' "$a"; done)
+	[ "$(cat "$T/args")" = "$want" ] || { echo "FAIL: args"; echo "got:"; cat "$T/args"; echo "want:"; echo "$want"; exit 1; }
+	grep -Eq -- '^--(shader|overlay)( |$)' "$T/args" && { echo "FAIL: option RetroArch rejects"; exit 1; }
+	return 0
+}
+S=$CARD/stock/deep/retro
+check "crt/crt-aperture.glslp" \
+	--core fceumm "--set-shader=$S/shaders/crt/crt-aperture.glslp" "--appendconfig=$T/cfg/retroarch-override.cfg" "$ROM"
+echo "ok: shader -> --set-shader=<absolute path>, ROM with spaces intact"
+check "crt/crt-aperture.glslp | ov/frame.cfg" \
+	--core fceumm "--set-shader=$S/shaders/crt/crt-aperture.glslp" "--appendconfig=$T/cfg/retroarch-override.cfg|/tmp/tsuchi-overlay.cfg" "$ROM"
+echo "ok: overlay -> one --appendconfig list"
+check "crt/missing.glslp" \
+	--core fceumm "--appendconfig=$T/cfg/retroarch-override.cfg" "$ROM"
+echo "ok: a missing preset is skipped, the game still starts"
+
+# --list: the launcher's 游戏选项 page asks play.sh which cores exist, so the
+# per-system table is not duplicated in C.
+[ "$(sh "$CARD/System/play.sh" --list FC)" = fceumm ] || { echo "FAIL: --list FC"; sh "$CARD/System/play.sh" --list FC; exit 1; }
+echo "ok: --list prints installed cores for the system"
+
+# A per-game override from the launcher must be tried before the defaults.
+: > "$CARD/stock/deep/retro/cores/gambatte_libretro.so"
+printf 'FC = crt/crt-aperture.glslp\n' > "$CARD/System/shaders.conf"
+printf 'gambatte\t%s\n' "$ROM" > "$T/cfg/game-cores.txt"
+rm -f "$T/args"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+[ "$(sed -n '2p' "$T/args" 2>/dev/null)" = gambatte ] || { echo "FAIL: per-game core override not used"; cat "$T/args" 2>/dev/null; exit 1; }
+echo "ok: per-game override wins over the system default"
+
+# A save-state slot chosen in the launcher is one-shot: RetroArch gets
+# --entryslot=N, the file is consumed, and the next launch starts normally.
+printf '2\n' > "$T/cfg/entry-slot"
+rm -f "$T/args"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -qx -- '--entryslot=2' "$T/args" || { echo "FAIL: entry slot not passed"; cat "$T/args"; exit 1; }
+[ ! -e "$T/cfg/entry-slot" ] || { echo "FAIL: entry-slot not consumed"; exit 1; }
+rm -f "$T/args"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q -- '--entryslot' "$T/args" && { echo "FAIL: entry slot reused"; cat "$T/args"; exit 1; }
+echo "ok: --entryslot is one-shot"
+
+# "continue from auto save" appends a one-shot config that turns auto-load on;
+# the file is consumed so the next normal launch starts fresh.
+printf '1\n' > "$T/cfg/entry-auto"
+rm -f "$T/args" /tmp/tsuchi-autoload.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q -- '--appendconfig=/tmp/tsuchi-autoload.cfg' "$T/args" || { echo "FAIL: auto resume not passed"; cat "$T/args"; exit 1; }
+grep -q 'savestate_auto_load = "true"' /tmp/tsuchi-autoload.cfg || { echo "FAIL: autoload config"; cat /tmp/tsuchi-autoload.cfg; exit 1; }
+[ ! -e "$T/cfg/entry-auto" ] || { echo "FAIL: entry-auto not consumed"; exit 1; }
+rm -f "$T/args"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q -- 'tsuchi-autoload.cfg' "$T/args" && { echo "FAIL: auto resume reused"; cat "$T/args"; exit 1; }
+echo "ok: auto resume is one-shot"
+echo "PASS test-play-args"

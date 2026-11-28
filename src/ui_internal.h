@@ -1,0 +1,38 @@
+#pragma once
+#include "tsuchi.h"
+
+/* Drawing vocabulary shared by the ui_* screen files. This is internal to the
+ * launcher UI: not an OS API, and not included outside src/ui*.c. */
+
+typedef struct { px_t text, dim, accent, accent2; } Pal;
+
+Pal ui_pal(App *a);
+void ui_dim(App *a, int alpha);
+void ui_sel_row(App *a, int x, int y, int w, int h);
+void ui_scrollbar(App *a, int y, int h, int shown, int total, int sel);
+void ui_header(App *a, Pal p);
+void ui_page_header(App *a, Pal p, const char *title, const char *sub);
+const char *ui_fit_text(App *a, int size, const char *s, int maxw, char *out, int n);
+void ui_hints(App *a, Pal p, double now);
+void ui_toast(App *a, Pal p, double now);
+
+void ui_books_scan(App *a);
+void ui_book_open(App *a);
+void ui_draw_books(App *a);
+void ui_draw_reader(App *a);
+
+void ui_system_script(App *a, const char *name, char *out, size_t n);
+void ui_draw_ssh(App *a);
+void ui_ssh_connect_pass(App *a);
+void ui_draw_bt(App *a);
+void ui_bt_connect_pin(App *a);
+void ui_net_scan(App *a);
+void ui_net_connect(App *a);
+void ui_draw_net(App *a);
+void ui_draw_ai(App *a);
+void ui_ai_key(App *a, int key);
+void ui_draw_setup(App *a);
+void ui_setup_key(App *a, int key);
+void ui_draw_info(App *a);
+double ui_free_gb(const char *path);
+const char *ui_disp_title(Game *g);

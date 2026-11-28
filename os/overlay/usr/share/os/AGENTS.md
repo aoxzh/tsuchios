@@ -1,0 +1,102 @@
+# Operating a TsuchiOS handheld
+
+You are controlling an Anbernic H700 handheld (720x720 screen, 4x Cortex-A53,
+1 GB RAM) running TsuchiOS: a BusyBox system on the vendor kernel, with the
+Tsuchi launcher as its frontend and the vendor's 32-bit RetroArch for games.
+Everything here goes through one command, `osctl`, which is part of the OS.
+
+## Start here
+
+1. `osctl doctor` - health check. `ok:false` means something is broken; read
+   `problems` and `this_boot` before doing anything else.
+2. `osctl info` - what is running, which cards, Wi-Fi, battery.
+3. `osctl help` - every command. `osctl help --json` for a machine-readable table.
+
+Query commands print JSON. Exit codes: 0 ok, 1 failed, 2 usage error,
+3 the launcher is not running (UI commands need it). UI commands
+(`ui key`, `ui screen`, `ui launch`, `ui open`) print `{"ok":true,"ack":N}`
+once the launcher has handled them; a timeout exits 1.
+
+## The layout you are working in
+
+| Path | What | Writable |
+|---|---|---|
+| `/mnt/system` | system card (TF1): launcher, assets, stock RetroArch (`stock/`), `baseos.conf` | no - `osctl syscard rw` first, `ro` after |
+| `/mnt/sdcard` | games card (TF2): `Roms/<SYSTEM>/`, `Saves/`, screenshots | yes |
+| `/data` | persistent state: settings, logs (`/data/os/`), SSH keys, Wi-Fi | yes |
+| `/` | the OS itself (A/B updated) | avoid; changes are lost on update |
+
+With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (ro).
+
+## Common tasks
+
+| Task | Commands |
+|---|---|
+| See the screen | `osctl shot` -> JSON with a path; copy it off with scp/sftp/adb pull |
+| Jump to a launcher page | `osctl ui screen apps`, `osctl ui key down down a`, `osctl ui state` |
+| Resume a recent game | `osctl ui screen switcher` → A continues the auto save, X starts fresh |
+| See game details | `osctl ui screen gameinfo` (selected game), or Y on the game options page |
+| Manage themes | `osctl ui screen themes` (Settings → Theme manager); import a zip, pick a `store.txt` entry, or set `catalog=` in `theme-store.conf` and press Y to refresh the JSON catalog |
+| Scrape metadata | `osctl ui screen scrape` (Settings → Online scraper); configure `/data/tsuchi/scraper.conf`, then A on the current game |
+| Play a game video | Game details (`Y` on the game options page) then **L**; plays the `<video>` URL or `media/videos/<game>.mp4` through mpv/ffplay |
+| In-game quick menu | In a game press **MENU + SELECT** (save + screenshot + quit, then the launcher pause menu). Over SSH: `osctl game status|save|load|shot|pause|menu|exit`; `osctl ui screen quickmenu` opens the menu when the launcher is up |
+| Share saves on the LAN | Settings → **Save sharing** (or `osctl ui screen saveshare`): A starts an HTTP server on 8787. A computer needs **no software**: open `http://<ip>:8787/`, download in section ① or upload in section ②; uploads import directly by default (uncheck to park them in Saves/incoming). "Send to handheld" pushes one game to save-peer.txt. CLI: `osctl save on/off/status/peer <host[:port]>/send ...`; optional PC CLI: `tools/save-transfer.py` |
+| Start a game | `osctl games mario` to find it, `osctl ui launch "<title>"` to start it; `osctl ui key mode` or `esc` to leave |
+| Change settings | `osctl settings` (all), `osctl settings get volume`, `osctl settings set volume 60`, `osctl settings set brightness 70`, `osctl settings set cpu 2` |
+| Collections | `osctl collections list`, `osctl collections add "通勤"`, `osctl collections toggle "通勤" "<rom path>"`, `osctl collections remove ...` |
+| Power | `osctl power status`, `osctl power sleep`, `osctl power wake` (standby keeps Wi-Fi/SSH up) |
+| Discover what you can do | `osctl ai` (JSON manifest), `osctl help --json`, `osctl guide` |
+| See version / author | `osctl ui screen about` (alias of `info`) |
+| Re-run first setup | `osctl ui screen setup` (or Apps → Setup guide) |
+| List apps / cores | `osctl apps`, `osctl cores` |
+| Launcher stuck or frozen | `osctl frontend restart` |
+| Why did the launcher die | `osctl logs frontend 80`, `osctl logs boot 80` |
+| Join Wi-Fi | `osctl wifi connect "<ssid>" "<password>"` |
+| Add a game | `scp game.gba root@tsuchi.local:/mnt/sdcard/Roms/GBA/` then `osctl frontend restart` |
+| Push a file from the computer | `python tools/tsuchi-push.py game.gba /mnt/sdcard/Roms/GBA/` (or MCP `tsuchi_push`) |
+| Install a system update | `osctl update <url|file> [--reboot]` |
+| Pair Bluetooth with a code | Bluetooth page → `SELECT` to type a PIN / confirmation code → `A` |
+| Update the launcher | `osctl syscard rw`, copy to `/mnt/system/System/`, `osctl syscard ro`, `osctl frontend restart` |
+| What did earlier agents do | `osctl logs agent` |
+| Back up before risky work | `osctl backup` (to the games card) or `ssh root@tsuchi.local osctl backup - > tsuchi.tgz`; add `--saves` to include `/mnt/sdcard/Saves`; undo with `osctl restore <file>` |
+
+## What is open
+
+The owner has deliberately opened the whole handheld to agents:
+
+- **Launcher**: any page, any button, launch games, open apps, screenshots.
+- **Settings**: every `system.conf` key plus theme, volume, brightness, language,
+  sort, high contrast and reduce motion.
+- **Content**: collections, favourites, save states (through the launcher and
+  `Saves/`), ROM library (read), backups.
+- **System**: Wi-Fi, Bluetooth, SSH, power/standby/wake, logs, cards, updates,
+  and a root shell. Files under `/mnt/sdcard` and `/data` are yours to arrange.
+- The only limits are the storage rules below and the owner's explicit
+  instructions. When in doubt, read `osctl ai` / `osctl help --json`, then ask.
+
+## Rules
+
+- **Collect evidence before changing anything.** Run `osctl doctor` and read
+  the logs first. Do not reboot to "see if it helps": the logs of the failing
+  boot are your only evidence, and a reboot that fails may take the network
+  (and you) with it.
+- **Leave the system card read-only.** `osctl syscard rw` only for the copy you
+  need, then `osctl syscard ro`. Run `sync` after writing to any card.
+- **Do not edit files under `/etc`, `/usr` or `/sbin`.** They belong to the OS
+  image and are replaced on update. Ask the owner first if you think you must.
+- **Never run `fsck`, `mkfs`, `dd` to a card, or `rm -rf` on `/mnt/*`.** The
+  games card holds the owner's ROMs and saves.
+- **Reboot and power off only when the owner asked for it.**
+- Do not turn SSH or Wi-Fi off from a remote session: you will lose the device.
+- Every state-changing `osctl` command is recorded in `/data/os/agent.log`.
+
+## Without the network
+
+With a USB data cable connected before power-on, ADB works with no Wi-Fi:
+`adb shell osctl doctor`, `adb pull <path>`.
+
+## About
+
+TsuchiOS is made by [@aoxzh](https://x.com/aoxzh). Follow on X:
+<https://x.com/aoxzh>. Built on [BaseOS](https://github.com/pvaibhav/BaseOS)
+by pvaibhav.

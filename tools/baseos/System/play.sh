@@ -1,0 +1,313 @@
+#!/bin/sh
+# Run one game. Invoked by tsuchi as:
+#
+#   play.sh <system-id> <core-file-name> <rom-path>
+#
+# Two runtimes, in order of preference:
+#
+#   1. stock 32-bit RetroArch  -- /mnt/system/stock/deep/retro (card 1)
+#      The Anbernic stock-mod appfs: RetroArch 1.22 + 91 cores + shaders and
+#      overlays + the vendor Mali GL stack. Real GPU, so filters work.
+#      See docs/retroarch-arch.md.
+#   2. MinUI (minarch.elf)     -- kept as a fallback; it segfaults on BaseOS
+#      (its SDL2 mali-fbdev winsys cannot create a window on fb0).
+#
+# Cores and the runtime live on card 1 (read-only); saves go to the card that
+# holds the ROM.
+
+SYS="$1"
+CORE="$2"
+ROM="$3"
+MODE=run
+if [ "$SYS" = "--list" ]; then MODE=list; SYS="$2"; CORE=; ROM=; fi
+
+HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+CARD=$(cd "$HERE/.." 2>/dev/null && pwd)
+
+# BaseOS unmounts TF1's FAT partition after reading baseos.conf. The runtime
+# and the cores live there (read-only), so bring it back for the launch.
+if [ ! -d /mnt/system/Emus ] && [ -b /dev/mmcblk0p7 ]; then
+    mkdir -p /mnt/system 2>/dev/null
+    mountpoint -q /mnt/system 2>/dev/null || \
+        mount -t vfat -o ro,utf8,shortname=mixed /dev/mmcblk0p7 /mnt/system 2>/dev/null || true
+fi
+
+# Writable area: the card that carries the ROM wins, else the launcher card.
+DATA=""
+for d in /mnt/sdcard "$CARD"; do
+    # not `test -w`: BusyBox answers yes for root on a read-only mount
+    mkdir -p "$d/Saves" 2>/dev/null && ( : >>"$d/Saves/.wtest" ) 2>/dev/null && rm -f "$d/Saves/.wtest" && DATA="$d" && break
+done
+[ -n "$DATA" ] || DATA="$CARD"
+LOG="$DATA/tsuchi-play.log"
+echo "play: sys=$SYS core=$CORE rom=$ROM" >> "$LOG" 2>/dev/null
+
+if [ "$MODE" = run ] && [ ! -f "$ROM" ]; then
+    echo "play: rom not found: $ROM" >> "$LOG" 2>/dev/null
+    exit 2
+fi
+
+# Preferred core per system, then whatever the caller asked for.
+case "$SYS" in
+    FC|FDS)          CANDS="fceumm $CORE" ;;
+    NDS)             CANDS="melonds desmume2015 $CORE" ;;
+    PSP)             CANDS="ppsspp $CORE" ;;
+    N64)             CANDS="mupen64plus_next parallel_n64 $CORE" ;;
+    DREAMCAST)       CANDS="flycast flycastvl $CORE" ;;
+    SATURN)          CANDS="yabasanshiro yabause mednafen_saturn $CORE" ;;
+    NEOCD)           CANDS="neocd $CORE" ;;
+    JAVA)            CANDS="freej2me $CORE" ;;
+    GW)              CANDS="gw $CORE" ;;
+    VECTREX)         CANDS="vecx $CORE" ;;
+    INTELLIVISION)   CANDS="freeintv $CORE" ;;
+    ODYSSEY2)        CANDS="o2em $CORE" ;;
+    CHANNELF)        CANDS="freechaf $CORE" ;;
+    SUPERVISION)     CANDS="potator $CORE" ;;
+    MEGADUCK)        CANDS="sameduck $CORE" ;;
+    VIRCON32)        CANDS="vircon32 $CORE" ;;
+    3DO)             CANDS="opera $CORE" ;;
+    JAGUAR)          CANDS="virtualjaguar $CORE" ;;
+    CDI)             CANDS="same_cdi $CORE" ;;
+    PCFX)            CANDS="mednafen_pcfx $CORE" ;;
+    SFC)             CANDS="snes9x2005_plus snes9x supafaust $CORE" ;;
+    GB|GBC|SGB)      CANDS="gambatte $CORE" ;;
+    GBA)             CANDS="mgba gpsp $CORE" ;;
+    MD|GEN|32X|SMS|GG|SEGACD) CANDS="genesis_plus_gx picodrive $CORE" ;;
+    PS)              CANDS="pcsx_rearmed $CORE" ;;
+    NGP|NGPC)        CANDS="race mednafen_ngp $CORE" ;;
+    PCE|PCECD)       CANDS="mednafen_pce_fast $CORE" ;;
+    WS)              CANDS="mednafen_wswan $CORE" ;;
+    VB)              CANDS="mednafen_vb $CORE" ;;
+    NEOGEO|CPS1|CPS2|CPS3|FBNEO|MAME|VARCADE|HBMAME) CANDS="fbneo fbalpha2012 $CORE" ;;
+    A2600)           CANDS="stella2014 $CORE" ;;
+    A5200)           CANDS="a5200 $CORE" ;;
+    A7800)           CANDS="prosystem $CORE" ;;
+    LYNX)            CANDS="handy $CORE" ;;
+    MSX)             CANDS="bluemsx $CORE" ;;
+    PICO)            CANDS="fake08 $CORE" ;;
+    *)               CANDS="$CORE" ;;
+esac
+
+# --list: print the cores play.sh would try for one system, but only the ones
+# that exist in the stock runtime. The launcher's 游戏选项 page calls this so
+# the per-system core table lives in one place.
+if [ "$MODE" = list ]; then
+    _stock=
+    for d in "$CARD/stock" /mnt/system/stock /mnt/vendor; do
+        [ -x "$d/deep/retro/retroarch" ] && { _stock="$d"; break; }
+    done
+    [ -n "$_stock" ] || exit 0
+    for want in $CANDS; do
+        case "$want" in
+            *_libretro.so) _n=${want%_libretro.so} ;;
+            *.so|"")       continue ;;
+            *)             _n=$want ;;
+        esac
+        [ -f "$_stock/deep/retro/cores/${_n}_libretro.so" ] && printf '%s\n' "$_n"
+    done
+    exit 0
+fi
+
+# Per-game core override, written by the launcher's 游戏选项 page: one
+# "core<TAB>rom path" line per game. Try it before the system defaults; if
+# that core is no longer installed the loop below skips it like any other
+# missing candidate.
+_cfg="${TSUCHI_CONFIG:-/data/tsuchi}/game-cores.txt"
+if [ -f "$_cfg" ]; then
+    _tab=$(printf '\t') _ovr=
+    while IFS="$_tab" read -r _c _r; do
+        [ "$_r" = "$ROM" ] && { _ovr=$_c; break; }
+    done < "$_cfg"
+    if [ -n "$_ovr" ]; then
+        CANDS="$_ovr $CANDS"
+        echo "play: core override $_ovr" >> "$LOG" 2>/dev/null
+    fi
+fi
+
+# One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
+# --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
+# Consume the file here so a later normal launch starts from the beginning.
+_entry_cfg="${TSUCHI_CONFIG:-/data/tsuchi}/entry-slot"
+_auto_cfg="${TSUCHI_CONFIG:-/data/tsuchi}/entry-auto"
+ENTRY= AUTO=
+if [ -f "$_entry_cfg" ]; then
+    ENTRY=$(sed -n '1p' "$_entry_cfg" 2>/dev/null)
+    rm -f "$_entry_cfg" 2>/dev/null
+    case "$ENTRY" in ''|*[!0-9]*) ENTRY= ;; esac
+fi
+# "continue from the auto save" asked for once in the game options page
+if [ -f "$_auto_cfg" ]; then
+    AUTO=1
+    rm -f "$_auto_cfg" 2>/dev/null
+fi
+
+# --- per-system shader / overlay defaults ------------------------------------
+# System/shaders.conf maps a system id to a RetroArch preset (and optionally an
+# overlay).  Exact match first, then "*".  Editing the file needs no restart.
+conf_value() {
+	_c="" _k=$1
+	for f in "$CARD/System/shaders.conf" /mnt/system/System/shaders.conf; do
+		[ -f "$f" ] && { _c=$f; break; }
+	done
+	[ -n "$_c" ] || return 0
+	awk -v want="$_k" '
+		/^[[:space:]]*(#|$)/ { next }
+		{
+			eq = index($0, "=")
+			if (!eq) next
+			key = substr($0, 1, eq - 1)
+			val = substr($0, eq + 1)
+			gsub(/^[ \t]+|[ \t]+$/, "", key)
+			gsub(/^[ \t]+|[ \t]+$/, "", val)
+			if (key == want) { print val; found = 1; exit }
+		}
+		END { exit(found ? 0 : 1) }
+	' "$_c"
+}
+
+# Sets SHADER_ARG (a --set-shader=... argument or empty) and OVERLAY_CFG (a
+# config file to append, or empty) for system $1 from shaders.conf.
+# RetroArch 1.22 has --set-shader=PATH and no --shader or --overlay flag: an
+# unknown option makes it exit before showing anything, so a game with a
+# default shader (every console in shaders.conf) never started. Paths in
+# shaders.conf are relative to the stock shader / overlay folders; a missing
+# file is logged and skipped, never passed on.
+shader_args() {
+	SHADER_ARG=; OVERLAY_CFG=
+	_v=$(conf_value "$1") || _v=$(conf_value "*") || _v=
+	_sh= _ov=
+	if [ -n "${_v:-}" ]; then
+		_sh=${_v%%|*}
+		[ "$_sh" != "$_v" ] && _ov=${_v#*|}
+		_sh=$(printf '%s' "$_sh" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+		_ov=$(printf '%s' "$_ov" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+	fi
+	if [ -n "$_sh" ]; then
+		case "$_sh" in /*) ;; *) _sh="$STOCK/deep/retro/shaders/$_sh" ;; esac
+		if [ -f "$_sh" ]; then SHADER_ARG="--set-shader=$_sh"
+		else echo "play: shader not found, starting without: $_sh" >> "$LOG" 2>/dev/null; fi
+	fi
+	hud=1
+	case "$_ov" in off|none) _ov=; hud=0 ;; esac
+	if [ -n "$_ov" ]; then
+		case "$_ov" in /*) ;; *) _ov="$STOCK/deep/retro/overlays/$_ov" ;; esac
+		if [ -f "$_ov" ]; then
+			OVERLAY_CFG=/tmp/tsuchi-overlay.cfg
+			printf 'input_overlay_enable = "true"\ninput_overlay = "%s"\n' "$_ov" > "$OVERLAY_CFG"
+		else echo "play: overlay not found, starting without: $_ov" >> "$LOG" 2>/dev/null; fi
+	fi
+	# No per-system bezel: show the TsuchiOS HUD (a transparent RetroArch
+	# overlay with the wordmark and the two in-game hotkeys). Set TSUCHI_HUD=0
+	# in the environment or overlay=off in shaders.conf to disable it.
+	if [ -z "$OVERLAY_CFG" ] && [ "$hud" = 1 ] && [ "${TSUCHI_HUD:-1}" != 0 ]; then
+		HUD=
+		for h in "$CARD/tsuchi/ra/tsuchi-hud.png" /mnt/system/tsuchi/ra/tsuchi-hud.png; do
+			[ -f "$h" ] && { HUD=$h; break; }
+		done
+		if [ -n "$HUD" ]; then
+			HUD_CFG=/tmp/tsuchi-hud-overlay.cfg
+			{
+				printf 'overlays = 1\n'
+				printf 'overlay0_overlay = "%s"\n' "$HUD"
+				printf 'overlay0_full_screen = true\n'
+				printf 'overlay0_descs = 0\n'
+			} > "$HUD_CFG"
+			OVERLAY_CFG=/tmp/tsuchi-overlay.cfg
+			printf 'input_overlay_enable = "true"\ninput_overlay = "%s"\n' "$HUD_CFG" > "$OVERLAY_CFG"
+		fi
+	fi
+	return 0
+}
+
+# --- runtime 1: stock 32-bit RetroArch on card 1 -----------------------------
+# run.sh owns the loader/LD_LIBRARY_PATH/HOME setup; play.sh only picks a core.
+STOCK=""
+for d in "$CARD/stock" /mnt/system/stock /mnt/vendor; do
+    [ -x "$d/deep/retro/retroarch" ] && { STOCK="$d"; break; }
+done
+if [ -n "$STOCK" ]; then
+    for want in $CANDS; do
+        case "$want" in
+            *_libretro.so) name=${want%_libretro.so} ;;
+            *.so)          continue ;;
+            *)             name=$want ;;
+        esac
+        [ -f "$STOCK/deep/retro/cores/${name}_libretro.so" ] || continue
+        shader_args "$SYS"
+        # Button mapping, hotkeys and the network command port the power
+        # daemon pauses games through (设置 > 控制, written by the launcher).
+        # RetroArch takes several extra configs as one '|'-separated list.
+        _ovr="${TSUCHI_CONFIG:-/data/tsuchi}/retroarch-override.cfg"
+        _app=
+        [ -f "$_ovr" ] && _app=$_ovr
+        [ -n "$OVERLAY_CFG" ] && _app=${_app:+$_app|}$OVERLAY_CFG
+        set -- --core "$name"
+        [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
+        [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
+        [ -n "$ENTRY" ] && set -- "$@" "--entryslot=$ENTRY"
+        if [ -n "$AUTO" ]; then
+            printf 'savestate_auto_load = "true"\n' > /tmp/tsuchi-autoload.cfg
+            echo "play: continue from auto save" >> "$LOG" 2>/dev/null
+            set -- "$@" "--appendconfig=/tmp/tsuchi-autoload.cfg"
+        fi
+        echo "play: stock retroarch $* rom=$ROM" >> "$LOG" 2>/dev/null
+        exec sh "$STOCK/run.sh" "$@" "$ROM"
+    done
+    echo "play: stock runtime present but no core matched ($CANDS)" >> "$LOG" 2>/dev/null
+fi
+
+# --- runtime 2: MinUI (minarch.elf) -----------------------------------------
+RTBASE=""
+for d in "$CARD" /mnt/system /mnt/sdcard /mnt/mmc; do
+    [ -f "$d/tsuchi/minui/h700/bin/minarch.elf" ] || continue
+    RTBASE="$d"
+    break
+done
+if [ -z "$RTBASE" ]; then
+    echo "play: no emulator runtime (no stock RetroArch, no tsuchi/minui/h700)" >> "$LOG" 2>/dev/null
+    exit 1
+fi
+RT="$RTBASE/tsuchi/minui/h700"
+
+export SYSTEM_PATH="$RT"
+export CORES_PATH="$RT/cores"
+export USERDATA_PATH="$DATA/.userdata/h700"
+export SHARED_USERDATA_PATH="$DATA/.userdata/shared"
+export BIOS_PATH="$DATA/Bios"
+export SAVES_PATH="$DATA/Saves"
+export CHEATS_PATH="$DATA/Cheats"
+export LOGS_PATH="$USERDATA_PATH/logs"
+export HOME="$USERDATA_PATH"
+export PATH="$RT/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+export LD_LIBRARY_PATH="$RT/lib:/usr/lib:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu:${LD_LIBRARY_PATH}"
+
+mkdir -p "$USERDATA_PATH" "$LOGS_PATH" "$SAVES_PATH" "$BIOS_PATH" "$CHEATS_PATH" 2>/dev/null
+
+EMUDIRS="$RTBASE/Emus/h700 $CARD/Emus/h700 /mnt/system/Emus/h700 /mnt/sdcard/Emus/h700"
+
+for want in $CANDS; do
+    case "$want" in
+        *_libretro.so) file=$want ;;
+        *.so)          continue ;;
+        *)             file="${want}_libretro.so" ;;
+    esac
+    for d in $EMUDIRS "$CORES_PATH"; do
+        for p in "$d"/*/"$file" "$d/$file"; do
+            [ -f "$p" ] || continue
+            echo "play: exec $p" >> "$LOG" 2>/dev/null
+            exec "$RT/bin/minarch.elf" "$p" "$ROM"
+        done
+    done
+done
+
+# Last resort: any core whose name starts with the requested prefix.
+for d in $EMUDIRS "$CORES_PATH"; do
+    for p in "$d"/*/"${CORE%%_*}*" "$d/${CORE%%_*}*"; do
+        [ -f "$p" ] || continue
+        echo "play: fuzzy exec $p" >> "$LOG" 2>/dev/null
+        exec "$RT/bin/minarch.elf" "$p" "$ROM"
+    done
+done
+
+echo "play: no emulator core for sys=$SYS core=$CORE" >> "$LOG" 2>/dev/null
+exit 3

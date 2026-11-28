@@ -1,0 +1,13 @@
+# Wi-Fi credentials read once by System/wifi-up.sh (TsuchiOS) and by the
+# launcher itself. Copy this file to <card>/System/wifi.conf and fill it in:
+#
+#   cp System/wifi.conf.example System/wifi.conf
+#   # edit ssid= and password=
+#
+# Lines starting with # are comments. Omit password= for an open network.
+# The credentials are copied into the supplicant config once, so later
+# edits here do not overwrite networks added from the UI.
+#
+# ssid=MyNetwork
+# password=secret
+ssid=

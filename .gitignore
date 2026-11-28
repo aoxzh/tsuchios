@@ -1,0 +1,17 @@
+# Downloaded vendor images and local references; never part of the release.
+/dl/
+/ref-smartisan/
+
+# Build output and per-machine scratch. Source assets live in assets/.
+/work/
+
+# Screenshots and raw captures produced by the host tools.
+/tools/*.png
+/tools/*.raw
+
+__pycache__/
+*.pyc
+**/.cache/
+apps/WordCraft/.cache/
+apps/WordCraft/__pycache__/
+/.claude/worktrees/

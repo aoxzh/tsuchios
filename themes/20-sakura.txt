@@ -1,0 +1,16 @@
+# 樱: plum night, cherry-blossom accent
+name=樱
+name_en=Sakura
+text=#f7eef2
+dim=#bfa6b2
+accent=#f08fb0
+accent2=#ffc2d6
+bg_top=#33202b
+bg_bottom=#1a1016
+glow=#8a5a70
+tile_top=#3d2733
+tile_bottom=#21151c
+card_top=#47303c
+card_bottom=#22161d
+background=sakura-bg.png
+icons=phosphor

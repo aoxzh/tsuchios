@@ -1,0 +1,67 @@
+#!/bin/bash
+#
+# SPDX-License-Identifier: MIT
+#
+
+## Modular - TsuchiOS
+#
+# A modular file that is sourced for specific script lines required by ports
+# running on TsuchiOS (ANBERNIC RG CubeXX, Allwinner H700, vendor kernel 4.9,
+# Mali fbdev GPU). device_info.txt names the CFW after /etc/os-release
+# (NAME="TsuchiOS"), so this file is picked up as mod_${CFW_NAME}.txt.
+#
+# usage `[ -f "${controlfolder}/mod_${CFW_NAME}.txt" ] && source "${controlfolder}/mod_${CFW_NAME}.txt"`
+#
+# Installed into the PortMaster folder by /usr/sbin/tsuchi-portmaster, from
+# /usr/share/tsuchi/portmaster (the copy in the OS image wins on every boot).
+
+# The launcher owns fb0 and there is no text console on it: anything written
+# to tty0 would land on top of the picture. Same as muOS.
+CUR_TTY="/dev/null"
+
+# Use for Godot 2
+GODOT2_OPTS="-r ${DISPLAY_WIDTH}x${DISPLAY_HEIGHT} -f"
+
+# Use for Godot 3+
+GODOT_OPTS="--resolution ${DISPLAY_WIDTH}x${DISPLAY_HEIGHT} -f"
+
+# Python's ssl and anything else OpenSSL-based: the image's CA bundle.
+export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
+
+## The built-in pad is an evdev device called "ANBERNIC-keys". Its SDL mapping
+## is not in PortMaster's gamecontrollerdb.txt, so it is written once per boot
+## by /usr/share/tsuchi/portmaster/pad.py, which asks this image's SDL for the
+## pad's GUID and maps the buttons the way the stock RetroArch autoconfig does
+## (positions, not labels: SDL's "a" is the bottom button). Only the device's
+## own lines go into the environment, like muOS: the whole database is larger
+## than the kernel lets one environment string be.
+get_controls() {
+  local pad="/tmp/tsuchi-pad.txt"
+
+  if [ ! -s "$pad" ]; then
+    /usr/bin/python3 /usr/share/tsuchi/portmaster/pad.py > "$pad.tmp" 2>/dev/null \
+      && mv -f "$pad.tmp" "$pad"
+    rm -f "$pad.tmp"
+  fi
+
+  LOWRES="N"
+  ANALOGSTICKS="$(sed -n 's/^# analogsticks=//p' "$pad" 2>/dev/null)"
+  [ -z "$ANALOGSTICKS" ] && ANALOGSTICKS="0"
+
+  grep -v '^#' "$pad" > /tmp/gamecontrollerdb.txt 2>/dev/null
+  export SDL_GAMECONTROLLERCONFIG_FILE="/tmp/gamecontrollerdb.txt"
+  sdl_controllerconfig="$(< /tmp/gamecontrollerdb.txt)"
+  export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+}
+
+pm_platform_helper() {
+    pm_message_close
+
+    if [ -e "$PM_PIPE" ]; then
+        PortMasterDialogExit
+    fi
+
+    # The power daemon tracks the port through the launcher's process group
+    # (/tmp/tsuchi.ingame), so there is nothing to register here.
+    printf ""
+}

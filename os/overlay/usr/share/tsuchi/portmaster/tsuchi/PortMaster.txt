@@ -1,0 +1,14 @@
+#!/bin/bash
+#
+# SPDX-License-Identifier: MIT
+#
+# Launches PortMaster: everything else lives in $controlfolder/utils/pm_launch.txt
+# and tsuchi/launch_hooks.txt. Copied to Roms/PORTS/PortMaster.sh by
+# /usr/sbin/tsuchi-portmaster, so it shows up in the launcher's Ports list.
+
+controlfolder="/roms/ports/PortMaster"
+
+## pm_launch.txt sets CUR_TTY from this after the hooks: no text on fb0.
+export PM_CUR_TTY="/dev/null"
+
+source "$controlfolder/utils/pm_launch.txt" tsuchi; exit $?

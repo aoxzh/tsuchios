@@ -1,0 +1,15 @@
+# 抹茶: deep green-black, tea-green accent
+name=抹茶
+name_en=Matcha
+text=#eef3ec
+dim=#a3b3a0
+accent=#8fbf6a
+accent2=#c5e3a8
+bg_top=#1f2b22
+bg_bottom=#0f1712
+glow=#5f7f5a
+tile_top=#28372b
+tile_bottom=#172019
+card_top=#2f4233
+card_bottom=#16201a
+icons=material

@@ -1,0 +1,147 @@
+# 设置与电源：对照原厂和 muOS（2026-11-22）
+
+这份文档记录「原厂 RG CubeXX 系统、muOS、TsuchiOS 各自提供哪些设置」，以及我们
+每一项是照着谁的代码做的。结论都来自源码或公开资料，没有凭记忆写。
+
+## 资料来源
+
+| 来源 | 读了什么 | 可信度 |
+|---|---|---|
+| muOS 源码 `MustardOS/internal`（`git clone --depth 1`，2026-11-22） | `device/rgcubexx-h/config/*`（这台机器的硬件路径）、`script/system/suspend.sh`（休眠）、`script/device/hdmi.sh` + `script/var/display.sh`（HDMI）、`script/var/governor.sh`（CPU）、`device/rgcubexx-h/control/retroarch.device.cfg`（游戏热键） | 高：同一颗 SoC、同一个原厂内核 |
+| muOS 源码 `MustardOS/frontend` | `module/muxpower.c` `muxtweakgen.c` `muxtweakadv.c` `muxhdmi.c` `muxrtc.c` `muxdanger.c` `muxgov.c`（设置项清单）、`module/murgb.c`（RGB 灯串口协议）、`module/muhotkey.c`（电源键短按 / 长按） | 高 |
+| PortMaster 源码 `PortsMaster/PortMaster-GUI` | `PortMaster/control.txt`、`mod_*.txt`、`trimui/*`（各系统怎么接 PortMaster） | 高 |
+| RetroGameCorps《Anbernic RG35XX Family Starter Guide》 | 原厂系统的设置入口、游戏内热键表 | 中：同系列（H700）的原厂系统，不是专门讲 CubeXX |
+| GBAtemp 的 RG CubeXX 评测 | 网页返回 403，没读到正文；搜索摘要提到「原厂默认没开休眠」「有时唤醒失败」 | 低，仅作参考 |
+| 原厂固件本身 | 我们的 `stock-harvest.tar` 只抽了运行库，**不含原厂菜单程序**，所以没法直接读原厂设置页 | — |
+
+**原厂菜单没能逐项核对**：这需要原厂镜像里的菜单程序（几个 GB 的镜像），以后要做可以用
+`tools/stock/make_runtime.sh` 同样的挂载方法去读。下面原厂一栏里标「?」的就是没核实的。
+
+## 对照表
+
+✅ 有　◐ 部分　✗ 没有　? 没核实
+
+| 设置 | 原厂 | muOS | TsuchiOS（本轮之后） | 我们的实现照着谁 |
+|---|---|---|---|---|
+| 电源键短按 = 休眠 | ◐（快速关机 app 打开后才有） | ✅ | ✅ 可选：休眠 / 电源菜单 / 无动作 | muOS `suspend.sh` |
+| 长按电源键 = 电源菜单 | ? | ✅（`POWER_LONG`） | ✅ 1 秒；游戏中先即时存档再退出 | muOS `muhotkey.c` |
+| 自动熄屏 / 自动休眠 | ? | ✅（`idle.display` / `idle.sleep`） | ✅ 1–30 分钟 / 3–60 分钟 | muOS `muxpower` |
+| 休眠 N 小时后自动关机 | ✗ | ✅（RTC 闹钟） | ✅ 1–48 小时 | muOS `suspend.sh` 的 `wakealarm` |
+| 亮度 / 音量 | ✅ | ✅ | ✅（游戏中 MENU+音量 调亮度、音量键调音量） | 原厂热键表 |
+| 色温 | ? | ✅（-255…255） | ✅ | muOS `screen/colour` 路径 |
+| RGB 灯 | ✅（CubeXX 有灯） | ✅ | ✅ 关 / 跟随主题 / 6 种颜色 + 亮度 | muOS `murgb.c` 串口协议 |
+| 震动反馈 | ? | ✅ | ✅（休眠、电源菜单时） | muOS `board/rumble` 路径 |
+| CPU 性能模式 | ✅（自动 / 高性能，RG Cube 资料） | ✅（多档 governor） | ✅ 省电 / 均衡 / 性能 | muOS `governor.sh` |
+| A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
+| 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
+| 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |
+| 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
+| 手动设置日期时间 | ? | ✅ | ✅ | BusyBox `date` + `hwclock` |
+| HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机） | muOS `hdmi.sh` 的 dispdbg 切换 |
+| USB 模式 | ? | ✅ | ✅ ADB / 仅充电；U 盘模式一键重启进入 | BaseOS `usb-storage-mode` |
+| 电量百分比 | ? | ✅ | ✅ 可关 | — |
+| 恢复出厂设置 | ? | ✅ | ✅ 保留游戏、存档、收藏、游玩记录 | — |
+| 开机动画 | ✅（原厂 logo） | ✅（可换） | ✅ 新 logo + 1.5 秒开机动画，可关 | 自己做 |
+| PortMaster | ◐（老版本支持原厂系统） | ✅ | ◐ 已接入，离线测试通过，未上机（见下） | PortMaster 官方 `pm_launch.txt` 钩子 + muOS 的 `mod_muOS.txt` / `control.txt` 写法 |
+
+## 怎么做的
+
+```
+按键 ──┬─> tsuchi（启动器）       界面里的按键、设置页
+       └─> tsuchi --powerd（常驻） 电源键、空闲计时、MENU+音量、HDMI 插拔
+                │ 只读输入，不抢设备，所以游戏运行时也照常工作
+                ├─ 暂停游戏：RetroArch 网络命令（UDP 55355）
+                ├─ 关背光、关灯
+                └─ /usr/sbin/tsuchi-sleep：静音、Wi-Fi 下线、设 RTC 闹钟、写 mem
+共享配置：/data/tsuchi/system.conf（key=value，脚本和 agent 都能读）
+游戏里的按键和热键：/data/tsuchi/retroarch-override.cfg，play.sh 用 --appendconfig 传给 RetroArch
+```
+
+- 命令行（agent 用）：`tsuchi --get`，`tsuchi --set sleep_after=30 --set ab_swap=1`。
+- 改完设置页会给守护进程发 SIGHUP，立刻生效。
+- 在启动器里，熄屏后按的第一个键只用来点亮屏幕，不会被当成按键（游戏里做不到：守护进程不抢输入）。
+- 刚唤醒的 1.5 秒内忽略电源键，避免「唤醒那一下」又触发休眠（muOS 用 6 秒）。
+
+## 需要上机确认的
+
+1. **MENU 键在 RetroArch 里的编号**：BaseOS 文档说 MENU 是 `BTN_MODE`，按编号推是 12，
+   默认就用 12。上机跑 `tsuchi --keylog`，如果不对，`tsuchi --set ra_menu_btn=N` 改掉，不用重编。
+2. **休眠后 Wi-Fi 能否自动重连**：我们只把网卡 down/up，不卸驱动。muOS 会卸载 8821cs，
+   但 BaseOS 文档提到有些机器的无线芯片需要断电 20 秒以上才能恢复，卸驱动可能更糟。
+3. **唤醒后屏幕**：参照 muOS 的「先亮一档再设回」处理，部分面板低亮度唤醒会黑屏。
+4. **HDMI**：dispdbg 切换和 1280×720 framebuffer 都没上机，标为实验性。
+5. **RGB 灯**：串口协议照 muOS 抄的，没上机看颜色是否对。
+
+## PortMaster：结论更正
+
+上一轮说「64 位没有 GPU 驱动，所以 PortMaster 跑不了」，**这是错的**。系统镜像里有
+原厂的 64 位 Mali 驱动 `/usr/lib/libmali.so.0`（aarch64，19 MB，fbdev），之前的文档只看了
+`/usr/lib/aarch64-linux-gnu`（那里是软件渲染的 Mesa）。
+
+真正缺的是三样，都要另外打包：
+
+1. **bash**：PortMaster 的启动脚本全是 bash（BaseOS 只有 BusyBox ash）。
+2. **Python 3**：PortMaster 的界面 `pugwash` 和下载器 `harbourmaster` 是 Python。
+3. **能画到屏幕上的 64 位 SDL2**：要用 Mali fbdev 视频驱动编译（`--enable-video-mali`），
+   并且链接 glibc（原厂是 Ubuntu 22.04，glibc 2.35）。
+
+另外还要写 `mod_TsuchiOS.txt` 让 PortMaster 认出我们的系统，并在游戏列表里加「Ports」机种。
+
+## PortMaster：已接入（2026-11-22）
+
+三样缺的东西都进了镜像，平台接口照 PortMaster 上游的约定写，没有改 PortMaster 本身。
+
+| 部件 | 在镜像里 | 怎么来的 |
+|---|---|---|
+| bash 5.2.37 | `/usr/bin/bash`（静态，musl） | `os/build-tools.sh`，Alpine 容器里从 GNU 源码编 |
+| Python 3.10 | `/usr/bin/python3`、`/usr/lib/python3.10` | `os/build-glibc-runtime.sh`：Ubuntu 22.04 arm64 的 deb 原样解出来（glibc 2.35，和原厂一致），去掉 test/idle/tk，预编译 `.pyc`；它要的 libssl3/libffi8/sqlite 等原厂运行库里本来就有，只补了 libmpdec3、libncursesw6、libuuid1 |
+| SDL2 2.28（Mali fbdev） | `/usr/lib/libSDL2-2.0.so.0` | 上游 SDL 根本没有 Mali fbdev 后端；用的是 JohnnyonFlame 的 [`SDL-malifbdev-rot`](https://github.com/JohnnyonFlame/SDL-malifbdev-rot)（PortMaster 在原厂 H700 系统上用的那份），按 commit + sha256 固定。不链接 libmali，运行时 dlopen 原厂的 `libEGL.so.1` / `libGLESv2.so.2` |
+| SDL2_ttf / image / mixer / gfx | `/usr/lib/libSDL2_*.so` | 同一个 Ubuntu 22.04 容器编；image 用内置 stb_image、mixer 用内置解码器，不引入新库；ttf 用原厂的 libfreetype |
+| PortMaster 2026.11.17-0700 | `/usr/share/tsuchi/portmaster/PortMaster.zip` | 官方 release，sha256 固定（和 GitHub 上的 `.md5` 一致） |
+
+### 目录和启动
+
+```
+/roms/ports  ->  /mnt/sdcard/Roms/PORTS          （rootfs 里的软链：ArkOS 式默认路径，
+                                                    PortMaster 的 control.txt 和 harbourmaster 不用改就认）
+Roms/PORTS/PortMaster/          PortMaster 本体（第一次开机由 tsuchi-portmaster 解压；之后它自己更新，镜像不降级）
+Roms/PORTS/PortMaster/mod_TsuchiOS.txt      平台文件（device_info.txt 按 os-release 的 NAME=TsuchiOS 找它）
+Roms/PORTS/PortMaster/tsuchi/launch_hooks.txt  pm_launch.txt 的钩子（同 muos/、trimui/ 目录的约定）
+Roms/PORTS/PortMaster.sh        启动 PortMaster 界面，出现在启动器的「独立游戏」里
+Roms/PORTS/<游戏>.sh + <游戏>/   PortMaster 装的 port
+```
+
+- `/usr/sbin/tsuchi-portmaster setup`：`frontend-session` 每次开机在后台跑；卡上没有 PortMaster 才解压，
+  否则只比对胶水文件；顺便建 `/dev/fd`（bash 的进程替换要用，BusyBox init 不建）。`status` 子命令看状态。
+- 启动器：「独立游戏」（PORTS）改成独立的启动类型，不走 RetroArch 模板，直接 `bash 脚本`，
+  清掉 `LD_LIBRARY_PATH`，在脚本所在目录运行。BaseOS 上总是内联等待（`launch_frontend.sh`）。
+- 电源：port 运行时 `/tmp/tsuchi.ingame` 写 `<pid> port`，pid 是独立进程组的组长。
+  短按电源键照常休眠（不发 RetroArch 暂停命令）；长按电源键对整个进程组发 SIGTERM，3 秒后还在就 SIGKILL，
+  再回到启动器打开电源菜单。MENU 单按不再给 port 发 RetroArch 菜单命令。
+- 从 port 回来时如果 `PORTS` 目录变了（PortMaster 装 / 删了游戏），启动器 re-exec 自己重新扫描。
+- 手柄：PortMaster 的 `gamecontrollerdb.txt` 里没有 `ANBERNIC-keys`。`mod_TsuchiOS.txt` 照 muOS 的做法覆盖
+  `get_controls`，只把本机一行映射放进环境变量；这一行由 `/usr/share/tsuchi/portmaster/pad.py`
+  每次开机第一次用时生成：GUID 问镜像里的 SDL 要（不靠猜），按键编号取原厂 RetroArch autoconfig 里
+  已验证的那套（b0 下 / b1 右 / b2 左 / b3 上，L1 4、R1 5、SELECT 6、START 7、L2 10、R2 11，十字键 hat 0），
+  另外给旧版 SDL 输出一行不带名字 CRC 的 GUID。退出 port 用 PortMaster 默认的 SELECT+START。
+
+### 离线测试
+
+`tools/tests/test-portmaster.sh`：把构建出的 rootfs 直接 `docker import` 成 arm64 容器，
+`--network none`、走 qemu binfmt 跑。检查 bash（数组、`[[ ]]`、进程替换）、Python（带原生部分的标准库、
+CA 证书）、SDL（驱动列表里有 `mali`；dummy 驱动画一帧；没有 fb0 时 mali 驱动干净地报错）、
+`tsuchi-portmaster setup`（解压、软链、胶水、可重复执行）、`harbourmaster --help`、
+PortMaster 界面 pugwash 的全部 import（pysdl2 能找到 SDL2 和 ttf/image/mixer/gfx 五个库）、
+port 视角的 `control.txt` + `mod_TsuchiOS.txt`、`PortMaster.sh` 能加载 tsuchi 钩子。
+
+### 还要上机测的
+
+1. **64 位 Mali 能不能在 fb0 上建 EGL 窗口**：这是最大的未知。32 位 RetroArch 用原厂 32 位 GL 栈能出画面，
+   但 64 位 `libmali.so.0` + 这份 SDL 的 mali 后端从没在 BaseOS 上跑过（MinUI 的 mali SDL2 在 BaseOS 上崩过，
+   见 `tools/baseos/System/play.sh` 的注释）。先跑 `PortMaster.sh`，看 `Roms/PORTS/PortMaster/log.txt`。
+2. **手柄映射**：`tsuchi-portmaster status` 看 GUID；在 PortMaster 里按 A/B 确认方向对；MENU 当 guide（b8）没验证。
+3. **`/dev/uinput`**：gptokeyb 要它把手柄转成键盘。原厂内核里没有 `uinput.ko`，只能是编进内核（`CONFIG_INPUT_UINPUT=y`）才行。
+4. **音频**：SDL 走 ALSA（dlopen 原厂 libasound），没听过声音。
+5. **长按电源键退出 port**：进程组 SIGTERM 后能否干净回到启动器、电源菜单是否弹出。
+6. **第一次开机解压**：40 MB 解到 FAT 卡上大概要多久；期间打开「独立游戏」只会看到还没解完的状态。
+7. **联网下载 port**：PortMaster 自己的下载 / 更新，以及 squashfs 运行时（`mount -o loop`）。

@@ -1,0 +1,122 @@
+#!/bin/sh
+# tsuchi-ctl — agent/CLI control surface for the launcher.
+#
+# Everything is a plain shell command so any computer-side agent that can SSH
+# (or use adb) can drive the handheld without a GUI:
+#
+#   tsuchi-ctl state                 JSON snapshot (screen, selection, wifi, ...)
+#   tsuchi-ctl key a                 press a button (up/down/left/right/a/b/x/y/
+#                                    l/r/start/select/mode/volup/voldown/esc)
+#   tsuchi-ctl screen net            jump to apps|net|bt|ssh|info|system|settings|ai
+#   tsuchi-ctl guide                 open the built-in AI guide page
+#   tsuchi-ctl launch 火影           launch the first game matching the text
+#                                    (launch/open exit 3 while a game runs)
+#   tsuchi-ctl open 截图             run an app from the 应用 page
+#   tsuchi-ctl shot [file.bmp]       save the current frame (default on TF2)
+#   tsuchi-ctl apps                  list discovered apps
+#   tsuchi-ctl cores                 list libretro cores on TF1
+#   tsuchi-ctl ssh status|on|off|pass PASSWORD
+#   tsuchi-ctl log [n]               tail the launcher log
+#   tsuchi-ctl sleep | wake | power  sleep now, wake from standby, print
+#                                    awake|standby (in standby, the default
+#                                    sleep, Wi-Fi and SSH stay up)
+#
+# The input FIFO and state file live in /tmp; only root can write them.
+set -u
+HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+FIFO=/tmp/tsuchi.input
+STATE=/tmp/tsuchi.state
+POWERD_PID=/tmp/tsuchi-powerd.pid
+STANDBY=/tmp/tsuchi.standby
+
+send() { printf '%s\n' "$1" > "$FIFO"; }
+# While a game owns the screen the launcher waits for it and reads nothing, so
+# a launch/open would sit in the FIFO and fire whenever the game ends.
+INGAME=${TSUCHI_INGAME:-/tmp/tsuchi.ingame}
+not_in_game() {
+	[ -e "$INGAME" ] || return 0
+	echo "a game is running (pid $(cut -d' ' -f1 "$INGAME" 2>/dev/null)); quit it first" >&2
+	exit 3
+}
+
+case "${1:-help}" in
+	state)
+		if [ ! -s "$STATE" ]; then send state; sleep 0.3; fi
+		cat "$STATE" 2>/dev/null || echo '{}'
+		;;
+	key)
+		[ -n "${2:-}" ] || { echo "key name required" >&2; exit 2; }
+		send "$2"
+		;;
+	screen)
+		[ -n "${2:-}" ] || { echo "screen name required" >&2; exit 2; }
+		send "screen=$2"
+		;;
+	guide)
+		send "screen=ai"
+		;;
+	launch)
+		not_in_game
+		[ -n "${2:-}" ] || { echo "query required" >&2; exit 2; }
+		send "launch=$2"
+		;;
+	open)
+		not_in_game
+		[ -n "${2:-}" ] || { echo "app name required" >&2; exit 2; }
+		send "open=$2"
+		;;
+	shot)
+		P=${2:-/mnt/sdcard/tsuchi/screenshots/agent-$(date +%s 2>/dev/null || echo 0).bmp}
+		D=$(dirname "$P")
+		mkdir -p "$D" 2>/dev/null
+		rm -f "$P"
+		send "shot=$P"
+		n=0
+		while [ ! -s "$P" ] && [ "$n" -lt 30 ]; do
+			sleep 0.1 2>/dev/null || sleep 1
+			n=$((n + 1))
+		done
+		[ -s "$P" ] && echo "$P" || { echo "screenshot timeout" >&2; exit 1; }
+		;;
+	apps)
+		command -v osctl >/dev/null 2>&1 && exec osctl apps
+		for d in /mnt/system/apps /mnt/sdcard/apps /mnt/sdcard/Roms/APPS /mnt/system/Roms/APPS /mnt/sdcard/APPS; do
+			[ -d "$d" ] || continue
+			for x in "$d"/*/launch.sh "$d"/*/run.sh; do
+				[ -f "$x" ] || continue
+				n=${x%/launch.sh}; n=${n%/run.sh}; echo "${n##*/}	$x"
+			done
+		done
+		;;
+	cores)
+		command -v osctl >/dev/null 2>&1 && exec osctl cores
+		find /mnt/system/Emus/h700 -name '*.so' 2>/dev/null | sed 's|.*/||' | sort
+		;;
+	ssh)
+		shift
+		exec sh "$HERE/ssh-ctl.sh" "$@"
+		;;
+	sleep)
+		command -v osctl >/dev/null 2>&1 && exec osctl power sleep
+		kill -USR1 "$(cat "$POWERD_PID" 2>/dev/null)" 2>/dev/null 			|| { echo "power daemon not running" >&2; exit 1; }
+		;;
+	wake)
+		command -v osctl >/dev/null 2>&1 && exec osctl power wake
+		[ -e "$STANDBY" ] || { echo "not in standby"; exit 0; }
+		kill -USR2 "$(cat "$POWERD_PID" 2>/dev/null)" 2>/dev/null 			|| { echo "power daemon not running" >&2; exit 1; }
+		n=0
+		while [ -e "$STANDBY" ] && [ "$n" -lt 50 ]; do sleep 0.1 2>/dev/null || sleep 1; n=$((n + 1)); done
+		[ -e "$STANDBY" ] && { echo "still in standby" >&2; exit 1; }
+		echo awake
+		;;
+	power)
+		command -v osctl >/dev/null 2>&1 && exec osctl power status
+		[ -e "$STANDBY" ] && echo standby || echo awake
+		;;
+	log)
+		tail -"${2:-30}" /data/tsuchi/tsuchi.log 2>/dev/null
+		;;
+	help|*)
+		sed -n '2,24p' "$0"
+		;;
+esac

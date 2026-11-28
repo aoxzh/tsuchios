@@ -1,0 +1,90 @@
+# Agent 友好：第一天就能被 AI agent 控制
+
+> 目标：拿到一台刷了这个系统的机器，**不装任何东西、不改任何配置**，
+> 电脑上的 AI agent（Claude Code、Cursor、任何能跑 shell 的 agent）
+> 就能连上、看清状态、操作、出问题时自己取证。
+
+## 1. 原则
+
+1. **控制面在系统里，不在卡上。** 操作命令 `osctl` 装在 rootfs（`/usr/bin/osctl`），
+   启动器崩了、游戏卡坏了、系统卡没挂上，它都在。以前的 `tsuchi-ctl` 在卡上，
+   正好在最需要它的时候不可用。
+2. **自描述。** agent 登录后什么都不知道也能找到路：登录 banner（`/etc/motd`）
+   一句话指向 `osctl`；`osctl help --json` 给出完整命令表；`osctl agents` 打印
+   给 agent 看的操作手册（与仓库里的 skill 同一份内容）。
+3. **机器可读。** 查询类命令输出 JSON，退出码固定：
+   `0` 成功、`1` 失败、`2` 用法错、`3` 启动器没在跑（UI 类命令）。
+4. **可审计。** 每条会改变状态的 `osctl` 命令写一行到 `/data/os/agent.log`
+   （时间、命令、来源 IP）。出事后能回答「agent 到底做了什么」。
+5. **先取证再动手。** `osctl doctor` 把开机轨迹、前端退出码、卡状态、最近错误
+   汇总成一份 JSON。skill 里明确要求 agent 先跑它，不要靠反复重启试。
+
+## 2. 三个入口（都是开箱即用）
+
+| 入口 | 什么时候用 | 怎么连 |
+|---|---|---|
+| **USB ADB** | 没有网络、Wi-Fi 坏了、首次上手 | 开机前插好数据线，`adb shell osctl info` |
+| **SSH** | 日常；agent 默认走这个 | `ssh root@tsuchi.local`（mDNS），密码默认 `root`；或放公钥免密 |
+| **MCP** | Claude Desktop / Cursor 这类只认 MCP 的客户端 | `tools/tsuchi-mcp/tsuchi_mcp.py`，底层走 SSH 调 `osctl` |
+
+- 主机名默认 `tsuchi` → `tsuchi.local`。多台同网时 mDNS 会自动变成 `tsuchi-2.local`；
+  在系统卡 `baseos.conf` 里写 `hostname=` 可改。
+- 公钥：把 `authorized_keys` 放到系统卡 `System/authorized_keys`，或运行
+  `osctl ssh add-key "<公钥>"`；保存在 `/data/ssh/`，系统 A/B 更新后仍然有效。
+- SSH 和 ADB 默认开。可以在启动器「系统 → SSH」里关，也可以运行 `osctl ssh off`。
+
+> 取舍：默认开 SSH + 默认密码 `root`，意味着同一 Wi-Fi 下谁都能登录。
+> 这是为了第一天就能被 agent 接管而有意做的选择；启动器的 SSH 页会显示
+> 「默认密码未修改」提示，`osctl doctor` 也会报出来。公开场合用之前改密码或关 SSH。
+
+## 3. `osctl` 命令表（第一版）
+
+| 命令 | 作用 | 输出 |
+|---|---|---|
+| `osctl info` | 版本、机型、卡布局、电量、Wi-Fi/IP、运行时间、前端是否在跑 | JSON |
+| `osctl doctor` | 健康检查 + 最近一次失败的证据 | JSON（`ok` + `problems[]`） |
+| `osctl logs boot\|frontend\|agent [n]` | 开机轨迹 / 前端输出 / agent 审计 | 文本 |
+| `osctl cards` | 两张卡的挂载、读写、容量 | JSON |
+| `osctl ui state` | 启动器当前页面、选中项 | JSON（来自启动器） |
+| `osctl ui key <键>` | 按键：up/down/left/right/a/b/x/y/l/r/start/select/mode… | JSON ack |
+| `osctl ui screen <页>` | 跳页：home/apps/systems/net/bt/ssh/info/about/system/settings/search/ai/setup/switcher/gameinfo/gameopts/themes/scrape/quickmenu/saveshare/keymap/hotkeys/time/power/collpick/store | JSON ack |
+| `osctl ui launch <关键字>` | 启动第一个匹配的游戏 | JSON ack |
+| `osctl ui open <应用>` | 打开应用页里的应用 | JSON ack |
+| `osctl ai` | 能力清单：SSH/MCP 地址、开放范围、全部命令（JSON） | JSON |
+| `osctl update <url\|file> [--reboot]` | 把 `.bosupd` 放到游戏卡根目录；`--reboot` 立即应用 | JSON |
+| `osctl settings [get [键]]` | 读 system.conf + 启动器 UI 值（主题/音量/亮度/语言/排序/对比度/动画） | JSON / 数值 |
+| `osctl settings set <键> <值>` | 写设置；亮度用 0–100，大字 `large_text 0/1`，其它按 system.conf | JSON |
+| `osctl collections list\|add\|toggle\|remove` | 管理合集（按 ROM 路径） | 文本 |
+| `osctl power status\|sleep\|wake` | 待机（Wi-Fi/SSH 不断）与唤醒 | 文本 |
+| `osctl game status\|save\|load\|shot\|menu\|pause\|fast\|reset\|exit` | 游戏运行中通过 RetroArch 命令口操作；exit 先存档再退出 | JSON / 文本 |
+| `osctl save status\|on [port]\|off\|peer <host[:port]>\|pc <host[:port]>\|send <host[:port]> <文件>` | 局域网存档共享：HTTP 8787，只共享存档扩展名；peer=游戏机，pc=电脑接收端 | JSON / 文本 |
+| `osctl apps` / `osctl cores` | 列应用目录 / 模拟器核心 | 文本 |
+| `osctl shot [文件]` | 截屏。启动器在跑：BMP；否则直接抓 fb0 原始数据 | 文件路径 |
+| `osctl games [关键字]` | 列出/搜索游戏卡上的 ROM | 每行一个，`系统<TAB>路径` |
+| `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
+| `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
+| `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |
+| `osctl syscard rw\|ro` | 系统卡临时改成可写 / 改回只读 | — |
+| `osctl reboot\|poweroff` | 重启 / 关机 | — |
+| `osctl agents` / `osctl guide` | 打印给 agent 的操作手册 | Markdown |
+| `osctl help [--json]` | 命令表 | 文本 / JSON |
+
+## 4. 电脑端
+
+- **首页内置向导**：应用页底部「AI 控制」横幅 → 4 页说明（能做什么、三分钟上手、
+  自然语言示例、MCP 配置），实时显示 SSH 地址；`osctl ui screen ai` 也能直接打开。
+- **Claude Code skill**：`.claude/skills/tsuchi-device/SKILL.md`。在这个仓库里打开
+  Claude Code 就会自动加载：怎么找到设备、怎么连、常用流程、哪些事不要做。
+  别的项目要用，把这个目录拷到 `~/.claude/skills/`。
+- **MCP**：`tools/tsuchi-mcp/tsuchi_mcp.py` 改成调用 `osctl`，支持公钥和密码两种认证；
+  工具覆盖 info/doctor/logs/shell、设置、合集、电源、截图、按键、启动游戏、游戏内快捷操作、存档共享、推送与 OTA 等 25 项。
+- 设备上 `osctl agents` 输出的手册与 skill 正文是同一份
+  （`os/overlay/usr/share/os/AGENTS.md`），不会出现两边说法不一致。
+
+## 5. 分期
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| A（本轮） | `osctl` 进 rootfs、motd、AGENTS.md、公钥持久化、默认主机名、审计日志、skill、MCP 改造 | 本轮完成 |
+| B | 启动器 SSH 页显示 IP / 主机名 / 「默认密码未修改」提示；`osctl ui` 的结果回执（命令是否被启动器执行） | 本轮完成 |
+| C | 远程装/换游戏和资产（`tools/tsuchi-push.py` / MCP `tsuchi_push`）、设备端 OTA（`osctl update`）、多设备发现（`tools/tsuchi-discover.py`） | 本轮完成（OTA 下载依赖设备上的 curl/wget） |

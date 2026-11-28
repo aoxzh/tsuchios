@@ -1,0 +1,16 @@
+# OS Specific
+.DS_Store
+
+# IDE Specific
+**/.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Artifacts
+work/
+*.o
+
+# Files kept on purpose (stock bundle, frozen inputs, lab notes); never committed
+keep/

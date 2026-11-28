@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""tsuchi-mcp - an MCP server that lets a computer-side AI agent drive a
+Tsuchi OS handheld.
+
+A thin wrapper around the device's own `osctl` (docs/agent-control.md):
+deterministic commands, JSON answers, screenshots converted to PNG for the
+model. Anything osctl can do, an agent can also do over plain SSH; this server
+exists for clients that only speak MCP (Claude Desktop, Cursor, ...).
+
+Configuration (environment):
+  TSUCHI_TRANSPORT  ssh | adb             (default ssh)
+  TSUCHI_HOST       hostname or IP        (default tsuchi.local)
+  TSUCHI_USER       ssh user              (default root)
+  TSUCHI_PASS       ssh password          (default root; keys are tried first)
+  TSUCHI_PORT       ssh port              (default 22)
+  TSUCHI_KEY        private key file      (optional; else ssh-agent / ~/.ssh)
+
+SSH uses paramiko when installed (keys, then password). Without paramiko it
+falls back to the system `ssh`/`scp` in BatchMode, which needs key login
+(`osctl ssh add-key`). ADB needs `adb` on PATH and a USB cable.
+
+Register with an MCP client:
+  {"mcpServers": {"tsuchi": {
+      "command": "python",
+      "args": ["<repo>/tools/tsuchi-mcp/tsuchi_mcp.py"],
+      "env": {"TSUCHI_HOST": "tsuchi.local"}}}}
+"""
+import base64
+import json
+import os
+import posixpath
+import shlex
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+
+TRANSPORT = os.environ.get("TSUCHI_TRANSPORT", "ssh")
+HOST = os.environ.get("TSUCHI_HOST", "tsuchi.local")
+USER = os.environ.get("TSUCHI_USER", "root")
+PASSWORD = os.environ.get("TSUCHI_PASS", "root")
+PORT = int(os.environ.get("TSUCHI_PORT", "22"))
+KEY = os.environ.get("TSUCHI_KEY") or None
+
+
+class DeviceError(Exception):
+    pass
+
+
+# ----------------------------------------------------------------- transport
+class ParamikoTransport:
+    def __init__(self):
+        import paramiko
+        c = paramiko.SSHClient()
+        c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        try:
+            c.connect(HOST, port=PORT, username=USER, key_filename=KEY, timeout=10,
+                      banner_timeout=10, auth_timeout=10, look_for_keys=True, allow_agent=True)
+        except paramiko.AuthenticationException:
+            c.connect(HOST, port=PORT, username=USER, password=PASSWORD, timeout=10,
+                      banner_timeout=10, auth_timeout=10, look_for_keys=False, allow_agent=False)
+        self.c = c
+
+    def run(self, cmd, timeout):
+        _, out, err = self.c.exec_command(cmd, timeout=timeout)
+        o = out.read().decode("utf-8", "replace")
+        e = err.read().decode("utf-8", "replace")
+        return out.channel.recv_exit_status(), o, e
+
+    def pull(self, remote, local):
+        sftp = self.c.open_sftp()
+        try:
+            sftp.get(remote, local)
+        finally:
+            sftp.close()
+
+    def push(self, local, remote):
+        sftp = self.c.open_sftp()
+        try:
+            sftp.put(local, remote)
+        finally:
+            sftp.close()
+
+
+class CliSshTransport:
+    """System OpenSSH in BatchMode: key login only, no extra Python packages."""
+    def _base(self, tool):
+        a = [tool, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new",
+             "-o", "ConnectTimeout=10"]
+        if KEY:
+            a += ["-i", KEY]
+        a += (["-p", str(PORT)] if tool == "ssh" else ["-P", str(PORT)])
+        return a
+
+    def run(self, cmd, timeout):
+        p = subprocess.run(self._base("ssh") + ["%s@%s" % (USER, HOST), cmd],
+                           capture_output=True, timeout=timeout)
+        if p.returncode == 255:
+            raise DeviceError("ssh to %s failed (no key login? run: osctl ssh add-key ...): %s"
+                              % (HOST, p.stderr.decode("utf-8", "replace").strip()))
+        return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
+
+    def pull(self, remote, local):
+        subprocess.run(self._base("scp") + ["-q", "%s@%s:%s" % (USER, HOST, remote), local],
+                       check=True, capture_output=True, timeout=60)
+
+    def push(self, local, remote):
+        subprocess.run(self._base("scp") + ["-q", local, "%s@%s:%s" % (USER, HOST, remote)],
+                       check=True, capture_output=True, timeout=120)
+
+
+class AdbTransport:
+    def run(self, cmd, timeout):
+        # adb shell loses the exit status on old adbd; append it to stdout.
+        p = subprocess.run(["adb", "shell", cmd + "; echo __rc=$?"],
+                           capture_output=True, timeout=timeout)
+        o = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        rc = 1
+        if "__rc=" in o:
+            o, _, tail = o.rpartition("__rc=")
+            rc = int(tail.strip() or 1)
+        return rc, o, p.stderr.decode("utf-8", "replace")
+
+    def pull(self, remote, local):
+        subprocess.run(["adb", "pull", remote, local], check=True, capture_output=True, timeout=60)
+
+    def push(self, local, remote):
+        subprocess.run(["adb", "push", local, remote], check=True, capture_output=True, timeout=120)
+
+
+_t = None
+
+
+def transport():
+    global _t
+    if _t is None:
+        if TRANSPORT == "adb":
+            _t = AdbTransport()
+        else:
+            try:
+                _t = ParamikoTransport()
+            except ImportError:
+                _t = CliSshTransport()
+    return _t
+
+
+def osctl(*args, timeout=60, ok_codes=(0,)):
+    cmd = "osctl " + " ".join(shlex.quote(str(a)) for a in args)
+    rc, out, err = transport().run(cmd, timeout)
+    if rc not in ok_codes:
+        hint = {2: "usage error", 3: "the launcher is not running - try tsuchi_frontend restart "
+                "or tsuchi_doctor"}.get(rc, "exit %d" % rc)
+        raise DeviceError(("%s: %s" % (hint, (out + err).strip())).strip())
+    return out.strip()
+
+
+# ----------------------------------------------------------------- images
+def png(w, h, rows_rgb):
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + r for r in rows_rgb)
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6))
+            + chunk(b"IEND", b""))
+
+
+def bgr_row(row, bpp):
+    rgb = bytearray(len(row) // (bpp // 8) * 3)
+    step = bpp // 8
+    rgb[0::3] = row[2::step]
+    rgb[1::3] = row[1::step]
+    rgb[2::3] = row[0::step]
+    return bytes(rgb)
+
+
+def bmp_to_png(data):
+    """24/32-bit uncompressed BMP (what the launcher writes) -> PNG."""
+    if data[:2] != b"BM":
+        raise DeviceError("screenshot is not a BMP")
+    off = struct.unpack_from("<I", data, 10)[0]
+    w = struct.unpack_from("<i", data, 18)[0]
+    h = struct.unpack_from("<i", data, 22)[0]
+    bpp = struct.unpack_from("<H", data, 28)[0]
+    size = abs(h)
+    stride = ((w * bpp + 31) // 32) * 4
+    rows = []
+    for y in range(size):
+        sy = (size - 1 - y) if h > 0 else y
+        rows.append(bgr_row(data[off + sy * stride: off + sy * stride + w * (bpp // 8)], bpp))
+    return png(w, size, rows)
+
+
+def raw_to_png(data, w, h, stride, bpp):
+    """Raw framebuffer dump (osctl shot without the launcher), BGRA/BGR."""
+    if bpp not in (24, 32):
+        raise DeviceError("unsupported framebuffer depth %d" % bpp)
+    rows = [bgr_row(data[y * stride: y * stride + w * (bpp // 8)], bpp) for y in range(h)]
+    return png(w, h, rows)
+
+
+# ----------------------------------------------------------------- tools
+def text(s):
+    return {"content": [{"type": "text", "text": s or "(ok)"}]}
+
+
+def screenshot(_args):
+    meta = json.loads(osctl("shot", "/tmp/mcp-shot.%s" % os.getpid(), timeout=30))
+    fd, local = tempfile.mkstemp(suffix=".img")
+    os.close(fd)
+    try:
+        transport().pull(meta["path"], local)
+        data = open(local, "rb").read()
+    finally:
+        os.unlink(local)
+        try:
+            transport().run("rm -f %s" % shlex.quote(meta["path"]), 10)
+        except Exception:
+            pass
+    if meta.get("format") == "raw":
+        img = raw_to_png(data, meta["width"], meta["height"], meta["stride"], meta["bpp"])
+        note = "framebuffer capture (launcher not running)"
+    else:
+        img = bmp_to_png(data)
+        note = "launcher screenshot"
+    return {"content": [{"type": "image", "data": base64.b64encode(img).decode("ascii"),
+                         "mimeType": "image/png"},
+                        {"type": "text", "text": note}]}
+
+
+def press(a):
+    keys = a["keys"].split() if isinstance(a["keys"], str) else list(a["keys"])
+    return text(osctl("ui", "key", *keys))
+
+
+def settings(a):
+    if a.get("action", "get") == "get":
+        if a.get("key"):
+            return text(osctl("settings", "get", a["key"]))
+        return text(osctl("settings"))
+    v = a["value"]
+    if isinstance(v, bool):
+        v = 1 if v else 0
+    return text(osctl("settings", "set", a["key"], str(v)))
+
+
+def collections(a):
+    act = a.get("action", "list")
+    if act == "list":
+        return text(osctl("collections", "list") or "(no collections)")
+    if act == "add":
+        return text(osctl("collections", "add", a["name"]))
+    return text(osctl("collections", act, a["name"], a["rom"]))
+
+
+def power(a):
+    return text(osctl("power", a.get("action", "status"), timeout=90))
+
+
+def saves(a):
+    action = a.get("action", "status")
+    args = ["save", action]
+    if action == "on" and a.get("port"):
+        args.append(str(a["port"]))
+    elif action in ("peer", "pc"):
+        key = "peer" if action == "peer" else "host"
+        if not a.get(key):
+            raise DeviceError("save %s needs %s=host[:port]" % (action, key))
+        args.append(a[key])
+    elif action == "send":
+        if not a.get("host") or not a.get("file"):
+            raise DeviceError("save send needs host=host[:port] and file=/path")
+        args += [a["host"], a["file"]]
+    return text(osctl(*args, timeout=30))
+
+
+S = {"type": "string"}
+TOOLS = [
+    # name, description, properties, required, handler
+    ("tsuchi_doctor", "Health check with evidence (failed mounts, launcher exit codes, this boot's log). "
+     "Call this first when anything seems wrong.", {}, [],
+     lambda a: text(osctl("doctor", ok_codes=(0, 1)))),
+    ("tsuchi_info", "Device summary: OS version, card layout and free space, battery, Wi-Fi, "
+     "which services run.", {}, [], lambda a: text(osctl("info"))),
+    ("tsuchi_ai", "Machine-readable capability manifest: SSH/MCP endpoint, what is open to agents, "
+     "every osctl command. Read this to discover what you can do.", {}, [],
+     lambda a: text(osctl("ai"))),
+    ("tsuchi_guide", "The full operating manual for agents (osctl agents): layout, rules, common tasks. "
+     "Read before changing anything.", {}, [], lambda a: text(osctl("agents"))),
+    ("tsuchi_logs", "Read a persistent log: boot (startup trail), frontend (launcher output), "
+     "agent (what earlier agents changed) or kernel.",
+     {"which": dict(S, enum=["boot", "frontend", "agent", "kernel"]), "lines": {"type": "integer"}},
+     ["which"], lambda a: text(osctl("logs", a["which"], a.get("lines", 60)))),
+    ("tsuchi_screenshot", "Capture the screen as a PNG image.", {}, [], screenshot),
+    ("tsuchi_ui_state", "Launcher state as JSON: current page, selection, settings, theme, volume, "
+     "brightness, Wi-Fi, battery.", {}, [], lambda a: text(osctl("ui", "state"))),
+    ("tsuchi_press", "Press buttons in order, e.g. 'down down a'. Keys: up down left right a b x y "
+     "l r start select mode volup voldown esc.", {"keys": S}, ["keys"], press),
+    ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
+     "installed ai gameinfo themes scrape quickmenu saveshare.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+    ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all). "
+     "Lines are system<TAB>path.", {"text": S}, [],
+     lambda a: text(osctl("games", a.get("text", "")) or "(no match)")),
+    ("tsuchi_launch_game", "Start the first game whose title matches the text.", {"text": S}, ["text"],
+     lambda a: text(osctl("ui", "launch", a["text"]))),
+    ("tsuchi_game", "In-game quick actions over RetroArch's command port: "
+     "status|save|load|shot|menu|pause|fast|reset|exit. Works while a game runs; "
+     "exit saves first. The device hotkey is MENU+SELECT.",
+     {"action": dict(S, enum=["status", "save", "load", "shot", "menu",
+                              "pause", "fast", "reset", "exit"])}, ["action"],
+     lambda a: text(osctl("game", a["action"]))),
+    ("tsuchi_saves", "LAN save sharing: status|on|off starts/stops an HTTP server "
+     "on port 8787 for save states/battery saves. peer sets another handheld, pc "
+     "sets the computer receiver (host[:port]); send uploads one file. No auth: trusted LAN.",
+     {"action": dict(S, enum=["status", "on", "off", "peer", "pc", "send"]),
+      "port": {"type": "integer"}, "peer": S, "host": S, "file": S},
+     ["action"], saves),
+    ("tsuchi_open_app", "Run an app from the launcher's apps page by name.", {"name": S}, ["name"],
+     lambda a: text(osctl("ui", "open", a["name"]))),
+    ("tsuchi_apps", "List discovered app folders (name<TAB>launch script).", {}, [],
+     lambda a: text(osctl("apps") or "(none)")),
+    ("tsuchi_cores", "List libretro cores installed on the system card.", {}, [],
+     lambda a: text(osctl("cores") or "(none)")),
+    ("tsuchi_wifi", "Wi-Fi: action=status, or action=connect with ssid and password.",
+     {"action": dict(S, enum=["status", "connect"]), "ssid": S, "password": S}, ["action"],
+     lambda a: text(osctl("wifi", "status") if a["action"] == "status" else
+                    osctl("wifi", "connect", a.get("ssid", ""), *( [a["password"]] if a.get("password") else []),
+                          timeout=60))),
+    ("tsuchi_settings", "Read or change device settings. action=get (all, or one key) or action=set "
+     "with key/value. Keys: theme volume brightness(0-100) lang sort contrast motion cpu sleep_after "
+     "screen_off ab_swap xy_swap rumble hdmi led color_temp power_short and the rest of system.conf. "
+     "Returns JSON.",
+     {"action": dict(S, enum=["get", "set"]), "key": S, "value": {"type": ["string", "integer"]}},
+     ["action"], settings),
+    ("tsuchi_collections", "Named game collections. action=list, add (name), toggle (name+rom), "
+     "remove (name+rom). Use tsuchi_find_games to get the exact ROM path.", 
+     {"action": dict(S, enum=["list", "add", "toggle", "remove"]), "name": S, "rom": S},
+     ["action"], collections),
+    ("tsuchi_power", "Power state and control: action=status|sleep|wake. The default sleep is standby: "
+     "screen and game off, Wi-Fi and SSH stay up, so you keep control. wake returns when awake.",
+     {"action": dict(S, enum=["status", "sleep", "wake"])}, ["action"], power),
+    ("tsuchi_frontend", "Restart, stop or start the launcher process (use restart when it is frozen).",
+     {"action": dict(S, enum=["restart", "stop", "start"])}, ["action"],
+     lambda a: text(osctl("frontend", a["action"]))),
+    ("tsuchi_backup", "Back up launcher settings, favourites, history, play time and SSH keys to the "
+     "games card (Backup/*.tar.gz). Set saves=true to include /mnt/sdcard/Saves. Do this before risky "
+     "changes; returns the file path as JSON.",
+     {"saves": {"type": "boolean"}}, [],
+     lambda a: text(osctl("backup", *(["--saves"] if a.get("saves") else []), timeout=180))),
+    ("tsuchi_push", "Copy a local file (game, BIOS, asset, .bosupd) to the handheld over the configured "
+     "transport. Use a remote path on /mnt/sdcard or /data; a trailing slash means directory.",
+     {"local": S, "remote": S}, ["local", "remote"], None),
+    ("tsuchi_update", "Install a .bosupd system update onto the games card. source is an http(s) URL or a "
+     "path already on the device. reboot=true applies it immediately (A/B update).",
+     {"source": S, "reboot": {"type": "boolean"}}, ["source"], None),
+    ("tsuchi_shell", "Run a shell command on the device as root and return its output. Prefer the "
+     "specific tools; follow the rules in `tsuchi_guide` (no fsck/mkfs/dd on cards, no rm -rf /mnt).",
+     {"command": S}, ["command"], None),
+]
+
+
+def push(a):
+    remote = a["remote"]
+    if remote.endswith("/"):
+        remote = posixpath.join(remote, os.path.basename(a["local"].rstrip("/")))
+    parent = posixpath.dirname(remote)
+    if parent:
+        transport().run("mkdir -p " + shlex.quote(parent), 20)
+    transport().push(a["local"], remote)
+    return text("pushed %s -> %s" % (a["local"], remote))
+
+
+def update(a):
+    args = ["update", a["source"]]
+    if a.get("reboot"):
+        args.append("--reboot")
+    return text(osctl(*args, timeout=300))
+
+
+def shell(a):
+    rc, out, err = transport().run(a["command"], 120)
+    return text("%s%s\n[exit %d]" % (out, err, rc))
+
+
+HANDLERS = {n: (h if h else shell) for n, _, _, _, h in TOOLS}
+HANDLERS["tsuchi_push"] = push
+HANDLERS["tsuchi_update"] = update
+
+
+def reply(rid, result=None, error=None):
+    msg = {"jsonrpc": "2.0", "id": rid}
+    if error is not None:
+        msg["error"] = {"code": -32000, "message": str(error)}
+    else:
+        msg["result"] = result
+    sys.stdout.write(json.dumps(msg, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except Exception:
+            continue
+        method = msg.get("method")
+        rid = msg.get("id")
+        if method == "initialize":
+            reply(rid, {"protocolVersion": "2024-11-05",
+                        "capabilities": {"tools": {}},
+                        "serverInfo": {"name": "tsuchi", "version": "2.1"},
+                        "instructions": "Start with tsuchi_ai (capability manifest) and tsuchi_guide "
+                                        "(operating manual), then tsuchi_doctor. The whole handheld is "
+                                        "open: launcher, settings, collections, games, Wi-Fi/Bluetooth, "
+                                        "power and a root shell. Follow the safety rules in the guide."})
+        elif method in ("notifications/initialized", "notifications/cancelled"):
+            continue
+        elif method == "ping":
+            reply(rid, {})
+        elif method == "tools/list":
+            reply(rid, {"tools": [{"name": n, "description": d,
+                                   "inputSchema": {"type": "object", "properties": p, "required": r}}
+                                  for n, d, p, r, _ in TOOLS]})
+        elif method == "tools/call":
+            name = msg["params"]["name"]
+            try:
+                if name not in HANDLERS:
+                    raise DeviceError("unknown tool: " + name)
+                reply(rid, HANDLERS[name](msg["params"].get("arguments") or {}))
+            except Exception as exc:
+                # Tool failures are results the model should read, not protocol errors.
+                reply(rid, {"content": [{"type": "text", "text": "error: %s" % exc}], "isError": True})
+        elif rid is not None:
+            reply(rid, error="unsupported method: %s" % method)
+
+
+if __name__ == "__main__":
+    main()

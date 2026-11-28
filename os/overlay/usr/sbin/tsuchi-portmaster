@@ -1,0 +1,118 @@
+#!/bin/sh
+# Put PortMaster on the games card and keep TsuchiOS's glue in it.
+#
+#   tsuchi-portmaster setup     (frontend-session runs this on every boot)
+#   tsuchi-portmaster status
+#
+# Layout, following the ArkOS-style defaults PortMaster already knows:
+#
+#   /roms/ports -> /mnt/sdcard/Roms/PORTS   (symlink in the rootfs)
+#   Roms/PORTS/PortMaster/                  PortMaster itself (self-updating)
+#   Roms/PORTS/PortMaster.sh                starts the PortMaster GUI
+#   Roms/PORTS/<Game>.sh + <game>/          ports PortMaster installs; the
+#                                           launcher lists the .sh files
+#
+# The bundled PortMaster.zip (a pinned upstream release) is unpacked only when
+# the card has no PortMaster yet: after that PortMaster updates itself and the
+# image never downgrades it. The glue (mod_TsuchiOS.txt, tsuchi/ hooks, the
+# PortMaster.sh stub) is refreshed from the image whenever it differs.
+#
+# Env for tests: TSUCHI_SD (card root), TSUCHI_PM_SHARE (bundled files).
+set -u
+
+SD=${TSUCHI_SD:-/mnt/sdcard}
+SHARE=${TSUCHI_PM_SHARE:-/usr/share/tsuchi/portmaster}
+PORTS="$SD/Roms/PORTS"
+PM="$PORTS/PortMaster"
+
+log() { echo "tsuchi-portmaster: $*"; }
+
+# copy only when different: the card is FAT, writes are slow and wear it
+put() { # src dst
+	cmp -s "$1" "$2" 2>/dev/null && return 0
+	mkdir -p "$(dirname "$2")" && cp -f "$1" "$2.tmp" && mv -f "$2.tmp" "$2"
+}
+
+# Ports written before PortMaster had mod files (and the ones the stock
+# firmware shipped) only `source control.txt` and call get_controls. Without
+# our mod they get the generic get_controls, which does not know this pad and
+# puts the whole 470 KB gamecontrollerdb.txt into SDL_GAMECONTROLLERCONFIG:
+# over the kernel's 128 KiB limit for one environment string, so the game
+# fails with "Argument list too long". control.txt loads the mod itself from
+# now on. PortMaster's self-update replaces control.txt, so this runs on every
+# boot and whenever the PortMaster GUI exits.
+MARK="# tsuchi: TsuchiOS mod for every port"
+glue_control() {
+	c="$PM/control.txt"
+	[ -f "$c" ] || return 0
+	grep -qF "$MARK" "$c" && return 0
+	cat >> "$c" <<-'EOF'
+
+	# tsuchi: TsuchiOS mod for every port (re-added by /usr/sbin/tsuchi-portmaster)
+	if [ "$CFW_NAME" = "TsuchiOS" ] && [ -f "$controlfolder/mod_TsuchiOS.txt" ]; then
+	  source "$controlfolder/mod_TsuchiOS.txt"
+	fi
+	EOF
+	log "control.txt now loads mod_TsuchiOS.txt"
+}
+
+setup() {
+	# bash process substitution (pm_launch.txt) needs /dev/fd; BusyBox init
+	# does not create it.
+	[ -e /dev/fd ] || ln -s /proc/self/fd /dev/fd 2>/dev/null
+	[ -e /dev/stdin ] || ln -s /proc/self/fd/0 /dev/stdin 2>/dev/null
+	[ -e /dev/stdout ] || ln -s /proc/self/fd/1 /dev/stdout 2>/dev/null
+	[ -e /dev/stderr ] || ln -s /proc/self/fd/2 /dev/stderr 2>/dev/null
+
+	[ -d "$SD/Roms" ] || { log "no Roms folder on $SD, nothing to do"; return 0; }
+	[ -f "$SHARE/PortMaster.zip" ] || { log "no bundled PortMaster.zip"; return 0; }
+	mkdir -p "$PORTS" || return 1
+
+	# One at a time: frontend-session respawns, and a half-unpacked folder
+	# must never be mistaken for an installed one.
+	lock="$PORTS/.tsuchi-portmaster.lock"
+	mkdir "$lock" 2>/dev/null || { log "another setup is running"; return 0; }
+	trap 'rmdir "$lock" 2>/dev/null' EXIT INT TERM
+
+	if [ ! -f "$PM/pugwash" ] || [ ! -f "$PM/control.txt" ]; then
+		ver=$(cat "$SHARE/PortMaster.version" 2>/dev/null)
+		log "installing PortMaster $ver to $PM"
+		new="$PORTS/.PortMaster.new"
+		rm -rf "$new"
+		if ! unzip -q -o "$SHARE/PortMaster.zip" -d "$new"; then
+			log "unzip failed"; rm -rf "$new"; return 1
+		fi
+		[ -f "$new/PortMaster/pugwash" ] || { log "zip has no PortMaster/pugwash"; rm -rf "$new"; return 1; }
+		rm -rf "$PM.old"
+		[ ! -d "$PM" ] || mv "$PM" "$PM.old"
+		mv "$new/PortMaster" "$PM" && rm -rf "$new" "$PM.old"
+		echo "$ver" > "$PM/.tsuchi-installed"
+	fi
+
+	put "$SHARE/mod_TsuchiOS.txt" "$PM/mod_TsuchiOS.txt"
+	put "$SHARE/tsuchi/launch_hooks.txt" "$PM/tsuchi/launch_hooks.txt"
+	put "$SHARE/tsuchi/PortMaster.txt" "$PM/tsuchi/PortMaster.txt"
+	put "$SHARE/tsuchi/PortMaster.txt" "$PORTS/PortMaster.sh"
+	mkdir -p "$PORTS/autoinstall" 2>/dev/null
+	glue_control
+	sync
+	return 0
+}
+
+status() {
+	echo "card:       $SD"
+	echo "ports:      $PORTS $([ -d "$PORTS" ] && echo ok || echo missing)"
+	echo "/roms/ports: $(readlink /roms/ports 2>/dev/null || echo missing)"
+	echo "portmaster: $([ -f "$PM/pugwash" ] && cat "$PM/version" 2>/dev/null || echo missing)"
+	echo "bundled:    $(cat "$SHARE/PortMaster.version" 2>/dev/null || echo none)"
+	echo "python:     $(/usr/bin/python3 -V 2>&1)"
+	echo "bash:       $(/usr/bin/bash -c 'echo $BASH_VERSION' 2>&1)"
+	echo "pad:        $(grep -v '^#' /tmp/tsuchi-pad.txt 2>/dev/null | head -n1 | cut -d, -f1-2)"
+}
+
+case "${1:-}" in
+	setup) setup ;;
+	glue) glue_control ;;
+	status) status ;;
+	*) echo "usage: $0 setup|glue|status" >&2; exit 2 ;;
+esac

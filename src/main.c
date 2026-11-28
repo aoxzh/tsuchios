@@ -1,0 +1,435 @@
+#define _GNU_SOURCE
+#include "tsuchi.h"
+#include "paths.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
+#include <signal.h>
+#include <errno.h>
+#include <pthread.h>
+
+struct ion_allocation_data { size_t len, align; unsigned int heap_id_mask, flags; int handle; };
+struct ion_fd_data { int handle, fd; };
+#define ION_IOC_ALLOC _IOWR('I',0,struct ion_allocation_data)
+#define ION_IOC_SHARE _IOWR('I',4,struct ion_fd_data)
+static int ion_shot_alloc(size_t len,int *outfd,void **outp){
+    int ifd=open("/dev/ion",O_RDWR); if(ifd<0){perror("ion");return -1;}
+    struct ion_allocation_data ad; memset(&ad,0,sizeof(ad));
+    ad.len=len; ad.align=4096; ad.heap_id_mask=1; ad.flags=3; ad.handle=-1;
+    if(ioctl(ifd,ION_IOC_ALLOC,&ad)){perror("ion alloc");close(ifd);return -1;}
+    struct ion_fd_data f; f.handle=ad.handle; f.fd=-1;
+    if(ioctl(ifd,ION_IOC_SHARE,&f)){perror("ion share");close(ifd);return -1;}
+    close(ifd);
+    void *p=mmap(NULL,len,PROT_READ|PROT_WRITE,MAP_SHARED,f.fd,0);
+    if(p==MAP_FAILED){perror("ion mmap");close(f.fd);return -1;}
+    *outfd=f.fd; *outp=p; return 0;
+}
+App g_app;
+
+static void *heartbeat_thread(void *arg){
+    App*a=(App*)arg;
+    for(;;){ tsuchi_beat(a); usleep(500000); }
+    return NULL;
+}
+
+static void usage(const char *p){
+    fprintf(stderr,"usage: %s [--shot out.bmp] [--theme 0|1] [--icons 0-3] [--sys N] [--pos N] [--screen home|settings|systems|confirm|ai]\n",p);
+    fprintf(stderr,"       %s --bench N | --cards N | --search-debug --query TEXT\n",p);
+    fprintf(stderr,"       %s --keytest | --keylog [seconds] | --wifitest | --fifo-test [seconds]\n",p);
+    fprintf(stderr,"       %s --collection-list | --collection-add NAME | --collection-toggle NAME ROM | --collection-remove NAME ROM\n",p);
+}
+static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
+/* The launcher has to find its assets on several possible layouts: the stock
+ * firmware, BaseOS frontend cards, a USB test drive... */
+static const char *resolve_assets(void){
+    const char *e=getenv("TSUCHI_ASSETS");
+    if(e&&dir_ok(e)) return e;
+    static const char *cand[]={"/mnt/sdcard/tsuchi","/mnt/mmc/tsuchi","/mnt/tf2/tsuchi",
+                               "/mnt/system/tsuchi","/mnt/tf1/tsuchi",
+                               "/data/tsuchi","/userdata/tsuchi","/mnt/data/tsuchi",NULL};
+    for(int i=0;cand[i];i++) if(dir_ok(cand[i])) return cand[i];
+    return "/mnt/sdcard/tsuchi";
+}
+static const char *resolve_config(void){
+    const char *e=getenv("TSUCHI_CONFIG");
+    if(e) return e;
+    static char pick[256];
+    /* /data is BaseOS's persistent ext4 partition; /mnt/data is only a
+     * directory on the OS rootfs (lost on an OS update), so prefer /data. */
+    static const char *cand[]={"/data/tsuchi","/mnt/data/tsuchi","/userdata/tsuchi",
+                               "/var/lib/tsuchi","/tmp/tsuchi",NULL};
+    for(int i=0;cand[i];i++){
+        if(mkdir(cand[i],0755)!=0 && errno!=EEXIST) continue;
+        if(access(cand[i],W_OK)==0){ snprintf(pick,sizeof(pick),"%s",cand[i]); return pick; }
+    }
+    return "/tmp";
+}
+char **g_argv;
+int main(int argc,char**argv){
+    g_argv=argv;
+    App*a=&g_app; memset(a,0,sizeof(*a));
+    a->coll_mode=-1;   /* 0 would mean "collection 0" once collections load */
+    /* stdout is a log file when the launcher starts us. Unbuffered writes mean
+     * a crash (SIGSEGV on the first frame, say) still leaves the lines that
+     * came before it; block buffering used to swallow the whole startup log and
+     * leave nothing to debug with. */
+    setvbuf(stdout,NULL,_IOLBF,0);
+    a->disp_fd=-1; a->ion_fd=-1; a->pack_fd=-1; a->input_fd=-1; a->running=1;
+    const char *shot=NULL; int arg_recent=0, arg_sort=-1, arg_lang=-1, arg_icons=-1, arg_theme=-1,arg_sys=-1,arg_pos=-1,seconds=-1,fifo_test=0,shot_stride=SCREEN_W,shot_ion=0,cards=0,search_debug=0,bench=0,keytest=0,wifitest=0,keylog=0,keylog_sec=15; const char *screen=NULL; const char *query=NULL;
+    const char *assets=resolve_assets(); const char *config=resolve_config();
+    const char *intro_out=NULL;
+    const char *ra_cmd=NULL;
+    const char *ss_dir=NULL,*ss_in=NULL,*ss_host=NULL,*ss_file=NULL;
+    int ss_port=0,ss_seconds=0;
+    int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
+    for(int i=1;i<argc;i++){
+        /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
+        /* agents / scripts: tsuchi [--config DIR] --get | --set key=value ...
+         * Same file and same side effects as the settings page. */
+        if(!strcmp(argv[i],"--get")||!strcmp(argv[i],"--set")){
+            for(int j=1;j+1<argc;j++) if(!strcmp(argv[j],"--config")) config=argv[j+1];
+            mkdir(config,0755); sysconf_load(config);
+            int rc=0, changed=0;
+            for(int j=i;j<argc;j++){
+                if(strcmp(argv[j],"--set")||j+1>=argc) continue;
+                char kv[128]; snprintf(kv,sizeof(kv),"%s",argv[++j]);
+                char *eq=strchr(kv,'='); int k=-1;
+                if(eq){ *eq=0; k=sysconf_key(kv); }
+                if(k<0){ fprintf(stderr,"unknown setting: %s\n",kv); rc=2; continue; }
+                sysconf_set(k,atoi(eq+1)); changed=1;
+            }
+            if(changed&&!getenv("TSUCHI_NO_HW")){
+                hw_cpu_apply(sysconf_get(SC_CPU)); hw_color_temp_apply(sysconf_get(SC_COLOR_TEMP));
+                hw_led_apply(sysconf_get(SC_LED),sysconf_get(SC_LED_BRIGHT),(px_t)sysconf_get(SC_LED_RGB));
+                hw_usb_apply(sysconf_get(SC_USB)); }
+            if(changed){ sysconf_save(config); hw_ra_override_write(config);
+                FILE*pf=fopen(TS_POWERD_PID,"r"); int pid=0; if(pf){ if(fscanf(pf,"%d",&pid)!=1)pid=0; fclose(pf); }
+                if(pid>0) kill(pid,SIGHUP); }
+            printf("{");
+            for(int k=0;k<SC_COUNT;k++) printf("%s\"%s\":%d",k?",":"",sysconf_name(k),sysconf_get(k));
+            printf("}\n");
+            return rc;
+        }
+        if(!strcmp(argv[i],"--powerd")){ for(int j=i+1;j+1<argc;j++) if(!strcmp(argv[j],"--config")) config=argv[j+1];
+            mkdir(config,0755); sysconf_load(config); return powerd_main(config); }
+        if(!strcmp(argv[i],"--shot")&&i+1<argc)shot=argv[++i];
+        else if(!strcmp(argv[i],"--theme")&&i+1<argc)arg_theme=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--icons")&&i+1<argc)arg_icons=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--recent"))arg_recent=1;
+        else if(!strcmp(argv[i],"--sort")&&i+1<argc)arg_sort=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--lang")&&i+1<argc)arg_lang=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--sys")&&i+1<argc)arg_sys=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--pos")&&i+1<argc)arg_pos=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--screen")&&i+1<argc)screen=argv[++i];
+        else if(!strcmp(argv[i],"--query")&&i+1<argc)query=argv[++i];
+        /* collections for agents: list, create, toggle one ROM */
+        else if(!strcmp(argv[i],"--collection-list"))coll_list=1;
+        else if(!strcmp(argv[i],"--collection-add")&&i+1<argc)coll_name_arg=argv[++i];
+        else if(!strcmp(argv[i],"--collection-toggle")&&i+2<argc){ coll_toggle=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--collection-remove")&&i+2<argc){ coll_remove=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--ion"))shot_ion=1;
+        else if(!strcmp(argv[i],"--search-debug"))search_debug=1;
+        else if(!strcmp(argv[i],"--cards")&&i+1<argc)cards=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--bench")&&i+1<argc)bench=atoi(argv[++i]);
+        else if(!strcmp(argv[i],"--keytest"))keytest=1;
+        else if(!strcmp(argv[i],"--wifitest"))wifitest=1;
+        else if(!strcmp(argv[i],"--keylog")){ keylog=1; if(i+1<argc&&argv[i+1][0]!='-')keylog_sec=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--fifo-test")){ fifo_test=1; if(i+1<argc&&argv[i+1][0]!='-')fifo_test=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ra-cmd")&&i+1<argc)ra_cmd=argv[++i];
+        else if(!strcmp(argv[i],"--saveserve")&&i+3<argc){
+            ss_dir=argv[++i]; ss_in=argv[++i]; ss_port=atoi(argv[++i]);
+            if(i+1<argc&&argv[i+1][0]!='-')ss_seconds=atoi(argv[++i]);
+        }
+        else if(!strcmp(argv[i],"--savesend")&&i+3<argc){
+            ss_host=argv[++i]; ss_port=atoi(argv[++i]); ss_file=argv[++i];
+        }
+        else if(!strcmp(argv[i],"--assets")&&i+1<argc)assets=argv[++i];
+        else if(!strcmp(argv[i],"--intro-frames")&&i+1<argc)intro_out=argv[++i];
+        else if(!strcmp(argv[i],"--config")&&i+1<argc)config=argv[++i];
+        else if(!strcmp(argv[i],"-h")||!strcmp(argv[i],"--help")){ usage(argv[0]); return 0; }
+    }
+    snprintf(a->assets,sizeof(a->assets),"%s",assets);
+    snprintf(a->config,sizeof(a->config),"%s",config);
+    mkdir(a->config,0755);
+    if(ra_cmd){
+        if(!strcmp(ra_cmd,"status")){
+            const char *ig=getenv("TSUCHI_INGAME"); if(!ig||!*ig) ig=TS_INGAME;
+            int pid=0, port=0, on=qm_session(ig,&pid,&port);
+            printf("{\"running\":%s,\"pid\":%d,\"port\":%s}\n",on?"true":"false",pid,port?"true":"false");
+            return on?0:1;
+        }
+        const char *cmd=NULL;
+        if(qm_command_for(ra_cmd,&cmd)!=0){
+            fprintf(stderr,"ra-cmd: unknown action '%s'\n",ra_cmd); return 2;
+        }
+        int rc;
+        if(!strcmp(ra_cmd,"exit")){
+            const char *ig=getenv("TSUCHI_INGAME"); if(!ig||!*ig) ig=TS_INGAME;
+            int pid=0, port=0;
+            qm_session(ig,&pid,&port);
+            ra_command("SAVE_STATE",NULL,0); usleep(300000);
+            ra_command("SAVE_FILES",NULL,0); usleep(200000);
+            ra_quit();
+            /* QUIT is unreliable on some RetroArch builds (libretro#4718).
+             * The process group is ours; end it if it is still there. */
+            if(pid>0){ usleep(500000); if(kill(-pid,SIGTERM)!=0) kill(pid,SIGTERM); }
+            rc=0;
+        }
+        else rc=qm_send(ra_cmd,NULL,0);
+        printf("{\"ok\":%s,\"action\":\"%s\",\"command\":\"%s\"}\n",rc==0?"true":"false",ra_cmd,cmd?cmd:"");
+        return rc==0?0:1;
+    }
+    if(ss_dir){
+        if(!ss_in||!*ss_in){ fprintf(stderr,"saveserve: no incoming dir\n"); return 2; }
+        if(ss_port<=0||ss_port>65535){ fprintf(stderr,"saveserve: bad port\n"); return 2; }
+        return saveshare_serve(ss_dir,ss_in,ss_port,ss_seconds);
+    }
+    if(ss_host){
+        if(ss_port<=0||ss_port>65535||!ss_file){ fprintf(stderr,"savesend: bad args\n"); return 2; }
+        char msg[240];
+        int rc=saveshare_send_file(ss_host,ss_port,ss_file,msg,sizeof(msg));
+        printf("{\"ok\":%s,\"message\":\"%s\"}\n",rc==0?"true":"false",msg);
+        return rc==0?0:1;
+    }
+    if(coll_list||coll_name_arg){
+        collection_load(a);
+        if(coll_list){
+            for(int c=0;c<a->ncoll;c++)
+                printf("%s\t%d\n",a->coll_name[c],a->coll_start[c+1]-a->coll_start[c]);
+            return 0;
+        }
+        int idx=collection_create(a,coll_name_arg);
+        if(idx<0){ fprintf(stderr,"collection name invalid or list full\n"); return 2; }
+        if(coll_toggle){
+            int r=collection_toggle(a,idx,coll_rom_arg);
+            if(r<0){ fprintf(stderr,"collection update failed\n"); return 1; }
+            printf("%s\t%s\n",r?"added":"removed",a->coll_name[idx]);
+            return 0;
+        }
+        if(coll_remove){
+            if(!collection_has(a,idx,coll_rom_arg)){ printf("absent\t%s\n",a->coll_name[idx]); return 0; }
+            int r=collection_toggle(a,idx,coll_rom_arg);
+            if(r<0){ fprintf(stderr,"collection update failed\n"); return 1; }
+            printf("removed\t%s\n",a->coll_name[idx]);
+            return 0;
+        }
+        printf("%s\n",a->coll_name[idx]);
+        return 0;
+    }
+    if(keylog){ input_keylog(keylog_sec>0?keylog_sec:15); return 0; }
+    sysconf_load(a->config);
+    if(data_load(a)){ fprintf(stderr,"data load failed\n"); return 1; }
+    if(arg_theme>=0&&arg_theme<a->nthemes) a->set.theme=arg_theme;
+    if(arg_icons>=0&&arg_icons<ICON_PACKS) a->set.icon_pack=arg_icons;
+    if(arg_lang==0||arg_lang==1) a->set.lang=arg_lang;   /* ui_init applies it */
+    if(arg_sort>=0&&arg_sort<SORT_MODES){ a->set.sort=arg_sort; build_list(a); }
+    if(arg_sys>=0&&arg_sys<a->nsys){ a->sys_index=arg_sys; build_list(a); a->list_pos=0; }
+    if(arg_pos>=0&&a->nlist>0){ if(arg_pos>=a->nlist)arg_pos=a->nlist-1; a->list_pos=arg_pos; }
+    ui_init(a);
+    if(fifo_test>0){
+        /* Headless FIFO/agent self-test: no framebuffer, no audio, no hardware.
+         * Used by tools/tests/test-ui-ack.sh to verify the ack protocol. */
+        input_init(a);
+        double start=now_sec();
+        while(now_sec()-start<fifo_test){ input_poll(a,100); ui_tick(a); a->dirty=0; }
+        return 0;
+    }
+    if(arg_recent&&a->nrecent>0){ a->recent_mode=1; a->list_pos=arg_pos>0?arg_pos:0; build_list(a); }
+    if(cards>0){
+        int n=cards<a->nlist?cards:a->nlist;
+        for(int i=0;i<n;i++){ fprintf(stderr,"card %d/%d game %d\n",i,n,a->list[i]); fflush(stderr); card_get(a,a->list[i]); }
+        fprintf(stderr,"cards done\n");
+        if(!shot) return 0;
+    }
+    if(intro_out){ intro_frames(a,intro_out); return 0; }
+    if(bench>0){
+        /* Offscreen render benchmark: no display access, same draw path. */
+        size_t blen=(size_t)SCREEN_W*SCREEN_H*sizeof(px_t);
+        px_t *buf=malloc(blen); if(!buf)return 1;
+        memset(buf,0,blen);
+        a->canvas.p=buf; a->canvas.w=SCREEN_W; a->canvas.h=SCREEN_H; a->canvas.stride=SCREEN_W;
+        a->screen=SCR_HOME;
+        if(a->nlist>0){ a->list_pos=a->nlist/2; a->row_anim.active=0; a->row_anim.from=a->row_anim.to=0; }
+        for(int d=-3;d<=3;d++){ int i=a->list_pos+d; if(i>=0&&i<a->nlist) card_get(a,a->list[i]); }
+
+        double t=now_sec();
+        for(int i=0;i<20;i++) ui_render(a);
+        double base=(now_sec()-t)/20.0;
+
+        t=now_sec();
+        for(int i=0;i<bench;i++){
+            ui_move(a,(i&1)?1:-1);
+            ui_render(a);
+        }
+        double anim=(now_sec()-t)/bench;
+
+        int nd=0; t=now_sec();
+        for(int i=0;i<12&&a->nlist>0;i++){
+            int gi=a->list[(i*13+5)%a->nlist];
+            for(int k=0;k<MAX_CARDS;k++) if(a->cards[k].used&&a->cards[k].game==gi){
+                if(a->cards[k].card)free(a->cards[k].card);
+                a->cards[k].used=0; a->cards[k].card=NULL; break;
+            }
+            card_get(a,gi); nd++;
+        }
+        int waited=0;
+        for(;nd>0;){   /* empty library: nothing to decode, a->list is empty */
+            card_get(a,a->list[0]);
+            int done=1;
+            for(int i=0;i<nd;i++){
+                int gi=a->list[(i*13+5)%a->nlist]; int f=0;
+                for(int k=0;k<MAX_CARDS;k++) if(a->cards[k].used&&a->cards[k].game==gi){f=1;break;}
+                if(!f){done=0;break;}
+            }
+            if(done)break;
+            usleep(2000); if(++waited>1500)break;
+        }
+        double cov=(now_sec()-t)/(nd?nd:1);
+
+        fprintf(stderr,"bench: static %.2f ms | anim %.2f ms (%.1f fps) | cover decode %.2f ms\n",
+                base*1000,anim*1000,1.0/(anim>0?anim:1),cov*1000);
+        free(buf); a->canvas.p=NULL;
+        return 0;
+    }
+    if(wifitest){
+        /* Exercise the network backend against fake wpa_cli tools
+         * (tools/wifi_selftest.sh). No display access. */
+        fprintf(stderr,"wifitest: backend=%d assets=%s config=%s\n",wifi_backend(),a->assets,a->config);
+        wifi_start(a);
+        for(int i=0;i<25;i++){ if(system("wpa_cli -p /tmp/tsuchi-wifi -i wlan0 ping 2>/dev/null | grep -q PONG"))break; usleep(200000); }
+        char ssid[20][64]; int sig[20],sec[20];
+        int n=wifi_scan(a,ssid,sig,sec,20);
+        fprintf(stderr,"wifitest: scan n=%d\n",n);
+        for(int i=0;i<n&&i<8;i++) fprintf(stderr,"  [%d] '%s' sig=%d sec=%d\n",i,ssid[i],sig[i],sec[i]);
+        int rc=wifi_connect_psk(a,"My Net's WiFi","p@ss'\"word");
+        fprintf(stderr,"wifitest: connect_psk rc=%d\n",rc);
+        wifi_read_ssid(a);
+        fprintf(stderr,"wifitest: ssid='%s'\n",a->wifi_ssid);
+        rc=wifi_connect_saved(a,"ExampleNet");
+        fprintf(stderr,"wifitest: connect_saved rc=%d\n",rc);
+        return 0;
+    }
+    if(keytest){
+        a->screen=SCR_SEARCH; a->search_focus=0; a->search_key=0; a->search_len=0; a->search_query[0]=0;
+        fprintf(stderr,"keytest: screen=%d focus=%d sel=%d\n",a->screen,a->search_focus,a->search_key);
+        for(int i=0;i<3;i++){ ui_key(a,K_RIGHT,1); ui_key(a,K_RIGHT,0); }
+        fprintf(stderr,"  after 3x RIGHT sel=%d\n",a->search_key);
+        ui_key(a,K_DOWN,1); ui_key(a,K_DOWN,0);
+        fprintf(stderr,"  after DOWN sel=%d\n",a->search_key);
+        ui_key(a,K_LEFT,1); ui_key(a,K_LEFT,0);
+        fprintf(stderr,"  after LEFT sel=%d\n",a->search_key);
+        return 0;
+    }
+    if(screen){
+        if(!strcmp(screen,"settings")){ a->screen=SCR_SETTINGS; ui_settings_jump(a,arg_pos>0?arg_pos:0); }
+        else if(!strcmp(screen,"keymap")){ a->screen=SCR_KEYMAP; a->key_sel=1; }
+        else if(!strcmp(screen,"hotkeys")){ a->screen=SCR_HOTKEYS; a->hk_sel=2; }
+        else if(!strcmp(screen,"time")){ a->screen=SCR_TIME; a->time_sel=1; a->time_v[0]=2026; a->time_v[1]=11; a->time_v[2]=22; a->time_v[3]=9; a->time_v[4]=30; }
+        else if(!strcmp(screen,"power")){ a->screen=SCR_POWER; a->sub_back=SCR_APPS; a->power_sel=0; }
+        else if(!strcmp(screen,"powermenu")){ a->screen=SCR_APPS; ui_power_menu(a); }
+        else if(!strcmp(screen,"systems")){ a->screen=SCR_SYSTEMS; a->grid_sel=a->sys_index; a->grid_page=a->grid_sel/30; }
+        else if(!strcmp(screen,"confirm")){ a->screen=SCR_CONFIRM; a->confirm_action=2; a->confirm_sel=1; a->confirm_back=SCR_APPS; }
+        else if(!strcmp(screen,"apps")){ a->screen=SCR_APPS; if(arg_pos>0)a->apps_sel=arg_pos; }
+        else if(!strcmp(screen,"home")){ a->screen=SCR_HOME; }
+        else if(!strcmp(screen,"system")){ a->screen=SCR_SYSTEM; a->system_sel=0; }
+        else if(!strcmp(screen,"net")){ a->screen=SCR_NET; }
+        else if(!strcmp(screen,"ssh")){ a->screen=SCR_SSH; a->ssh_sel=0; ui_ssh_refresh(a); }
+        else if(!strcmp(screen,"info")){ a->screen=SCR_INFO; }
+        else if(!strcmp(screen,"gameopts")){ ui_game_options(a); }
+        else if(!strcmp(screen,"collpick")){ ui_game_options(a); ui_collection_pick(a); }
+        else if(!strcmp(screen,"collection")){ if(a->ncoll>0){ a->coll_mode=0; a->recent_mode=0; build_list(a); a->list_pos=0; } a->screen=SCR_HOME; }
+        else if(!strcmp(screen,"ai")){ a->ai_page=arg_pos>0?arg_pos:0; a->screen=SCR_AI; }
+        else if(!strcmp(screen,"setup")){ a->setup_sel=0; a->screen=SCR_SETUP; }
+        else if(!strcmp(screen,"switcher")){ ui_switcher(a); }
+        else if(!strcmp(screen,"gameinfo")){ ui_game_options(a); ui_game_info(a); }
+        else if(!strcmp(screen,"themes")){ ui_themes(a); }
+        else if(!strcmp(screen,"scrape")){ ui_scrape(a); }
+        else if(!strcmp(screen,"quickmenu")){ ui_quickmenu(a); }
+        else if(!strcmp(screen,"saveshare")){ ui_saveshare(a); }
+        else if(!strcmp(screen,"store")){ a->screen=SCR_STORE; }
+        else if(!strcmp(screen,"installed")){ a->screen=SCR_INSTALLED; }
+        else if(!strcmp(screen,"wifipass")){ a->screen=SCR_WIFIPASS; snprintf(a->wifi_target,sizeof(a->wifi_target),"%s","HomeWiFi"); }
+        else if(!strcmp(screen,"search")){ a->screen=SCR_SEARCH; a->search_focus=0; }
+    }
+    if(!screen){
+        /* Fresh card (no settings.bin yet) and the checklist was never
+         * finished: land on the first-run page instead of the app grid. */
+        char sp[600],mp[600];
+        snprintf(sp,sizeof(sp),"%s/settings.bin",a->config);
+        snprintf(mp,sizeof(mp),"%s/.setup-done",a->config);
+        FILE*sf=fopen(sp,"rb"); int fresh=!sf; if(sf)fclose(sf);
+        if(fresh&&access(mp,F_OK)!=0){ a->screen=SCR_SETUP; a->setup_sel=0; }
+    }
+    if(query) ui_search_set(a,query);
+    if(shot && a->screen==SCR_HOME && a->nlist>0){
+        /* Covers decode on a worker thread now; wait briefly so screenshots
+         * show artwork instead of the sleeve placeholder. */
+        for(int i=0;i<250;i++){
+            int ready=1;
+            for(int d=-2;d<=2;d++){
+                int j=a->list_pos+d;
+                if(j<0||j>=a->nlist) continue;
+                card_get(a,a->list[j]);
+                if(!card_settled(a,a->list[j])) ready=0;
+            }
+            if(ready) break;
+            usleep(2000);
+        }
+    }
+    if(search_debug){
+        fprintf(stderr,"search query='%s' n=%d\n",a->search_query,a->nresults);
+        for(int i=0;i<12&&i<a->nresults;i++){ int gi=a->search_results[i]; fprintf(stderr,"  %d %s | py=%s | ini=%s\n",gi,a->games[gi].title,a->spy?a->spy[gi]:"",a->sini?a->sini[gi]:""); }
+        return 0;
+    }
+    if(shot){
+        if(shot_stride<SCREEN_W)shot_stride=SCREEN_W;
+        size_t blen=(size_t)shot_stride*SCREEN_H*sizeof(px_t); px_t *buf=NULL; int ifd=-1; void *ionp=NULL;
+        if(shot_ion){ if(ion_shot_alloc(blen,&ifd,&ionp))return 1; buf=ionp; }
+        else { buf=malloc(blen); if(!buf)return 1; }
+        memset(buf,0,blen);
+        a->canvas.p=buf; a->canvas.w=SCREEN_W; a->canvas.h=SCREEN_H; a->canvas.stride=shot_stride;
+        a->fade_screen=a->screen; a->screen_fade=0;
+        ui_render(a); save_bmp(&a->canvas,shot); fprintf(stderr,"shot saved: %s (stride %d ion %d)\n",shot,shot_stride,shot_ion);
+        if(shot_ion){ munmap(ionp,blen); close(ifd); } else free(buf);
+        return 0;
+    }
+    if(disp_init(a)){ fprintf(stderr,"disp init failed\n"); return 2; }
+    hw_apply_all(a);
+    input_init(a);
+    intro_play(a);
+    sfx_init(a);
+    /* Wi-Fi comes up on its own thread: BaseOS creates wlan0 a few seconds
+     * after handoff, and the UI must not wait for it. */
+    wifi_start(a);
+    pthread_t hb; if(pthread_create(&hb,NULL,heartbeat_thread,a)==0) pthread_detach(hb);
+    disp_canvas(a); ui_render(a); disp_present(a); a->dirty=0;
+    if(!disp_check_layer(a)){ fprintf(stderr,"no enabled display layer after first present\n"); disp_shutdown(a); return 3; }
+    tsuchi_beat(a);
+    double start=now_sec();
+    while(a->running){
+        tsuchi_beat(a);
+        int timeout=ui_animating(a)?16:200;
+        input_poll(a,timeout);
+        ui_tick(a);
+        if(a->dirty){
+            if(a->disp_ok)disp_canvas(a);
+            ui_render(a);
+            if(a->disp_ok)disp_present(a);
+            a->dirty=0;
+        }
+        if(seconds>0 && now_sec()-start>seconds) break;
+    }
+    sfx_shutdown(a);
+    disp_shutdown(a);
+    settings_save(a); fav_save(a);
+    return 0;
+}
