@@ -547,6 +547,7 @@ enum {
     SC_LARGE_TEXT,
     SC_SCAN_NESTED,
     SC_HOUR12,          /* 0 = 24-hour launcher clock, 1 = 12-hour with AM/PM */
+    SC_LOW_BAT,         /* status-bar tint at or below this percent; 0 off */
     SC_COUNT
 };
 void sysconf_load(const char *config);
@@ -556,6 +557,9 @@ void sysconf_set(int key, int value);
 int  sysconf_key(const char *name);
 const char *sysconf_name(int key);
 long sysconf_stamp(const char *config);
+
+/* batlow.c — launcher battery tint. Not an in-game overlay. */
+int battery_low_at(int level, int threshold);
 
 /* clockfmt.c — launcher clock text. Not an in-game overlay. */
 int clock_format(int hour, int min, int hour12, char *out, int cap);

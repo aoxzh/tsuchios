@@ -66,7 +66,7 @@ void ui_header(App*a,Pal p){
         fill_round(c,bx+bw+1,SB_CY-2,2,5,1,p.text);
         int lv=a->battery<0?0:a->battery>100?100:a->battery;
         int fw=(bw-8)*lv/100; if(lv>0&&fw<2)fw=2;
-        px_t bc=lv<=15?rgb(235,80,70):p.text;
+        px_t bc=battery_low_at(a->battery,sysconf_get(SC_LOW_BAT))?rgb(235,80,70):p.text;
         if(fw>0) fill_round(c,bx+4,by+4,fw,bh-8,1,bc);
         r=bx-SB_GAP;
     }

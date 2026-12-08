@@ -56,6 +56,9 @@ static const Key keys[SC_COUNT] = {
     /* 0 = 24-hour clock in the launcher, 1 = 12-hour with AM/PM.
      * The game screen is unchanged. */
     {"hour12",0},
+    /* Tint the launcher battery icon at or below this percent. 0 is off.
+     * The game screen is unchanged. */
+    {"low_bat",15},
 };
 
 static int vals[SC_COUNT];

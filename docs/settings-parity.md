@@ -51,6 +51,7 @@
 | HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机）。`osctl geometry W H` 和 `GET /api/geometry` 只计算居中方块，不切换输出 | muOS `hdmi.sh` 的 dispdbg 切换 |
 | USB 模式 | ? | ✅ | ✅ ADB / 仅充电；U 盘模式一键重启进入 | BaseOS `usb-storage-mode` |
 | 电量百分比 | ? | ✅ | ✅ 可关 | — |
+| 低电量变色 | ? | ✅ | ✅ 设置 → 外观 → 低电量变色，或 `osctl settings set low_bat N`。0 关掉，默认 15，最高按 50 算。只改启动器状态栏。`GET /api/status` 带 `low_bat` 和 `battery_low`。不在游戏画面上画 | 自己做 |
 | 恢复出厂设置 | ? | ✅ | ✅ 保留游戏、存档、收藏、游玩记录 | — |
 | 开机动画 | ✅（原厂 logo） | ✅（可换） | ✅ 新 logo + 1.5 秒开机动画，可关 | 自己做 |
 | PortMaster | ◐（老版本支持原厂系统） | ✅ | ◐ 已接入，离线测试通过，未上机（见下） | PortMaster 官方 `pm_launch.txt` 钩子 + muOS 的 `mod_muOS.txt` / `control.txt` 写法 |

@@ -138,6 +138,11 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
     time_t now=time(NULL); struct tm tm; localtime_r(&now,&tm);
     if(clock_format(tm.tm_hour,tm.tm_min,h12,clk,sizeof(clk))!=0) clk[0]=0;
     o+=snprintf(out+o,(size_t)(cap-o),",\"hour12\":%s,\"clock\":\"%s\"",h12?"true":"false",clk);
+    {
+        int low=sysconf_get(SC_LOW_BAT);
+        o+=snprintf(out+o,(size_t)(cap-o),",\"low_bat\":%d,\"battery_low\":%s",
+                    low,battery_low_at(bat,low)?"true":"false");
+    }
     o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
     char hist[512];
     if(config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))

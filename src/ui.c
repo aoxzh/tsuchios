@@ -2444,7 +2444,7 @@ void ui_set_motion(App*a,int on){
  * selectable rows only. Values that are not the launcher's own (settings.bin)
  * live in system.conf so the power daemon and the OS scripts see them. */
 enum {
-    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT,
+    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT, ST_LOWBAT,
     ST_BRIGHT, ST_VOLUME, ST_CTEMP, ST_LED, ST_LEDB,
     ST_SCREENOFF, ST_SLEEP, ST_SLEEPMODE, ST_OFFAFTER, ST_PSHORT, ST_CPU,
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
@@ -2460,7 +2460,7 @@ typedef struct { int id; const char *label; } SetRow;
 static const SetRow SET_TABLE[]={
     {ST_HEAD,"外观"},
     {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_LANG,"语言"},
-    {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},
+    {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
     {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
@@ -2484,6 +2484,7 @@ static const SetRow SET_TABLE[]={
 #define SET_ITEM_H 54
 #define SET_HEAD_H 44
 static const int SCREENOFF_OPTS[]={0,1,2,3,5,10,15,30};
+static const int LOWBAT_OPTS[]={0,5,10,15,20,25,30,40,50};
 static const int SLEEP_OPTS[]={0,3,5,10,15,30,60};
 static const int OFFAFTER_OPTS[]={0,1,2,6,12,24,48};
 #define NOPT(x) ((int)(sizeof(x)/sizeof(x[0])))
@@ -2612,6 +2613,12 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_FAV: draw_toggle(a,p,300,y+2,a->set.fav_filter); break;
     case ST_INTRO: draw_toggle(a,p,300,y+2,sysconf_get(SC_INTRO)); break;
     case ST_BATPCT: draw_toggle(a,p,300,y+2,sysconf_get(SC_BATTERY_PCT)); break;
+    case ST_LOWBAT:{
+        int v=sysconf_get(SC_LOW_BAT);
+        if(v<=0) snprintf(b,sizeof(b),"%s",tr("永不"));
+        else snprintf(b,sizeof(b),"%d%%",v);
+        draw_value(a,p,y,sel,b,1);
+        break; }
     case ST_HOUR12: draw_toggle(a,p,300,y+2,sysconf_get(SC_HOUR12)); break;
     case ST_ABSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_AB_SWAP)); break;
     case ST_XYSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_XY_SWAP)); break;
@@ -2715,6 +2722,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_FAV: toggle_fav_filter(a); break;
     case ST_INTRO: sc_toggle(a,SC_INTRO); break;
     case ST_BATPCT: sc_toggle(a,SC_BATTERY_PCT); break;
+    case ST_LOWBAT: sc_step(a,SC_LOW_BAT,LOWBAT_OPTS,NOPT(LOWBAT_OPTS),is_a?1:d); break;
     case ST_HOUR12: sc_toggle(a,SC_HOUR12); a->clock_min=-1; break;
     case ST_AUTOSAVE: sc_toggle(a,SC_AUTO_SAVE); hw_ra_override_write(a->config); break;
     case ST_AUTORESUME: sc_toggle(a,SC_AUTO_RESUME); hw_ra_override_write(a->config); break;

@@ -302,6 +302,7 @@ A 输入/启动   B 返回   X 退格   Y 清空   START 切换	A Type/Play   B 
 外观	Appearance
 开机动画	Boot animation
 电量百分比	Battery percentage
+低电量变色	Low battery tint
 显示与声音	Display & sound
 色温	Color temperature
 灯光	Lights

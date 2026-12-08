@@ -25,6 +25,7 @@ and the LED update immediately.
 | 只显示收藏 | Hide everything that is not a favourite. |
 | 开机动画 | The 1.5 second boot animation. Off skips it. |
 | 电量百分比 | Show or hide the percent next to the battery icon. |
+| 低电量变色 | Launcher status bar only. The icon turns red at or below this percent. Off is 永不. Default is 15. `osctl settings set low_bat 10`. Above 50 acts as 50. This does not draw over a game. |
 
 ## 游戏 Games
 
