@@ -63,6 +63,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/cheats` lists ROM paths that have a same-name `.cht` beside them. The cheat file is not read and cheats are not enabled.
 
+`GET /api/tracks?path=GBA/set.m3u` lists every name in that playlist. Each row has `name` and `present`. `present` is true when a non-empty file with that name is in the same folder. A path containing `..` is rejected. It does not delete a file.
+
 `GET /api/shots` lists png, jpg, and bmp files in the launcher screenshot folder, newest first. Each row has `mtime` and `name`. It does not return the image bytes.
 
 `GET /api/counts` lists one row per system folder, with `system` and `count`. The same folder name on two cards is added together. It does not start a game.

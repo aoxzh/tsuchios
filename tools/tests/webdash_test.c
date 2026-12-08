@@ -196,6 +196,13 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/missing",out,sizeof(out))>0);
     CHECK(strstr(out,"gone.chd")!=NULL);
     CHECK(strstr(out,"\"missing\":\"Zelda.gba\"")==NULL);
+    CHECK(http(port,"GET","/api/tracks?path=GBA/set.m3u",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"name\":\"Zelda.gba\"")!=NULL);
+    CHECK(strstr(out,"\"present\":true")!=NULL);
+    CHECK(strstr(out,"\"name\":\"gone.chd\"")!=NULL);
+    CHECK(strstr(out,"\"present\":false")!=NULL);
+    CHECK(http(port,"GET","/api/tracks?path=../set.m3u",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
     CHECK(http(port,"GET","/api/geometry?w=1280&h=720",out,sizeof(out))>0);
     CHECK(strstr(out,"\"draw_w\":720")!=NULL);
     CHECK(strstr(out,"\"ox\":280")!=NULL);

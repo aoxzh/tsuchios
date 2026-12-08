@@ -356,6 +356,9 @@ TOOLS = [
     ("tsuchi_cheats", "List ROMs that have a same-name .cht beside them. "
      "The cheat file is not read and cheats are not enabled.",
      {}, [], lambda a: text(osctl("cheats") or "(none)")),
+    ("tsuchi_tracks", "List every name inside one .m3u, .cue, or .gdi. Each line is 1 or 0, then the name. "
+     "1 means a non-empty file is in the same folder. A path containing .. is rejected. Does not delete a file.",
+     {"path": S}, ["path"], lambda a: text(osctl("tracks", a["path"]) or "(none)")),
     ("tsuchi_shot_list", "List saved screenshots, newest first. Each line is seconds<TAB>name. "
      "png, jpg, and bmp in the launcher screenshot folder. Does not return image bytes.",
      {}, [], lambda a: text(osctl("shots") or "(none)")),

@@ -52,6 +52,7 @@
 | 单游戏核心 | ? | ✅ | ✅ 游戏选项写入 `game-cores.txt`。`osctl overrides` 和 `GET /api/overrides` 只列出合法行。不启动游戏 | 自己做 |
 | 软补丁 | ? | ✅ | ✅ `osctl patches` 和 `GET /api/patches` 列出旁边同名的 `.ips` / `.bps`。不读内容，不应用，不启动 | 自己做 |
 | 作弊文件 | ? | ✅ | ✅ `osctl cheats` 和 `GET /api/cheats` 列出旁边同名的 `.cht`。不读内容，不启用，不启动 | 自己做 |
+| 播放列表内容 | ? | ✅ | ✅ `osctl tracks <列表>` 和 `GET /api/tracks?path=` 列出 `.m3u` / `.cue` / `.gdi` 里的每一项，并标出同目录里有没有这个文件。不删除。`..` 会被拒绝 | 自己做 |
 | PortMaster 检查页 | ? | ✅ | ◐ 应用 → PortMaster 检查 bash、python3、SDL2 在不在。不安装、不启动。画面仍要上机 | 自己做 |
 | 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
 | 12 小时制 | ? | ✅ | ✅ 设置 → 系统 → 12 小时制，或 `osctl settings set hour12 1`。启动器顶栏、系统页和 `GET /api/status` 的 `clock` 用 AM/PM。默认仍是 24 小时。不在游戏画面上画时钟 | 自己做 |

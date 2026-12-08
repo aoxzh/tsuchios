@@ -126,6 +126,55 @@ int playlist_missing(const char *path, char missing[][80], int max){
     fclose(f);
     return n;
 }
+int playlist_tracks(const char *path, char lines[][96], int max, int *trunc){
+    if(!path||strstr(path,"..")||!lines||max<1) return -1;
+    int kind=playlist_kind(path);
+    if(!kind) return -1;
+    FILE *f=fopen(path,"r");
+    if(!f) return -1;
+    char dir[512];
+    path_dirname(path,dir,sizeof(dir));
+    if(trunc) *trunc=0;
+    int n=0, cut=0;
+    char line[512];
+    int lineno=0;
+    while(fgets(line,sizeof(line),f)&&lineno++<4000){
+        line[strcspn(line,"\r\n")]=0;
+        char *v=line;
+        while(*v==' '||*v=='\t') v++;
+        if(!*v||*v=='#') continue;
+        char name[80];
+        if(kind==1) cue_name(v,name,sizeof(name));
+        else if(kind==2) gdi_name(v,name,sizeof(name));
+        else take_base(v,name,sizeof(name));
+        if(!name[0]) continue;
+        int dup=0;
+        for(int i=0;i<n;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(tab&&!strcmp(tab+1,name)){ dup=1; break; }
+        }
+        if(dup) continue;
+        if(n>=max){ cut=1; continue; }
+        char full[700];
+        size_t dl=strlen(dir), nl=strlen(name);
+        int present=0;
+        if(dl+1+nl<sizeof(full)){
+            memcpy(full,dir,dl);
+            full[dl]='/';
+            memcpy(full+dl+1,name,nl+1);
+            struct stat st;
+            if(stat(full,&st)==0&&S_ISREG(st.st_mode)&&st.st_size>0) present=1;
+        }
+        if(1+(int)nl+1>=96){ cut=1; continue; }
+        lines[n][0]=present?'1':'0';
+        lines[n][1]='\t';
+        memcpy(lines[n]+2,name,nl+1);
+        n++;
+    }
+    fclose(f);
+    if(trunc) *trunc=cut;
+    return n;
+}
 
 typedef struct { char lines[40][240]; int n; int trunc; } MissAcc;
 static int keep_list(const char *name, void *ctx){

@@ -415,6 +415,9 @@ const char *saves_dir(void);
 int dupe_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* Missing files named by .m3u, .cue, or .gdi in the same folder. */
 int playlist_missing(const char *path, char missing[][80], int max);
+/* Every basename a playlist names. Lines are 1 or 0, then the name.
+ * 1 means a non-empty file is in the same folder. A path containing ".." is rejected. */
+int playlist_tracks(const char *path, char lines[][96], int max, int *trunc);
 int playlist_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack.
  * A root containing ".." is rejected. */

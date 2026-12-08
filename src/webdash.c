@@ -643,6 +643,52 @@ static void handle(int fd,const char *config,const char *state){
         free(js);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/tracks")){
+        const char *slash=strrchr(rel,'/');
+        char folder[240], leaf[80];
+        if(!rel[0]||strstr(rel,"..")){ respond(fd,400,"text/plain","bad path\n",9); return; }
+        if(slash){
+            size_t fl=(size_t)(slash-rel);
+            if(fl==0||fl>=sizeof(folder)){ respond(fd,400,"text/plain","bad path\n",9); return; }
+            memcpy(folder,rel,fl); folder[fl]=0;
+            size_t ll=strlen(slash+1);
+            if(ll==0||ll>=sizeof(leaf)){ respond(fd,400,"text/plain","bad path\n",9); return; }
+            memcpy(leaf,slash+1,ll+1);
+        } else {
+            folder[0]=0;
+            size_t ll=strlen(rel);
+            if(ll>=sizeof(leaf)){ respond(fd,400,"text/plain","bad path\n",9); return; }
+            memcpy(leaf,rel,ll+1);
+        }
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char full[512];
+        if(browse_resolve(roots,nr,folder,leaf,full,sizeof(full))!=0){
+            respond(fd,400,"text/plain","bad path\n",9); return;
+        }
+        char lines[16][96];
+        int trunc=0;
+        int n=playlist_tracks(full,lines,16,&trunc);
+        if(n<0){ respond(fd,400,"text/plain","bad path\n",9); return; }
+        char *js=malloc(4096);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,4096,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
+        for(int i=0;i<n&&o<3600;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(!tab||(lines[i][0]!='0'&&lines[i][0]!='1')||lines[i][1]!='\t') continue;
+            char en[120];
+            json_esc(tab+1,en,sizeof(en));
+            int w=snprintf(js+o,(size_t)(4096-o),"%s{\"name\":\"%s\",\"present\":%s}",
+                           wrote?",":"",en,lines[i][0]=='1'?"true":"false");
+            if(w<0||o+w>=4096) break;
+            o+=w; wrote++;
+        }
+        if(o<4000) o+=snprintf(js+o,(size_t)(4096-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/shots")){
         const char *dir=shots_folder();
         if(!dir){ respond(fd,400,"text/plain","bad dir\n",8); return; }

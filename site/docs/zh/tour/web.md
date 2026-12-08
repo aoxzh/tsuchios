@@ -52,6 +52,8 @@ osctl web off
 
 `GET /api/cheats` 列出旁边有同名 `.cht` 的 ROM 路径。作弊文件内容不读取，也不启用。
 
+`GET /api/tracks?path=GBA/set.m3u` 列出这个播放列表里的每一项。每行有 `name` 和 `present`。`present` 为 true 表示同目录里有这个非空文件。路径里的 `..` 会被拒绝。它不删除文件。
+
 `GET /api/shots` 列出启动器截图目录里的 png、jpg、bmp，新的在前。每行有 `mtime` 和 `name`。它不返回图片内容。
 
 `GET /api/counts` 按机种文件夹汇总 ROM 数量。每行有 `system` 和 `count`。两张卡上的同名目录加在一起。它不启动游戏。

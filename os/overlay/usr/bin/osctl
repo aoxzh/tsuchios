@@ -234,6 +234,12 @@ cmd_geometry() {
 	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
 	"$bin" --geometry "$w" "$h"
 }
+cmd_tracks() {
+	[ -n "${1:-}" ] || usage "tracks <playlist>"
+	case "$1" in *..*) die "bad playlist path" ;; esac
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --tracks "$1"
+}
 cmd_cheats() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --cheats
@@ -952,6 +958,7 @@ added                        ROMs by file mtime, newest first: seconds<TAB>path.
 overrides                    per-game cores: core<TAB>rom. Skips a name or path that contains ..
 patches                      ROMs with a same-name .ips or .bps beside them. Does not apply the patch
 cheats                       ROMs with a same-name .cht beside them. Does not read or enable the file
+tracks <playlist>            names inside one .m3u, .cue, or .gdi: 1 or 0, then the name. Does not delete
 geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
@@ -1008,6 +1015,7 @@ case "$cmd" in
 	overrides) cmd_overrides "$@" ;;
 	patches) cmd_patches "$@" ;;
 	cheats) cmd_cheats "$@" ;;
+	tracks) cmd_tracks "$@" ;;
 	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
