@@ -26,7 +26,8 @@ Then open `http://tsuchi.local:8765/` from a browser on the LAN.
   battery percent when the kernel exports it, and the OS name from
   `/etc/os-release`.
 - Show the launcher's last state line (the same JSON as `osctl ui state`),
-  the last eight history lines, and collection names.
+  the last eight history lines, collection names, and up to six `played`
+  rows from `playtime.txt` (seconds, launches, ROM), longest first.
 - Run four maintenance tasks: check config, clear the scan cache, clear the
   theme catalog, and report free space. These are the same tasks as
   [维护](apps.md). They do not delete ROMs, saves, or history.

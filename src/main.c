@@ -45,6 +45,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --keytest | --keylog [seconds] | --wifitest | --fifo-test [seconds]\n",p);
     fprintf(stderr,"       %s --collection-list | --collection-add NAME | --collection-toggle NAME ROM | --collection-remove NAME ROM\n",p);
     fprintf(stderr,"       %s --games     list ROMs under the ROM roots, two subfolders deep\n",p);
+    fprintf(stderr,"       %s --activity [playtime.txt]   longest sessions: seconds, launches, rom\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -92,6 +93,7 @@ int main(int argc,char**argv){
     int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
     int task_mode=0; const char *task_arg=NULL;
     int games_mode=0;
+    int activity_mode=0; const char *activity_path=NULL;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -140,6 +142,10 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--collection-remove")&&i+2<argc){ coll_remove=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--task")&&i+1<argc){ task_mode=1; task_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--games")) games_mode=1;
+        else if(!strcmp(argv[i],"--activity")){
+            activity_mode=1;
+            if(i+1<argc&&argv[i+1][0]!='-') activity_path=argv[++i];
+        }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -237,6 +243,19 @@ int main(int argc,char**argv){
             return 0;
         }
         printf("%s\n",a->coll_name[idx]);
+        return 0;
+    }
+    if(activity_mode){
+        char path[512];
+        if(!activity_path){
+            int k=snprintf(path,sizeof(path),"%s/playtime.txt",config);
+            if(k<=0||k>=(int)sizeof(path)) return 1;
+            activity_path=path;
+        }
+        ActivityRow rows[8];
+        int n=activity_top(activity_path,rows,8);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%u\t%u\t%s\n",rows[i].secs,rows[i].launches,rows[i].rom);
         return 0;
     }
     if(games_mode){

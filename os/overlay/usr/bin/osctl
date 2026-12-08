@@ -217,6 +217,16 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_activity() {
+	bin=$(launcher_bin) || bin=
+	if [ -n "$bin" ]; then
+		"$bin" --activity
+		return
+	fi
+	f=/data/tsuchi/playtime.txt
+	[ -f "$f" ] || return 0
+	sort -t "$(printf '\t')" -k1,1nr -k2,2nr "$f"
+}
 cmd_games() {
 	q=${1:-}
 	bin=$(launcher_bin) || bin=
@@ -738,6 +748,7 @@ save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]>
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 games [text]                 list ROMs two folders deep: system<TAB>path (skips APPS, Imgs, media, saves)
+activity                     play time, longest first: seconds<TAB>launches<TAB>rom
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -774,6 +785,7 @@ case "$cmd" in
 	ui) cmd_ui "$@" ;;
 	shot|screenshot) cmd_shot "$@" ;;
 	games) cmd_games "$@" ;;
+	activity) cmd_activity "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

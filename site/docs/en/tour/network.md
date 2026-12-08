@@ -56,5 +56,4 @@ timezone is a separate row with 22 zones.
 
 ## About
 
-The about page is the device identity, storage, and play time. It is also
-`osctl ui screen about`. It does not change settings.
+The about page is the device identity, storage, and play time. `osctl ui screen about` opens the same page. `osctl activity` prints the same `playtime.txt` rows, longest first, and does not change the file. Neither command changes settings.

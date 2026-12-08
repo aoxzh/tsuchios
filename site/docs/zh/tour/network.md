@@ -44,4 +44,4 @@ ssh root@tsuchi.local "osctl ssh add-key '$(cat ~/.ssh/id_ed25519.pub)'"
 
 ## 关于
 
-关于页是设备身份、存储和游戏时长。`osctl ui screen about` 打开同一页。它不改设置。
+关于页是设备身份、存储和游戏时长。`osctl ui screen about` 打开同一页。`osctl activity` 按玩得最久的顺序打印同一份 `playtime.txt`，不改文件。这两条都不改设置。

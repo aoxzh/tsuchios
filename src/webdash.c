@@ -136,6 +136,28 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
     char hist[512];
     if(config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))
         o=append_lines(out,cap,o,hist,0,8);
+    o+=snprintf(out+o,(size_t)(cap-o),"],\"played\":[");
+    {
+        ActivityRow rows[6];
+        char ppath[512];
+        int pn=0;
+        if(config&&snprintf(ppath,sizeof(ppath),"%s/playtime.txt",config)<(int)sizeof(ppath))
+            pn=activity_top(ppath,rows,6);
+        if(pn<0) pn=0;
+        for(int i=0;i<pn&&o<cap-220;i++){
+            char esc[200];
+            char rom[120];
+            size_t L=strlen(rows[i].rom);
+            if(L>=sizeof(rom)) L=sizeof(rom)-1;
+            memcpy(rom,rows[i].rom,L);
+            rom[L]=0;
+            json_esc(rom,esc,sizeof(esc));
+            int w=snprintf(out+o,(size_t)(cap-o),"%s{\"secs\":%u,\"launches\":%u,\"rom\":\"%s\"}",
+                           i?",":"",rows[i].secs,rows[i].launches,esc);
+            if(w<0||o+w>=cap-2) break;
+            o+=w;
+        }
+    }
     o+=snprintf(out+o,(size_t)(cap-o),"],\"collections\":[");
     char coll[512];
     if(config&&snprintf(coll,sizeof(coll),"%s/collections.txt",config)<(int)sizeof(coll))

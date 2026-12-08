@@ -375,6 +375,9 @@ int rom_name_ok(const char *name);
 /* system<TAB>path for ROM files. depth 0 is the system folder only; 2 also
  * includes two subfolder levels. Imgs, media, saves, and APPS are skipped. */
 int games_list(const char **roots, int nroots, int depth, FILE *out);
+/* playtime.txt: longest sessions first, at most 8. Missing file returns 0. */
+typedef struct { unsigned secs; unsigned launches; char rom[180]; } ActivityRow;
+int activity_top(const char *path, ActivityRow *out, int max);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);
