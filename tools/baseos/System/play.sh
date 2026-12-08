@@ -291,6 +291,26 @@ if [ -f "$_gvf" ]; then
     esac
 fi
 
+# Per-game aspect, "0|1|5|22<TAB>rom". RetroArch aspect_ratio_index.
+# 0 is 4:3, 1 is 16:9, 5 is 1:1, 22 is the core's own ratio.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+ASPECT_CFG=
+_asf="${TSUCHI_CONFIG:-/data/tsuchi}/game-aspect.txt"
+if [ -f "$_asf" ]; then
+    _tab=$(printf '\t')
+    _as=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _as=$_m; break; }
+    done < "$_asf"
+    case "$_as" in
+        0|1|5|22)
+            echo "play: aspect_ratio_index $_as" >> "$LOG" 2>/dev/null
+            ASPECT_CFG=/tmp/tsuchi-aspect.cfg
+            printf 'aspect_ratio_index = "%s"\n' "$_as" > "$ASPECT_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -415,6 +435,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$REWIND_CFG" ] && _app=${_app:+$_app|}$REWIND_CFG
         [ -n "$FFWD_CFG" ] && _app=${_app:+$_app|}$FFWD_CFG
         [ -n "$GVOL_CFG" ] && _app=${_app:+$_app|}$GVOL_CFG
+        [ -n "$ASPECT_CFG" ] && _app=${_app:+$_app|}$ASPECT_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

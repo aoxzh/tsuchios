@@ -194,4 +194,21 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_volume' "$T/args" && { echo "FAIL: bad gvol applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_volume is -12..12"
+
+# Per-game aspect. 0, 1, 5, and 22 are RetroArch indexes. 4 is not.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-aspect.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-aspect.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: aspect_ratio_index 1' "$CARD/tsuchi-play.log" || { echo "FAIL: aspect not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'aspect_ratio_index = "1"' /tmp/tsuchi-aspect.cfg || { echo "FAIL: aspect cfg"; cat /tmp/tsuchi-aspect.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-aspect.cfg' "$T/args" || { echo "FAIL: aspect not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 22 "$ROM" > "$T/cfg/game-aspect.txt"
+rm -f /tmp/tsuchi-aspect.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'aspect_ratio_index = "22"' /tmp/tsuchi-aspect.cfg || { echo "FAIL: core aspect"; cat /tmp/tsuchi-aspect.cfg; exit 1; }
+printf '%s\t%s\n' 4 "$ROM" > "$T/cfg/game-aspect.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'aspect_ratio_index' "$T/args" && { echo "FAIL: bad aspect applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game aspect_ratio_index is 0, 1, 5, or 22"
 echo "PASS test-play-args"

@@ -523,6 +523,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",gbody,gnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/aspect")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char ap[512];
+        int ak=config?snprintf(ap,sizeof(ap),"%s/game-aspect.txt",config):-1;
+        if(ak<=0||ak>=(int)sizeof(ap)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int am=aspect_lookup(ap,romq);
+        char abody[80];
+        int anb=am<0?snprintf(abody,sizeof(abody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(abody,sizeof(abody),"{\"ok\":true,\"mode\":%d}\n",am);
+        if(anb<0||anb>=(int)sizeof(abody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",abody,anb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

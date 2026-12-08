@@ -414,6 +414,9 @@ int ffwd_set(const char *path, const char *rom, int mode);
 int gvol_lookup(const char *path, const char *rom, int *db);
 int gvol_set(const char *path, const char *rom, int db);
 int gvol_clear(const char *path, const char *rom);
+/* game-aspect.txt: RetroArch aspect_ratio_index 0, 1, 5, or 22. -1 if unset. */
+int aspect_lookup(const char *path, const char *rom);
+int aspect_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

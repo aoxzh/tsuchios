@@ -80,6 +80,7 @@ osctl ui state
 | 回溯 | 这一页没有这一行。`osctl rewind set "<ROM 路径>" 0|1` 把 RetroArch 的 `rewind_enable` 记在 `game-rewind.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。`GET /api/rewind?rom=` 读同一份文件。这不会画在游戏上。 |
 | 快进 | 这一页没有这一行。`osctl ffwd set "<ROM 路径>" 0|2|3|4|5` 把 RetroArch 的 `fastforward_ratio` 记在 `game-ffwd.txt`。0 是不限速，2–5 是倍数，1 不接受。按住快进时才用这个上限，开局不会自动加速。下次启动由 `play.sh` 传进去。`GET /api/ffwd?rom=` 读同一份文件。这不会画在游戏上。 |
 | 音量偏移 | 这一页没有这一行。`osctl gvol set "<ROM 路径>" <-12..12>` 把 RetroArch 的 `audio_volume` 记在 `game-vol.txt`，单位是分贝。0 也会记下。下次启动由 `play.sh` 传进去。`GET /api/gvol?rom=` 读同一份文件。这不改启动器音量，也不会画在游戏上。 |
+| 画面比例 | 这一页没有这一行。`osctl aspect set "<ROM 路径>" 0|1|5|22` 把 RetroArch 的 `aspect_ratio_index` 记在 `game-aspect.txt`。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例。下次启动由 `play.sh` 传进去。`GET /api/aspect?rom=` 读同一份文件。这不改整数缩放，也不会画在游戏上。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

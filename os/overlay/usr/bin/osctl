@@ -445,6 +445,27 @@ cmd_gvol() {
 		*) usage "gvol get <rom> | gvol set <rom> <-12..12> | gvol clear <rom>" ;;
 	esac
 }
+cmd_aspect() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-aspect.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "aspect get <rom>"
+			"$bin" --aspect-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "aspect set <rom> <0|1|5|22>"
+			case "$3" in 0|1|5|22) ;; *) usage "aspect set <rom> <0|1|5|22>" ;; esac
+			"$bin" --aspect-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "aspect clear <rom>"
+			"$bin" --aspect-clear "$f" "$2"
+			;;
+		*) usage "aspect get <rom> | aspect set <rom> <0|1|5|22> | aspect clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -624,7 +645,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1047,6 +1068,9 @@ ffwd clear <rom>             drop the per-game fast-forward cap
 gvol get <rom>               per-game RetroArch audio_volume in dB, or none
 gvol set <rom> <-12..12>     remember that offset; 0 is stored, it is not the launcher volume
 gvol clear <rom>             drop the per-game volume offset
+aspect get <rom>             per-game aspect_ratio_index: 0=4:3, 1=16:9, 5=1:1, 22=core, or none
+aspect set <rom> <0|1|5|22>  remember that ratio for the next launch of this ROM
+aspect clear <rom>           drop the per-game aspect ratio
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1110,6 +1134,7 @@ case "$cmd" in
 	rewind) cmd_rewind "$@" ;;
 	ffwd) cmd_ffwd "$@" ;;
 	gvol) cmd_gvol "$@" ;;
+	aspect) cmd_aspect "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

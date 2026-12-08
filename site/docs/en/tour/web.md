@@ -59,6 +59,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/gvol?rom=` reads the per-game volume offset (`db` from -12 to 12, or null). 0 is a stored offset, not a missing row. It does not change the launcher volume and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/aspect?rom=` reads the per-game aspect ratio (`mode` 0, 1, 5, 22, or null). 0 is 4:3, 1 is 16:9, 5 is 1:1, and 22 is the core's own ratio. It does not change integer scaling and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

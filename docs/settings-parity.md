@@ -43,6 +43,7 @@
 | 单游戏回溯 | ? | ? | ✅ `osctl rewind set <rom> 0|1` 写 `game-rewind.txt`。0 关闭，1 是 RetroArch `rewind_enable`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏快进 | ? | ? | ✅ `osctl ffwd set <rom> 0|2|3|4|5` 写 `game-ffwd.txt`。0 是不限速，2–5 是 RetroArch `fastforward_ratio` 的倍数。1 不接受。按住快进时才用这个上限，开局不会自动加速。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏音量 | ? | ? | ✅ `osctl gvol set <rom> <-12..12>` 写 `game-vol.txt`。单位是分贝，下次启动追加 RetroArch `audio_volume`。0 也会记下，和没有记录不同。超出 -12..12 不接受。不改启动器音量，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏画面比例 | ? | ? | ✅ `osctl aspect set <rom> 0|1|5|22` 写 `game-aspect.txt`。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例，对应 RetroArch `aspect_ratio_index`。其他数字不接受。不改整数缩放，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |
