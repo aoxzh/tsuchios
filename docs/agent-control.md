@@ -63,6 +63,7 @@
 | `osctl games [关键字]` | 列出/搜索 ROM，含机种目录下两层子文件夹。跳过 APPS、Imgs、media、saves | 每行一个，`系统<TAB>路径` |
 | `osctl activity` | 读 `playtime.txt`，玩得最久的在前。不改文件 | `秒<TAB>次数<TAB>路径` |
 | `osctl themes` | 按启动器顺序列出主题（内置、txt、文件夹）。不改当前主题 | `序号<TAB>id<TAB>名字<TAB>英文<TAB>强调色` |
+| `osctl fav` | 列出收藏的 ROM 路径（`fav.txt`）。不增删收藏 | 每行一个路径 |
 | `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
 | `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
 | `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |

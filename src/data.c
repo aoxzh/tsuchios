@@ -750,20 +750,39 @@ void settings_save(App*a){
     int vals[11]={a->set.theme,a->set.volume,a->set.brightness,a->set.fav_filter,a->set.last_system,a->set.last_game,a->set.icon_pack,a->set.sort,a->set.lang,a->set.reduce_motion,a->set.high_contrast};
     fwrite(vals,sizeof(vals),1,f); fclose(f); rename(tmp,path);
 }
+void fav_save(App*a);
+static void fav_export(App*a);
 void fav_load(App*a){
     a->fav=calloc((size_t)a->ngames,1); a->fav_count=0; if(!a->fav)return;
-    char path[512]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); FILE*f=fopen(path,"rb"); if(!f)return;
+    char path[512]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); FILE*f=fopen(path,"rb"); if(!f){ fav_export(a); return; }
     char magic[4]; uint32_t v=0,cnt=0;
     if(fread(magic,1,4,f)==4 && !memcmp(magic,"EMBF",4) && fread(&v,4,1,f)==1 && v==1 && fread(&cnt,4,1,f)==1 && cnt==(uint32_t)a->ngames){
         size_t bytes=((size_t)a->ngames+7)/8; if(fread(a->fav,1,bytes,f)!=bytes){ memset(a->fav,0,bytes); }
     }
     fclose(f);
     for(int i=0;i<a->ngames;i++) if(a->fav[i])a->fav_count++;
+    fav_export(a);
 }
 void fav_save(App*a){
     char path[512],tmp[520]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); snprintf(tmp,sizeof(tmp),"%s.tmp",path);
     FILE*f=fopen(tmp,"wb"); if(!f)return; fwrite("EMBF",1,4,f); uint32_t v=1,cnt=a->ngames; fwrite(&v,4,1,f); fwrite(&cnt,4,1,f);
     size_t bytes=((size_t)a->ngames+7)/8; fwrite(a->fav,1,bytes,f); fclose(f); rename(tmp,path);
+    fav_export(a);
+}
+static void fav_export(App*a){
+    if(!a||!a->config[0]) return;
+    const char **list=NULL;
+    int n=0;
+    if(a->fav&&a->fav_count>0){
+        list=calloc((size_t)a->fav_count,sizeof(char*));
+        if(!list) return;
+        for(int i=0;i<a->ngames&&n<a->fav_count;i++)
+            if(a->fav[i]&&a->games[i].rom[0]) list[n++]=a->games[i].rom;
+    }
+    char path[512];
+    int k=snprintf(path,sizeof(path),"%s/fav.txt",a->config);
+    if(k>0&&k<(int)sizeof(path)) fav_paths_write(path,list,n);
+    free(list);
 }
 /* ------------------------------------------------------------------ history
  * One ROM path per line, newest first. Paths, not indices: the library is

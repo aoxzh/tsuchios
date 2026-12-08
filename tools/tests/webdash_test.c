@@ -58,6 +58,10 @@ int main(int argc,char **argv){
     fputs("90\t3\t/rom/long.gba\n",f);
     fputs("not a row\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/fav.txt",cfg);
+    f=fopen(path,"w");
+    fputs("/rom/star.gba\n/rom/moon.nes\n",f);
+    fclose(f);
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
@@ -83,6 +87,8 @@ int main(int argc,char **argv){
         const char *sg=strstr(st,"short.gba");
         CHECK(lg&&sg&&lg<sg);
     }
+    CHECK(strstr(st,"star.gba")!=NULL);
+    CHECK(strstr(st,"moon.nes")!=NULL);
 
     int port=18766;
     pid_t srv=fork();

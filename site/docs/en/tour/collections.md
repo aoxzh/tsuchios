@@ -29,7 +29,7 @@ Use that path. A guessed path does not match.
 
 ## Favourites are separate
 
-A favourite is a star on the game, stored in `fav.bin`. **Settings → 只显示收藏**
+A favourite is a star on the game, stored in `fav.bin`. The launcher also writes those ROM paths to `fav.txt`. `osctl fav` and the LAN status field `favourites` read that list and do not change it. **Settings → 只显示收藏**
 hides everything else. The Apps tile **收藏** toggles that filter. A
 collection is a named list you can land on from the rail. They are not the
 same switch.

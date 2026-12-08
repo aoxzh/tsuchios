@@ -381,6 +381,9 @@ int activity_top(const char *path, ActivityRow *out, int max);
 /* Theme files in dir, after the two built-in themes. Same order as the launcher. */
 typedef struct { char id[80]; char name[64]; char name_en[64]; char accent[8]; } ThemeInfo;
 int theme_list(const char *dir, ThemeInfo *out, int max);
+/* fav.txt: one ROM path per line. A missing file reads as empty. */
+int fav_paths_write(const char *path, const char *const *roms, int n);
+int fav_paths_read(const char *path, char rows[][180], int max);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

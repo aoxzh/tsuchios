@@ -158,6 +158,10 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
             o+=w;
         }
     }
+    o+=snprintf(out+o,(size_t)(cap-o),"],\"favourites\":[");
+    char favp[512];
+    if(config&&snprintf(favp,sizeof(favp),"%s/fav.txt",config)<(int)sizeof(favp))
+        o=append_lines(out,cap,o,favp,0,8);
     o+=snprintf(out+o,(size_t)(cap-o),"],\"collections\":[");
     char coll[512];
     if(config&&snprintf(coll,sizeof(coll),"%s/collections.txt",config)<(int)sizeof(coll))
