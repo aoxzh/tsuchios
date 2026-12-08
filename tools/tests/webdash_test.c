@@ -1,0 +1,97 @@
+/* Host-side HTTP check for src/webdash.c. Loopback only. */
+#include "tsuchi.h"
+#include "paths.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <signal.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+static int failures;
+#define CHECK(cond) do { if(!(cond)){ \
+    fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #cond); failures++; } } while(0)
+
+static int http(int port,const char *method,const char *path,char *out,int cap){
+    int fd=socket(AF_INET,SOCK_STREAM,0);
+    if(fd<0) return -1;
+    struct sockaddr_in a; memset(&a,0,sizeof(a));
+    a.sin_family=AF_INET; a.sin_port=htons((uint16_t)port);
+    inet_pton(AF_INET,"127.0.0.1",&a.sin_addr);
+    if(connect(fd,(struct sockaddr*)&a,sizeof(a))!=0){ close(fd); return -1; }
+    char req[256];
+    int n=snprintf(req,sizeof(req),"%s %s HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",method,path);
+    if(send(fd,req,(size_t)n,0)<0){ close(fd); return -1; }
+    int o=0;
+    while(o<cap-1){
+        ssize_t g=recv(fd,out+o,(size_t)(cap-1-o),0);
+        if(g<=0) break;
+        o+=(int)g;
+    }
+    out[o]=0;
+    close(fd);
+    return o;
+}
+
+int main(int argc,char **argv){
+    if(argc<2){ fprintf(stderr,"usage: %s <dir>\n",argv[0]); return 2; }
+    char cfg[512], state[512], path[512];
+    snprintf(cfg,sizeof(cfg),"%s/cfg",argv[1]);
+    snprintf(state,sizeof(state),"%s/state",argv[1]);
+    if(mkdir(cfg,0755)&&access(cfg,F_OK)!=0){ perror(cfg); return 2; }
+    FILE *f=fopen(state,"w");
+    if(!f){ perror(state); return 2; }
+    fputs("{\"screen\":\"home\",\"game\":\"Mario\"}\n",f);
+    fclose(f);
+    snprintf(path,sizeof(path),"%s/history.txt",cfg);
+    f=fopen(path,"w"); fputs("/rom/a.nes\n/rom/b.gba\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/collections.txt",cfg);
+    f=fopen(path,"w"); fputs("[通勤]\n/rom/a.nes\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/index.cache",cfg);
+    f=fopen(path,"w"); fputs("x\n",f); fclose(f);
+
+    char st[4096];
+    CHECK(webdash_status(cfg,state,st,sizeof(st))>0);
+    CHECK(strstr(st,"\"scan_cache\":true")!=NULL);
+    CHECK(strstr(st,"\"history\":true")!=NULL);
+    CHECK(strstr(st,"/rom/a.nes")!=NULL);
+    CHECK(strstr(st,"通勤")!=NULL);
+    CHECK(strstr(st,"home")!=NULL);
+
+    int port=18766;
+    pid_t srv=fork();
+    if(srv==0){ _exit(webdash_serve(cfg,state,port,8)); }
+    usleep(300000);
+    char out[8192];
+    CHECK(http(port,"GET","/api/status",out,sizeof(out))>0);
+    CHECK(strstr(out,"200 OK")!=NULL);
+    CHECK(strstr(out,"\"scan_cache\":true")!=NULL);
+    CHECK(http(port,"GET","/",out,sizeof(out))>0);
+    CHECK(strstr(out,"No password")!=NULL);
+    CHECK(strstr(out,"/api/task/")!=NULL);
+    CHECK(http(port,"POST","/api/task/rescan",out,sizeof(out))>0);
+    CHECK(strstr(out,"403")!=NULL);
+    CHECK(access(path,F_OK)==0);
+    CHECK(http(port,"POST","/api/task/clear-scan",out,sizeof(out))>0);
+    CHECK(strstr(out,"200 OK")!=NULL);
+    CHECK(strstr(out,"\"ok\":true")!=NULL);
+    CHECK(access(path,F_OK)!=0);
+    snprintf(path,sizeof(path),"%s/history.txt",cfg);
+    CHECK(access(path,F_OK)==0);
+
+    kill(srv,SIGTERM);
+    waitpid(srv,NULL,0);
+    unlink(TS_WEB_PID);
+
+    if(failures){
+        fprintf(stderr,"%d checks failed\n",failures);
+        return 1;
+    }
+    printf("webdash ok\n");
+    return 0;
+}

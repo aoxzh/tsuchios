@@ -90,6 +90,7 @@ int main(int argc,char**argv){
     int ss_port=0,ss_seconds=0;
     int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
     int task_mode=0; const char *task_arg=NULL;
+    int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
         /* agents / scripts: tsuchi [--config DIR] --get | --set key=value ...
@@ -154,6 +155,10 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--savesend")&&i+3<argc){
             ss_host=argv[++i]; ss_port=atoi(argv[++i]); ss_file=argv[++i];
         }
+        else if(!strcmp(argv[i],"--webdash")&&i+3<argc){
+            web_mode=1; config=argv[++i]; web_state=argv[++i]; web_port=atoi(argv[++i]);
+            if(i+1<argc&&argv[i+1][0]!='-') web_seconds=atoi(argv[++i]);
+        }
         else if(!strcmp(argv[i],"--assets")&&i+1<argc)assets=argv[++i];
         else if(!strcmp(argv[i],"--intro-frames")&&i+1<argc)intro_out=argv[++i];
         else if(!strcmp(argv[i],"--config")&&i+1<argc)config=argv[++i];
@@ -162,6 +167,10 @@ int main(int argc,char**argv){
     snprintf(a->assets,sizeof(a->assets),"%s",assets);
     snprintf(a->config,sizeof(a->config),"%s",config);
     mkdir(a->config,0755);
+    if(web_mode){
+        if(web_port<=0||web_port>65535){ fprintf(stderr,"webdash: bad port\n"); return 2; }
+        return webdash_serve(a->config, web_state&&*web_state?web_state:TS_STATE, web_port, web_seconds);
+    }
     if(ra_cmd){
         if(!strcmp(ra_cmd,"status")){
             const char *ig=getenv("TSUCHI_INGAME"); if(!ig||!*ig) ig=TS_INGAME;

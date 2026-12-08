@@ -88,6 +88,11 @@ RPG制作大师	RPG Maker
 主题目录缓存本来就没有	Theme catalog was already absent
 将重启启动器	Restarting the launcher
 A 执行   ↑↓ 选择   B 返回	A Run   ↑↓ Move   B Back
+网页状态	Web status
+局域网状态页 · 8765	LAN status page · 8765
+网页状态已关闭	Web status off
+网页状态已开启	Web status on
+网页状态启动失败	Web status failed to start
 设置	Settings
 主题	Theme
 图标	Icons

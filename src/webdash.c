@@ -1,0 +1,260 @@
+/* LAN status page. No password, like save sharing: trusted network only.
+ *
+ *   GET  /                      HTML status
+ *   GET  /api/status            JSON
+ *   POST /api/task/<id>         check, clear-scan, or clear-catalog
+ *
+ * rescan, reboot, and shell are not on this server. The page cannot delete
+ * ROMs or saves; the task module is the only write.
+ */
+#define _GNU_SOURCE
+#include "tsuchi.h"
+#include "paths.h"
+
+#include <errno.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <time.h>
+#include <unistd.h>
+
+static const char *WEB_TASKS[]={"check","clear-scan","clear-catalog",NULL};
+
+static int send_all(int fd,const char *buf,size_t n){
+    size_t off=0;
+    while(off<n){
+        ssize_t w=send(fd,buf+off,n-off,MSG_NOSIGNAL);
+        if(w<0){ if(errno==EINTR) continue; return -1; }
+        if(w==0) return -1;
+        off+=(size_t)w;
+    }
+    return 0;
+}
+static void respond(int fd,int code,const char *ctype,const char *body,long len){
+    char h[400];
+    const char *why=code==200?"OK":code==403?"Forbidden":code==404?"Not Found":"Error";
+    int n=snprintf(h,sizeof(h),
+        "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %ld\r\n"
+        "Connection: close\r\nCache-Control: no-store\r\n\r\n",
+        code,why,ctype,len);
+    if(n>0) send_all(fd,h,(size_t)n);
+    if(body&&len>0) send_all(fd,body,(size_t)len);
+}
+static void json_esc(const char *s,char *out,int n){
+    int o=0;
+    if(!s) s="";
+    for(const unsigned char *p=(const unsigned char *)s;*p&&o<n-8;p++){
+        if(*p=='"'||*p=='\\'){ if(o+2<n){ out[o++]='\\'; out[o++]=*p; } }
+        else if(*p<0x20){ /* drop */ }
+        else out[o++]=*p;
+    }
+    out[o]=0;
+}
+static int file_here(const char *dir,const char *name){
+    char path[512];
+    if(!dir||snprintf(path,sizeof(path),"%s/%s",dir,name)>=(int)sizeof(path)) return 0;
+    return access(path,F_OK)==0;
+}
+static int read_battery(void){
+    static const char *cands[]={
+        "/sys/class/power_supply/axp2202-battery/capacity",
+        "/sys/class/power_supply/battery/capacity",
+        NULL
+    };
+    for(int i=0;cands[i];i++){
+        FILE *f=fopen(cands[i],"r");
+        if(!f) continue;
+        int v=-1; if(fscanf(f,"%d",&v)!=1) v=-1;
+        fclose(f);
+        if(v>=0&&v<=100) return v;
+    }
+    return -1;
+}
+static void read_version(char *out,int n){
+    snprintf(out,(size_t)n,"unknown");
+    FILE *f=fopen("/etc/os-release","r");
+    if(!f) return;
+    char line[160];
+    while(fgets(line,sizeof(line),f)){
+        if(strncmp(line,"PRETTY_NAME=",12)) continue;
+        char *s=line+12;
+        if(*s=='"') s++;
+        s[strcspn(s,"\"\r\n")]=0;
+        snprintf(out,(size_t)n,"%s",s);
+        break;
+    }
+    fclose(f);
+}
+/* Append up to `max` JSON strings from a text file. kind=1 keeps "[name]"
+ * headers (without brackets); kind=0 keeps non-empty lines that are not headers. */
+static int append_lines(char *js,int cap,int o,const char *path,int kind,int max){
+    FILE *f=fopen(path,"r");
+    if(!f) return o;
+    char line[300]; int n=0, first=1;
+    while(n<max&&fgets(line,sizeof(line),f)){
+        line[strcspn(line,"\r\n")]=0;
+        if(!line[0]) continue;
+        int header=line[0]=='[';
+        if(kind==1&&!header) continue;
+        if(kind==0&&header) continue;
+        if(header){
+            char *e=strchr(line,']'); if(!e) continue;
+            *e=0;
+            memmove(line,line+1,strlen(line));
+        }
+        char esc[400]; json_esc(line,esc,sizeof(esc));
+        int w=snprintf(js+o,(size_t)(cap-o),"%s\"%s\"",first?"":",",esc);
+        if(w<0||o+w>=cap-2) break;
+        o+=w; first=0; n++;
+    }
+    fclose(f);
+    return o;
+}
+
+int webdash_status(const char *config,const char *state_path,char *out,int cap){
+    if(!out||cap<32) return -1;
+    char ver[120]; read_version(ver,sizeof(ver));
+    char vesc[160]; json_esc(ver,vesc,sizeof(vesc));
+    int bat=read_battery();
+    char batbuf[16];
+    if(bat<0) snprintf(batbuf,sizeof(batbuf),"null");
+    else snprintf(batbuf,sizeof(batbuf),"%d",bat);
+    int o=snprintf(out,(size_t)cap,
+        "{\"ok\":true,\"scan_cache\":%s,\"settings\":%s,\"history\":%s,\"battery\":%s,\"version\":\"%s\"",
+        file_here(config,"index.cache")?"true":"false",
+        (file_here(config,"settings.bin")||file_here(config,"system.conf"))?"true":"false",
+        file_here(config,"history.txt")?"true":"false",
+        batbuf, vesc);
+    o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
+    char hist[512];
+    if(config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))
+        o=append_lines(out,cap,o,hist,0,8);
+    o+=snprintf(out+o,(size_t)(cap-o),"],\"collections\":[");
+    char coll[512];
+    if(config&&snprintf(coll,sizeof(coll),"%s/collections.txt",config)<(int)sizeof(coll))
+        o=append_lines(out,cap,o,coll,1,8);
+    o+=snprintf(out+o,(size_t)(cap-o),"],\"launcher\":");
+    char raw[1200]="";
+    FILE *sf=state_path?fopen(state_path,"r"):NULL;
+    if(sf){
+        if(!fgets(raw,sizeof(raw),sf)) raw[0]=0;
+        raw[strcspn(raw,"\r\n")]=0;
+        fclose(sf);
+    }
+    if(!raw[0]) o+=snprintf(out+o,(size_t)(cap-o),"null}");
+    else {
+        char esc[1600]; json_esc(raw,esc,sizeof(esc));
+        o+=snprintf(out+o,(size_t)(cap-o),"\"%s\"}",esc);
+    }
+    if(o<0||o>=cap){ snprintf(out,(size_t)cap,"{\"ok\":false}"); return -1; }
+    return o;
+}
+
+static void page(int fd,const char *config,const char *state){
+    char st[4096];
+    int n=webdash_status(config,state,st,sizeof(st));
+    if(n<0){ respond(fd,500,"text/plain","status failed\n",14); return; }
+    char *html=malloc(16384);
+    if(!html){ respond(fd,500,"text/plain","oom\n",4); return; }
+    /* notr: the page is a fixed bilingual document, not a launcher string. */
+    int o=snprintf(html,16384,
+        "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
+        "<title>TsuchiOS</title>"
+        "<style>body{background:#16171c;color:#eee;font:16px system-ui,sans-serif;padding:24px;max-width:720px;margin:auto}"
+        "section{background:#202128;border:1px solid #33353f;border-radius:14px;padding:16px 20px;margin:16px 0}"
+        "button{background:#c4784a;color:#1b1b1f;border:0;border-radius:9px;padding:8px 14px;margin:4px 8px 4px 0;font-weight:600}"
+        "pre{white-space:pre-wrap;color:#ddd}small{color:#999}</style>"
+        "<h2>TsuchiOS</h2>"
+        "<p><small>Status on this LAN. No password — turn it off when you are done. "
+        "局域网状态。没有密码，用完请关闭。</small></p>" /* notr */
+        "<section><h3>Status / 状态</h3><pre id=s>loading</pre></section>" /* notr */
+        "<section><h3>Maintenance / 维护</h3>" /* notr */
+        "<p><small>These do not delete games or saves. 不删除游戏和存档。</small></p>" /* notr */
+        "<button data-id=check>Check config</button>"
+        "<button data-id=clear-scan>Clear scan cache</button>"
+        "<button data-id=clear-catalog>Clear theme cache</button>"
+        "<pre id=m></pre></section>"
+        "<script>async function load(){const r=await fetch('/api/status');document.getElementById('s').textContent=JSON.stringify(await r.json(),null,2)}"
+        "load();document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{"
+        "const r=await fetch('/api/task/'+b.dataset.id,{method:'POST'});"
+        "document.getElementById('m').textContent=await r.text();load()});</script>");
+    if(o<0) o=0;
+    respond(fd,200,"text/html; charset=utf-8",html,o);
+    free(html);
+}
+static int task_allowed(const char *id){
+    for(int i=0;WEB_TASKS[i];i++) if(!strcmp(id,WEB_TASKS[i])) return 1;
+    return 0;
+}
+static void handle(int fd,const char *config,const char *state){
+    char req[4096]; ssize_t n=recv(fd,req,sizeof(req)-1,0);
+    if(n<=0) return;
+    req[n]=0;
+    char method[16]={0},target[256]={0};
+    if(sscanf(req,"%15s %255s",method,target)!=2){
+        respond(fd,400,"text/plain","bad request\n",12); return;
+    }
+    char *q=strchr(target,'?'); if(q) *q=0;
+    if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
+        page(fd,config,state); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/status")){
+        char st[4096]; int len=webdash_status(config,state,st,sizeof(st));
+        if(len<0){ respond(fd,500,"text/plain","status failed\n",14); return; }
+        respond(fd,200,"application/json",st,len); return;
+    }
+    if(!strcmp(method,"POST")&&!strncmp(target,"/api/task/",10)){
+        const char *id=target+10;
+        if(!task_allowed(id)){
+            const char *e="that task is not available here\n";
+            respond(fd,403,"text/plain",e,(long)strlen(e)); return;
+        }
+        char lines[8][TASK_LINE]; int nl=0;
+        int rc=task_run(id,config,lines,8,&nl);
+        char body[800]; int o=snprintf(body,sizeof(body),"{\"ok\":%s,\"lines\":[",rc==0?"true":"false");
+        for(int i=0;i<nl&&o<(int)sizeof(body)-80;i++){
+            char esc[120]; json_esc(lines[i],esc,sizeof(esc));
+            o+=snprintf(body+o,sizeof(body)-(size_t)o,"%s\"%s\"",i?",":"",esc);
+        }
+        o+=snprintf(body+o,sizeof(body)-(size_t)o,"]}\n");
+        respond(fd,200,"application/json",body,o); return;
+    }
+    respond(fd,404,"text/plain","not found\n",10);
+}
+
+int webdash_serve(const char *config,const char *state_path,int port,int seconds){
+    signal(SIGPIPE,SIG_IGN);
+    int s=socket(AF_INET,SOCK_STREAM|SOCK_CLOEXEC,0);
+    if(s<0) return 1;
+    int one=1; setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&one,sizeof(one));
+    struct sockaddr_in addr; memset(&addr,0,sizeof(addr));
+    addr.sin_family=AF_INET; addr.sin_addr.s_addr=htonl(INADDR_ANY); addr.sin_port=htons((uint16_t)port);
+    if(bind(s,(struct sockaddr*)&addr,sizeof(addr))!=0){ close(s); return 1; }
+    if(listen(s,8)!=0){ close(s); return 1; }
+    struct sockaddr_in sin; socklen_t sl=sizeof(sin);
+    getsockname(s,(struct sockaddr*)&sin,&sl);
+    FILE *pf=fopen(TS_WEB_PID,"w"); if(pf){ fprintf(pf,"%d\n",(int)getpid()); fclose(pf); }
+    fprintf(stderr,"webdash: listening on 0.0.0.0:%d\n",ntohs(sin.sin_port));
+    fflush(stderr);
+    time_t start=time(NULL);
+    while(1){
+        if(seconds>0&&time(NULL)-start>=seconds) break;
+        struct pollfd p={s,POLLIN,0};
+        if(poll(&p,1,400)<=0) continue;
+        int c=accept(s,NULL,NULL);
+        if(c<0) continue;
+        struct timeval tv={3,0};
+        setsockopt(c,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv));
+        setsockopt(c,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof(tv));
+        handle(c,config,state_path);
+        close(c);
+    }
+    close(s);
+    remove(TS_WEB_PID);
+    return 0;
+}

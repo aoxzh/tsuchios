@@ -357,6 +357,10 @@ const char *task_title(int i);
 const char *task_blurb(int i);
 int task_wants_restart(const char *id);
 int task_run(const char *id, const char *config, char lines[][TASK_LINE], int max_lines, int *nlines);
+/* LAN status page. No authentication. POST is limited to check, clear-scan
+ * and clear-catalog. seconds<=0 runs until the process is killed. */
+int webdash_status(const char *config, const char *state_path, char *out, int cap);
+int webdash_serve(const char *config, const char *state_path, int port, int seconds);
 void history_load(App *a);
 void playtime_text(App*a,int gi,char*out,int n);
 void playtime_close(App*a);   /* end the session the last launch opened */

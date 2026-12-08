@@ -524,6 +524,7 @@ static void apps_scan(App*a){
     app_add(a,"截图","保存当前画面到卡","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
     app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
+    app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
     app_add(a,"重启前端","重新加载 tsuchi","@reload","sm_power.png");
     /* Stock apps, each only when its program is on the card: the runtime that
      * make_runtime.sh extracts may hold RetroArch alone, and an entry that
@@ -615,6 +616,27 @@ static void run_cmd_inline(App*a,const char*cmd){
 static int task_sel, task_nlog;
 static char task_log[8][TASK_LINE];
 static void tasks_open(App*a){ task_sel=0; task_nlog=0; a->screen=SCR_TASKS; a->dirty=1; }
+static int web_pid(void){
+    FILE *f=fopen(TS_WEB_PID,"r"); int pid=0;
+    if(f){ if(fscanf(f,"%d",&pid)!=1) pid=0; fclose(f); }
+    if(pid>0&&kill(pid,0)==0) return pid;
+    return 0;
+}
+static void web_toggle(App*a){
+    int pid=web_pid();
+    if(pid>0){ kill(pid,SIGTERM); unlink(TS_WEB_PID); ui_show_toast(a,"网页状态已关闭"); return; }
+    char bin[256]; ssize_t n=readlink("/proc/self/exe",bin,sizeof(bin)-1);
+    if(n<=0){ ui_show_toast(a,"网页状态启动失败"); return; }
+    bin[n]=0;
+    pid_t c=fork();
+    if(c<0){ ui_show_toast(a,"网页状态启动失败"); return; }
+    if(c==0){
+        setsid();
+        execl(bin,"tsuchi","--webdash",a->config,TS_STATE,"8765","0",(char*)NULL);
+        _exit(127);
+    }
+    ui_show_toast(a,"网页状态已开启");
+}
 static void app_run(App*a,int i){
     if(i<0||i>=a->app_count)return;
     const char*run=a->app_run[i];
@@ -634,6 +656,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@saveshare")){ ui_saveshare(a); return; }
     if(!strcmp(run,"@setup")){ a->setup_sel=0; a->screen=SCR_SETUP; a->dirty=1; return; }
     if(!strcmp(run,"@tasks")){ tasks_open(a); return; }
+    if(!strcmp(run,"@web")){ web_toggle(a); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());

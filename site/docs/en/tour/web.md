@@ -1,0 +1,39 @@
+# Web status
+
+A small page for a person on the same network. It is not a second launcher, and
+it is not save sharing (that stays on port 8787).
+
+!!! warning
+    There is no password. Start it on a network you trust, and turn it off
+    when you are done.
+
+## Start and stop
+
+On the device: **Apps → 应用 → 网页状态**. Pressing it again stops the server.
+
+```sh
+osctl web on          # port 8765
+osctl web on 8765
+osctl web status
+osctl web off
+```
+
+Then open `http://tsuchi.local:8765/` from a browser on the LAN.
+
+## What the page can do
+
+- Show whether the scan cache, settings, and play history exist, plus the
+  battery percent when the kernel exports it, and the OS name from
+  `/etc/os-release`.
+- Show the launcher's last state line (the same JSON as `osctl ui state`),
+  the last eight history lines, and collection names.
+- Run three maintenance tasks: check config, clear the scan cache, clear the
+  theme catalog. These are the same tasks as [维护](apps.md). They do not
+  delete ROMs, saves, or history.
+
+`rescan` (which restarts the launcher), reboot, power off, and a shell are
+not on this page. Use `osctl` for those.
+
+`GET /api/status` is the same information as JSON. `POST /api/task/check`,
+`POST /api/task/clear-scan`, and `POST /api/task/clear-catalog` run a task.
+Anything else is refused.

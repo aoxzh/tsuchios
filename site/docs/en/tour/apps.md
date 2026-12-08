@@ -42,6 +42,7 @@ Built-ins:
 | 截图 | Screenshot |
 | 模拟器核心 | Counts libretro cores on TF1. It does not download any. |
 | 维护 | Check the config directory, clear the ROM scan cache, clear the theme-catalog cache, or clear the scan cache and restart the launcher. Each run lists its steps under **进度**. It does not delete ROMs, saves, or history. `osctl task list` / `osctl task run <id>` (`check`, `clear-scan`, `clear-catalog`, `rescan`). |
+| 网页状态 | Toggle the [LAN status page](web.md) on port 8765. No password. |
 | 重启前端 | Restarts the launcher (`exit` so init brings it back) |
 
 Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,

@@ -26,6 +26,8 @@
 #define TS_POWERD_PID   "/tmp/tsuchi-powerd.pid"
 #define TS_SAVESHARE_PID "/tmp/tsuchi.saveshare.pid"
 #define TS_SAVESHARE_LOG "/tmp/tsuchi.saveshare.log"
+#define TS_WEB_PID      "/tmp/tsuchi.web.pid"
+#define TS_WEB_LOG      "/tmp/tsuchi.web.log"
 #define TS_BT_PIN_IN    "/tmp/tsuchi-bt-pin.in"
 #define TS_BT_PIN_LOG   "/tmp/tsuchi-bt-pin.log"
 #define TS_SCRAPE_JSON  "/tmp/tsuchi-scrape.json"

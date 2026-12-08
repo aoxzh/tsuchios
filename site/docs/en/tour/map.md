@@ -32,6 +32,7 @@ page, because it needs a game, a password, or a confirmation.
 | Setup guide | Apps list → 设置向导 | `setup` |
 | Installed apps | The scrolling app list under Apps | `installed` |
 | Maintenance | Apps list → 维护 | `tasks` |
+| [Web status](web.md) | Apps list → 网页状态, or `osctl web on` | — |
 | Store | Remote only; the theme manager replaced the old store page | `store` |
 | Confirm | Reboot, power off, factory reset, USB disk, stock launcher | — |
 | Password keyboard | Wi-Fi password, SSH password, new collection name | — |

@@ -78,6 +78,7 @@ plugins:
             Themes: 主题
             Collections: 合集
             Save sharing: 存档共享
+            Web status: 局域网状态
             In-game: 游戏中
             Agent control: Agent 控制
             Hotkeys: 热键
@@ -97,6 +98,7 @@ nav:
       - Themes: tour/themes.md
       - Collections: tour/collections.md
       - Save sharing: tour/saves.md
+      - Web status: tour/web.md
       - In-game: tour/ingame.md
       - Agent control: tour/agent.md
   - Hotkeys: hotkeys.md

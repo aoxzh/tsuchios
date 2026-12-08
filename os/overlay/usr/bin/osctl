@@ -492,6 +492,47 @@ cmd_settings() {
 	esac
 }
 
+cmd_web() {
+	# TS_WEB_PID in src/paths.h. Same path.
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	pidf=/tmp/tsuchi.web.pid
+	act=${1:-status}
+	case "$act" in
+	status)
+		pid=0
+		[ -r "$pidf" ] && pid=$(head -n1 "$pidf" 2>/dev/null)
+		run=false
+		[ -n "$pid" ] && [ "$pid" -gt 0 ] 2>/dev/null && kill -0 "$pid" 2>/dev/null && run=true
+		ip=$(wlan_ip)
+		port=8765
+		printf '{"running":%s,"pid":%s,"port":%s,"url":%s}\n' \
+			"$run" "$(jnum "$pid")" "$port" "$(js "http://${ip:-<ip>}:$port/")"
+		;;
+	on)
+		port=${2:-8765}
+		case "$port" in ''|*[!0-9]*) usage "web on [port]" ;; esac
+		audit web on "$port"
+		mkdir -p /data/tsuchi
+		setsid "$bin" --webdash /data/tsuchi /tmp/tsuchi.state "$port" 0 \
+			>/tmp/tsuchi.web.log 2>&1 &
+		n=0
+		while [ ! -s "$pidf" ] && [ "$n" -lt 30 ]; do sleep 0.1 2>/dev/null || sleep 1; n=$((n + 1)); done
+		[ -s "$pidf" ] || die "web status did not start (see /tmp/tsuchi.web.log)"
+		cmd_web status
+		;;
+	off)
+		audit web off
+		if [ -r "$pidf" ]; then
+			pid=$(head -n1 "$pidf" 2>/dev/null)
+			[ -n "$pid" ] && kill "$pid" 2>/dev/null || :
+			rm -f "$pidf"
+		fi
+		echo "web status stopped"
+		;;
+	*) usage "web status|on [port]|off" ;;
+	esac
+}
+
 cmd_task() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	case "${1:-list}" in
@@ -695,6 +736,7 @@ restore <file|->             put a backup back (only data/tsuchi, data/ssh, data
 reboot | poweroff
 agents                       the operating manual for AI agents
 task list | task run <id>    maintenance: check, clear-scan, clear-catalog, rescan (no ROM/save delete)
+web status|on [port]|off    LAN status page (default port 8765, no password)
 help [--json]                this table'
 
 cmd_help() {
@@ -732,6 +774,7 @@ case "$cmd" in
 	settings) cmd_settings "$@" ;;
 	collections|collection) cmd_collections "$@" ;;
 	task) cmd_task "$@" ;;
+	web) cmd_web "$@" ;;
 	power) cmd_power "$@" ;;
 	game|ingame) cmd_game "$@" ;;
 	save|saves) cmd_save "$@" ;;
