@@ -259,7 +259,7 @@ int main(int argc,char**argv){
             if(k<=0||k>=(int)sizeof(path)) return 1;
             dir=path;
         }
-        ThemeRow rows[40];
+        ThemeInfo rows[40];
         int n=theme_list(dir,rows,40);
         if(n<0) return 1;
         for(int i=0;i<n;i++)

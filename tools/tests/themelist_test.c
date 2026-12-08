@@ -34,7 +34,7 @@ int main(int argc, char **argv){
     snprintf(path,sizeof(path),"%s/bad.txt",dir);
     write_file(path,"name=Broken\naccent=zz\n");
 
-    ThemeRow rows[8];
+    ThemeInfo rows[8];
     int n=theme_list(dir,rows,8);
     CHECK(n==5);
     CHECK(strcmp(rows[0].name_en,"Graphite")==0);

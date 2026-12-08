@@ -39,7 +39,7 @@ static int hex6(const char *v, char *out, int cap){
     out[7]=0;
     return 0;
 }
-static void parse_file(const char *path, const char *fallback, ThemeRow *row){
+static void parse_file(const char *path, const char *fallback, ThemeInfo *row){
     memset(row,0,sizeof(*row));
     copy_cap(row->id, (int)sizeof(row->id), fallback);
     copy_cap(row->name, (int)sizeof(row->name), fallback);
@@ -64,14 +64,14 @@ static void parse_file(const char *path, const char *fallback, ThemeRow *row){
 static int cmp_name(const void *a, const void *b){
     return strcmp((const char *)a, (const char *)b);
 }
-static void add_builtin(ThemeRow *row, const char *name, const char *en, const char *accent){
+static void add_builtin(ThemeInfo *row, const char *name, const char *en, const char *accent){
     memset(row,0,sizeof(*row));
     copy_cap(row->id,(int)sizeof(row->id),"builtin");
     copy_cap(row->name,(int)sizeof(row->name),name);
     copy_cap(row->name_en,(int)sizeof(row->name_en),en);
     copy_cap(row->accent,(int)sizeof(row->accent),accent);
 }
-int theme_list(const char *dir, ThemeRow *out, int max){
+int theme_list(const char *dir, ThemeInfo *out, int max){
     if(!out||max<=0) return -1;
     int n=0;
     if(n<max) add_builtin(&out[n++],"石墨","Graphite","#e2574c");
