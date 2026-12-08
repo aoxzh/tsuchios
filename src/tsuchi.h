@@ -568,6 +568,9 @@ int battery_low_at(int level, int threshold);
 int ui_sound_on(int setting);
 /* dispname.c — cleaned title or the file stem. */
 const char *disp_name(const char *clean, const char *raw, int show_file);
+/* shots.c — names and mtimes in one screenshot folder. No image bytes. */
+int shot_list(const char *dir, char lines[][240], int max, int *trunc);
+const char *shots_folder(void);
 
 /* clockfmt.c — launcher clock text. Not an in-game overlay. */
 int clock_format(int hour, int min, int hour12, char *out, int cap);

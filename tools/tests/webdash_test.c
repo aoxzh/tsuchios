@@ -134,6 +134,14 @@ int main(int argc,char **argv){
     snprintf(path,sizeof(path),"%s/scph5501.bin",biosd);
     f=fopen(path,"w"); fputs("x",f); fclose(f);
     setenv("TSUCHI_BIOS",biosd,1);
+    char shotsd[400];
+    snprintf(shotsd,sizeof(shotsd),"%s/shots",argv[1]);
+    mkdir(shotsd,0755);
+    snprintf(path,sizeof(path),"%s/shot.png",shotsd);
+    f=fopen(path,"w"); fputs("png",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/readme.txt",shotsd);
+    f=fopen(path,"w"); fputs("no",f); fclose(f);
+    setenv("TSUCHI_SHOTS",shotsd,1);
 
     int port=18766;
     pid_t srv=fork();
@@ -215,6 +223,9 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"kind\":\"ips\"")!=NULL);
     CHECK(strstr(out,"Zelda.gba")!=NULL);
     CHECK(strstr(out,"notes.txt")==NULL);
+    CHECK(http(port,"GET","/api/shots",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"name\":\"shot.png\"")!=NULL);
+    CHECK(strstr(out,"readme.txt")==NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

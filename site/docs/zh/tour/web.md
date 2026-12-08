@@ -48,6 +48,8 @@ osctl web off
 
 `GET /api/patches` 列出旁边有同名 `.ips` 或 `.bps` 的 ROM。每行有 `kind`（`ips` 或 `bps`）和 `path`。补丁内容不读取，也不应用。
 
+`GET /api/shots` 列出启动器截图目录里的 png、jpg、bmp，新的在前。每行有 `mtime` 和 `name`。它不返回图片内容。
+
 ## 游戏库
 
 `/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。

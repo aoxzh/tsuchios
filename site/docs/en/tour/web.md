@@ -59,6 +59,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/patches` lists ROMs that have a same-name `.ips` or `.bps` beside them. Each row has `kind` (`ips` or `bps`) and `path`. The patch file is not read and not applied.
 
+`GET /api/shots` lists png, jpg, and bmp files in the launcher screenshot folder, newest first. Each row has `mtime` and `name`. It does not return the image bytes.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

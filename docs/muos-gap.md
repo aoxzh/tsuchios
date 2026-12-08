@@ -44,7 +44,7 @@
 | muOS | TsuchiOS | 说明 |
 |---|---|---|
 | 封面 | ✅ | 预先打包的 `covers.pack`（6246 张）+ ROM 旁边的图片。`osctl sidecar` 只列出没有旁边 `Imgs/<名字>.png` 的 ROM，不打开 `covers.pack` |
-| 截图预览 / 视频预览 | ✅ 本轮 | 游戏详情页显示本地截图（`media/screenshots`、`Imgs`、`/mnt/sdcard/Screenshots`）；按 **L** 播放 `<video>` URL 或 `media/videos/<游戏名>.mp4`，调用系统 mpv/ffplay，没有播放器时明确提示 |
+| 截图预览 / 视频预览 | ✅ 本轮 | 游戏详情页显示本地截图（`media/screenshots`、`Imgs`、`/mnt/sdcard/Screenshots`）；按 **L** 播放 `<video>` URL 或 `media/videos/<游戏名>.mp4`，调用系统 mpv/ffplay，没有播放器时明确提示。`osctl shots` 和 `GET /api/shots` 列出启动器截图目录里的 png/jpg/bmp，新的在前，不返回图片内容 |
 | 游戏简介文字 | ✅ 本轮 | 读 ROM 目录的 `gamelist.xml`（EmulationStation 格式）或 `<rom>.txt`，游戏详情页显示类型/开发/发行/发售/评分/人数/简介 |
 | 友好名称 / 标签 | ✅ | 中文标题清洗、别名表（`title_aliases.json`）。设置 → 外观 → 显示文件名，或 `osctl settings set show_file 1`，列表改成文件名。默认仍是清洗后的标题。搜索仍用清洗后的标题 |
 | 设备上刮削封面 | ◐ 本轮 | 可选在线刮削：配置 `scraper.conf`（ScreenScraper/自定义 JSON），结果缓存到 `gamelist.xml` + 本地截图；没有内置账号 |

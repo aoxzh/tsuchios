@@ -85,6 +85,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Low battery tint | `osctl settings set low_bat N`. 0 turns the launcher battery tint off. The default is 15. Values above 50 act as 50. `GET /api/status` reports `low_bat` and `battery_low`. This does not draw over a game |
 | UI sounds | `osctl settings set ui_sound 0|1`. 1 plays launcher clicks. 0 is quiet. Game audio is unchanged |
 | File name | `osctl settings set show_file 0|1`. 0 keeps the cleaned title. 1 shows the file stem in the list. Search still uses the cleaned title |
+| Screenshot list | `osctl shots` lists png, jpg, and bmp files in `/mnt/sdcard/tsuchi/screenshots`, newest first. Each line is `seconds<TAB>name`. It does not return the image bytes. `osctl shot` still captures one picture |
 | BIOS report | `osctl bios` lists systems that need a BIOS. A line is `id<TAB>ok` or `id<TAB>missing` and, for NDS, the missing file name. It does not download a BIOS and it does not block launch |
 | Sidecar art | `osctl sidecar` lists ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`, so a packed cover can still exist |
 | Recently added | `osctl added` lists ROM files by mtime, newest first. Each line is `seconds<TAB>path`. This is file time, not play history. It does not delete a file |
