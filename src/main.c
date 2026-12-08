@@ -54,6 +54,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --vsmooth-get FILE ROM | --vsmooth-set FILE ROM 0|1 | --vsmooth-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --zones            the 22 time zones, and which one is current\n",p);
     fprintf(stderr,"       %s --rewind-get FILE ROM | --rewind-set FILE ROM 0|1 | --rewind-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --ffwd-get FILE ROM | --ffwd-set FILE ROM 0|2|3|4|5 | --ffwd-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -124,6 +125,7 @@ int main(int argc,char**argv){
     int sm_op=0; const char *sm_file=NULL,*sm_rom=NULL; int sm_mode_n=-1;
     int zones_mode=0;
     int rw_op=0; const char *rw_file=NULL,*rw_rom=NULL; int rw_mode_n=-1;
+    int ff_op=0; const char *ff_file=NULL,*ff_rom=NULL; int ff_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -213,6 +215,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--rewind-get")&&i+2<argc){ rw_op=1; rw_file=argv[++i]; rw_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--rewind-set")&&i+3<argc){ rw_op=2; rw_file=argv[++i]; rw_rom=argv[++i]; rw_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--rewind-clear")&&i+2<argc){ rw_op=3; rw_file=argv[++i]; rw_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffwd-get")&&i+2<argc){ ff_op=1; ff_file=argv[++i]; ff_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffwd-set")&&i+3<argc){ ff_op=2; ff_file=argv[++i]; ff_rom=argv[++i]; ff_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ffwd-clear")&&i+2<argc){ ff_op=3; ff_file=argv[++i]; ff_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -547,6 +552,18 @@ int main(int argc,char**argv){
         }
         int mode=rw_op==3?-1:rw_mode_n;
         if(rewind_set(rw_file,rw_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(ff_op){
+        if(ff_op==1){
+            int m=ffwd_lookup(ff_file,ff_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=ff_op==3?-1:ff_mode_n;
+        if(ffwd_set(ff_file,ff_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }

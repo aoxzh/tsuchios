@@ -160,4 +160,21 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'rewind_enable' "$T/args" && { echo "FAIL: bad rewind applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game rewind_enable is passed only for 0 or 1"
+
+# Per-game fast-forward cap. 0 is unlimited. 1 is not a valid cap.
+printf '3\t%s\n' "$ROM" > "$T/cfg/game-ffwd.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-ffwd.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: fastforward_ratio 3' "$CARD/tsuchi-play.log" || { echo "FAIL: ffwd not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'fastforward_ratio = "3.0"' /tmp/tsuchi-ffwd.cfg || { echo "FAIL: ffwd cfg"; cat /tmp/tsuchi-ffwd.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-ffwd.cfg' "$T/args" || { echo "FAIL: ffwd not passed"; cat "$T/args"; exit 1; }
+printf '0\t%s\n' "$ROM" > "$T/cfg/game-ffwd.txt"
+rm -f /tmp/tsuchi-ffwd.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'fastforward_ratio = "0.0"' /tmp/tsuchi-ffwd.cfg || { echo "FAIL: unlimited ffwd"; cat /tmp/tsuchi-ffwd.cfg; exit 1; }
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-ffwd.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'fastforward_ratio' "$T/args" && { echo "FAIL: bad ffwd applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game fastforward_ratio is 0 or 2-5"
 echo "PASS test-play-args"

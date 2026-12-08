@@ -251,6 +251,27 @@ if [ -f "$_rwf" ]; then
     esac
 fi
 
+# Per-game fast-forward cap, "0|2|3|4|5<TAB>rom".
+# 0 is unlimited. 2–5 is that many times. Held fast-forward uses this cap.
+# The game does not start already sped up. This is not an on-screen overlay.
+FFWD_CFG=
+_fff="${TSUCHI_CONFIG:-/data/tsuchi}/game-ffwd.txt"
+if [ -f "$_fff" ]; then
+    _tab=$(printf '\t')
+    _ff=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _ff=$_m; break; }
+    done < "$_fff"
+    case "$_ff" in
+        0|2|3|4|5)
+            echo "play: fastforward_ratio $_ff" >> "$LOG" 2>/dev/null
+            FFWD_CFG=/tmp/tsuchi-ffwd.cfg
+            if [ "$_ff" = 0 ]; then _fr=0.0; else _fr=${_ff}.0; fi
+            printf 'fastforward_ratio = "%s"\n' "$_fr" > "$FFWD_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -373,6 +394,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$AMUTE_CFG" ] && _app=${_app:+$_app|}$AMUTE_CFG
         [ -n "$VSMOOTH_CFG" ] && _app=${_app:+$_app|}$VSMOOTH_CFG
         [ -n "$REWIND_CFG" ] && _app=${_app:+$_app|}$REWIND_CFG
+        [ -n "$FFWD_CFG" ] && _app=${_app:+$_app|}$FFWD_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

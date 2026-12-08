@@ -78,6 +78,7 @@ osctl ui state
 | 静音 | 这一页没有这一行。`osctl amute set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_mute` 记在 `game-mute.txt`。0 是有声，1 是静音。下次启动由 `play.sh` 传进去。`GET /api/amute?rom=` 读同一份文件。这不会画在游戏上。 |
 | 平滑 | 这一页没有这一行。`osctl vsmooth set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_smooth` 记在 `game-smooth.txt`。0 是锐利像素，1 是双线性。下次启动由 `play.sh` 传进去。`GET /api/vsmooth?rom=` 读同一份文件。这不会画在游戏上。 |
 | 回溯 | 这一页没有这一行。`osctl rewind set "<ROM 路径>" 0|1` 把 RetroArch 的 `rewind_enable` 记在 `game-rewind.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。`GET /api/rewind?rom=` 读同一份文件。这不会画在游戏上。 |
+| 快进 | 这一页没有这一行。`osctl ffwd set "<ROM 路径>" 0|2|3|4|5` 把 RetroArch 的 `fastforward_ratio` 记在 `game-ffwd.txt`。0 是不限速，2–5 是倍数，1 不接受。按住快进时才用这个上限，开局不会自动加速。下次启动由 `play.sh` 传进去。`GET /api/ffwd?rom=` 读同一份文件。这不会画在游戏上。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |
