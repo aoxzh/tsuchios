@@ -575,6 +575,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",dbody,dnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/asave")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char vp[512];
+        int vk=config?snprintf(vp,sizeof(vp),"%s/game-asave.txt",config):-1;
+        if(vk<=0||vk>=(int)sizeof(vp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int vm=asave_lookup(vp,romq);
+        char vbody[80];
+        int vnb=vm<0?snprintf(vbody,sizeof(vbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(vbody,sizeof(vbody),"{\"ok\":true,\"mode\":%d}\n",vm);
+        if(vnb<0||vnb>=(int)sizeof(vbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",vbody,vnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

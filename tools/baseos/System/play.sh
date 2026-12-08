@@ -376,6 +376,34 @@ if [ -f "$_dlf" ]; then
     esac
 fi
 
+# Per-game auto save and auto load, "0|1|2|3<TAB>rom".
+# 0 both off, 1 save only, 2 load only, 3 both on.
+# Appended after the global override, so this ROM wins.
+# A missing line leaves the global settings. Does not delete saves.
+ASAVE_CFG=
+_avf="${TSUCHI_CONFIG:-/data/tsuchi}/game-asave.txt"
+if [ -f "$_avf" ]; then
+    _tab=$(printf '\t')
+    _av=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _av=$_m; break; }
+    done < "$_avf"
+    _sv=false
+    _ld=false
+    case "$_av" in
+        0) ;;
+        1) _sv=true ;;
+        2) _ld=true ;;
+        3) _sv=true; _ld=true ;;
+        *) _av= ;;
+    esac
+    if [ -n "$_av" ]; then
+        echo "play: savestate_auto $_av" >> "$LOG" 2>/dev/null
+        ASAVE_CFG=/tmp/tsuchi-asave.cfg
+        printf 'savestate_auto_save = "%s"\nsavestate_auto_load = "%s"\n' "$_sv" "$_ld" > "$ASAVE_CFG"
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -504,6 +532,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$ROTATE_CFG" ] && _app=${_app:+$_app|}$ROTATE_CFG
         [ -n "$AHEAD_CFG" ] && _app=${_app:+$_app|}$AHEAD_CFG
         [ -n "$FDELAY_CFG" ] && _app=${_app:+$_app|}$FDELAY_CFG
+        [ -n "$ASAVE_CFG" ] && _app=${_app:+$_app|}$ASAVE_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

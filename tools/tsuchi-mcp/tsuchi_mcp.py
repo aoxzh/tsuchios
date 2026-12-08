@@ -375,6 +375,14 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("fdelay", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_asave", "Per-game auto save and auto load. action=get|set|clear. "
+     "mode 0 is both off, 1 is save on exit only, 2 is load on start only, 3 is both. "
+     "Other numbers are rejected. Stored in game-asave.txt and passed on the next launch, "
+     "overriding the global toggles for that ROM. A missing row leaves the global settings. "
+     "This does not delete saves and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("asave", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

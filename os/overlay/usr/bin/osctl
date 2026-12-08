@@ -529,6 +529,27 @@ cmd_fdelay() {
 		*) usage "fdelay get <rom> | fdelay set <rom> <0..8> | fdelay clear <rom>" ;;
 	esac
 }
+cmd_asave() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-asave.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "asave get <rom>"
+			"$bin" --asave-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "asave set <rom> <0|1|2|3>"
+			case "$3" in 0|1|2|3) ;; *) usage "asave set <rom> <0|1|2|3>" ;; esac
+			"$bin" --asave-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "asave clear <rom>"
+			"$bin" --asave-clear "$f" "$2"
+			;;
+		*) usage "asave get <rom> | asave set <rom> <0|1|2|3> | asave clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -708,7 +729,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1143,6 +1164,9 @@ ahead clear <rom>            drop the per-game run-ahead setting
 fdelay get <rom>             per-game video_frame_delay in ms, 0–8, or none
 fdelay set <rom> <0..8>      remember that delay; 0 is stored and does not change run-ahead
 fdelay clear <rom>           drop the per-game frame delay
+asave get <rom>              per-game auto save/load: 0 off, 1 save, 2 load, 3 both, or none
+asave set <rom> <0|1|2|3>    override the global toggles for this ROM; does not delete saves
+asave clear <rom>            drop the per-game auto save/load override
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1210,6 +1234,7 @@ case "$cmd" in
 	rotate) cmd_rotate "$@" ;;
 	ahead) cmd_ahead "$@" ;;
 	fdelay) cmd_fdelay "$@" ;;
+	asave) cmd_asave "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

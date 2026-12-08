@@ -267,4 +267,24 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_frame_delay' "$T/args" && { echo "FAIL: bad fdelay applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_frame_delay is 0 through 8"
+
+# Per-game auto save/load. 2 is load only. 3 is both. 4 is not. Does not delete saves.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-asave.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-asave.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: savestate_auto 2' "$CARD/tsuchi-play.log" || { echo "FAIL: asave not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'savestate_auto_save = "false"' /tmp/tsuchi-asave.cfg || { echo "FAIL: asave save off"; cat /tmp/tsuchi-asave.cfg; exit 1; }
+grep -q 'savestate_auto_load = "true"' /tmp/tsuchi-asave.cfg || { echo "FAIL: asave load on"; cat /tmp/tsuchi-asave.cfg; exit 1; }
+grep -q 'entryslot' /tmp/tsuchi-asave.cfg && { echo "FAIL: asave picked a slot"; cat /tmp/tsuchi-asave.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-asave.cfg' "$T/args" || { echo "FAIL: asave not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-asave.txt"
+rm -f /tmp/tsuchi-asave.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'savestate_auto_save = "true"' /tmp/tsuchi-asave.cfg || { echo "FAIL: asave both save"; cat /tmp/tsuchi-asave.cfg; exit 1; }
+grep -q 'savestate_auto_load = "true"' /tmp/tsuchi-asave.cfg || { echo "FAIL: asave both load"; cat /tmp/tsuchi-asave.cfg; exit 1; }
+printf '%s\t%s\n' 4 "$ROM" > "$T/cfg/game-asave.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'savestate_auto' "$T/args" && { echo "FAIL: bad asave applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game savestate auto is 0, 1, 2, or 3"
 echo "PASS test-play-args"

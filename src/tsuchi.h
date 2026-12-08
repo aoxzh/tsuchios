@@ -426,6 +426,9 @@ int ahead_set(const char *path, const char *rom, int mode);
 /* game-delay.txt: video_frame_delay 0–8 ms. 0 is stored. -1 if unset. */
 int fdelay_lookup(const char *path, const char *rom);
 int fdelay_set(const char *path, const char *rom, int mode);
+/* game-asave.txt: 0 neither, 1 save, 2 load, 3 both. -1 if unset. */
+int asave_lookup(const char *path, const char *rom);
+int asave_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);
