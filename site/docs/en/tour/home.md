@@ -122,6 +122,7 @@ osctl ui state
 | Turbo period | Not a row on this page. `osctl tper set "<rom path>" 2|4|6|8|10` stores RetroArch `input_turbo_period` in `game-tper.txt`, in frames. This does not change turbo mode and does not bind a turbo button. `GET /api/tper?rom=` reads the same file. |
 | Rate control | Not a row on this page. `osctl rctl set "<rom path>" 0|1` stores RetroArch `audio_rate_control` in `game-rctl.txt`. 0 is off and 1 is on. This does not change audio sync, latency, sample rate, resampler, timing skew, volume, or mute. `GET /api/rctl?rom=` reads the same file. |
 | Automatic frame delay | Not a row on this page. `osctl fdauto set "<rom path>" 0|1` stores RetroArch `video_frame_delay_auto` in `game-fdauto.txt`. 0 is off and 1 is on. This does not change the manual frame delay, max frame latency, run-ahead, or hard sync. `GET /api/fdauto?rom=` reads the same file. |
+| Turbo mode | Not a row on this page. `osctl tmode set "<rom path>" 0|1|2` stores RetroArch `input_turbo_mode` in `game-tmode.txt`. 0 is classic hold, 1 is single button, and 2 is toggle. This does not change the turbo period and does not bind a turbo button. `GET /api/tmode?rom=` reads the same file. |
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |

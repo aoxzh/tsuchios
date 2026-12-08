@@ -111,6 +111,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/fdauto?rom=` reads the per-game automatic frame delay (`mode` 0 off, 1 on, or null). It does not change the manual frame delay, max frame latency, run-ahead, or hard sync and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/tmode?rom=` reads the per-game turbo mode (`mode` 0 classic, 1 single button, 2 toggle, or null). It does not change the turbo period and does not bind a turbo button. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

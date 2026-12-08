@@ -492,6 +492,9 @@ int rctl_set(const char *path, const char *rom, int mode);
 /* game-fdauto.txt: 0 automatic frame delay off, 1 on. -1 if unset. */
 int fdauto_lookup(const char *path, const char *rom);
 int fdauto_set(const char *path, const char *rom, int mode);
+/* game-tmode.txt: 0 classic, 1 single button, 2 toggle. -1 if unset. */
+int tmode_lookup(const char *path, const char *rom);
+int tmode_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

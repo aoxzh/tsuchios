@@ -106,6 +106,7 @@ osctl ui state
 | 连发间隔 | 这一页没有这一行。`osctl tper set "<ROM 路径>" 2|4|6|8|10` 把 RetroArch 的 `input_turbo_period` 记在 `game-tper.txt`，单位是帧。不改连发模式，不绑定连发键。`GET /api/tper?rom=` 读同一份文件。 |
 | 动态码率 | 这一页没有这一行。`osctl rctl set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_rate_control` 记在 `game-rctl.txt`。0 关，1 开。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音。`GET /api/rctl?rom=` 读同一份文件。 |
 | 自动帧延迟 | 这一页没有这一行。`osctl fdauto set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_frame_delay_auto` 记在 `game-fdauto.txt`。0 关，1 开。不改手动帧延迟、最大帧延迟、提前运行和硬同步。`GET /api/fdauto?rom=` 读同一份文件。 |
+| 连发模式 | 这一页没有这一行。`osctl tmode set "<ROM 路径>" 0|1|2` 把 RetroArch 的 `input_turbo_mode` 记在 `game-tmode.txt`。0 按住，1 单键，2 切换。不改连发间隔，不绑定连发键。`GET /api/tmode?rom=` 读同一份文件。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

@@ -680,4 +680,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_frame_delay_auto' "$T/args" && { echo "FAIL: bad fdauto applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_frame_delay_auto is 0 or 1"
+
+# Per-game turbo mode. 2 is toggle. 0 is classic and is stored. 3 is not.
+# The turbo period and turbo button stay out of this cfg.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-tmode.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-tmode.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: input_turbo_mode 2' "$CARD/tsuchi-play.log" || { echo "FAIL: tmode not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'input_turbo_mode = "2"' /tmp/tsuchi-tmode.cfg || { echo "FAIL: tmode cfg"; cat /tmp/tsuchi-tmode.cfg; exit 1; }
+grep -q 'input_turbo_period\|input_turbo_default_button' /tmp/tsuchi-tmode.cfg && { echo "FAIL: tmode changed period"; cat /tmp/tsuchi-tmode.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-tmode.cfg' "$T/args" || { echo "FAIL: tmode not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-tmode.txt"
+rm -f /tmp/tsuchi-tmode.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_turbo_mode = "0"' /tmp/tsuchi-tmode.cfg || { echo "FAIL: classic turbo"; cat /tmp/tsuchi-tmode.cfg; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-tmode.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_turbo_mode' "$T/args" && { echo "FAIL: bad tmode applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game input_turbo_mode is 0, 1, or 2"
 echo "PASS test-play-args"
