@@ -307,6 +307,11 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("gov", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_vthread", "Per-game RetroArch video_threaded. action=get|set|clear. mode 0 is off, 1 is on. "
+     "Stored in game-thread.txt and passed on the next launch. This does not draw a battery or clock.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("vthread", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_fav", "List favourite ROM paths, one per line, from fav.txt. "
      "Does not add or remove a favourite. The launcher rewrites this file when a star changes.",
      {}, [], lambda a: text(osctl("fav") or "(none)")),

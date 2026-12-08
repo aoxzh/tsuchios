@@ -387,6 +387,9 @@ int fav_paths_read(const char *path, char rows[][180], int max);
 /* game-gov.txt: 0 power-save, 1 balanced, 2 performance. -1 if unset. */
 int gov_lookup(const char *path, const char *rom);
 int gov_set(const char *path, const char *rom, int mode);
+/* game-thread.txt: 0 one thread, 1 video_threaded. -1 if unset. */
+int vthread_lookup(const char *path, const char *rom);
+int vthread_set(const char *path, const char *rom, int mode);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

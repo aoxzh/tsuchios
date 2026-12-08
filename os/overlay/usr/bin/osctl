@@ -217,6 +217,27 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_vthread() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-thread.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vthread get <rom>"
+			"$bin" --vthread-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vthread set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "vthread set <rom> <0|1>" ;; esac
+			"$bin" --vthread-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vthread clear <rom>"
+			"$bin" --vthread-clear "$f" "$2"
+			;;
+		*) usage "vthread get <rom> | vthread set <rom> <0|1> | vthread clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -795,6 +816,9 @@ fav                          favourite ROM paths, one per line (fav.txt; does no
 gov get <rom>                per-game CPU mode 0 power-save, 1 balanced, 2 performance, or none
 gov set <rom> <0|1|2>        remember that mode for the next launch of this ROM
 gov clear <rom>              drop the per-game CPU mode
+vthread get <rom>            per-game RetroArch video_threaded: 0 off, 1 on, or none
+vthread set <rom> <0|1>      remember that for the next launch of this ROM
+vthread clear <rom>          drop the per-game video thread setting
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -835,6 +859,7 @@ case "$cmd" in
 	themes) cmd_themes "$@" ;;
 	fav) cmd_fav "$@" ;;
 	gov) cmd_gov "$@" ;;
+	vthread) cmd_vthread "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

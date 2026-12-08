@@ -94,4 +94,18 @@ rm -f "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'play: governor' "$CARD/tsuchi-play.log" && { echo "FAIL: bad governor applied"; cat "$CARD/tsuchi-play.log"; exit 1; }
 echo "ok: per-game governor is logged and ignored when it is not 0, 1, or 2"
+
+# Per-game video_threaded is an extra RetroArch config, not an overlay.
+printf 'FC = crt/crt-aperture.glslp\n' > "$CARD/System/shaders.conf"
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-thread.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-vthread.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_threaded 1' "$CARD/tsuchi-play.log" || { echo "FAIL: video thread not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_threaded = "true"' /tmp/tsuchi-vthread.cfg || { echo "FAIL: vthread cfg"; cat /tmp/tsuchi-vthread.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-vthread.cfg' "$T/args" || { echo "FAIL: vthread not passed"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-thread.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_threaded' "$T/args" && { echo "FAIL: bad video thread applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_threaded is passed only for 0 or 1"
 echo "PASS test-play-args"

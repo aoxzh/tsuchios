@@ -151,6 +151,26 @@ if [ -f "$_govf" ]; then
     esac
 fi
 
+# Per-game RetroArch video_threaded, "0|1<TAB>rom". 0 is one thread, 1 is on.
+# No line leaves RetroArch's own default. This is not an on-screen overlay.
+VTHREAD_CFG=
+_vtf="${TSUCHI_CONFIG:-/data/tsuchi}/game-thread.txt"
+if [ -f "$_vtf" ]; then
+    _tab=$(printf '\t')
+    _vt=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _vt=$_m; break; }
+    done < "$_vtf"
+    case "$_vt" in
+        0|1)
+            echo "play: video_threaded $_vt" >> "$LOG" 2>/dev/null
+            VTHREAD_CFG=/tmp/tsuchi-vthread.cfg
+            if [ "$_vt" = 1 ]; then _tv=true; else _tv=false; fi
+            printf 'video_threaded = "%s"\n' "$_tv" > "$VTHREAD_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -268,6 +288,7 @@ if [ -n "$STOCK" ]; then
         _app=
         [ -f "$_ovr" ] && _app=$_ovr
         [ -n "$OVERLAY_CFG" ] && _app=${_app:+$_app|}$OVERLAY_CFG
+        [ -n "$VTHREAD_CFG" ] && _app=${_app:+$_app|}$VTHREAD_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
