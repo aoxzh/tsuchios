@@ -61,6 +61,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/shots` lists png, jpg, and bmp files in the launcher screenshot folder, newest first. Each row has `mtime` and `name`. It does not return the image bytes.
 
+`GET /api/counts` lists one row per system folder, with `system` and `count`. The same folder name on two cards is added together. It does not start a game.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

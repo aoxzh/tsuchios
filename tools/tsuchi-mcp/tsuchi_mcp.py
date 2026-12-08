@@ -351,6 +351,10 @@ TOOLS = [
     ("tsuchi_shot_list", "List saved screenshots, newest first. Each line is seconds<TAB>name. "
      "png, jpg, and bmp in the launcher screenshot folder. Does not return image bytes.",
      {}, [], lambda a: text(osctl("shots") or "(none)")),
+    ("tsuchi_counts", "Count ROM files in each system folder, two levels deep. "
+     "Each line is name<TAB>count. The same folder name on two cards is added together. "
+     "Does not start a game.",
+     {}, [], lambda a: text(osctl("counts") or "(none)")),
     ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
      "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
      {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],

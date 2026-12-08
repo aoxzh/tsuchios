@@ -226,6 +226,9 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/shots",out,sizeof(out))>0);
     CHECK(strstr(out,"\"name\":\"shot.png\"")!=NULL);
     CHECK(strstr(out,"readme.txt")==NULL);
+    CHECK(http(port,"GET","/api/counts",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"system\":\"GBA\"")!=NULL);
+    CHECK(strstr(out,"\"count\":3")!=NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

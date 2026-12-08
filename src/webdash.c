@@ -638,6 +638,35 @@ static void handle(int fd,const char *config,const char *state){
         free(js);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/counts")){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][96];
+        int trunc=0;
+        int n=rom_counts(roots,nr,lines,40,&trunc);
+        if(n<0){ respond(fd,400,"text/plain","bad roots\n",10); return; }
+        char *js=malloc(4096);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,4096,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
+        for(int i=0;i<n&&o<3600;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(!tab||tab==lines[i]) continue;
+            int digits=1;
+            for(char *p=tab+1;*p;p++) if(*p<'0'||*p>'9') digits=0;
+            if(!digits||!tab[1]) continue;
+            *tab=0;
+            char es[80];
+            json_esc(lines[i],es,sizeof(es));
+            int w=snprintf(js+o,(size_t)(4096-o),"%s{\"system\":\"%s\",\"count\":%s}",wrote?",":"",es,tab+1);
+            if(w<0||o+w>=4096) break;
+            o+=w; wrote++;
+        }
+        if(o<4000) o+=snprintf(js+o,(size_t)(4096-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
         SaveSlot slots[16];
         int n=saves_for_stem(saves_dir(),stem,slots,16);

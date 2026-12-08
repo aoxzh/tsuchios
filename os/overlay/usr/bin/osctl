@@ -187,6 +187,10 @@ cmd_ui() {
 	esac
 }
 
+cmd_counts() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --counts
+}
 cmd_shots() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	dir=${TSUCHI_SHOTS:-/mnt/sdcard/tsuchi/screenshots}
@@ -894,6 +898,7 @@ save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]>
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 shots                        saved screenshots, newest first: seconds<TAB>name. No image bytes
+counts                       ROM files per system folder: name<TAB>count. Does not start a game
 games [text]                 list ROMs two folders deep: system<TAB>path (skips APPS, Imgs, media, saves)
 activity                     play time, longest first: seconds<TAB>launches<TAB>rom
 themes                       theme index<TAB>id<TAB>name<TAB>english<TAB>accent. Index matches settings set theme
@@ -954,6 +959,7 @@ case "$cmd" in
 	cards) cards_json; echo ;;
 	ui) cmd_ui "$@" ;;
 	shots) cmd_shots "$@" ;;
+	counts) cmd_counts "$@" ;;
 	shot|screenshot) cmd_shot "$@" ;;
 	games) cmd_games "$@" ;;
 	activity) cmd_activity "$@" ;;

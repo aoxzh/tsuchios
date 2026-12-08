@@ -571,6 +571,8 @@ const char *disp_name(const char *clean, const char *raw, int show_file);
 /* shots.c — names and mtimes in one screenshot folder. No image bytes. */
 int shot_list(const char *dir, char lines[][240], int max, int *trunc);
 const char *shots_folder(void);
+/* counts.c — ROM files per system folder. Lines are name<TAB>count. */
+int rom_counts(const char **roots, int nroots, char lines[][96], int max, int *trunc);
 
 /* clockfmt.c — launcher clock text. Not an in-game overlay. */
 int clock_format(int hour, int min, int hour12, char *out, int cap);
