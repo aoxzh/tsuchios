@@ -44,6 +44,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --bench N | --cards N | --search-debug --query TEXT\n",p);
     fprintf(stderr,"       %s --keytest | --keylog [seconds] | --wifitest | --fifo-test [seconds]\n",p);
     fprintf(stderr,"       %s --collection-list | --collection-add NAME | --collection-toggle NAME ROM | --collection-remove NAME ROM\n",p);
+    fprintf(stderr,"       %s --games     list ROMs under the ROM roots, two subfolders deep\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -90,6 +91,7 @@ int main(int argc,char**argv){
     int ss_port=0,ss_seconds=0;
     int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
     int task_mode=0; const char *task_arg=NULL;
+    int games_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -137,6 +139,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--collection-toggle")&&i+2<argc){ coll_toggle=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--collection-remove")&&i+2<argc){ coll_remove=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--task")&&i+1<argc){ task_mode=1; task_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--games")) games_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -234,6 +237,12 @@ int main(int argc,char**argv){
             return 0;
         }
         printf("%s\n",a->coll_name[idx]);
+        return 0;
+    }
+    if(games_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        games_list(roots,nr,2,stdout);
         return 0;
     }
     if(task_mode){

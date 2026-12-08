@@ -60,7 +60,7 @@
 | `osctl save status\|on [port]\|off\|peer <host[:port]>\|pc <host[:port]>\|send <host[:port]> <文件>` | 局域网存档共享：HTTP 8787，只共享存档扩展名；peer=游戏机，pc=电脑接收端 | JSON / 文本 |
 | `osctl apps` / `osctl cores` | 列应用目录 / 模拟器核心 | 文本 |
 | `osctl shot [文件]` | 截屏。启动器在跑：BMP；否则直接抓 fb0 原始数据 | 文件路径 |
-| `osctl games [关键字]` | 列出/搜索游戏卡上的 ROM | 每行一个，`系统<TAB>路径` |
+| `osctl games [关键字]` | 列出/搜索 ROM，含机种目录下两层子文件夹。跳过 APPS、Imgs、media、saves | 每行一个，`系统<TAB>路径` |
 | `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
 | `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
 | `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |

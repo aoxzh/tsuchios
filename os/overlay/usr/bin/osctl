@@ -219,18 +219,28 @@ cmd_shot() {
 
 cmd_games() {
 	q=${1:-}
-	for root in /mnt/sdcard/Roms /mnt/system/Roms; do
-		[ -d "$root" ] || continue
-		for sysdir in "$root"/*/; do
-			[ -d "$sysdir" ] || continue
-			sys=${sysdir%/}; sys=${sys##*/}
-			for f in "$sysdir"*; do
-				[ -f "$f" ] || continue
-				case "${f##*/}" in .*|*.txt|*.png|*.jpg) continue ;; esac
-				printf '%s\t%s\n' "$sys" "$f"
+	bin=$(launcher_bin) || bin=
+	{
+		if [ -n "$bin" ]; then
+			"$bin" --games
+		else
+			# Same roots as the launcher. Two subfolders, skipping media dirs.
+			for root in /mnt/sdcard/Roms /mnt/mmc/Roms; do
+				[ -d "$root" ] || continue
+				for sysdir in "$root"/*/; do
+					[ -d "$sysdir" ] || continue
+					sys=${sysdir%/}; sys=${sys##*/}
+					case "$sys" in .*|APPS|"System Volume Information") continue ;; esac
+					find "$sysdir" -maxdepth 3 -type f 2>/dev/null | while IFS= read -r f; do
+						base=${f##*/}
+						case "$base" in .*|*.txt|*.png|*.jpg|*.jpeg|*.xml|*.gif) continue ;; esac
+						case "$f" in */Imgs/*|*/imgs/*|*/media/*|*/saves/*) continue ;; esac
+						printf '%s\t%s\n' "$sys" "$f"
+					done
+				done
 			done
-		done
-	done | { if [ -n "$q" ]; then grep -iF -- "$q"; else cat; fi; }
+		fi
+	} | { if [ -n "$q" ]; then grep -iF -- "$q"; else cat; fi; }
 }
 
 wpa() { wpa_cli -p "$WPA_SOCK" -i wlan0 "$@" 2>/dev/null; }
@@ -727,7 +737,7 @@ game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (R
 save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
-games [text]                 list ROMs: system<TAB>path
+games [text]                 list ROMs two folders deep: system<TAB>path (skips APPS, Imgs, media, saves)
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)

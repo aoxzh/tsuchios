@@ -301,7 +301,8 @@ TOOLS = [
      {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
      "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
-    ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all). "
+    ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all), "
+     "including two subfolders under each system. Skips APPS, Imgs, media, and saves. "
      "Lines are system<TAB>path.", {"text": S}, [],
      lambda a: text(osctl("games", a.get("text", "")) or "(no match)")),
     ("tsuchi_launch_game", "Start the first game whose title matches the text.", {"text": S}, ["text"],

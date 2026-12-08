@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include "stb_truetype.h"
 
 #define SCREEN_W 720
@@ -371,6 +372,9 @@ int dir_walk(const char *dir, int depth,
              int (*keep)(const char *name, void *ctx),
              void (*onfile)(const char *path, void *ctx), void *ctx);
 int rom_name_ok(const char *name);
+/* system<TAB>path for ROM files. depth 0 is the system folder only; 2 also
+ * includes two subfolder levels. Imgs, media, saves, and APPS are skipped. */
+int games_list(const char **roots, int nroots, int depth, FILE *out);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

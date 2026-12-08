@@ -21,7 +21,7 @@ osctl collections toggle "通勤" "/mnt/sdcard/Roms/GBA/game.gba"
 osctl collections remove "通勤" "/mnt/sdcard/Roms/GBA/game.gba"
 ```
 
-`osctl games <文字>` 打印 `机种<TAB>路径`。用这条路径。猜的路径对不上。
+`osctl games <文字>` 打印 `机种<TAB>路径`，包括机种目录下面两层里的 ROM。它跳过 `APPS`、`Imgs`、`media`、`saves`。用这条路径。猜的路径对不上。
 
 ## 收藏不是合集
 

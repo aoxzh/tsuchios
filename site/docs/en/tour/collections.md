@@ -23,8 +23,9 @@ osctl collections toggle "通勤" "/mnt/sdcard/Roms/GBA/game.gba"
 osctl collections remove "通勤" "/mnt/sdcard/Roms/GBA/game.gba"
 ```
 
-`osctl games <text>` prints `system<TAB>path`. Use that path. A guessed path
-does not match.
+`osctl games <text>` prints `system<TAB>path`, including ROMs two folders
+under the system directory. It skips `APPS`, `Imgs`, `media`, and `saves`.
+Use that path. A guessed path does not match.
 
 ## Favourites are separate
 

@@ -190,3 +190,43 @@ int dir_walk(const char *dir,int depth,
     closedir(d);
     return n;
 }
+
+typedef struct { FILE *out; char sys[160]; } GameOut;
+static int keep_listed_rom(const char *name,void *ctx){
+    (void)ctx;
+    return rom_name_ok(name);
+}
+static void emit_game(const char *path,void *ctx){
+    GameOut *g=ctx;
+    if(g&&g->out) fprintf(g->out,"%s\t%s\n",g->sys,path);
+}
+int games_list(const char **roots,int nroots,int depth,FILE *out){
+    if(!roots||!out) return -1;
+    if(depth<0) depth=0;
+    if(depth>2) depth=2;
+    int n=0;
+    for(int r=0;r<nroots;r++){
+        const char *root=roots[r];
+        if(!root||!root[0]) continue;
+        DIR *d=opendir(root);
+        if(!d) continue;
+        struct dirent *e;
+        while((e=readdir(d))){
+            if(e->d_name[0]=='.'||skip_top(e->d_name)) continue;
+            size_t rl=strlen(root), nl=strlen(e->d_name);
+            if(rl+nl+2>700||nl>=160) continue;
+            char dir[700];
+            memcpy(dir,root,rl);
+            dir[rl]='/';
+            memcpy(dir+rl+1,e->d_name,nl+1);
+            struct stat st;
+            if(stat(dir,&st)||!S_ISDIR(st.st_mode)) continue;
+            GameOut g;
+            g.out=out;
+            memcpy(g.sys,e->d_name,nl+1);
+            n+=dir_walk(dir,depth,keep_listed_rom,emit_game,&g);
+        }
+        closedir(d);
+    }
+    return n;
+}
