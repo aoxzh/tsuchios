@@ -217,6 +217,22 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_hide() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/hidden.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-list}" in
+		list) "$bin" --hide-list "$f" ;;
+		add|remove)
+			[ -n "${2:-}" ] || usage "hide $1 <rom>"
+			if [ "$1" = add ]; then "$bin" --hide-add "$f" "$2"; else "$bin" --hide-remove "$f" "$2"; fi
+			rc=$?
+			if [ "$rc" -eq 0 ] && launcher_up; then send hidden-reload; fi
+			exit "$rc"
+			;;
+		*) usage "hide list | hide add <rom> | hide remove <rom>" ;;
+	esac
+}
 cmd_vthread() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-thread.txt
@@ -416,7 +432,7 @@ cmd_syscard() {
 # to / and restore refuses anything outside these roots.
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
-	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/history.txt \
+	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
 		data/tsuchi/playtime.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
@@ -819,6 +835,9 @@ gov clear <rom>              drop the per-game CPU mode
 vthread get <rom>            per-game RetroArch video_threaded: 0 off, 1 on, or none
 vthread set <rom> <0|1>      remember that for the next launch of this ROM
 vthread clear <rom>          drop the per-game video thread setting
+hide list                    ROM paths left out of the game list (hidden.txt)
+hide add <rom>               hide that ROM from the game list; the folder browser can still open it
+hide remove <rom>            show that ROM in the game list again
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -860,6 +879,7 @@ case "$cmd" in
 	fav) cmd_fav "$@" ;;
 	gov) cmd_gov "$@" ;;
 	vthread) cmd_vthread "$@" ;;
+	hide) cmd_hide "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

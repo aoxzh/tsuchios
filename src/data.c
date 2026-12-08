@@ -690,6 +690,7 @@ int data_load(App*a){
     if(theme(a)->font[0]) font_apply(a,theme(a)->font);   /* theme TTF, else assets/font.ttf */
     history_load(a);            /* history + play time feed the sort orders */
     collection_load(a);         /* named lists of ROM paths */
+    hidden_load(a);             /* path list; the home list skips these */
     if(a->set.last_system<0||a->set.last_system>=a->nsys)a->set.last_system=0;
     a->sys_index=a->set.last_system;
     build_list(a);
@@ -948,13 +949,40 @@ static void sort_list(App*a,int*l,int n){
     free(sort_rank); sort_rank=NULL;
 }
 
+void hidden_load(App*a){
+    if(!a) return;
+    if(a->ngames>0){
+        if(!a->hide) a->hide=calloc((size_t)a->ngames,1);
+        else memset(a->hide,0,(size_t)a->ngames);
+    }
+    if(!a->config[0]) return;
+    char path[512];
+    int k=snprintf(path,sizeof(path),"%s/hidden.txt",a->config);
+    if(k<=0||k>=(int)sizeof(path)) return;
+    FILE *f=fopen(path,"r");
+    if(!f) return;
+    char line[300];
+    while(fgets(line,sizeof(line),f)){
+        line[strcspn(line,"\r\n")]=0;
+        if(!line[0]||line[0]=='#') continue;
+        int gi=game_by_rom(a,line);
+        if(gi>=0&&a->hide) a->hide[gi]=1;
+    }
+    fclose(f);
+}
 void build_list(App*a){
     free(a->list); a->list=NULL; a->nlist=0;
     if(a->recent_mode && a->nrecent>0){
         int *tmp=malloc(sizeof(int)*(size_t)a->nrecent); if(!tmp) return;
-        memcpy(tmp,a->recent,sizeof(int)*(size_t)a->nrecent);
-        a->list=tmp; a->nlist=a->nrecent;
-        if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=a->nlist)a->list_pos=a->nlist-1;
+        int n=0;
+        for(int i=0;i<a->nrecent;i++){
+            int gi=a->recent[i];
+            if(gi<0||gi>=a->ngames) continue;
+            if(a->hide&&a->hide[gi]) continue;
+            tmp[n++]=gi;
+        }
+        a->list=tmp; a->nlist=n;
+        if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=a->nlist)a->list_pos=a->nlist?a->nlist-1:0;
         return;
     }
     a->recent_mode=0;
@@ -965,6 +993,7 @@ void build_list(App*a){
         for(int i=0;i<cnt;i++){
             int gi=game_by_rom(a,a->coll_paths[first+i]);
             if(gi<0)continue;
+            if(a->hide&&a->hide[gi])continue;
             if(a->set.fav_filter&&!a->fav[gi])continue;
             tmp[n++]=gi;
         }
@@ -978,7 +1007,7 @@ void build_list(App*a){
     int sys=a->sys_index; if(sys<0||sys>=a->nsys)sys=0;
     int first=a->systems[sys].first, cnt=a->systems[sys].count;
     int *tmp=malloc((size_t)(cnt?cnt:1)*sizeof(int)); if(!tmp)return; int n=0;
-    for(int i=0;i<cnt;i++){ int gi=first+i; if(gi<0||gi>=a->ngames)continue; if(a->set.fav_filter && !a->fav[gi])continue; tmp[n++]=gi; }
+    for(int i=0;i<cnt;i++){ int gi=first+i; if(gi<0||gi>=a->ngames)continue; if(a->hide&&a->hide[gi])continue; if(a->set.fav_filter && !a->fav[gi])continue; tmp[n++]=gi; }
     sort_list(a,tmp,n);
     a->list=tmp; a->nlist=n;
     if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=n)a->list_pos=n?n-1:0;

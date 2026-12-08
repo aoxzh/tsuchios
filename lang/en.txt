@@ -76,6 +76,7 @@ RPG制作大师	RPG Maker
 删除最近记录和游戏时长，保留游戏、存档、收藏	Deletes the recent list and play time. Keeps games, saves, and favourites
 正在清除游玩记录	Clearing play history
 已删除游玩记录	Play history deleted
+已更新隐藏列表	Hidden list updated
 游玩记录本来就没有	Play history was already absent
 剩余空间	Free space
 查看剩余空间和缓存大小	Show free space and cache sizes

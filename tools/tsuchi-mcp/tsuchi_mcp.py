@@ -312,6 +312,11 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("vthread", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_hide", "Hide or show one ROM in the game list. action=list|add|remove. "
+     "Paths live in hidden.txt. The folder browser can still open a hidden ROM. list takes no rom.",
+     {"action": dict(S, enum=["list", "add", "remove"]), "rom": S},
+     ["action"],
+     lambda a: text(osctl("hide", a["action"], *([a["rom"]] if a["action"] != "list" else [])))),
     ("tsuchi_fav", "List favourite ROM paths, one per line, from fav.txt. "
      "Does not add or remove a favourite. The launcher rewrites this file when a star changes.",
      {}, [], lambda a: text(osctl("fav") or "(none)")),

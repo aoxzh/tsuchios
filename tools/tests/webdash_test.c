@@ -62,6 +62,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w");
     fputs("/rom/star.gba\n/rom/moon.nes\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/hidden.txt",cfg);
+    f=fopen(path,"w");
+    fputs("/rom/secret.gba\n",f);
+    fclose(f);
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
@@ -89,6 +93,7 @@ int main(int argc,char **argv){
     }
     CHECK(strstr(st,"star.gba")!=NULL);
     CHECK(strstr(st,"moon.nes")!=NULL);
+    CHECK(strstr(st,"secret.gba")!=NULL);
 
     int port=18766;
     pid_t srv=fork();

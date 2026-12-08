@@ -34,6 +34,11 @@ hides everything else. The Apps tile **收藏** toggles that filter. A
 collection is a named list you can land on from the rail. They are not the
 same switch.
 
+`osctl hide add "<rom path>"` drops that game from the home list, Recent, and
+collections. The path is stored in `hidden.txt`. **Apps → 目录** can still
+open the file. `osctl hide remove` puts it back. The LAN status field
+`hidden` lists the paths and cannot change them.
+
 ## Sort
 
 Inside a collection, **名称** is alphabetical (pinyin for Chinese titles).

@@ -66,6 +66,7 @@
 | `osctl fav` | 列出收藏的 ROM 路径（`fav.txt`）。不增删收藏 | 每行一个路径 |
 | `osctl gov get\|set\|clear` | 单款游戏的 CPU 模式，0 省电、1 均衡、2 性能。存在 `game-gov.txt` | 数字或 none |
 | `osctl vthread get\|set\|clear` | 单款游戏的 RetroArch `video_threaded`，0 关、1 开。存在 `game-thread.txt`。不是画面上的电量或时钟 | 数字或 none |
+| `osctl hide list\|add\|remove` | 从游戏列表拿掉或放回一款 ROM。目录浏览仍可打开。存在 `hidden.txt` | 每行一个路径 |
 | `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
 | `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
 | `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |

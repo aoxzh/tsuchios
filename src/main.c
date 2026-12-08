@@ -49,6 +49,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --themes [dir]   theme index, id, name, English name, accent\n",p);
     fprintf(stderr,"       %s --gov-get FILE ROM | --gov-set FILE ROM 0|1|2 | --gov-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --vthread-get FILE ROM | --vthread-set FILE ROM 0|1 | --vthread-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -100,6 +101,7 @@ int main(int argc,char**argv){
     int themes_mode=0; const char *themes_dir=NULL;
     int gov_op=0; const char *gov_file=NULL,*gov_rom=NULL; int gov_mode_n=-1;
     int vt_op=0; const char *vt_file=NULL,*vt_rom=NULL; int vt_mode_n=-1;
+    int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -162,6 +164,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--vthread-get")&&i+2<argc){ vt_op=1; vt_file=argv[++i]; vt_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--vthread-set")&&i+3<argc){ vt_op=2; vt_file=argv[++i]; vt_rom=argv[++i]; vt_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--vthread-clear")&&i+2<argc){ vt_op=3; vt_file=argv[++i]; vt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -271,6 +276,18 @@ int main(int argc,char**argv){
         int mode=gov_op==3?-1:gov_mode_n;
         if(gov_set(gov_file,gov_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(hide_op){
+        if(hide_op==1){
+            char rows[64][180];
+            int n=hidden_read(hide_file,rows,64);
+            if(n<0) return 1;
+            for(int i=0;i<n;i++) printf("%s\n",rows[i]);
+            return 0;
+        }
+        if(hidden_set(hide_file,hide_rom,hide_op==2)!=0) return 1;
+        printf("%s\n",hide_op==2?"hidden":"shown");
         return 0;
     }
     if(vt_op){

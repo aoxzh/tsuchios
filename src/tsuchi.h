@@ -186,6 +186,7 @@ typedef struct App {
     /* Play time per game (<config>/playtime.txt), indexed like games[]. */
     uint32_t *play_secs; uint16_t *play_count;
     uint8_t *fav; int fav_count;
+    uint8_t *hide;
     Settings set;
     Theme themes[MAX_THEMES]; int nthemes;
     char assets[256], config[256];
@@ -390,6 +391,11 @@ int gov_set(const char *path, const char *rom, int mode);
 /* game-thread.txt: 0 one thread, 1 video_threaded. -1 if unset. */
 int vthread_lookup(const char *path, const char *rom);
 int vthread_set(const char *path, const char *rom, int mode);
+/* hidden.txt: one ROM path per line. The home list skips these. */
+int hidden_has(const char *path, const char *rom);
+int hidden_set(const char *path, const char *rom, int hide);
+int hidden_read(const char *path, char rows[][180], int max);
+void hidden_load(App *a);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);
@@ -471,6 +477,7 @@ void ui_init(App *a);
 void ui_open_screen(App *a, int screen);
 void ui_letter_goto(App *a, const char *spec);
 void ui_history_clear(App *a);
+void ui_hidden_reload(App *a);
 void ui_render(App *a);
 void ui_tick(App *a);
 void ui_key(App *a, int key, int down);

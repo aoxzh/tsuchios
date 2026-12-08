@@ -2181,6 +2181,17 @@ void ui_history_clear(App*a){
     ui_show_toast(a,"已删除游玩记录");
     a->dirty=1;
 }
+void ui_hidden_reload(App*a){
+    if(!a) return;
+    hidden_load(a);
+    build_list(a);
+    if(a->list_pos<0) a->list_pos=0;
+    if(a->nlist>0&&a->list_pos>=a->nlist) a->list_pos=a->nlist-1;
+    if(a->nlist<=0) a->list_pos=0;
+    list_sync(a);
+    ui_show_toast(a,"已更新隐藏列表");
+    a->dirty=1;
+}
 static char browse_rel[240];
 static int browse_sel, browse_n, browse_trunc, browse_nroots;
 static BrowseEnt browse_ent[300];

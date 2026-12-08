@@ -47,6 +47,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Favourites | `osctl fav` lists ROM paths from `fav.txt`, one per line. The launcher rewrites that file when a star changes. It does not add or remove a favourite |
 | Per-game CPU | `osctl gov get "<rom>"`, `osctl gov set "<rom>" 0|1|2` (power-save, balanced, performance), `osctl gov clear "<rom>"`. Stored in `game-gov.txt`. The next `play.sh` launch applies it when the kernel has a governor file. No line keeps the global CPU mode |
 | Per-game video thread | `osctl vthread get "<rom>"`, `osctl vthread set "<rom>" 0|1`, `osctl vthread clear "<rom>"`. Stored in `game-thread.txt` as RetroArch `video_threaded`. The next launch passes it. This is not an on-screen battery or clock |
+| Hide a game | `osctl hide add "<rom>"` drops it from the home list, Recent, and collections. `osctl hide remove` puts it back. `osctl hide list` prints `hidden.txt`. The folder browser can still open the file |
 | Change settings | `osctl settings` (all), `osctl settings get volume`, `osctl settings set volume 60`, `osctl settings set brightness 70`, `osctl settings set cpu 2` |
 | Collections | `osctl collections list`, `osctl collections add "通勤"`, `osctl collections toggle "通勤" "<rom path>"`, `osctl collections remove ...` |
 | Power | `osctl power status`, `osctl power sleep`, `osctl power wake` (standby keeps Wi-Fi/SSH up) |
