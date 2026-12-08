@@ -72,7 +72,7 @@ int main(int argc,char **argv){
     fclose(f);
     snprintf(path,sizeof(path),"%s/system.conf",cfg);
     f=fopen(path,"w");
-    fputs("hour12=1\nlow_bat=10\n",f);
+    fputs("hour12=1\nlow_bat=10\nui_sound=0\n",f);
     fclose(f);
     snprintf(path,sizeof(path),"%s/game-cores.txt",cfg);
     f=fopen(path,"w");
@@ -147,6 +147,7 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"AM")!=NULL||strstr(out,"PM")!=NULL);
     CHECK(strstr(out,"\"low_bat\":10")!=NULL);
     CHECK(strstr(out,"\"battery_low\":false")!=NULL);
+    CHECK(strstr(out,"\"ui_sound\":false")!=NULL);
     CHECK(http(port,"GET","/",out,sizeof(out))>0);
     CHECK(strstr(out,"No password")!=NULL);
     CHECK(strstr(out,"/api/task/")!=NULL);

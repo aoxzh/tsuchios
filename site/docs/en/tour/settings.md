@@ -43,6 +43,7 @@ and the LED update immediately.
 |---|---|
 | 亮度 | Backlight. Also on the System page, and MENU+volume in a game. |
 | 音量 | ALSA `digital volume`. The volume keys do the same. |
+| 界面音效 | Launcher clicks only. On plays nav, confirm, back, and error. Off is quiet. `osctl settings set ui_sound 0|1`. Game audio stays as it is. |
 | 色温 | Warm/cool, the same sysfs path muOS uses on this SoC. |
 | 灯光 | Off, follow the theme accent, or one of six colours. |
 | 灯光亮度 | How strong that LED is. |

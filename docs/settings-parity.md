@@ -28,6 +28,7 @@
 | 自动熄屏 / 自动休眠 | ? | ✅（`idle.display` / `idle.sleep`） | ✅ 1–30 分钟 / 3–60 分钟 | muOS `muxpower` |
 | 休眠 N 小时后自动关机 | ✗ | ✅（RTC 闹钟） | ✅ 1–48 小时 | muOS `suspend.sh` 的 `wakealarm` |
 | 亮度 / 音量 | ✅ | ✅ | ✅（游戏中 MENU+音量 调亮度、音量键调音量） | 原厂热键表 |
+| 界面音效 | ? | ✅ | ✅ 设置 → 显示与声音 → 界面音效，或 `osctl settings set ui_sound 0\|1`。1 播放启动器按键音，0 安静。不改游戏声音。`GET /api/status` 带 `ui_sound` | 自己做 |
 | 色温 | ? | ✅（-255…255） | ✅ | muOS `screen/colour` 路径 |
 | RGB 灯 | ✅（CubeXX 有灯） | ✅ | ✅ 关 / 跟随主题 / 6 种颜色 + 亮度 | muOS `murgb.c` 串口协议 |
 | 震动反馈 | ? | ✅ | ✅（休眠、电源菜单时） | muOS `board/rumble` 路径 |

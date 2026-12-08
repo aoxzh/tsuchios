@@ -2445,7 +2445,7 @@ void ui_set_motion(App*a,int on){
  * live in system.conf so the power daemon and the OS scripts see them. */
 enum {
     ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT, ST_LOWBAT,
-    ST_BRIGHT, ST_VOLUME, ST_CTEMP, ST_LED, ST_LEDB,
+    ST_BRIGHT, ST_VOLUME, ST_UISOUND, ST_CTEMP, ST_LED, ST_LEDB,
     ST_SCREENOFF, ST_SLEEP, ST_SLEEPMODE, ST_OFFAFTER, ST_PSHORT, ST_CPU,
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
     ST_TZ, ST_HOUR12, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
@@ -2465,7 +2465,7 @@ static const SetRow SET_TABLE[]={
     {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
-    {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
+    {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_UISOUND,"界面音效"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
     {ST_HEAD,"无障碍"},
     {ST_MOTION,"减少动画"},{ST_CONTRAST,"高对比度"},{ST_LARGETEXT,"大字模式"},
     {ST_HEAD,"电源"},
@@ -2633,6 +2633,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_SAVESHARE: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_BRIGHT:{ int v=(a->set.brightness-20)*100/235; snprintf(b,sizeof(b),"%d%%",v<0?0:v); draw_slider(a,p,300,y+15,v,b); break; }
     case ST_VOLUME:{ snprintf(b,sizeof(b),"%d%%",a->set.volume); draw_slider(a,p,300,y+15,a->set.volume,b); break; }
+    case ST_UISOUND: draw_toggle(a,p,300,y+2,ui_sound_on(sysconf_get(SC_UI_SOUND))); break;
     case ST_LEDB:{ int v=sysconf_get(SC_LED_BRIGHT)*100/255; snprintf(b,sizeof(b),"%d%%",v); draw_slider(a,p,300,y+15,v,b); break; }
     case ST_CTEMP:{
         int v=sysconf_get(SC_COLOR_TEMP);
@@ -2740,6 +2741,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_CONTRAST: a->set.high_contrast=!a->set.high_contrast; settings_save(a); build_bg(a); a->dirty=1; break;
     case ST_BRIGHT: if(is_a)break; { int v=a->set.brightness+d*10; if(v<20)v=20; if(v>255)v=255; a->set.brightness=v; disp_brightness(a,v); settings_save(a); a->dirty=1; } break;
     case ST_VOLUME: if(is_a)break; a->set.volume+=d*5; if(a->set.volume<0)a->set.volume=0; if(a->set.volume>100)a->set.volume=100; set_volume(a); settings_save(a); a->dirty=1; break;
+    case ST_UISOUND: sc_toggle(a,SC_UI_SOUND); break;
     case ST_CTEMP: if(is_a){ sysconf_set(SC_COLOR_TEMP,0); } else { int v=sysconf_get(SC_COLOR_TEMP)+d*51; if(v<-255)v=-255; if(v>255)v=255; sysconf_set(SC_COLOR_TEMP,v); }
         sysconf_save(a->config); hw_color_temp_apply(sysconf_get(SC_COLOR_TEMP)); a->dirty=1; break;
     case ST_LED: if(!hw_led_present()){ ui_show_toast(a,"本机没有灯光"); break; } sc_cycle(a,SC_LED,HW_LED_MODES,d); led_refresh(a); break;

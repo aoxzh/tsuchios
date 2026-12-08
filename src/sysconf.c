@@ -59,6 +59,9 @@ static const Key keys[SC_COUNT] = {
     /* Tint the launcher battery icon at or below this percent. 0 is off.
      * The game screen is unchanged. */
     {"low_bat",15},
+    /* 1 plays launcher nav/confirm/back/error clicks. 0 is quiet.
+     * Game audio is unchanged. */
+    {"ui_sound",1},
 };
 
 static int vals[SC_COUNT];
