@@ -95,6 +95,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w"); fputs("no\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/GBA/Zelda.ips",roms);
     f=fopen(path,"w"); fputs("x\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/GBA/Zelda.cht",roms);
+    f=fopen(path,"w"); fputs("SECRETCODE\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/GBA/notes.cht",roms);
+    f=fopen(path,"w"); fputs("SECRETCODE\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/GBA/Zelda (USA).gba",roms);
     f=fopen(path,"w"); fputs("rom\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/GBA/set.m3u",roms);
@@ -231,6 +235,10 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/patches",out,sizeof(out))>0);
     CHECK(strstr(out,"\"kind\":\"ips\"")!=NULL);
     CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"notes.txt")==NULL);
+    CHECK(http(port,"GET","/api/cheats",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"SECRETCODE")==NULL);
     CHECK(strstr(out,"notes.txt")==NULL);
     CHECK(http(port,"GET","/api/shots",out,sizeof(out))>0);
     CHECK(strstr(out,"\"name\":\"shot.png\"")!=NULL);

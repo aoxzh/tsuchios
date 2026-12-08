@@ -61,6 +61,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --added            ROMs by file time, newest first\n",p);
     fprintf(stderr,"       %s --overrides FILE   per-game cores from game-cores.txt\n",p);
     fprintf(stderr,"       %s --patches          .ips/.bps beside a ROM; does not apply them\n",p);
+    fprintf(stderr,"       %s --cheats           .cht beside a ROM; does not read or enable it\n",p);
     fprintf(stderr,"       %s --shots DIR        screenshot names, newest first; no image bytes\n",p);
     fprintf(stderr,"       %s --counts           ROM files per system folder\n",p);
 }
@@ -126,6 +127,7 @@ int main(int argc,char**argv){
     int added_mode=0;
     int ov_mode=0; const char *ov_file=NULL;
     int patch_mode=0;
+    int cheat_mode=0;
     int shots_mode=0; const char *shots_dir_arg=NULL;
     int counts_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
@@ -208,6 +210,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--added")) added_mode=1;
         else if(!strcmp(argv[i],"--overrides")&&i+1<argc){ ov_mode=1; ov_file=argv[++i]; }
         else if(!strcmp(argv[i],"--patches")) patch_mode=1;
+        else if(!strcmp(argv[i],"--cheats")) cheat_mode=1;
         else if(!strcmp(argv[i],"--shots")&&i+1<argc){ shots_mode=1; shots_dir_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--counts")) counts_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
@@ -399,6 +402,17 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++) printf("%s\n",lines[i]);
         if(trunc) fprintf(stderr,"patches: truncated\n");
+        return 0;
+    }
+    if(cheat_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=cheat_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"cheats: truncated\n");
         return 0;
     }
     if(shots_mode){

@@ -50,6 +50,8 @@ osctl web off
 
 `GET /api/patches` 列出旁边有同名 `.ips` 或 `.bps` 的 ROM。每行有 `kind`（`ips` 或 `bps`）和 `path`。补丁内容不读取，也不应用。
 
+`GET /api/cheats` 列出旁边有同名 `.cht` 的 ROM 路径。作弊文件内容不读取，也不启用。
+
 `GET /api/shots` 列出启动器截图目录里的 png、jpg、bmp，新的在前。每行有 `mtime` 和 `name`。它不返回图片内容。
 
 `GET /api/counts` 按机种文件夹汇总 ROM 数量。每行有 `system` 和 `count`。两张卡上的同名目录加在一起。它不启动游戏。

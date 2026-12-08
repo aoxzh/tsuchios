@@ -10,7 +10,7 @@
 （1.4 秒开机、agent 控制、中文和拼音搜索、A/B 系统更新）。还没对齐的主要是：
 
 1. **游戏内体验**：muOS 自己写了 Libretro 播放器 Pickles；我们用的是原厂 32 位 RetroArch。
-   暂停菜单（MENU+SELECT）和静态 HUD 已经有了；实时电量/时钟叠加层还没有。作弊、联机、成就仍在 RetroArch 自己的菜单里。
+   暂停菜单（MENU+SELECT）和静态 HUD 已经有了；实时电量/时钟叠加层还没有。作弊仍不启用，只是 `osctl cheats` 能列出旁边的 `.cht`。联机和成就仍在 RetroArch 自己的菜单里。
 2. **维护工具**：应用 → **维护** 有检查配置、清扫描缓存、清主题目录缓存、剩余空间、清除游玩记录、重新扫描，步骤写在页面下方；`osctl task` 是同一套。剩余空间只报告。清除游玩记录会先确认，不删 ROM、存档和收藏。仍然不做 fsck。
 3. **生态**：PortMaster 的运行时已经打进镜像。应用 → PortMaster 只检查 bash / Python / SDL2 在不在，不安装、不启动；64 位窗口还没上机证实。局域网状态页（`osctl web`，端口 8765）能看状态，`/library` 和启动器里的「目录」能在 `Roms/` 下按文件夹看，不能走出这个根，也没有登录。实时电量/时钟叠加层仍然没有。
 
@@ -37,7 +37,7 @@
 | 单游戏设置（governor、视频线程等） | ◐ | 每个游戏可用 `osctl gov set` 记下省电/均衡/性能，`play.sh` 在启动时写入 CPU governor。`osctl vthread set <rom> 0|1` 记下 RetroArch 的 `video_threaded`。`osctl iscale set <rom> 0|1` 记下整数缩放（`video_scale_integer`）。`osctl amute set <rom> 0|1` 记下静音（`audio_mute`，1 是静音）。没有记录就沿用 RetroArch 自己的设置。实时画面叠加层仍未做 |
 | 存档（多槽位、截图预览） | ✅ | 游戏选项（X）里列出 `.stateN` 槽位、时间和缩略图，可直接从选中槽启动。`osctl saves <rom>` 和 `GET /api/saves?stem=` 列出同一批槽位（0 是 `.state`，10 是自动存档）和有没有缩略图。不下载存档。需要 BIOS 的机种在「开始游戏」行标红。`osctl bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺了哪些文件，不下载、不阻止启动 |
 | 滤镜 / 遮罩 | ✅ | 每个机种有默认设置（`shaders.conf`），RetroArch 里可以改 |
-| 作弊、IPS/BPS 软补丁、联机、成就 | ◐ | RetroArch 自带作弊、联机和成就。`osctl patches` 和 `GET /api/patches` 只列出 ROM 旁边同名的 `.ips` / `.bps`。不读取补丁内容，不应用，不启动游戏 |
+| 作弊、IPS/BPS 软补丁、联机、成就 | ◐ | RetroArch 自带作弊、联机和成就。`osctl patches` 和 `GET /api/patches` 只列出 ROM 旁边同名的 `.ips` / `.bps`。`osctl cheats` 和 `GET /api/cheats` 只列出旁边同名的 `.cht`。不读取文件内容，不启用作弊，不应用补丁，不启动游戏 |
 | PSP / NDS 独立模拟器 | ✅ | 原厂 PPSSPP / Drastic（应用页） |
 
 ### 3. 封面和元数据

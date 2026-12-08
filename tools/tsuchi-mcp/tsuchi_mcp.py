@@ -353,6 +353,9 @@ TOOLS = [
     ("tsuchi_patches", "List ROMs that have a same-name .ips or .bps beside them. "
      "Each line is ips or bps, then the ROM path. The patch is not read and not applied.",
      {}, [], lambda a: text(osctl("patches") or "(none)")),
+    ("tsuchi_cheats", "List ROMs that have a same-name .cht beside them. "
+     "The cheat file is not read and cheats are not enabled.",
+     {}, [], lambda a: text(osctl("cheats") or "(none)")),
     ("tsuchi_shot_list", "List saved screenshots, newest first. Each line is seconds<TAB>name. "
      "png, jpg, and bmp in the launcher screenshot folder. Does not return image bytes.",
      {}, [], lambda a: text(osctl("shots") or "(none)")),

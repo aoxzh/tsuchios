@@ -80,6 +80,7 @@
 | `osctl added` | 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | `秒<TAB>路径` |
 | `osctl overrides` | 单游戏核心。`核心<TAB>ROM`。名字不合法或路径含 `..` 的行丢掉。不启动 | 文本 |
 | `osctl patches` | ROM 旁边同名的 `.ips` / `.bps`。不读内容，不应用，不启动 | `ips或bps<TAB>路径` |
+| `osctl cheats` | ROM 旁边同名的 `.cht`。不读内容，不启用，不启动 | 路径 |
 | `osctl hide list\|add\|remove` | 从游戏列表拿掉或放回一款 ROM。目录浏览仍可打开。存在 `hidden.txt` | 每行一个路径 |
 | `osctl saves <rom>` | 列出这款的 RetroArch 存档槽。0 是 `.state`，10 是自动存档 | `槽<TAB>字节<TAB>有无缩略图` |
 | `osctl dupes` | 列出折成同一个名字的 ROM（大小写、括号标记、拼音）。不删文件 | `名字<TAB>路径` |

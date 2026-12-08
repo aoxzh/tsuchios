@@ -234,6 +234,10 @@ cmd_geometry() {
 	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
 	"$bin" --geometry "$w" "$h"
 }
+cmd_cheats() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --cheats
+}
 cmd_patches() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --patches
@@ -947,6 +951,7 @@ sidecar                      ROMs with no Imgs/<stem>.png beside them. Does not 
 added                        ROMs by file mtime, newest first: seconds<TAB>path. Not play history
 overrides                    per-game cores: core<TAB>rom. Skips a name or path that contains ..
 patches                      ROMs with a same-name .ips or .bps beside them. Does not apply the patch
+cheats                       ROMs with a same-name .cht beside them. Does not read or enable the file
 geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
@@ -1002,6 +1007,7 @@ case "$cmd" in
 	added) cmd_added "$@" ;;
 	overrides) cmd_overrides "$@" ;;
 	patches) cmd_patches "$@" ;;
+	cheats) cmd_cheats "$@" ;;
 	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
