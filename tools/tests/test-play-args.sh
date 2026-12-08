@@ -642,4 +642,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'input_turbo_period' "$T/args" && { echo "FAIL: bad tper applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game input_turbo_period is 2, 4, 6, 8, or 10"
+
+# Per-game rate control. 1 is on. 0 is off and is stored. 2 is not.
+# Sync, latency, rate, resampler, skew, volume, and mute stay out of this cfg.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-rctl.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-rctl.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_rate_control 1' "$CARD/tsuchi-play.log" || { echo "FAIL: rctl not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_rate_control = "true"' /tmp/tsuchi-rctl.cfg || { echo "FAIL: rctl cfg"; cat /tmp/tsuchi-rctl.cfg; exit 1; }
+grep -q 'audio_sync\|audio_latency\|audio_out_rate\|audio_resampler\|audio_max_timing_skew\|audio_volume\|audio_mute' /tmp/tsuchi-rctl.cfg && { echo "FAIL: rctl changed other audio"; cat /tmp/tsuchi-rctl.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-rctl.cfg' "$T/args" || { echo "FAIL: rctl not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-rctl.txt"
+rm -f /tmp/tsuchi-rctl.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_rate_control = "false"' /tmp/tsuchi-rctl.cfg || { echo "FAIL: rate control off"; cat /tmp/tsuchi-rctl.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-rctl.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_rate_control' "$T/args" && { echo "FAIL: bad rctl applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_rate_control is 0 or 1"
 echo "PASS test-play-args"

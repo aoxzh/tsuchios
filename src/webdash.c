@@ -835,6 +835,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",zbody,znb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/rctl")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char dp[512];
+        int dk=config?snprintf(dp,sizeof(dp),"%s/game-rctl.txt",config):-1;
+        if(dk<=0||dk>=(int)sizeof(dp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int dm=rctl_lookup(dp,romq);
+        char dbody[80];
+        int dnb=dm<0?snprintf(dbody,sizeof(dbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(dbody,sizeof(dbody),"{\"ok\":true,\"mode\":%d}\n",dm);
+        if(dnb<0||dnb>=(int)sizeof(dbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",dbody,dnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

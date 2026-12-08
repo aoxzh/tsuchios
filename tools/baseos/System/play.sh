@@ -801,6 +801,30 @@ if [ -f "$_tpf" ]; then
     esac
 fi
 
+# Per-game dynamic audio rate control, "0|1<TAB>rom".
+# 0 is off, 1 is on.
+# This does not change audio sync, latency, sample rate, resampler,
+# timing skew, volume, or mute.
+RCTL_CFG=
+_rcf="${TSUCHI_CONFIG:-/data/tsuchi}/game-rctl.txt"
+if [ -f "$_rcf" ]; then
+    _tab=$(printf '\t')
+    _rc=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rc=$_m; break; }
+    done < "$_rcf"
+    _rcv=
+    case "$_rc" in
+        0) _rcv=false ;;
+        1) _rcv=true ;;
+    esac
+    if [ -n "$_rcv" ]; then
+        echo "play: audio_rate_control $_rc" >> "$LOG" 2>/dev/null
+        RCTL_CFG=/tmp/tsuchi-rctl.cfg
+        printf 'audio_rate_control = "%s"\n' "$_rcv" > "$RCTL_CFG"
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -949,6 +973,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$RESAMP_CFG" ] && _app=${_app:+$_app|}$RESAMP_CFG
         [ -n "$MLAT_CFG" ] && _app=${_app:+$_app|}$MLAT_CFG
         [ -n "$TPER_CFG" ] && _app=${_app:+$_app|}$TPER_CFG
+        [ -n "$RCTL_CFG" ] && _app=${_app:+$_app|}$RCTL_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

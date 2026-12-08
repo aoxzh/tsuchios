@@ -486,6 +486,9 @@ int mlat_set(const char *path, const char *rom, int mode);
 /* game-tper.txt: turbo period 2, 4, 6, 8, or 10 frames. -1 if unset. */
 int tper_lookup(const char *path, const char *rom);
 int tper_set(const char *path, const char *rom, int mode);
+/* game-rctl.txt: 0 rate control off, 1 on. -1 if unset. */
+int rctl_lookup(const char *path, const char *rom);
+int rctl_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);
