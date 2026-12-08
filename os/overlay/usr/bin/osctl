@@ -634,6 +634,27 @@ cmd_audsync() {
 		*) usage "audsync get <rom> | audsync set <rom> <0|1> | audsync clear <rom>" ;;
 	esac
 }
+cmd_bfi() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-bfi.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "bfi get <rom>"
+			"$bin" --bfi-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "bfi set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "bfi set <rom> <0|1>" ;; esac
+			"$bin" --bfi-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "bfi clear <rom>"
+			"$bin" --bfi-clear "$f" "$2"
+			;;
+		*) usage "bfi get <rom> | bfi set <rom> <0|1> | bfi clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -813,7 +834,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1263,6 +1284,9 @@ vsync clear <rom>            drop the per-game vertical sync setting
 audsync get <rom>            per-game audio_sync: 0 off, 1 on, or none
 audsync set <rom> <0|1>      remember that for the next launch; does not change latency or vsync
 audsync clear <rom>          drop the per-game audio sync setting
+bfi get <rom>                per-game black frame insertion: 0 off, 1 on, or none
+bfi set <rom> <0|1>          remember that for the next launch; does not change vsync or audio sync
+bfi clear <rom>              drop the per-game black frame setting
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1335,6 +1359,7 @@ case "$cmd" in
 	latency) cmd_latency "$@" ;;
 	vsync) cmd_vsync "$@" ;;
 	audsync) cmd_audsync "$@" ;;
+	bfi) cmd_bfi "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

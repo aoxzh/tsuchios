@@ -359,4 +359,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_sync' "$T/args" && { echo "FAIL: bad audsync applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_sync is 0 or 1"
+
+# Per-game black frames. 1 inserts them. 0 does not. 2 is not. Sync settings are left alone.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-bfi.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-bfi.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_black_frame_insertion 1' "$CARD/tsuchi-play.log" || { echo "FAIL: bfi not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_black_frame_insertion = "true"' /tmp/tsuchi-bfi.cfg || { echo "FAIL: bfi on"; cat /tmp/tsuchi-bfi.cfg; exit 1; }
+grep -q 'audio_sync\|video_vsync' /tmp/tsuchi-bfi.cfg && { echo "FAIL: bfi changed sync"; cat /tmp/tsuchi-bfi.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-bfi.cfg' "$T/args" || { echo "FAIL: bfi not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-bfi.txt"
+rm -f /tmp/tsuchi-bfi.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_black_frame_insertion = "false"' /tmp/tsuchi-bfi.cfg || { echo "FAIL: bfi off"; cat /tmp/tsuchi-bfi.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-bfi.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_black_frame_insertion' "$T/args" && { echo "FAIL: bad bfi applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game black frame insertion is 0 or 1"
 echo "PASS test-play-args"

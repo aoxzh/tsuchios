@@ -81,6 +81,7 @@
 | `osctl latency get\|set\|clear` | 单款游戏音频延迟，32、64、96 或 128 毫秒。存在 `game-latency.txt`。不改音量和静音，不是画面上的叠加 | 数字或 none |
 | `osctl vsync get\|set\|clear` | 单款游戏垂直同步。0 关，1 开。存在 `game-vsync.txt`。不改过扫描和音频延迟，不是画面上的叠加 | 数字或 none |
 | `osctl audsync get\|set\|clear` | 单款游戏音频同步。0 关，1 开。存在 `game-audsync.txt`。不改音频延迟和垂直同步，不是画面上的叠加 | 数字或 none |
+| `osctl bfi get\|set\|clear` | 单款游戏黑帧插入。0 关，1 在两帧之间插一帧黑。存在 `game-bfi.txt`。不改垂直同步和音频同步，不是画面上的叠加 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

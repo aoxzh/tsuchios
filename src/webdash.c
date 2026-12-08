@@ -640,6 +640,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",ubody,unb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/bfi")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char bp[512];
+        int bk=config?snprintf(bp,sizeof(bp),"%s/game-bfi.txt",config):-1;
+        if(bk<=0||bk>=(int)sizeof(bp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int bm=bfi_lookup(bp,romq);
+        char bbody[96];
+        int bnb=bm<0?snprintf(bbody,sizeof(bbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(bbody,sizeof(bbody),"{\"ok\":true,\"mode\":%d}\n",bm);
+        if(bnb<0||bnb>=(int)sizeof(bbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",bbody,bnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();
