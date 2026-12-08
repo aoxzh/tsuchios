@@ -796,6 +796,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",ebody,enb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/resamp")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char tp[512];
+        int tk=config?snprintf(tp,sizeof(tp),"%s/game-resamp.txt",config):-1;
+        if(tk<=0||tk>=(int)sizeof(tp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int tm=resamp_lookup(tp,romq);
+        char tbody[80];
+        int tnb=tm<0?snprintf(tbody,sizeof(tbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(tbody,sizeof(tbody),"{\"ok\":true,\"mode\":%d}\n",tm);
+        if(tnb<0||tnb>=(int)sizeof(tbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",tbody,tnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

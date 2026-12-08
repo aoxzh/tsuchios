@@ -101,6 +101,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/rbuf?rom=` reads the per-game rewind buffer in megabytes (`mode` 10, 20, 50, 100, or null). It does not turn rewind on or off and does not change the rewind step. A missing `rom` is rejected.
 
+`GET /api/resamp?rom=` reads the per-game audio resampler (`mode` 0 sinc, 1 nearest, or null). It does not change latency, sample rate, audio sync, volume, or mute and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

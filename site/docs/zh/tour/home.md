@@ -101,6 +101,7 @@ osctl ui state
 | 交换间隔 | 这一页没有这一行。`osctl vswap set "<ROM 路径>" 1|2|3|4` 把 RetroArch 的 `video_swap_interval` 记在 `game-vswap.txt`。1 每次刷新换一帧。不改垂直同步、硬同步和交换链张数。`GET /api/vswap?rom=` 读同一份文件。 |
 | 输入轮询 | 这一页没有这一行。`osctl ipoll set "<ROM 路径>" 0|1|2` 把 RetroArch 的 `input_poll_type_behavior` 记在 `game-ipoll.txt`。0 提前，1 正常，2 延后。不改帧延迟、提前运行和硬同步。`GET /api/ipoll?rom=` 读同一份文件。 |
 | 回溯缓冲 | 这一页没有这一行。`osctl rbuf set "<ROM 路径>" 10|20|50|100` 把 RetroArch 的 `rewind_buffer_size` 记在 `game-rbuf.txt`，单位是兆字节。不改回溯开关和步长。`GET /api/rbuf?rom=` 读同一份文件。 |
+| 重采样 | 这一页没有这一行。`osctl resamp set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_resampler` 记在 `game-resamp.txt`。0 是 sinc，1 是 nearest。不改延迟、采样率、音频同步、音量和静音。`GET /api/resamp?rom=` 读同一份文件。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

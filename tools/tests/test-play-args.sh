@@ -585,4 +585,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'rewind_buffer_size' "$T/args" && { echo "FAIL: bad rbuf applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game rewind_buffer_size is 10, 20, 50, or 100"
+
+# Per-game resampler. 1 is nearest. 0 is sinc. 2 is not.
+# Latency, rate, sync, volume, and mute stay out of this cfg.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-resamp.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-resamp.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_resampler 1' "$CARD/tsuchi-play.log" || { echo "FAIL: resamp not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_resampler = "nearest"' /tmp/tsuchi-resamp.cfg || { echo "FAIL: resamp cfg"; cat /tmp/tsuchi-resamp.cfg; exit 1; }
+grep -q 'audio_latency\|audio_out_rate\|audio_sync\|audio_volume\|audio_mute\|audio_max_timing_skew' /tmp/tsuchi-resamp.cfg && { echo "FAIL: resamp changed other audio"; cat /tmp/tsuchi-resamp.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-resamp.cfg' "$T/args" || { echo "FAIL: resamp not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-resamp.txt"
+rm -f /tmp/tsuchi-resamp.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_resampler = "sinc"' /tmp/tsuchi-resamp.cfg || { echo "FAIL: sinc resampler"; cat /tmp/tsuchi-resamp.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-resamp.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_resampler' "$T/args" && { echo "FAIL: bad resamp applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_resampler is sinc or nearest"
 echo "PASS test-play-args"

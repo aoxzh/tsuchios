@@ -738,6 +738,29 @@ if [ -f "$_rbf" ]; then
     esac
 fi
 
+# Per-game audio resampler, "0|1<TAB>rom".
+# 0 is sinc, 1 is nearest.
+# This does not change latency, sample rate, audio sync, volume, or mute.
+RESAMP_CFG=
+_rmf="${TSUCHI_CONFIG:-/data/tsuchi}/game-resamp.txt"
+if [ -f "$_rmf" ]; then
+    _tab=$(printf '\t')
+    _rm=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rm=$_m; break; }
+    done < "$_rmf"
+    _rms=
+    case "$_rm" in
+        0) _rms=sinc ;;
+        1) _rms=nearest ;;
+    esac
+    if [ -n "$_rms" ]; then
+        echo "play: audio_resampler $_rm" >> "$LOG" 2>/dev/null
+        RESAMP_CFG=/tmp/tsuchi-resamp.cfg
+        printf 'audio_resampler = "%s"\n' "$_rms" > "$RESAMP_CFG"
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -883,6 +906,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$VSWAP_CFG" ] && _app=${_app:+$_app|}$VSWAP_CFG
         [ -n "$IPOLL_CFG" ] && _app=${_app:+$_app|}$IPOLL_CFG
         [ -n "$RBUF_CFG" ] && _app=${_app:+$_app|}$RBUF_CFG
+        [ -n "$RESAMP_CFG" ] && _app=${_app:+$_app|}$RESAMP_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
