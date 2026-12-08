@@ -692,6 +692,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",hbody,hnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/arate")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char qp[512];
+        int qk=config?snprintf(qp,sizeof(qp),"%s/game-arate.txt",config):-1;
+        if(qk<=0||qk>=(int)sizeof(qp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int qm=arate_lookup(qp,romq);
+        char qbody[80];
+        int qnb=qm<0?snprintf(qbody,sizeof(qbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(qbody,sizeof(qbody),"{\"ok\":true,\"mode\":%d}\n",qm);
+        if(qnb<0||qnb>=(int)sizeof(qbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",qbody,qnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

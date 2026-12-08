@@ -433,4 +433,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_hard_sync' "$T/args" && { echo "FAIL: bad hsync applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_hard_sync is 0 or 1-3"
+
+# Per-game output rate. 44100 and 48000 are passed. 22050 is not.
+printf '%s\t%s\n' 44100 "$ROM" > "$T/cfg/game-arate.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-arate.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_out_rate 44100' "$CARD/tsuchi-play.log" || { echo "FAIL: arate not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_out_rate = "44100"' /tmp/tsuchi-arate.cfg || { echo "FAIL: arate cfg"; cat /tmp/tsuchi-arate.cfg; exit 1; }
+grep -q 'audio_latency\|audio_sync' /tmp/tsuchi-arate.cfg && { echo "FAIL: arate changed other audio"; cat /tmp/tsuchi-arate.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-arate.cfg' "$T/args" || { echo "FAIL: arate not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 48000 "$ROM" > "$T/cfg/game-arate.txt"
+rm -f /tmp/tsuchi-arate.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_out_rate = "48000"' /tmp/tsuchi-arate.cfg || { echo "FAIL: 48000"; cat /tmp/tsuchi-arate.cfg; exit 1; }
+printf '%s\t%s\n' 22050 "$ROM" > "$T/cfg/game-arate.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_out_rate' "$T/args" && { echo "FAIL: bad arate applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_out_rate is 44100 or 48000"
 echo "PASS test-play-args"

@@ -453,6 +453,9 @@ int ffskip_set(const char *path, const char *rom, int mode);
 /* game-hsync.txt: 0 hard sync off, 1–3 frames. -1 if unset. */
 int hsync_lookup(const char *path, const char *rom);
 int hsync_set(const char *path, const char *rom, int mode);
+/* game-arate.txt: audio_out_rate 44100 or 48000. -1 if unset. */
+int arate_lookup(const char *path, const char *rom);
+int arate_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

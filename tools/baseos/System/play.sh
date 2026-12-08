@@ -573,6 +573,26 @@ if [ -f "$_hsf" ]; then
     esac
 fi
 
+# Per-game audio output rate, "44100|48000<TAB>rom", in Hz.
+# A missing line leaves RetroArch's own audio_out_rate.
+# This does not change latency, volume, mute, or audio sync.
+ARATE_CFG=
+_rtf="${TSUCHI_CONFIG:-/data/tsuchi}/game-arate.txt"
+if [ -f "$_rtf" ]; then
+    _tab=$(printf '\t')
+    _rt=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rt=$_m; break; }
+    done < "$_rtf"
+    case "$_rt" in
+        44100|48000)
+            echo "play: audio_out_rate $_rt" >> "$LOG" 2>/dev/null
+            ARATE_CFG=/tmp/tsuchi-arate.cfg
+            printf 'audio_out_rate = "%s"\n' "$_rt" > "$ARATE_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -710,6 +730,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$RSTEP_CFG" ] && _app=${_app:+$_app|}$RSTEP_CFG
         [ -n "$FFSKIP_CFG" ] && _app=${_app:+$_app|}$FFSKIP_CFG
         [ -n "$HSYNC_CFG" ] && _app=${_app:+$_app|}$HSYNC_CFG
+        [ -n "$ARATE_CFG" ] && _app=${_app:+$_app|}$ARATE_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
