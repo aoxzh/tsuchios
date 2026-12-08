@@ -103,6 +103,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/resamp?rom=` reads the per-game audio resampler (`mode` 0 sinc, 1 nearest, or null). It does not change latency, sample rate, audio sync, volume, or mute and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/mlat?rom=` reads the per-game max frame latency (`mode` 1, 2, 3, or null). 1 is the shortest queue. It does not change vertical sync, hard sync, swap interval, swapchain image count, or frame delay and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

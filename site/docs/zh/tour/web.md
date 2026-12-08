@@ -92,6 +92,8 @@ osctl web off
 
 `GET /api/resamp?rom=` 读取单款游戏的重采样（`mode` 为 0 sinc、1 nearest 或 null）。它不改延迟、采样率、音频同步、音量和静音，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/mlat?rom=` 读取单款游戏的最大帧延迟（`mode` 为 1、2、3 或 null）。1 表示队列最短。它不改垂直同步、硬同步、交换间隔、交换链和帧延迟，也不在画面上画东西。没有 `rom` 会被拒绝。
+
 `GET /api/zones` 按设置页的顺序列出 22 个时区。`current` 是 `TSUCHI_TZ` 或 `/data/timezone` 的序号；对不上时是 -1。它不改时区。
 
 `GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。

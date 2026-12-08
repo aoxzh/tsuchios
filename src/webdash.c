@@ -809,6 +809,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",tbody,tnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/mlat")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char cp[512];
+        int ck=config?snprintf(cp,sizeof(cp),"%s/game-mlat.txt",config):-1;
+        if(ck<=0||ck>=(int)sizeof(cp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int cm=mlat_lookup(cp,romq);
+        char cbody[80];
+        int cnb=cm<0?snprintf(cbody,sizeof(cbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(cbody,sizeof(cbody),"{\"ok\":true,\"mode\":%d}\n",cm);
+        if(cnb<0||cnb>=(int)sizeof(cbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",cbody,cnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

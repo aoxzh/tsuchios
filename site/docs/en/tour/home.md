@@ -118,6 +118,7 @@ osctl ui state
 | Input poll | Not a row on this page. `osctl ipoll set "<rom path>" 0|1|2` stores RetroArch `input_poll_type_behavior` in `game-ipoll.txt`. 0 is early, 1 is normal, and 2 is late. This does not change frame delay, run-ahead, or hard sync. `GET /api/ipoll?rom=` reads the same file. |
 | Rewind buffer | Not a row on this page. `osctl rbuf set "<rom path>" 10|20|50|100` stores RetroArch `rewind_buffer_size` in `game-rbuf.txt`, in megabytes. This does not turn rewind on or off and does not change the rewind step. `GET /api/rbuf?rom=` reads the same file. |
 | Resampler | Not a row on this page. `osctl resamp set "<rom path>" 0|1` stores RetroArch `audio_resampler` in `game-resamp.txt`. 0 is sinc and 1 is nearest. This does not change latency, sample rate, audio sync, volume, or mute. `GET /api/resamp?rom=` reads the same file. |
+| Max frame latency | Not a row on this page. `osctl mlat set "<rom path>" 1|2|3` stores RetroArch `video_max_frame_latency` in `game-mlat.txt`. 1 is the shortest queue. This does not change vertical sync, hard sync, swap interval, swapchain image count, or frame delay. `GET /api/mlat?rom=` reads the same file. |
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |

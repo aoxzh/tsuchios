@@ -604,4 +604,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_resampler' "$T/args" && { echo "FAIL: bad resamp applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_resampler is sinc or nearest"
+
+# Per-game max frame latency. 1 and 3 pass. 0 does not.
+# Vsync, hard sync, swap interval, swapchain, and frame delay stay out of this cfg.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-mlat.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-mlat.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_max_frame_latency 1' "$CARD/tsuchi-play.log" || { echo "FAIL: mlat not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_max_frame_latency = "1"' /tmp/tsuchi-mlat.cfg || { echo "FAIL: mlat cfg"; cat /tmp/tsuchi-mlat.cfg; exit 1; }
+grep -q 'video_vsync\|video_hard_sync\|video_swap_interval\|video_max_swapchain_images\|video_frame_delay' /tmp/tsuchi-mlat.cfg && { echo "FAIL: mlat changed other video"; cat /tmp/tsuchi-mlat.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-mlat.cfg' "$T/args" || { echo "FAIL: mlat not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-mlat.txt"
+rm -f /tmp/tsuchi-mlat.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_max_frame_latency = "3"' /tmp/tsuchi-mlat.cfg || { echo "FAIL: latency 3"; cat /tmp/tsuchi-mlat.cfg; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-mlat.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_max_frame_latency' "$T/args" && { echo "FAIL: bad mlat applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_max_frame_latency is 1, 2, or 3"
 echo "PASS test-play-args"

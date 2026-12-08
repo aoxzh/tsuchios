@@ -480,6 +480,9 @@ int rbuf_set(const char *path, const char *rom, int mode);
 /* game-resamp.txt: 0 sinc, 1 nearest. -1 if unset. */
 int resamp_lookup(const char *path, const char *rom);
 int resamp_set(const char *path, const char *rom, int mode);
+/* game-mlat.txt: max frame latency 1, 2, or 3. -1 if unset. */
+int mlat_lookup(const char *path, const char *rom);
+int mlat_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

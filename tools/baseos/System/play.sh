@@ -761,6 +761,27 @@ if [ -f "$_rmf" ]; then
     fi
 fi
 
+# Per-game max frame latency, "1|2|3<TAB>rom".
+# 1 is the shortest queue. 3 waits longer.
+# This does not change vertical sync, hard sync, swap interval,
+# swapchain image count, or frame delay.
+MLAT_CFG=
+_mlf="${TSUCHI_CONFIG:-/data/tsuchi}/game-mlat.txt"
+if [ -f "$_mlf" ]; then
+    _tab=$(printf '\t')
+    _ml=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _ml=$_m; break; }
+    done < "$_mlf"
+    case "$_ml" in
+        1|2|3)
+            echo "play: video_max_frame_latency $_ml" >> "$LOG" 2>/dev/null
+            MLAT_CFG=/tmp/tsuchi-mlat.cfg
+            printf 'video_max_frame_latency = "%s"\n' "$_ml" > "$MLAT_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -907,6 +928,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$IPOLL_CFG" ] && _app=${_app:+$_app|}$IPOLL_CFG
         [ -n "$RBUF_CFG" ] && _app=${_app:+$_app|}$RBUF_CFG
         [ -n "$RESAMP_CFG" ] && _app=${_app:+$_app|}$RESAMP_CFG
+        [ -n "$MLAT_CFG" ] && _app=${_app:+$_app|}$MLAT_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
