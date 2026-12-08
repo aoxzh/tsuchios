@@ -848,6 +848,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",dbody,dnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/fdauto")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char gp[512];
+        int gk=config?snprintf(gp,sizeof(gp),"%s/game-fdauto.txt",config):-1;
+        if(gk<=0||gk>=(int)sizeof(gp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int gm=fdauto_lookup(gp,romq);
+        char gbody[80];
+        int gnb=gm<0?snprintf(gbody,sizeof(gbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(gbody,sizeof(gbody),"{\"ok\":true,\"mode\":%d}\n",gm);
+        if(gnb<0||gnb>=(int)sizeof(gbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",gbody,gnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

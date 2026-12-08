@@ -825,6 +825,30 @@ if [ -f "$_rcf" ]; then
     fi
 fi
 
+# Per-game automatic frame delay, "0|1<TAB>rom".
+# 0 is off, 1 is on.
+# This does not change the manual frame delay, max frame latency,
+# run-ahead, or hard sync.
+FDAUTO_CFG=
+_faf="${TSUCHI_CONFIG:-/data/tsuchi}/game-fdauto.txt"
+if [ -f "$_faf" ]; then
+    _tab=$(printf '\t')
+    _fa=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _fa=$_m; break; }
+    done < "$_faf"
+    _fav=
+    case "$_fa" in
+        0) _fav=false ;;
+        1) _fav=true ;;
+    esac
+    if [ -n "$_fav" ]; then
+        echo "play: video_frame_delay_auto $_fa" >> "$LOG" 2>/dev/null
+        FDAUTO_CFG=/tmp/tsuchi-fdauto.cfg
+        printf 'video_frame_delay_auto = "%s"\n' "$_fav" > "$FDAUTO_CFG"
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -974,6 +998,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$MLAT_CFG" ] && _app=${_app:+$_app|}$MLAT_CFG
         [ -n "$TPER_CFG" ] && _app=${_app:+$_app|}$TPER_CFG
         [ -n "$RCTL_CFG" ] && _app=${_app:+$_app|}$RCTL_CFG
+        [ -n "$FDAUTO_CFG" ] && _app=${_app:+$_app|}$FDAUTO_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

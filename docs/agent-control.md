@@ -97,6 +97,7 @@
 | `osctl mlat get\|set\|clear` | 单款游戏最大帧延迟，1、2、3。1 队列最短。存在 `game-mlat.txt`。不改垂直同步、硬同步、交换间隔、交换链和帧延迟 | 数字或 none |
 | `osctl tper get\|set\|clear` | 单款游戏连发间隔，帧：2、4、6、8、10。存在 `game-tper.txt`。不改连发模式，不绑定连发键 | 数字或 none |
 | `osctl rctl get\|set\|clear` | 单款游戏动态码率。0 关，1 开。存在 `game-rctl.txt`。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音 | 数字或 none |
+| `osctl fdauto get\|set\|clear` | 单款游戏自动帧延迟。0 关，1 开。存在 `game-fdauto.txt`。不改手动帧延迟、最大帧延迟、提前运行和硬同步 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

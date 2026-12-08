@@ -68,6 +68,7 @@
 | 单游戏最大帧延迟 | ? | ? | ✅ `osctl mlat set <rom> 1|2|3` 写 `game-mlat.txt`。对应 RetroArch `video_max_frame_latency`。1 队列最短，3 等更久。其他数字不接受。不改垂直同步、硬同步、交换间隔、交换链和帧延迟，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏连发间隔 | ? | ? | ✅ `osctl tper set <rom> 2|4|6|8|10` 写 `game-tper.txt`。单位是帧，对应 RetroArch `input_turbo_period`。其他数字不接受。不改连发模式，不绑定连发键，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏动态码率 | ? | ? | ✅ `osctl rctl set <rom> 0|1` 写 `game-rctl.txt`。0 关闭，1 打开 RetroArch `audio_rate_control`。其他数字不接受。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏自动帧延迟 | ? | ? | ✅ `osctl fdauto set <rom> 0|1` 写 `game-fdauto.txt`。0 关闭，1 打开 RetroArch `video_frame_delay_auto`。其他数字不接受。不改手动帧延迟、最大帧延迟、提前运行和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

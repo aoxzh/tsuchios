@@ -661,4 +661,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_rate_control' "$T/args" && { echo "FAIL: bad rctl applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_rate_control is 0 or 1"
+
+# Per-game automatic frame delay. 1 is on. 0 is off and is stored. 2 is not.
+# The manual delay, max frame latency, run-ahead, and hard sync stay out of this cfg.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-fdauto.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-fdauto.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_frame_delay_auto 1' "$CARD/tsuchi-play.log" || { echo "FAIL: fdauto not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_frame_delay_auto = "true"' /tmp/tsuchi-fdauto.cfg || { echo "FAIL: fdauto cfg"; cat /tmp/tsuchi-fdauto.cfg; exit 1; }
+grep -q 'video_frame_delay = \|video_max_frame_latency\|run_ahead_\|video_hard_sync' /tmp/tsuchi-fdauto.cfg && { echo "FAIL: fdauto changed other latency"; cat /tmp/tsuchi-fdauto.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-fdauto.cfg' "$T/args" || { echo "FAIL: fdauto not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-fdauto.txt"
+rm -f /tmp/tsuchi-fdauto.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_frame_delay_auto = "false"' /tmp/tsuchi-fdauto.cfg || { echo "FAIL: auto delay off"; cat /tmp/tsuchi-fdauto.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-fdauto.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_frame_delay_auto' "$T/args" && { echo "FAIL: bad fdauto applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_frame_delay_auto is 0 or 1"
 echo "PASS test-play-args"
