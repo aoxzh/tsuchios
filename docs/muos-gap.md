@@ -35,7 +35,7 @@
 | Libretro 播放器（Pickles） | ◐ | 原厂 32 位 RetroArch + 91 个核心，Mali GPU 硬件 GL；游戏内 **MENU+SELECT** 打开暂停式快捷菜单（存档/截图/退出，继续时读档），实时叠加层仍未做 |
 | 按机种 / 目录 / 单个游戏指定核心 | ✅ | 机种默认核心 + 游戏选项（X）里按单个游戏覆盖，存在 `<config>/game-cores.txt`，`play.sh` 读同一份 |
 | 单游戏设置（governor、视频线程等） | ◐ | 每个游戏可用 `osctl gov set` 记下省电/均衡/性能，`play.sh` 在启动时写入 CPU governor。`osctl vthread set <rom> 0|1` 记下 RetroArch 的 `video_threaded`，下次启动写进追加配置。没有这两项就沿用全局设置。实时画面叠加层仍未做 |
-| 存档（多槽位、截图预览） | ✅ | 游戏选项（X）里列出 `.stateN` 槽位、时间和缩略图，可直接从选中槽启动（`--entryslot=N`）；游戏里仍可用原厂热键存/读 |
+| 存档（多槽位、截图预览） | ✅ | 游戏选项（X）里列出 `.stateN` 槽位、时间和缩略图，可直接从选中槽启动。`osctl saves <rom>` 和 `GET /api/saves?stem=` 列出同一批槽位（0 是 `.state`，10 是自动存档）和有没有缩略图。不下载存档 |
 | 滤镜 / 遮罩 | ✅ | 每个机种有默认设置（`shaders.conf`），RetroArch 里可以改 |
 | 作弊、IPS/BPS 软补丁、联机、成就 | ◐ | RetroArch 自带；成就需要网络和账号 |
 | PSP / NDS 独立模拟器 | ✅ | 原厂 PPSSPP / Drastic（应用页） |

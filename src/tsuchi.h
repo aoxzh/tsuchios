@@ -396,6 +396,11 @@ int hidden_has(const char *path, const char *rom);
 int hidden_set(const char *path, const char *rom, int hide);
 int hidden_read(const char *path, char rows[][180], int max);
 void hidden_load(App *a);
+/* Save states next to RetroArch: slot 0 is .state, 10 is .state.auto. */
+typedef struct { int slot; long long bytes; int png; } SaveSlot;
+int saves_for_stem(const char *dir, const char *stem, SaveSlot *out, int max);
+int saves_for_rom(const char *dir, const char *rom, SaveSlot *out, int max);
+const char *saves_dir(void);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

@@ -402,12 +402,32 @@ static void handle(int fd,const char *config,const char *state){
     }
     char rel[240]; query_val(target,"path",rel,sizeof(rel));
     char filt[64]; query_val(target,"q",filt,sizeof(filt));
+    char stem[80]; query_val(target,"stem",stem,sizeof(stem));
     char *qq=strchr(target,'?'); if(qq) *qq=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/library")){
         library_page(fd,rel,filt); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
+        SaveSlot slots[16];
+        int n=saves_for_stem(saves_dir(),stem,slots,16);
+        if(n<0){ respond(fd,400,"text/plain","bad stem\n",9); return; }
+        char *js=malloc(4096);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        char esc[120]; json_esc(stem,esc,sizeof(esc));
+        int o=snprintf(js,4096,"{\"ok\":true,\"stem\":\"%s\",\"slots\":[",esc);
+        for(int i=0;i<n&&o<3800;i++){
+            int w=snprintf(js+o,(size_t)(4096-o),"%s{\"slot\":%d,\"bytes\":%lld,\"png\":%s}",
+                           i?",":"",slots[i].slot,slots[i].bytes,slots[i].png?"true":"false");
+            if(w<0||o+w>=4096) break;
+            o+=w;
+        }
+        if(o<4000) o+=snprintf(js+o,(size_t)(4096-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/library")){
         char *body=NULL; int len=library_json(rel,filt,&body);

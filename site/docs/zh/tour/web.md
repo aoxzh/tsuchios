@@ -28,6 +28,8 @@ osctl web off
 
 `GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 和 `clear-history` 在内的其他任务会被拒绝。
 
+`GET /api/saves?stem=Zelda` 列出这个名字的存档槽。0 是 `.state`，10 是自动存档。名字里有 `..` 或斜杠会被拒绝。响应里没有存档内容。
+
 ## 游戏库
 
 `/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。

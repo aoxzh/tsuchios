@@ -39,6 +39,8 @@ not on this page. Use `osctl` for those.
 `POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
 `POST /api/task/space` run a task. Anything else, including `rescan` and `clear-history`, is refused.
 
+`GET /api/saves?stem=Zelda` lists save slots for that name under the saves directory. Slot 0 is `.state`, slot 10 is the auto save. A stem that contains `..` or a slash is rejected. The response does not include the save bytes.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

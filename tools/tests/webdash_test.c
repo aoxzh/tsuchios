@@ -95,6 +95,17 @@ int main(int argc,char **argv){
     CHECK(strstr(st,"moon.nes")!=NULL);
     CHECK(strstr(st,"secret.gba")!=NULL);
 
+    char saves[400];
+    snprintf(saves,sizeof(saves),"%s/Saves",argv[1]);
+    mkdir(saves,0755);
+    snprintf(path,sizeof(path),"%s/Zelda.state2",saves);
+    f=fopen(path,"w"); fputs("sav",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/Zelda.state2.png",saves);
+    f=fopen(path,"w"); fputs("png",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/Other.state",saves);
+    f=fopen(path,"w"); fputs("no",f); fclose(f);
+    setenv("TSUCHI_SAVES",saves,1);
+
     int port=18766;
     pid_t srv=fork();
     if(srv==0){ _exit(webdash_serve(cfg,state,port,8)); }
@@ -121,6 +132,12 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"200 OK")!=NULL);
     CHECK(strstr(out,"\"ok\":true")!=NULL);
     CHECK(access(cache,F_OK)!=0);
+    CHECK(http(port,"GET","/api/saves?stem=Zelda",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"slot\":2")!=NULL);
+    CHECK(strstr(out,"\"png\":true")!=NULL);
+    CHECK(strstr(out,"Other")==NULL);
+    CHECK(http(port,"GET","/api/saves?stem=../Zelda",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

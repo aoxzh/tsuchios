@@ -1014,13 +1014,11 @@ static void opt_thumb_load(App*a){
 }
 static void opt_slot_scan(App*a){
     a->nopt_slots=0; a->opt_slot_sel=0;
-    /* the auto state (quick save) first, then normal slots 0..9 */
-    char ap[900]; state_path(a,10,ap,sizeof(ap)); struct stat ast;
-    if(stat(ap,&ast)==0&&S_ISREG(ast.st_mode)) a->opt_slots[a->nopt_slots++]=10;
-    for(int s=0;s<10;s++){
-        char p[900]; state_path(a,s,p,sizeof(p)); struct stat st;
-        if(stat(p,&st)==0&&S_ISREG(st.st_mode))a->opt_slots[a->nopt_slots++]=s;
-    }
+    if(a->opt_game<0||a->opt_game>=a->ngames){ opt_thumb_load(a); return; }
+    SaveSlot found[16];
+    int n=saves_for_rom(save_dir(),a->games[a->opt_game].rom,found,16);
+    if(n<0) n=0;
+    for(int i=0;i<n&&a->nopt_slots<10;i++) a->opt_slots[a->nopt_slots++]=found[i].slot;
     opt_thumb_load(a);
 }
 static void opt_slot_step(App*a,int dir){
