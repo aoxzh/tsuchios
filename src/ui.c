@@ -25,6 +25,9 @@
 /* Accessibility: "reduce motion" turns every carousel/fade/slide off. It is
  * read from settings.bin at ui_init and when the setting is toggled. */
 static int motion_off;
+static void tasks_open(App*a);
+static void draw_tasks(App*a);
+static void tasks_key(App*a,int key);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
     if(!an->active)return (float)an->to;
@@ -107,6 +110,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_SCRAPE: ui_scrape(a); break;
     case SCR_QUICKMENU: ui_quickmenu(a); break;
     case SCR_SAVESHARE: ui_saveshare(a); break;
+    case SCR_TASKS: tasks_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -424,6 +428,9 @@ static void set_sort(App*a,int mode){
     settings_save(a); a->dirty=1;
 }
 static void draw_settings(App*a);
+static void tasks_open(App*a);
+static void draw_tasks(App*a);
+static void tasks_key(App*a,int key);
 static void draw_keymap(App*a);
 static void draw_hotkeys(App*a);
 static void draw_time(App*a);
@@ -516,6 +523,7 @@ static void apps_scan(App*a){
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","保存当前画面到卡","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
+    app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
     app_add(a,"重启前端","重新加载 tsuchi","@reload","sm_power.png");
     /* Stock apps, each only when its program is on the card: the runtime that
      * make_runtime.sh extracts may hold RetroArch alone, and an entry that
@@ -604,6 +612,9 @@ static void run_cmd_inline(App*a,const char*cmd){
     if(disp_init(a)) fprintf(stderr,"app: display re-init failed\n");
     sfx_init(a); a->dirty=1;
 }
+static int task_sel, task_nlog;
+static char task_log[8][TASK_LINE];
+static void tasks_open(App*a){ task_sel=0; task_nlog=0; a->screen=SCR_TASKS; a->dirty=1; }
 static void app_run(App*a,int i){
     if(i<0||i>=a->app_count)return;
     const char*run=a->app_run[i];
@@ -622,6 +633,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@books")){ ui_books_scan(a); a->screen=SCR_BOOKS; a->dirty=1; return; }
     if(!strcmp(run,"@saveshare")){ ui_saveshare(a); return; }
     if(!strcmp(run,"@setup")){ a->setup_sel=0; a->screen=SCR_SETUP; a->dirty=1; return; }
+    if(!strcmp(run,"@tasks")){ tasks_open(a); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -2077,6 +2089,45 @@ static void draw_backdrop(App*a){
     Canvas*c=&a->canvas;
     for(int y=0;y<SCREEN_H;y++) memcpy(c->p+(size_t)y*c->stride,a->bg+(size_t)y*SCREEN_W,SCREEN_W*sizeof(px_t));
 }
+static void draw_tasks(App*a){
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    ui_page_header(a,p,"维护","不删除游戏和存档");
+    int n=task_count(); if(n<1) n=0;
+    if(task_sel<0) task_sel=0; if(n>0&&task_sel>=n) task_sel=n-1;
+    for(int i=0;i<n;i++){
+        int y=132+i*78, sel=(i==task_sel);
+        if(sel) ui_sel_row(a,28,y,664,70);
+        else fill_round(c,28,y,664,70,12,rgb(32,33,40));
+        draw_text(a,48,y+8,22,sel?p.text:p.dim,task_title(i));
+        draw_text(a,48,y+38,15,p.dim,task_blurb(i));
+    }
+    draw_text(a,40,460,16,p.accent,"进度");
+    if(task_nlog<=0) draw_text(a,40,492,16,p.dim,"还没有运行");
+    for(int i=0;i<task_nlog&&i<8;i++)
+        draw_text(a,40,492+i*26,16,p.text,task_log[i]);
+    draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
+}
+static void tasks_key(App*a,int key){
+    int n=task_count(); if(n<1) n=1;
+    if(key==K_UP){ task_sel=(task_sel+n-1)%n; a->dirty=1; }
+    else if(key==K_DOWN){ task_sel=(task_sel+1)%n; a->dirty=1; }
+    else if(key==K_B){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    } else if(key==K_A){
+        char lines[8][TASK_LINE]; int nl=0;
+        const char *id=task_id(task_sel);
+        int rc=task_run(id,a->config,lines,8,&nl);
+        task_nlog=nl<8?nl:8;
+        for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
+        a->dirty=1;
+        if(rc==0&&task_wants_restart(id)){
+            settings_save(a); fav_save(a);
+            exit(0);
+        }
+        (void)rc;
+    }
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2134,6 +2185,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_THEMES){ draw_themes(a); }
         else if(a->screen==SCR_QUICKMENU){ draw_quickmenu(a); }
         else if(a->screen==SCR_SAVESHARE){ draw_saveshare(a); }
+        else if(a->screen==SCR_TASKS){ draw_tasks(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3067,6 +3119,7 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_SCRAPE){ scrape_key(a,key); return; }
     if(a->screen==SCR_QUICKMENU){ qm_key(a,key); return; }
     if(a->screen==SCR_SAVESHARE){ share_key(a,key); return; }
+    if(a->screen==SCR_TASKS){ tasks_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

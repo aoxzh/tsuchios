@@ -139,7 +139,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_KEYMAP = 16, SCR_HOTKEYS = 17, SCR_TIME = 18, SCR_POWER = 19, SCR_GAMEOPTS = 20,
                SCR_COLLPICK = 21, SCR_AI = 22, SCR_SETUP = 23, SCR_SWITCHER = 24, SCR_GAMEINFO = 25,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
-               SCR_COUNT = 30 } Screen;
+               SCR_TASKS = 30,
+               SCR_COUNT = 31 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -347,6 +348,15 @@ char alpha_bucket(const char *title);
 int  alpha_cmp(const char *a, const char *b);
 int  alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx);
 void alpha_search_keys(const char *title, char *full, int fcap, char *ini, int icap);
+/* Maintenance tasks (tasks.c). Lines are fixed Chinese source strings; the
+ * UI translates them. Nothing in this module deletes ROMs or saves. */
+#define TASK_LINE 80
+int task_count(void);
+const char *task_id(int i);
+const char *task_title(int i);
+const char *task_blurb(int i);
+int task_wants_restart(const char *id);
+int task_run(const char *id, const char *config, char lines[][TASK_LINE], int max_lines, int *nlines);
 void history_load(App *a);
 void playtime_text(App*a,int gi,char*out,int n);
 void playtime_close(App*a);   /* end the session the last launch opened */

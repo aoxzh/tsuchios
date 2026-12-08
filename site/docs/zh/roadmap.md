@@ -25,7 +25,7 @@
 
 | 缺口 | 为什么还开着 |
 |---|---|
-| Task Toolkit 式维护 | 已有 `osctl doctor`、`frontend restart`、`syscard`。没有设备上的任务列表和进度（重建游戏库、清缓存），muOS 的 Task Toolkit 有。 |
+| 更多维护任务 | 应用 → 维护 已有配置检查、扫描缓存、主题目录缓存和重新扫描。没有文件系统修复，也没有 muOS Task Toolkit 的其余项目。 |
 | 局域网状态页 | Agent 有 osctl 和 MCP。局域网里的人没有一个小网页看状态、游戏库，以及几个安全按钮。存档共享是另一台服务器，只搬存档。 |
 | 游戏中的实时 HUD | 电量和时钟不能画在一张静态 PNG 上。GL 屏幕归 RetroArch。`SHOW_MSG` 只覆盖音量和亮度。 |
 | 真机上的 PortMaster | 镜像里有用户态组件，也有离线 qemu 测试。未知的是 `fb0` 上的 64 位 Mali 窗口，加上 `uinput`、声音，以及电源键退出。离线测试通过不等于实机能画出来。 |

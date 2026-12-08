@@ -492,6 +492,19 @@ cmd_settings() {
 	esac
 }
 
+cmd_task() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	case "${1:-list}" in
+	list) exec "$bin" --task list ;;
+	run)
+		[ $# -ge 2 ] || usage "task run <id>"
+		audit task run "$2"
+		exec "$bin" --task "$2"
+		;;
+	*) usage "task list | task run <id>" ;;
+	esac
+}
+
 cmd_collections() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	case "${1:-list}" in
@@ -659,7 +672,7 @@ logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
 ai                           capability manifest for agents (JSON)
@@ -681,6 +694,7 @@ backup [--saves] [file|-]    settings, favourites, history, play time, SSH keys 
 restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
 reboot | poweroff
 agents                       the operating manual for AI agents
+task list | task run <id>    maintenance: check, clear-scan, clear-catalog, rescan (no ROM/save delete)
 help [--json]                this table'
 
 cmd_help() {
@@ -717,6 +731,7 @@ case "$cmd" in
 	update) cmd_update "$@" ;;
 	settings) cmd_settings "$@" ;;
 	collections|collection) cmd_collections "$@" ;;
+	task) cmd_task "$@" ;;
 	power) cmd_power "$@" ;;
 	game|ingame) cmd_game "$@" ;;
 	save|saves) cmd_save "$@" ;;

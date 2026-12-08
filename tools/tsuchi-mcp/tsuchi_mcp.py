@@ -298,7 +298,7 @@ TOOLS = [
     ("tsuchi_press", "Press buttons in order, e.g. 'down down a'. Keys: up down left right a b x y "
      "l r l2 r2 start select mode volup voldown esc. On the game list, l2/r2 jump to the previous/next letter (pinyin for Chinese titles).", {"keys": S}, ["keys"], press),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
-     "installed ai gameinfo themes scrape quickmenu saveshare.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+     "installed ai gameinfo themes scrape quickmenu saveshare tasks.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
     ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all). "
      "Lines are system<TAB>path.", {"text": S}, [],
      lambda a: text(osctl("games", a.get("text", "")) or "(no match)")),
@@ -340,6 +340,12 @@ TOOLS = [
     ("tsuchi_power", "Power state and control: action=status|sleep|wake. The default sleep is standby: "
      "screen and game off, Wi-Fi and SSH stay up, so you keep control. wake returns when awake.",
      {"action": dict(S, enum=["status", "sleep", "wake"])}, ["action"], power),
+    ("tsuchi_task", "Maintenance tasks that do not delete ROMs or saves. action=list, or action=run "
+     "with id check, clear-scan, clear-catalog, or rescan. rescan only deletes the scan cache; "
+     "restart the launcher (tsuchi_frontend) to rebuild the library. The same list is Apps → 维护.",
+     {"action": dict(S, enum=["list", "run"]), "id": S},
+     ["action"], lambda a: text(osctl("task", "list") if a["action"] == "list"
+                                else osctl("task", "run", a.get("id", "")))),
     ("tsuchi_frontend", "Restart, stop or start the launcher process (use restart when it is frozen).",
      {"action": dict(S, enum=["restart", "stop", "start"])}, ["action"],
      lambda a: text(osctl("frontend", a["action"]))),

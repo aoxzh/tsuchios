@@ -31,7 +31,7 @@ These are the gaps worth doing next. Anything that needs a physical H700 to
 
 | Gap | Why it is still open |
 |---|---|
-| Task Toolkit style maintenance | `osctl doctor`, `frontend restart`, and `syscard` exist. There is no on-device task list with progress (rebuild library, clear caches) the way muOS Task Toolkit has. |
+| Wider maintenance | Apps → 维护 covers a config check, the scan cache, the theme catalog, and a rescan. It does not repair a filesystem or offer the rest of muOS Task Toolkit. |
 | A LAN status page | Agents have osctl and MCP. A person on the LAN does not have a small web page for status, library, and a few safe buttons. Save sharing is a different server and only moves saves. |
 | Live in-game HUD | Battery and clock cannot ride a static PNG. RetroArch owns the GL screen. `SHOW_MSG` covers volume and brightness only. |
 | PortMaster on a real panel | The image has the userspace pieces and an offline qemu test. The unknown is a 64-bit Mali window on `fb0`, plus `uinput`, audio, and the power-button quit path. Do not treat the offline test as a yes. |

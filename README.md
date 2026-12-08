@@ -212,7 +212,7 @@ file.
 
 ### MCP server
 
-`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 25 MCP tools over
+`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 26 MCP tools over
 SSH or ADB, including screenshots as PNG. It needs Python 3. `paramiko` is
 optional: with it, password or key auth works; without it the server uses the
 system `ssh`/`scp` in batch mode, which needs key login (`osctl ssh add-key`).

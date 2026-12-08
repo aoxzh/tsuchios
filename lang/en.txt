@@ -59,6 +59,35 @@ RPG制作大师	RPG Maker
 随机：%s	Random: %s
 字母 %s	Letter %s
 没有其他字母	No other letter
+维护	Maintenance
+检查、清缓存、重新扫描	Check, clear caches, rescan
+不删除游戏和存档	Does not delete games or saves
+检查配置	Check config
+确认配置目录可写，并列出缓存	Check that config is writable and list caches
+清除扫描缓存	Clear scan cache
+删除游戏库扫描缓存	Delete the library scan cache
+清除主题缓存	Clear theme cache
+删除已下载的主题目录	Delete the downloaded theme catalog
+重新扫描	Rescan library
+清除扫描缓存并重启启动器	Clear the scan cache and restart the launcher
+进度	Progress
+还没有运行	Nothing run yet
+配置目录不可写	Config directory is not writable
+配置目录可写	Config directory is writable
+有扫描缓存	Scan cache present
+没有扫描缓存	No scan cache
+有设置文件	Settings file present
+没有设置文件	No settings file
+有游玩记录	Play history present
+没有游玩记录	No play history
+正在清除扫描缓存	Clearing the scan cache
+已删除扫描缓存	Scan cache deleted
+扫描缓存本来就没有	Scan cache was already absent
+正在清除主题目录缓存	Clearing the theme catalog
+已删除主题目录缓存	Theme catalog deleted
+主题目录缓存本来就没有	Theme catalog was already absent
+将重启启动器	Restarting the launcher
+A 执行   ↑↓ 选择   B 返回	A Run   ↑↓ Move   B Back
 设置	Settings
 主题	Theme
 图标	Icons

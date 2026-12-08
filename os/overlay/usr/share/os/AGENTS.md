@@ -50,6 +50,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | See version / author | `osctl ui screen about` (alias of `info`) |
 | Re-run first setup | `osctl ui screen setup` (or Apps → Setup guide) |
 | List apps / cores | `osctl apps`, `osctl cores` |
+| Maintenance | `osctl task list`, `osctl task run check`, `osctl task run clear-scan`, `osctl task run clear-catalog`, `osctl task run rescan`. Same screen as Apps → 维护. These never delete ROMs or saves. `rescan` only drops the scan cache; `osctl frontend restart` rebuilds the library. On the device, 重新扫描 restarts the launcher itself |
 | Launcher stuck or frozen | `osctl frontend restart` |
 | Why did the launcher die | `osctl logs frontend 80`, `osctl logs boot 80` |
 | Join Wi-Fi | `osctl wifi connect "<ssid>" "<password>"` |

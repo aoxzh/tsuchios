@@ -89,6 +89,7 @@ int main(int argc,char**argv){
     const char *ss_dir=NULL,*ss_in=NULL,*ss_host=NULL,*ss_file=NULL;
     int ss_port=0,ss_seconds=0;
     int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
+    int task_mode=0; const char *task_arg=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
         /* agents / scripts: tsuchi [--config DIR] --get | --set key=value ...
@@ -134,6 +135,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--collection-add")&&i+1<argc)coll_name_arg=argv[++i];
         else if(!strcmp(argv[i],"--collection-toggle")&&i+2<argc){ coll_toggle=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--collection-remove")&&i+2<argc){ coll_remove=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--task")&&i+1<argc){ task_mode=1; task_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -224,6 +226,17 @@ int main(int argc,char**argv){
         }
         printf("%s\n",a->coll_name[idx]);
         return 0;
+    }
+    if(task_mode){
+        if(task_arg&&!strcmp(task_arg,"list")){
+            for(int i=0;i<task_count();i++) printf("%s\t%s\n",task_id(i),task_title(i));
+            return 0;
+        }
+        char lines[8][TASK_LINE]; int n=0;
+        int rc=task_run(task_arg,config,lines,8,&n);
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(rc==2){ fprintf(stderr,"unknown task: %s\n",task_arg?task_arg:""); return 2; }
+        return rc==0?0:1;
     }
     if(keylog){ input_keylog(keylog_sec>0?keylog_sec:15); return 0; }
     sysconf_load(a->config);

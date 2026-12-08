@@ -31,6 +31,7 @@ page, because it needs a game, a password, or a confirmation.
 | [AI guide](agent.md) | Apps → the AI banner, or Apps list → AI 控制 | `ai` |
 | Setup guide | Apps list → 设置向导 | `setup` |
 | Installed apps | The scrolling app list under Apps | `installed` |
+| Maintenance | Apps list → 维护 | `tasks` |
 | Store | Remote only; the theme manager replaced the old store page | `store` |
 | Confirm | Reboot, power off, factory reset, USB disk, stock launcher | — |
 | Password keyboard | Wi-Fi password, SSH password, new collection name | — |

@@ -11,7 +11,7 @@
 
 1. **游戏内体验**：muOS 自己写了 Libretro 播放器 Pickles；我们用的是原厂 32 位 RetroArch。
    暂停菜单（MENU+SELECT）和静态 HUD 已经有了；实时电量/时钟叠加层还没有。作弊、联机、成就仍在 RetroArch 自己的菜单里。
-2. **维护工具**：有 `osctl doctor` / `frontend restart` / `syscard`，没有 muOS Task Toolkit 那种在设备上跑、带进度的维护任务页。
+2. **维护工具**：应用 → **维护** 有检查配置、清扫描缓存、清主题目录缓存、重新扫描，步骤写在页面下方；`osctl task` 是同一套。仍然不做 fsck，也不删存档。
 3. **生态**：PortMaster 的运行时已经打进镜像，还没在真机上确认能画出来。给普通人用的网页状态面板还没有（agent 走 osctl / MCP，存档共享是另一套 HTTP）。
 
 ## 逐项对照
@@ -79,10 +79,10 @@
 ### 6. 应用和工具
 | muOS | TsuchiOS | 说明 |
 |---|---|---|
-| PortMaster | ✗ | 不是 GPU 的问题（系统里有 64 位 Mali 驱动）；缺 bash、Python 3 和 Mali fbdev 版 64 位 SDL2，见 settings-parity.md |
+| PortMaster | ◐ | 运行时已进镜像，离线测试通过；64 位 Mali 窗口还没在实机上证实，见 settings-parity.md |
 | 文件管理器 | ◐ | 原厂双栏文件管理器（应用页） |
 | 终端 | ◐ | SSH |
-| 维护工具（Task Toolkit） | ◐ | `osctl doctor` / `frontend restart` / `syscard` |
+| 维护工具（Task Toolkit） | ✅ 本轮 | 应用 → 维护：检查配置、清扫描缓存、清主题目录缓存、重新扫描（清缓存并重启启动器）。页面列出每一步的结果。`osctl task list|run`。不碰 ROM 和存档，不做 fsck |
 | 游戏时长统计（Activity Tracker） | ✅ 本轮 | 每个游戏的次数和时长在封面下面；「信息」页有总时长和最常玩的 6 款 |
 | 阅读器、音乐、视频 | ✅ | 内置 TXT 阅读器；原厂音乐、视频、电子书、PDF |
 
@@ -122,3 +122,4 @@
 | 17 | ✅ 游戏内快捷菜单（MENU+SELECT）：存档/截图/退出、继续/读档/存槽 | 对标 muOS Pickles 的暂停菜单；实时叠加层仍未做 | 中（本轮） |
 | 18 | ✅ 局域网存档共享：HTTP 8787，发到游戏机/电脑两种模式，电脑端 send/receive/list/pull | 对标 muOS 的存档同步方向；无 Syncthing/自动发现 | 中（本轮） |
 | 19 | ✅ 字母跳转（L2/R2） | 大游戏库里按拼音/字母跳，不必按住方向键翻 | 小（本轮） |
+| 20 | ✅ 维护任务页（检查 / 清缓存 / 重新扫描） | 对标 Task Toolkit 里安全的那几项；没有磁盘修复 | 小（本轮） |
