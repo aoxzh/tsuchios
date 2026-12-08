@@ -16,7 +16,7 @@ A Open   ↑↓ Move   B Back
 |---|---|
 | Up / Down | Move. Left / right jump ten rows. |
 | A on a folder | Open it. |
-| A on a file | Start it when that exact path is already in the game list. The library scan only indexes files sitting in the system folder, so a ROM inside a subfolder is visible here but will say it is not in the list. |
+| A on a file | Start it. A file in a subfolder uses the system folder's core (the directory right under `Roms/`). A notes file is refused. Indexed games still go through the normal launch, including history. |
 | B | Up one folder. From the system list, back to Apps. |
 
 `APPS` and `System Volume Information` are skipped, same as the game scan.

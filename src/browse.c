@@ -112,3 +112,24 @@ int browse_resolve(const char **roots,int nroots,const char *rel,const char *nam
     out[0]=0;
     return -1;
 }
+
+int browse_system_id(const char **roots,int nroots,const char *full,char *out,int cap){
+    if(!out||cap<=1||!full||!roots) return -1;
+    out[0]=0;
+    for(int r=0;r<nroots;r++){
+        const char *root=roots[r];
+        if(!root||!root[0]) continue;
+        size_t n=strlen(root);
+        if(strncmp(full,root,n)!=0||full[n]!='/') continue;
+        const char *id=full+n+1;
+        const char *sl=strchr(id,'/');
+        if(!sl||sl==id) return -1;
+        int len=(int)(sl-id);
+        if(len>=cap) return -1;
+        memcpy(out,id,(size_t)len);
+        out[len]=0;
+        if(strchr(out,'/')||strstr(out,"..")){ out[0]=0; return -1; }
+        return 0;
+    }
+    return -1;
+}

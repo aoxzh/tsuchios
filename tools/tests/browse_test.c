@@ -57,11 +57,20 @@ int main(int argc,char **argv){
     n=browse_list(roots,2,"GBA",one,1,&trunc);
     CHECK(n==1&&trunc==1);
 
-    char full[512];
+    char full[768];
     CHECK(browse_resolve(roots,2,"GBA","Zelda.gba",full,sizeof(full))==0);
     CHECK(strstr(full,"/GBA/Zelda.gba")!=NULL);
     CHECK(browse_resolve(roots,2,"GBA","nope.gba",full,sizeof(full))!=0);
     CHECK(browse_resolve(roots,2,"GBA","../FC",full,sizeof(full))!=0);
+
+    char id[32];
+    snprintf(full,sizeof(full),"%s/GBA/disc/d1.gba",root);
+    CHECK(browse_system_id(roots,2,full,id,sizeof(id))==0);
+    CHECK(!strcmp(id,"GBA"));
+    snprintf(full,sizeof(full),"%s/FC/a.nes",root);
+    CHECK(browse_system_id(roots,2,full,id,sizeof(id))==0);
+    CHECK(!strcmp(id,"FC"));
+    CHECK(browse_system_id(roots,2,"/tmp/not-a-rom.gba",id,sizeof(id))!=0);
 
     if(failures){ fprintf(stderr,"%d checks failed\n",failures); return 1; }
     printf("browse ok\n");

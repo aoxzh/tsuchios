@@ -362,6 +362,9 @@ typedef struct { char name[160]; int is_dir; } BrowseEnt;
 int browse_roots(const char **out, int max);
 int browse_list(const char **roots, int nroots, const char *rel, BrowseEnt *out, int max, int *truncated);
 int browse_resolve(const char **roots, int nroots, const char *rel, const char *name, char *out, int cap);
+/* First directory under a ROM root: ".../Roms/GBA/disc/a.gba" -> "GBA". */
+int browse_system_id(const char **roots, int nroots, const char *full, char *out, int cap);
+int rom_name_ok(const char *name);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);
@@ -446,6 +449,7 @@ void ui_tick(App *a);
 void ui_key(App *a, int key, int down);
 void ui_launch(App *a);
 void ui_launch_game(App *a, int game_index);
+void ui_launch_path(App *a, const char *rompath);
 void ui_search_set(App *a, const char *q);
 int ui_animating(App *a);
 void ui_show_toast(App *a, const char *fmt, ...);

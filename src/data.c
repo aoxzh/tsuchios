@@ -104,6 +104,7 @@ static int is_rom(const char *name){
     for(int i=0;i<NROM_EXT;i++) if(has_ext(name,ROM_EXT[i])) return 1;
     return 0;
 }
+int rom_name_ok(const char *name){ return name&&is_rom(path_basename(name)); }
 static int ascii_digit(char c){ return c>='0'&&c<='9'; }
 static int ascii_alpha(char c){ return (c>='A'&&c<='Z')||(c>='a'&&c<='z'); }
 static void clean_display_title(const char *src,char *dst,int cap){

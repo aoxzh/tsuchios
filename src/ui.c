@@ -2228,8 +2228,8 @@ static void browse_key(App*a,int key){
                 ui_show_toast(a,"打不开"); return;
             }
             int gi=game_find_rom(a,full);
-            if(gi<0) ui_show_toast(a,"不在游戏列表里");
-            else ui_launch_game(a,gi);
+            if(gi>=0) ui_launch_game(a,gi);
+            else ui_launch_path(a,full);
         }
     }
 }
@@ -2964,12 +2964,32 @@ static void run_inline(App*a,int port,const char*portdir){
     /* POWER was held in the game: the daemon saved and quit it for us */
     if(access(TS_POWERMENU,F_OK)==0){ remove(TS_POWERMENU); ui_power_menu(a); }
 }
+static void launch_prepared(App*a,const char*rompath,System*s,int gi);
 void ui_launch_game(App*a,int gi){
     if(gi<0||gi>=a->ngames){ ui_show_toast(a,"没有可启动的游戏"); return; }
     Game*g=&a->games[gi];
-    a->qm_game=gi;   /* the quick menu resumes this session */
-    System*s=&a->systems[g->sys]; char rom[600],core[200],cmd[1024];
-    shell_quote(g->rom,rom,sizeof(rom)); shell_quote(s&&s->core[0]?s->core:"",core,sizeof(core));
+    System*s=(g->sys<(uint32_t)a->nsys)?&a->systems[g->sys]:NULL;
+    launch_prepared(a,g->rom,s,gi);
+}
+void ui_launch_path(App*a,const char*path){
+    if(!path||!path[0]){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    int gi=game_find_rom(a,path);
+    if(gi>=0){ ui_launch_game(a,gi); return; }
+    if(!rom_name_ok(path)){ ui_show_toast(a,"不是游戏文件"); return; }
+    char id[32];
+    const char *roots[4]; int nr=browse_roots(roots,4);
+    if(browse_system_id(roots,nr,path,id,sizeof(id))!=0){
+        ui_show_toast(a,"该机种暂不支持启动"); return;
+    }
+    System *s=NULL;
+    for(int i=0;i<a->nsys;i++) if(!strcasecmp(a->systems[i].id,id)){ s=&a->systems[i]; break; }
+    if(!s){ ui_show_toast(a,"该机种暂不支持启动"); return; }
+    launch_prepared(a,path,s,-1);
+}
+static void launch_prepared(App*a,const char*rompath,System*s,int gi){
+    a->qm_game=gi;
+    char rom[600],core[200],cmd[1024];
+    shell_quote(rompath,rom,sizeof(rom)); shell_quote(s&&s->core[0]?s->core:"",core,sizeof(core));
     int lt=s?s->ltype:0;
     /* Ports (PortMaster and friends) are bash scripts, not ROMs: they never go
      * through the emulator template. An old games.bin may still say 3. */
@@ -3013,8 +3033,8 @@ void ui_launch_game(App*a,int gi){
     settings_save(a); fav_save(a);
     if(getenv("TSUCHI_NO_EXIT")){ ui_show_toast(a,"已生成 /tmp/.next"); return; }
     if(getenv("TSUCHI_INLINE_LAUNCH")){
-        char pdir[600]; path_dirname(g->rom,pdir,sizeof(pdir));
-        run_inline(a,port,strchr(g->rom,'/')?pdir:NULL); return;
+        char pdir[600]; path_dirname(rompath,pdir,sizeof(pdir));
+        run_inline(a,port,strchr(rompath,'/')?pdir:NULL); return;
     }
     disp_shutdown(a);
     exit(0);
