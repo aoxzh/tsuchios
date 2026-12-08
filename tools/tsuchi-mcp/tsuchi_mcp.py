@@ -390,6 +390,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("crop", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_latency", "Per-game RetroArch audio_latency in milliseconds. action=get|set|clear. "
+     "mode is 32, 64, 96, or 128. Other numbers are rejected. "
+     "Stored in game-latency.txt and passed on the next launch. This does not change volume or mute "
+     "and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("latency", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

@@ -601,6 +601,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",cbody,cnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/latency")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char lp[512];
+        int lk=config?snprintf(lp,sizeof(lp),"%s/game-latency.txt",config):-1;
+        if(lk<=0||lk>=(int)sizeof(lp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int lm=latency_lookup(lp,romq);
+        char lbody[80];
+        int lnb=lm<0?snprintf(lbody,sizeof(lbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(lbody,sizeof(lbody),"{\"ok\":true,\"mode\":%d}\n",lm);
+        if(lnb<0||lnb>=(int)sizeof(lbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",lbody,lnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

@@ -305,4 +305,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_crop_overscan' "$T/args" && { echo "FAIL: bad crop applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_crop_overscan is 0 or 1"
+
+# Per-game audio latency. 64 and 128 are passed. 48 is not. Volume is left alone.
+printf '%s\t%s\n' 64 "$ROM" > "$T/cfg/game-latency.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-latency.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_latency 64' "$CARD/tsuchi-play.log" || { echo "FAIL: latency not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_latency = "64"' /tmp/tsuchi-latency.cfg || { echo "FAIL: latency cfg"; cat /tmp/tsuchi-latency.cfg; exit 1; }
+grep -q 'audio_volume\|audio_mute' /tmp/tsuchi-latency.cfg && { echo "FAIL: latency changed volume"; cat /tmp/tsuchi-latency.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-latency.cfg' "$T/args" || { echo "FAIL: latency not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 128 "$ROM" > "$T/cfg/game-latency.txt"
+rm -f /tmp/tsuchi-latency.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_latency = "128"' /tmp/tsuchi-latency.cfg || { echo "FAIL: 128 latency"; cat /tmp/tsuchi-latency.cfg; exit 1; }
+printf '%s\t%s\n' 48 "$ROM" > "$T/cfg/game-latency.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_latency' "$T/args" && { echo "FAIL: bad latency applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_latency is 32, 64, 96, or 128"
 echo "PASS test-play-args"

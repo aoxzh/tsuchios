@@ -425,6 +425,26 @@ if [ -f "$_crf" ]; then
     esac
 fi
 
+# Per-game audio latency, "32|64|96|128<TAB>rom", in milliseconds.
+# A missing line leaves RetroArch's own audio_latency.
+# This does not change volume or mute and is not an on-screen overlay.
+LATENCY_CFG=
+_lyf="${TSUCHI_CONFIG:-/data/tsuchi}/game-latency.txt"
+if [ -f "$_lyf" ]; then
+    _tab=$(printf '\t')
+    _ly=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _ly=$_m; break; }
+    done < "$_lyf"
+    case "$_ly" in
+        32|64|96|128)
+            echo "play: audio_latency $_ly" >> "$LOG" 2>/dev/null
+            LATENCY_CFG=/tmp/tsuchi-latency.cfg
+            printf 'audio_latency = "%s"\n' "$_ly" > "$LATENCY_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -555,6 +575,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$FDELAY_CFG" ] && _app=${_app:+$_app|}$FDELAY_CFG
         [ -n "$ASAVE_CFG" ] && _app=${_app:+$_app|}$ASAVE_CFG
         [ -n "$CROP_CFG" ] && _app=${_app:+$_app|}$CROP_CFG
+        [ -n "$LATENCY_CFG" ] && _app=${_app:+$_app|}$LATENCY_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
