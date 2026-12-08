@@ -446,6 +446,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("arate", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_chain", "Per-game RetroArch video_max_swapchain_images. action=get|set|clear. "
+     "mode 2 is the lower-latency count, 3 is the smoother count. Other numbers are rejected. "
+     "Stored in game-chain.txt and passed on the next launch. This does not change vertical sync or hard sync "
+     "and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("chain", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

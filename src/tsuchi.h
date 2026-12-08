@@ -456,6 +456,9 @@ int hsync_set(const char *path, const char *rom, int mode);
 /* game-arate.txt: audio_out_rate 44100 or 48000. -1 if unset. */
 int arate_lookup(const char *path, const char *rom);
 int arate_set(const char *path, const char *rom, int mode);
+/* game-chain.txt: video_max_swapchain_images 2 or 3. -1 if unset. */
+int chain_lookup(const char *path, const char *rom);
+int chain_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

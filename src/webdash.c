@@ -705,6 +705,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",qbody,qnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/chain")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char np[512];
+        int nk=config?snprintf(np,sizeof(np),"%s/game-chain.txt",config):-1;
+        if(nk<=0||nk>=(int)sizeof(np)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int nm=chain_lookup(np,romq);
+        char nbody[80];
+        int nnb=nm<0?snprintf(nbody,sizeof(nbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(nbody,sizeof(nbody),"{\"ok\":true,\"mode\":%d}\n",nm);
+        if(nnb<0||nnb>=(int)sizeof(nbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",nbody,nnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

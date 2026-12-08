@@ -451,4 +451,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_out_rate' "$T/args" && { echo "FAIL: bad arate applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_out_rate is 44100 or 48000"
+
+# Per-game swapchain count. 2 and 3 are passed. 1 is not. Vsync and hard sync are left alone.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-chain.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-chain.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_max_swapchain_images 2' "$CARD/tsuchi-play.log" || { echo "FAIL: chain not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_max_swapchain_images = "2"' /tmp/tsuchi-chain.cfg || { echo "FAIL: chain cfg"; cat /tmp/tsuchi-chain.cfg; exit 1; }
+grep -q 'video_vsync\|video_hard_sync' /tmp/tsuchi-chain.cfg && { echo "FAIL: chain changed sync"; cat /tmp/tsuchi-chain.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-chain.cfg' "$T/args" || { echo "FAIL: chain not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-chain.txt"
+rm -f /tmp/tsuchi-chain.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_max_swapchain_images = "3"' /tmp/tsuchi-chain.cfg || { echo "FAIL: 3 images"; cat /tmp/tsuchi-chain.cfg; exit 1; }
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-chain.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_max_swapchain_images' "$T/args" && { echo "FAIL: bad chain applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game swapchain images are 2 or 3"
 echo "PASS test-play-args"

@@ -593,6 +593,26 @@ if [ -f "$_rtf" ]; then
     esac
 fi
 
+# Per-game swapchain image count, "2|3<TAB>rom".
+# 2 is the lower-latency count. 3 is the smoother count.
+# This does not change vertical sync or hard sync. Not an on-screen overlay.
+CHAIN_CFG=
+_cnf="${TSUCHI_CONFIG:-/data/tsuchi}/game-chain.txt"
+if [ -f "$_cnf" ]; then
+    _tab=$(printf '\t')
+    _cn=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _cn=$_m; break; }
+    done < "$_cnf"
+    case "$_cn" in
+        2|3)
+            echo "play: video_max_swapchain_images $_cn" >> "$LOG" 2>/dev/null
+            CHAIN_CFG=/tmp/tsuchi-chain.cfg
+            printf 'video_max_swapchain_images = "%s"\n' "$_cn" > "$CHAIN_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -731,6 +751,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$FFSKIP_CFG" ] && _app=${_app:+$_app|}$FFSKIP_CFG
         [ -n "$HSYNC_CFG" ] && _app=${_app:+$_app|}$HSYNC_CFG
         [ -n "$ARATE_CFG" ] && _app=${_app:+$_app|}$ARATE_CFG
+        [ -n "$CHAIN_CFG" ] && _app=${_app:+$_app|}$CHAIN_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
