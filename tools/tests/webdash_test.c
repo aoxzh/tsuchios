@@ -87,6 +87,9 @@ int main(int argc,char **argv){
     f=fopen(path,"w"); fputs("rom\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/GBA/set.m3u",roms);
     f=fopen(path,"w"); fputs("Zelda.gba\ngone.chd\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/GBA/Imgs",roms); mkdir(path,0755);
+    snprintf(path,sizeof(path),"%s/GBA/Imgs/Zelda.png",roms);
+    f=fopen(path,"w"); fputs("png",f); fclose(f);
     setenv("TSUCHI_ROMS",roms,1);
 
     char st[4096];
@@ -182,6 +185,11 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"status\":\"ok\"")!=NULL);
     CHECK(strstr(out,"\"id\":\"NDS\"")!=NULL);
     CHECK(strstr(out,"\"file\":\"bios7.bin\"")!=NULL);
+    CHECK(http(port,"GET","/api/sidecar",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda (USA).gba")!=NULL);
+    CHECK(strstr(out,"set.m3u")!=NULL);
+    CHECK(strstr(out,"Zelda.gba")==NULL);
+    CHECK(strstr(out,"notes.txt")==NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

@@ -409,6 +409,9 @@ int dupe_scan(const char **roots, int nroots, char lines[][240], int max, int *t
 /* Missing files named by .m3u, .cue, or .gdi in the same folder. */
 int playlist_missing(const char *path, char missing[][80], int max);
 int playlist_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack.
+ * A root containing ".." is rejected. */
+int sidecar_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* BIOS the game-options page warns about. 0 = not needed, 1 = present, 2 = missing.
  * bios_report lines are id<TAB>ok or id<TAB>missing[<TAB>file]. A dir with ".." is rejected. */
 const char *bios_folder(void);

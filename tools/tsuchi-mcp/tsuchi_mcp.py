@@ -336,6 +336,9 @@ TOOLS = [
      "Each row is a system id with status ok or missing. NDS lists each missing file. "
      "Does not download a BIOS and does not block launch.",
      {}, [], lambda a: text(osctl("bios") or "(none)")),
+    ("tsuchi_sidecar", "List ROMs that have no Imgs/<stem>.png beside them. "
+     "Does not open covers.pack, so a packed cover can still exist. Does not download art.",
+     {}, [], lambda a: text(osctl("sidecar") or "(none)")),
     ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
      "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
      {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],

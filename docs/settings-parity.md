@@ -41,6 +41,7 @@
 | 局域网状态页 | ? | ✅ Web Services | ✅ `osctl web on` / 应用 → 网页状态，端口 8765，无密码。状态、最近记录、合集名、`/library` 文件夹列表（可按名字过滤，游戏文件标 game）。以及三项维护。不能从网页启动游戏、重启或删存档 | 自己做 |
 | 按文件夹浏览 | ? | ✅ | ✅ 应用 → 目录可启动子文件夹里的 ROM。`osctl games` 列出下面两层。设置 → 扫描子目录（默认关，`scan_nested`）让游戏列表也收录下面两层，下次启动生效 | 自己做 |
 | BIOS 检查 | ? | ✅ | ✅ 游戏选项对当前机种标红。`osctl bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS。缺文件标 missing。不下载 BIOS，不阻止启动 | 自己做 |
+| 旁边封面 | ? | ✅ | ✅ `osctl sidecar` 和 `GET /api/sidecar` 列出没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，不下载图片 | 自己做 |
 | PortMaster 检查页 | ? | ✅ | ◐ 应用 → PortMaster 检查 bash、python3、SDL2 在不在。不安装、不启动。画面仍要上机 | 自己做 |
 | 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
 | 12 小时制 | ? | ✅ | ✅ 设置 → 系统 → 12 小时制，或 `osctl settings set hour12 1`。启动器顶栏、系统页和 `GET /api/status` 的 `clock` 用 AM/PM。默认仍是 24 小时。不在游戏画面上画时钟 | 自己做 |

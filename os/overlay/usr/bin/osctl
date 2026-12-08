@@ -224,6 +224,10 @@ cmd_geometry() {
 	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
 	"$bin" --geometry "$w" "$h"
 }
+cmd_sidecar() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --sidecar
+}
 cmd_bios() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --bios
@@ -891,6 +895,7 @@ saves <rom>                  list RetroArch save slots for that ROM: slot, bytes
 dupes                        ROM files whose folded titles match: key<TAB>path
 missing                      playlist rows whose file is not in the same folder: playlist<TAB>name
 bios                         systems that need a BIOS: id<TAB>ok or id<TAB>missing[<TAB>file]
+sidecar                      ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack
 geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
@@ -939,6 +944,7 @@ case "$cmd" in
 	dupes) cmd_dupes "$@" ;;
 	missing) cmd_missing "$@" ;;
 	bios) cmd_bios "$@" ;;
+	sidecar) cmd_sidecar "$@" ;;
 	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;

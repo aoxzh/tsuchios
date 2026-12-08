@@ -27,7 +27,7 @@
 | 随机（Shuffle） | ✅ 本轮 | 游戏列表里按 SELECT 跳到当前列表的随机一款 |
 | 翻页跳转 | ✅ | ←→ 整页翻；L2/R2 跳到上一个/下一个字母组（名称排序按拼音分组，中文和英文混排）。`osctl ui letter M` 直接跳到该组 |
 | 多文件游戏当作一项（m3u/cue/gdi 自动隐藏子文件） | ✅ 本轮 | 扫描时读 .m3u/.cue/.gdi，隐藏它们引用的文件，只留播放列表这一项。`osctl dupes` 列出折成同一个名字的 ROM。`osctl missing` 和 `GET /api/missing` 列出播放列表点名、但同目录里没有的文件，不删除 |
-| 游戏列表 + 封面预览 | ✅ 本轮重做 | 左边名字、右边封面，没有封面就不画 |
+| 游戏列表 + 封面预览 | ✅ 本轮重做 | 左边名字、右边封面，没有封面就不画。`osctl sidecar` 和 `GET /api/sidecar` 列出旁边没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，打包封面仍可能有图 |
 
 ### 2. 模拟
 | muOS | TsuchiOS | 说明 |
@@ -43,7 +43,7 @@
 ### 3. 封面和元数据
 | muOS | TsuchiOS | 说明 |
 |---|---|---|
-| 封面 | ✅ | 预先打包的 `covers.pack`（6246 张）+ ROM 旁边的图片 |
+| 封面 | ✅ | 预先打包的 `covers.pack`（6246 张）+ ROM 旁边的图片。`osctl sidecar` 只列出没有旁边 `Imgs/<名字>.png` 的 ROM，不打开 `covers.pack` |
 | 截图预览 / 视频预览 | ✅ 本轮 | 游戏详情页显示本地截图（`media/screenshots`、`Imgs`、`/mnt/sdcard/Screenshots`）；按 **L** 播放 `<video>` URL 或 `media/videos/<游戏名>.mp4`，调用系统 mpv/ffplay，没有播放器时明确提示 |
 | 游戏简介文字 | ✅ 本轮 | 读 ROM 目录的 `gamelist.xml`（EmulationStation 格式）或 `<rom>.txt`，游戏详情页显示类型/开发/发行/发售/评分/人数/简介 |
 | 友好名称 / 标签 | ✅ | 中文标题清洗、别名表（`title_aliases.json`） |

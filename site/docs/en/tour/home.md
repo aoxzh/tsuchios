@@ -19,6 +19,8 @@ is the list. The right column is the selected game.
 
 The letter between the system and the count (`A` in the picture) is the group
 the highlighted game belongs to. `osctl ui state` reports it as `"letter"`.
+When a game has no picture, the right side stays empty. `osctl sidecar` lists
+ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`.
 
 ## The rail
 
