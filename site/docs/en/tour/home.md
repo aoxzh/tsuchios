@@ -116,6 +116,7 @@ osctl ui state
 | SRAM interval | Not a row on this page. `osctl sram set "<rom path>" 0|10|30|60|300` stores RetroArch `autosave_interval` in `game-sram.txt`, in seconds. 0 is stored and disables the timer. This does not change save states and does not delete saves. `GET /api/sram?rom=` reads the same file. |
 | Swap interval | Not a row on this page. `osctl vswap set "<rom path>" 1|2|3|4` stores RetroArch `video_swap_interval` in `game-vswap.txt`. 1 swaps every refresh. This does not change vertical sync, hard sync, or the swapchain image count. `GET /api/vswap?rom=` reads the same file. |
 | Input poll | Not a row on this page. `osctl ipoll set "<rom path>" 0|1|2` stores RetroArch `input_poll_type_behavior` in `game-ipoll.txt`. 0 is early, 1 is normal, and 2 is late. This does not change frame delay, run-ahead, or hard sync. `GET /api/ipoll?rom=` reads the same file. |
+| Rewind buffer | Not a row on this page. `osctl rbuf set "<rom path>" 10|20|50|100` stores RetroArch `rewind_buffer_size` in `game-rbuf.txt`, in megabytes. This does not turn rewind on or off and does not change the rewind step. `GET /api/rbuf?rom=` reads the same file. |
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |

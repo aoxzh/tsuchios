@@ -63,6 +63,7 @@
 | 单游戏记忆间隔 | ? | ? | ✅ `osctl sram set <rom> 0|10|30|60|300` 写 `game-sram.txt`。单位是秒，对应 RetroArch `autosave_interval`。0 也会记下，表示不按定时器写入卡带记忆。其他数字不接受。不改即时存档的自动存、启动续玩和槽位递增，不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏交换间隔 | ? | ? | ✅ `osctl vswap set <rom> 1|2|3|4` 写 `game-vswap.txt`。对应 RetroArch `video_swap_interval`。1 每次刷新换一帧，2、3、4 隔那么多次。其他数字不接受。不改垂直同步、硬同步和交换链张数，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏输入轮询 | ? | ? | ✅ `osctl ipoll set <rom> 0|1|2` 写 `game-ipoll.txt`。0 提前，1 正常，2 延后，对应 RetroArch `input_poll_type_behavior`。其他数字不接受。不改帧延迟、提前运行和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏回溯缓冲 | ? | ? | ✅ `osctl rbuf set <rom> 10|20|50|100` 写 `game-rbuf.txt`。单位是兆字节，对应 RetroArch `rewind_buffer_size`。其他数字不接受。不改回溯开关和回溯步长，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

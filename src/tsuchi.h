@@ -474,6 +474,9 @@ int vswap_set(const char *path, const char *rom, int mode);
 /* game-ipoll.txt: 0 early, 1 normal, 2 late. -1 if unset. */
 int ipoll_lookup(const char *path, const char *rom);
 int ipoll_set(const char *path, const char *rom, int mode);
+/* game-rbuf.txt: rewind buffer megabytes 10, 20, 50, or 100. -1 if unset. */
+int rbuf_lookup(const char *path, const char *rom);
+int rbuf_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

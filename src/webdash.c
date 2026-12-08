@@ -783,6 +783,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",lbody,lnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/rbuf")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char ep[512];
+        int ek=config?snprintf(ep,sizeof(ep),"%s/game-rbuf.txt",config):-1;
+        if(ek<=0||ek>=(int)sizeof(ep)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int em=rbuf_lookup(ep,romq);
+        char ebody[80];
+        int enb=em<0?snprintf(ebody,sizeof(ebody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(ebody,sizeof(ebody),"{\"ok\":true,\"mode\":%d}\n",em);
+        if(enb<0||enb>=(int)sizeof(ebody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",ebody,enb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

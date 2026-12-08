@@ -566,4 +566,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'input_poll_type_behavior' "$T/args" && { echo "FAIL: bad ipoll applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game input_poll_type_behavior is 0, 1, or 2"
+
+# Per-game rewind buffer. 50 and 100 pass. 15 does not.
+# Rewind enable and rewind step stay out of this cfg.
+printf '%s\t%s\n' 50 "$ROM" > "$T/cfg/game-rbuf.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-rbuf.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: rewind_buffer_size 50' "$CARD/tsuchi-play.log" || { echo "FAIL: rbuf not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'rewind_buffer_size = "50"' /tmp/tsuchi-rbuf.cfg || { echo "FAIL: rbuf cfg"; cat /tmp/tsuchi-rbuf.cfg; exit 1; }
+grep -q 'rewind_enable\|rewind_granularity' /tmp/tsuchi-rbuf.cfg && { echo "FAIL: rbuf changed rewind"; cat /tmp/tsuchi-rbuf.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-rbuf.cfg' "$T/args" || { echo "FAIL: rbuf not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 100 "$ROM" > "$T/cfg/game-rbuf.txt"
+rm -f /tmp/tsuchi-rbuf.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'rewind_buffer_size = "100"' /tmp/tsuchi-rbuf.cfg || { echo "FAIL: 100 MB buffer"; cat /tmp/tsuchi-rbuf.cfg; exit 1; }
+printf '%s\t%s\n' 15 "$ROM" > "$T/cfg/game-rbuf.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'rewind_buffer_size' "$T/args" && { echo "FAIL: bad rbuf applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game rewind_buffer_size is 10, 20, 50, or 100"
 echo "PASS test-play-args"

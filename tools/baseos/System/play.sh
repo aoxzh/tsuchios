@@ -719,6 +719,25 @@ if [ -f "$_plf" ]; then
     esac
 fi
 
+# Per-game rewind buffer, "10|20|50|100<TAB>rom", in megabytes.
+# This does not turn rewind on or off and does not change the rewind step.
+RBUF_CFG=
+_rbf="${TSUCHI_CONFIG:-/data/tsuchi}/game-rbuf.txt"
+if [ -f "$_rbf" ]; then
+    _tab=$(printf '\t')
+    _rb=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rb=$_m; break; }
+    done < "$_rbf"
+    case "$_rb" in
+        10|20|50|100)
+            echo "play: rewind_buffer_size $_rb" >> "$LOG" 2>/dev/null
+            RBUF_CFG=/tmp/tsuchi-rbuf.cfg
+            printf 'rewind_buffer_size = "%s"\n' "$_rb" > "$RBUF_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -863,6 +882,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$SRAM_CFG" ] && _app=${_app:+$_app|}$SRAM_CFG
         [ -n "$VSWAP_CFG" ] && _app=${_app:+$_app|}$VSWAP_CFG
         [ -n "$IPOLL_CFG" ] && _app=${_app:+$_app|}$IPOLL_CFG
+        [ -n "$RBUF_CFG" ] && _app=${_app:+$_app|}$RBUF_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
