@@ -249,4 +249,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'run_ahead' "$T/args" && { echo "FAIL: bad ahead applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game run_ahead is 0 or 1-4, with no second instance"
+
+# Per-game frame delay in ms. 0 is stored. 9 is not. Run-ahead is left alone.
+printf '%s\t%s\n' 6 "$ROM" > "$T/cfg/game-delay.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-fdelay.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_frame_delay 6' "$CARD/tsuchi-play.log" || { echo "FAIL: fdelay not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_frame_delay = "6"' /tmp/tsuchi-fdelay.cfg || { echo "FAIL: fdelay cfg"; cat /tmp/tsuchi-fdelay.cfg; exit 1; }
+grep -q 'run_ahead' /tmp/tsuchi-fdelay.cfg && { echo "FAIL: fdelay touched run-ahead"; cat /tmp/tsuchi-fdelay.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-fdelay.cfg' "$T/args" || { echo "FAIL: fdelay not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-delay.txt"
+rm -f /tmp/tsuchi-fdelay.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_frame_delay = "0"' /tmp/tsuchi-fdelay.cfg || { echo "FAIL: zero fdelay"; cat /tmp/tsuchi-fdelay.cfg; exit 1; }
+printf '%s\t%s\n' 9 "$ROM" > "$T/cfg/game-delay.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_frame_delay' "$T/args" && { echo "FAIL: bad fdelay applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_frame_delay is 0 through 8"
 echo "PASS test-play-args"

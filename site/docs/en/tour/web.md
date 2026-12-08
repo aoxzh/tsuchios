@@ -65,6 +65,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/ahead?rom=` reads the per-game run-ahead (`mode` 0–4, or null). 0 is off, and 1–4 is that many frames. It does not enable a second core instance and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/fdelay?rom=` reads the per-game frame delay (`mode` 0–8 milliseconds, or null). 0 is a stored delay, not a missing row. It does not change run-ahead and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

@@ -356,6 +356,26 @@ if [ -f "$_ahf" ]; then
     esac
 fi
 
+# Per-game frame delay, "0..8<TAB>rom", in milliseconds.
+# 0 is stored. A missing line leaves RetroArch's own video_frame_delay.
+# This does not change run-ahead and is not an on-screen overlay.
+FDELAY_CFG=
+_dlf="${TSUCHI_CONFIG:-/data/tsuchi}/game-delay.txt"
+if [ -f "$_dlf" ]; then
+    _tab=$(printf '\t')
+    _dl=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _dl=$_m; break; }
+    done < "$_dlf"
+    case "$_dl" in
+        0|1|2|3|4|5|6|7|8)
+            echo "play: video_frame_delay $_dl" >> "$LOG" 2>/dev/null
+            FDELAY_CFG=/tmp/tsuchi-fdelay.cfg
+            printf 'video_frame_delay = "%s"\n' "$_dl" > "$FDELAY_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -483,6 +503,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$ASPECT_CFG" ] && _app=${_app:+$_app|}$ASPECT_CFG
         [ -n "$ROTATE_CFG" ] && _app=${_app:+$_app|}$ROTATE_CFG
         [ -n "$AHEAD_CFG" ] && _app=${_app:+$_app|}$AHEAD_CFG
+        [ -n "$FDELAY_CFG" ] && _app=${_app:+$_app|}$FDELAY_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
