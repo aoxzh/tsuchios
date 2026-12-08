@@ -72,6 +72,7 @@ osctl ui state
 |---|---|
 | 开始游戏 | A 启动。如果选了存档槽，就从那个槽读。 |
 | 核心 | 左右键只给这一款换核心。写在 `game-cores.txt`，`play.sh` 读的是同一份。 |
+| CPU | 这一页没有这一行。`osctl gov set "<ROM 路径>" 0|1|2` 把省电、均衡或性能记在 `game-gov.txt`。下次启动时，内核有 governor 文件，`play.sh` 才会写进去。`osctl gov clear` 去掉覆盖。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

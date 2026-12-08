@@ -384,6 +384,9 @@ int theme_list(const char *dir, ThemeInfo *out, int max);
 /* fav.txt: one ROM path per line. A missing file reads as empty. */
 int fav_paths_write(const char *path, const char *const *roms, int n);
 int fav_paths_read(const char *path, char rows[][180], int max);
+/* game-gov.txt: 0 power-save, 1 balanced, 2 performance. -1 if unset. */
+int gov_lookup(const char *path, const char *rom);
+int gov_set(const char *path, const char *rom, int mode);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

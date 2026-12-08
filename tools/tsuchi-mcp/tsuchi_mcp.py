@@ -301,6 +301,12 @@ TOOLS = [
      {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
      "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+    ("tsuchi_gov", "Per-game CPU mode. action=get|set|clear. mode is 0 power-save, 1 balanced, "
+     "2 performance. Stored in game-gov.txt and applied on the next launch when the kernel "
+     "exports a governor. clear removes the override.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("gov", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_fav", "List favourite ROM paths, one per line, from fav.txt. "
      "Does not add or remove a favourite. The launcher rewrites this file when a star changes.",
      {}, [], lambda a: text(osctl("fav") or "(none)")),

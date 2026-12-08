@@ -217,6 +217,27 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_gov() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-gov.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "gov get <rom>"
+			"$bin" --gov-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "gov set <rom> <0|1|2>"
+			case "$3" in 0|1|2) ;; *) usage "gov set <rom> <0|1|2>" ;; esac
+			"$bin" --gov-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "gov clear <rom>"
+			"$bin" --gov-clear "$f" "$2"
+			;;
+		*) usage "gov get <rom> | gov set <rom> <0|1|2> | gov clear <rom>" ;;
+	esac
+}
 cmd_fav() {
 	f=/data/tsuchi/fav.txt
 	[ -f "$f" ] || return 0
@@ -771,6 +792,9 @@ games [text]                 list ROMs two folders deep: system<TAB>path (skips 
 activity                     play time, longest first: seconds<TAB>launches<TAB>rom
 themes                       theme index<TAB>id<TAB>name<TAB>english<TAB>accent. Index matches settings set theme
 fav                          favourite ROM paths, one per line (fav.txt; does not change them)
+gov get <rom>                per-game CPU mode 0 power-save, 1 balanced, 2 performance, or none
+gov set <rom> <0|1|2>        remember that mode for the next launch of this ROM
+gov clear <rom>              drop the per-game CPU mode
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -810,6 +834,7 @@ case "$cmd" in
 	activity) cmd_activity "$@" ;;
 	themes) cmd_themes "$@" ;;
 	fav) cmd_fav "$@" ;;
+	gov) cmd_gov "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

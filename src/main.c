@@ -47,6 +47,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --games     list ROMs under the ROM roots, two subfolders deep\n",p);
     fprintf(stderr,"       %s --activity [playtime.txt]   longest sessions: seconds, launches, rom\n",p);
     fprintf(stderr,"       %s --themes [dir]   theme index, id, name, English name, accent\n",p);
+    fprintf(stderr,"       %s --gov-get FILE ROM | --gov-set FILE ROM 0|1|2 | --gov-clear FILE ROM\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -96,6 +97,7 @@ int main(int argc,char**argv){
     int games_mode=0;
     int activity_mode=0; const char *activity_path=NULL;
     int themes_mode=0; const char *themes_dir=NULL;
+    int gov_op=0; const char *gov_file=NULL,*gov_rom=NULL; int gov_mode_n=-1;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -152,6 +154,9 @@ int main(int argc,char**argv){
             themes_mode=1;
             if(i+1<argc&&argv[i+1][0]!='-') themes_dir=argv[++i];
         }
+        else if(!strcmp(argv[i],"--gov-get")&&i+2<argc){ gov_op=1; gov_file=argv[++i]; gov_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gov-set")&&i+3<argc){ gov_op=2; gov_file=argv[++i]; gov_rom=argv[++i]; gov_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--gov-clear")&&i+2<argc){ gov_op=3; gov_file=argv[++i]; gov_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -249,6 +254,18 @@ int main(int argc,char**argv){
             return 0;
         }
         printf("%s\n",a->coll_name[idx]);
+        return 0;
+    }
+    if(gov_op){
+        if(gov_op==1){
+            int m=gov_lookup(gov_file,gov_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=gov_op==3?-1:gov_mode_n;
+        if(gov_set(gov_file,gov_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }
     if(themes_mode){

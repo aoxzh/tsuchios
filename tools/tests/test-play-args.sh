@@ -82,4 +82,16 @@ rm -f "$T/args"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q -- 'tsuchi-autoload.cfg' "$T/args" && { echo "FAIL: auto resume reused"; cat "$T/args"; exit 1; }
 echo "ok: auto resume is one-shot"
+
+# Per-game CPU mode is logged and does not change RetroArch's argument list.
+rm -f "$CARD/tsuchi-play.log" "$T/args"
+printf '2\t%s\n' "$ROM" > "$T/cfg/game-gov.txt"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: governor 2' "$CARD/tsuchi-play.log" || { echo "FAIL: governor not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q -- '--entryslot' "$T/args" && { echo "FAIL: governor changed args"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-gov.txt"
+rm -f "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: governor' "$CARD/tsuchi-play.log" && { echo "FAIL: bad governor applied"; cat "$CARD/tsuchi-play.log"; exit 1; }
+echo "ok: per-game governor is logged and ignored when it is not 0, 1, or 2"
 echo "PASS test-play-args"

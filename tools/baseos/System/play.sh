@@ -124,6 +124,33 @@ if [ -f "$_cfg" ]; then
     fi
 fi
 
+# Per-game CPU mode, "0|1|2<TAB>rom". 0 power-save, 1 balanced, 2 performance.
+# Missing line keeps the global setting. Sysfs is written only when this
+# kernel exports a governor; the log line is what tests check.
+_govf="${TSUCHI_CONFIG:-/data/tsuchi}/game-gov.txt"
+if [ -f "$_govf" ]; then
+    _tab=$(printf '\t')
+    _g=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _g=$_m; break; }
+    done < "$_govf"
+    case "$_g" in
+        0|1|2)
+            echo "play: governor $_g" >> "$LOG" 2>/dev/null
+            _base=/sys/devices/system/cpu/cpufreq/policy0
+            [ -d "$_base" ] || _base=/sys/devices/system/cpu/cpu0/cpufreq
+            if [ -w "$_base/scaling_governor" ]; then
+                _name=ondemand
+                case "$_g" in
+                    2) _name=performance ;;
+                    0) grep -q conservative "$_base/scaling_available_governors" 2>/dev/null && _name=conservative ;;
+                esac
+                printf '%s' "$_name" > "$_base/scaling_governor" 2>/dev/null || true
+            fi
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
