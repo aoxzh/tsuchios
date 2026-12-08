@@ -312,6 +312,12 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("vthread", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_iscale", "Per-game integer scaling. action=get|set|clear. mode 0 stretches, 1 sets RetroArch "
+     "video_scale_integer. Stored in game-scale.txt and passed on the next launch. "
+     "This does not draw a battery or clock.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("iscale", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_hide", "Hide or show one ROM in the game list. action=list|add|remove. "
      "Paths live in hidden.txt. The folder browser can still open a hidden ROM. list takes no rom.",
      {"action": dict(S, enum=["list", "add", "remove"]), "rom": S},

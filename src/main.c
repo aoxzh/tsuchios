@@ -49,6 +49,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --themes [dir]   theme index, id, name, English name, accent\n",p);
     fprintf(stderr,"       %s --gov-get FILE ROM | --gov-set FILE ROM 0|1|2 | --gov-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --vthread-get FILE ROM | --vthread-set FILE ROM 0|1 | --vthread-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --iscale-get FILE ROM | --iscale-set FILE ROM 0|1 | --iscale-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -105,6 +106,7 @@ int main(int argc,char**argv){
     int themes_mode=0; const char *themes_dir=NULL;
     int gov_op=0; const char *gov_file=NULL,*gov_rom=NULL; int gov_mode_n=-1;
     int vt_op=0; const char *vt_file=NULL,*vt_rom=NULL; int vt_mode_n=-1;
+    int sc_op=0; const char *sc_file=NULL,*sc_rom=NULL; int sc_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -172,6 +174,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--vthread-get")&&i+2<argc){ vt_op=1; vt_file=argv[++i]; vt_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--vthread-set")&&i+3<argc){ vt_op=2; vt_file=argv[++i]; vt_rom=argv[++i]; vt_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--vthread-clear")&&i+2<argc){ vt_op=3; vt_file=argv[++i]; vt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--iscale-get")&&i+2<argc){ sc_op=1; sc_file=argv[++i]; sc_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--iscale-set")&&i+3<argc){ sc_op=2; sc_file=argv[++i]; sc_rom=argv[++i]; sc_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--iscale-clear")&&i+2<argc){ sc_op=3; sc_file=argv[++i]; sc_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -348,6 +353,18 @@ int main(int argc,char**argv){
         }
         int mode=vt_op==3?-1:vt_mode_n;
         if(vthread_set(vt_file,vt_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sc_op){
+        if(sc_op==1){
+            int m=iscale_lookup(sc_file,sc_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sc_op==3?-1:sc_mode_n;
+        if(iscale_set(sc_file,sc_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }

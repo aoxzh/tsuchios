@@ -108,4 +108,17 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_threaded' "$T/args" && { echo "FAIL: bad video thread applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_threaded is passed only for 0 or 1"
+
+# Per-game integer scaling is an extra RetroArch config, not an overlay.
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-scale.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-iscale.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_scale_integer 1' "$CARD/tsuchi-play.log" || { echo "FAIL: integer scale not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_scale_integer = "true"' /tmp/tsuchi-iscale.cfg || { echo "FAIL: iscale cfg"; cat /tmp/tsuchi-iscale.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-iscale.cfg' "$T/args" || { echo "FAIL: iscale not passed"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-scale.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_scale_integer' "$T/args" && { echo "FAIL: bad integer scale applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game integer scale is passed only for 0 or 1"
 echo "PASS test-play-args"

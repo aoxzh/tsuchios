@@ -171,6 +171,26 @@ if [ -f "$_vtf" ]; then
     esac
 fi
 
+# Per-game integer scaling, "0|1<TAB>rom". 1 sets video_scale_integer.
+# No line leaves RetroArch's own default. This is not an on-screen overlay.
+ISCALE_CFG=
+_scf="${TSUCHI_CONFIG:-/data/tsuchi}/game-scale.txt"
+if [ -f "$_scf" ]; then
+    _tab=$(printf '\t')
+    _sc=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _sc=$_m; break; }
+    done < "$_scf"
+    case "$_sc" in
+        0|1)
+            echo "play: video_scale_integer $_sc" >> "$LOG" 2>/dev/null
+            ISCALE_CFG=/tmp/tsuchi-iscale.cfg
+            if [ "$_sc" = 1 ]; then _sv=true; else _sv=false; fi
+            printf 'video_scale_integer = "%s"\n' "$_sv" > "$ISCALE_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -289,6 +309,7 @@ if [ -n "$STOCK" ]; then
         [ -f "$_ovr" ] && _app=$_ovr
         [ -n "$OVERLAY_CFG" ] && _app=${_app:+$_app|}$OVERLAY_CFG
         [ -n "$VTHREAD_CFG" ] && _app=${_app:+$_app|}$VTHREAD_CFG
+        [ -n "$ISCALE_CFG" ] && _app=${_app:+$_app|}$ISCALE_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

@@ -86,6 +86,7 @@ osctl ui state
 | 核心 | Left/right picks a core for this game only. Stored in `game-cores.txt`, which `play.sh` reads. |
 | CPU | Not a row on this page. `osctl gov set "<rom path>" 0|1|2` stores power-save, balanced, or performance in `game-gov.txt`. `play.sh` applies it on the next launch when the kernel exports a governor. `osctl gov clear` removes it. |
 | Video thread | Not a row on this page. `osctl vthread set "<rom path>" 0|1` stores RetroArch `video_threaded` off or on in `game-thread.txt`. `play.sh` passes it on the next launch. `osctl vthread clear` removes it. This does not draw a battery or clock over the game. |
+| Integer scale | Not a row on this page. `osctl iscale set "<rom path>" 0|1` stores RetroArch `video_scale_integer` off or on in `game-scale.txt`. `play.sh` passes it on the next launch. `osctl iscale clear` removes it. `GET /api/iscale?rom=` reads the same file. This does not draw a battery or clock over the game. |
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |

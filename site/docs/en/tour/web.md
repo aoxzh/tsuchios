@@ -47,6 +47,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/geometry?w=1280&h=720` returns the centred square the UI would draw on that framebuffer (`draw_w`, `draw_h`, `ox`, `oy`). It does not switch HDMI. Width or height outside 1..8192 is rejected.
 
+`GET /api/iscale?rom=` reads the per-game integer-scale override (`mode` 0, 1, or null). It does not change the setting and does not draw over the game. A missing `rom` is rejected.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

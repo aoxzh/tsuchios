@@ -66,6 +66,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w");
     fputs("/rom/secret.gba\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/game-scale.txt",cfg);
+    f=fopen(path,"w");
+    fputs("1\t/rom/Zelda.gba\n0\t/rom/other.gba\n",f);
+    fclose(f);
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
@@ -152,6 +156,14 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"draw_w\":720")!=NULL);
     CHECK(strstr(out,"\"ox\":280")!=NULL);
     CHECK(http(port,"GET","/api/geometry?w=0&h=720",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
+    CHECK(http(port,"GET","/api/iscale?rom=/rom/Zelda.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":1")!=NULL);
+    CHECK(http(port,"GET","/api/iscale?rom=/rom/other.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":0")!=NULL);
+    CHECK(http(port,"GET","/api/iscale?rom=/rom/missing.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":null")!=NULL);
+    CHECK(http(port,"GET","/api/iscale",out,sizeof(out))>0);
     CHECK(strstr(out,"400")!=NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);

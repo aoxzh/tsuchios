@@ -406,6 +406,8 @@ static void handle(int fd,const char *config,const char *state){
     char gw[16], gh[16];
     query_val(target,"w",gw,sizeof(gw));
     query_val(target,"h",gh,sizeof(gh));
+    char romq[360];
+    query_val(target,"rom",romq,sizeof(romq));
     char *qq=strchr(target,'?'); if(qq) *qq=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
@@ -423,6 +425,19 @@ static void handle(int fd,const char *config,const char *state){
             "{\"ok\":true,\"w\":%d,\"h\":%d,\"draw_w\":%d,\"draw_h\":%d,\"ox\":%d,\"oy\":%d}\n",
             w,h,dw,dh,ox,oy);
         respond(fd,200,"application/json",body,n);
+        return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/iscale")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char sp[512];
+        int k=config?snprintf(sp,sizeof(sp),"%s/game-scale.txt",config):-1;
+        if(k<=0||k>=(int)sizeof(sp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int m=iscale_lookup(sp,romq);
+        char body[80];
+        int nb=m<0?snprintf(body,sizeof(body),"{\"ok\":true,\"mode\":null}\n")
+                  :snprintf(body,sizeof(body),"{\"ok\":true,\"mode\":%d}\n",m);
+        if(nb<0||nb>=(int)sizeof(body)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",body,nb);
         return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){

@@ -32,6 +32,7 @@
 | RGB 灯 | ✅（CubeXX 有灯） | ✅ | ✅ 关 / 跟随主题 / 6 种颜色 + 亮度 | muOS `murgb.c` 串口协议 |
 | 震动反馈 | ? | ✅ | ✅（休眠、电源菜单时） | muOS `board/rumble` 路径 |
 | CPU 性能模式 | ✅（自动 / 高性能，RG Cube 资料） | ✅（多档 governor） | ✅ 省电 / 均衡 / 性能。单款游戏可用 `osctl gov set` 覆盖，写在 `game-gov.txt`，`play.sh` 启动时应用 | muOS `governor.sh` |
+| 单游戏整数缩放 | ? | ? | ✅ `osctl iscale set <rom> 0|1` 写 `game-scale.txt`。下次启动追加 RetroArch `video_scale_integer`。没有记录就沿用 RetroArch 自己的设置。不在画面上画电量或时钟 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |
