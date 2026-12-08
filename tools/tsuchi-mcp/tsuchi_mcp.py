@@ -392,10 +392,11 @@ TOOLS = [
                           timeout=60))),
     ("tsuchi_settings", "Read or change device settings. action=get (all, or one key) or action=set "
      "with key/value. Keys: theme volume brightness(0-100) lang sort contrast motion cpu sleep_after "
-     "screen_off ab_swap xy_swap rumble hdmi led color_temp power_short hour12 low_bat ui_sound "
+     "screen_off ab_swap xy_swap rumble hdmi led color_temp power_short hour12 low_bat ui_sound show_file "
      "and the rest of system.conf. hour12 is 0 for 24-hour and 1 for 12-hour on the launcher clock. "
      "low_bat is the launcher status-bar tint percent, 0 off, default 15. It does not draw over a game. "
      "ui_sound is 1 for launcher clicks and 0 for quiet. It does not change game audio. "
+     "show_file is 1 to list the file stem and 0 to keep the cleaned title. "
      "Returns JSON.",
      {"action": dict(S, enum=["get", "set"]), "key": S, "value": {"type": ["string", "integer"]}},
      ["action"], settings),

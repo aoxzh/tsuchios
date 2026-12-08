@@ -917,7 +917,7 @@ void history_push(App*a,int gi){
 static App *sort_app; static int *sort_rank;
 static const char *sort_title(App *a, int gi){
     if(gi<0||gi>=a->ngames) return "";
-    return a->games[gi].title_clean[0]?a->games[gi].title_clean:a->games[gi].title;
+    return disp_name(a->games[gi].title_clean, a->games[gi].title, sysconf_get(SC_SHOW_FILE));
 }
 static int cmp_name(const void *x, const void *y){
     int i=*(const int*)x, j=*(const int*)y; App *a=sort_app;

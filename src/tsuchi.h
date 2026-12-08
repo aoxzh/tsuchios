@@ -551,6 +551,7 @@ enum {
     SC_HOUR12,          /* 0 = 24-hour launcher clock, 1 = 12-hour with AM/PM */
     SC_LOW_BAT,         /* status-bar tint at or below this percent; 0 off */
     SC_UI_SOUND,        /* 1 = launcher click sounds, 0 = quiet. Not game audio */
+    SC_SHOW_FILE,       /* 1 = list the file stem, 0 = cleaned title */
     SC_COUNT
 };
 void sysconf_load(const char *config);
@@ -565,6 +566,8 @@ long sysconf_stamp(const char *config);
 int battery_low_at(int level, int threshold);
 /* uisound.c — launcher clicks only. 1 is on. */
 int ui_sound_on(int setting);
+/* dispname.c — cleaned title or the file stem. */
+const char *disp_name(const char *clean, const char *raw, int show_file);
 
 /* clockfmt.c — launcher clock text. Not an in-game overlay. */
 int clock_format(int hour, int min, int hour12, char *out, int cap);

@@ -32,7 +32,9 @@ void ui_scrollbar(App*a,int y,int h,int shown,int total,int sel){
     fill_round(c,700,ty,4,th,2,p.accent);
 }
 
-const char *ui_disp_title(Game*g){ return g->title_clean[0]?g->title_clean:g->title; }
+const char *ui_disp_title(Game*g){
+    return disp_name(g->title_clean, g->title, sysconf_get(SC_SHOW_FILE));
+}
 
 void ui_header(App*a,Pal p){
     Canvas*c=&a->canvas; time_t t=time(NULL); struct tm tm; localtime_r(&t,&tm);

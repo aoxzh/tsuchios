@@ -62,6 +62,8 @@ static const Key keys[SC_COUNT] = {
     /* 1 plays launcher nav/confirm/back/error clicks. 0 is quiet.
      * Game audio is unchanged. */
     {"ui_sound",1},
+    /* 0 shows the cleaned title. 1 shows the file stem. */
+    {"show_file",0},
 };
 
 static int vals[SC_COUNT];

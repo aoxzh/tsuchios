@@ -70,6 +70,7 @@
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |
 | `osctl settings set ui_sound 0\|1` | 启动器按键音。1 开，0 安静。不改游戏声音 | 数字 |
+| `osctl settings set show_file 0\|1` | 列表用文件名还是清洗后的标题。1 是文件名。搜索仍用清洗后的标题 | 数字 |
 | `osctl bios` | 需要 BIOS 的机种。`ok` 或 `missing`，NDS 会带上缺的文件名。不下载，不阻止启动 | `机种<TAB>状态` |
 | `osctl sidecar` | 旁边没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack` | 路径 |
 | `osctl added` | 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | `秒<TAB>路径` |

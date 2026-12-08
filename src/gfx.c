@@ -640,7 +640,7 @@ void draw_placeholder_card(App*a,Canvas*c,int x,int y,Game*g){
     Icon*ic=s?icon_get(a,s->icon):NULL;
     if(ic) draw_icon(c,ic,x+CARD_W-150,y+26,138,rgb(255,255,255),34);
     fill_round(c,x+28,y+34,32,3,1,accent);
-    const char*tt=g->title_clean[0]?g->title_clean:g->title;
+    const char*tt=disp_name(g->title_clean, g->title, sysconf_get(SC_SHOW_FILE));
     char lines[3][192];
     int nl=sleeve_wrap(a,24,tt,CARD_W-56,lines,3);
     int ty=y+CARD_H-80-nl*32;

@@ -21,6 +21,7 @@ and the LED update immediately.
 | 主题管理 | [Theme manager](themes.md): import a folder or zip, download from a URL you configured. |
 | 图标 | Classic, Material, Phosphor, or Lucide. |
 | 排序 | 名称 (A–Z / pinyin), 最近玩, 玩得最久. Letter jump groups the name sort. |
+| 显示文件名 | Off shows the cleaned title. On shows the file stem in the list and in name order. `osctl settings set show_file 0|1`. Search still uses the cleaned title. |
 | 语言 | 中文 or English. |
 | 只显示收藏 | Hide everything that is not a favourite. |
 | 开机动画 | The 1.5 second boot animation. Off skips it. |

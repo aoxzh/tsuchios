@@ -2444,7 +2444,7 @@ void ui_set_motion(App*a,int on){
  * selectable rows only. Values that are not the launcher's own (settings.bin)
  * live in system.conf so the power daemon and the OS scripts see them. */
 enum {
-    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT, ST_LOWBAT,
+    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_SHOWFILE, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT, ST_LOWBAT,
     ST_BRIGHT, ST_VOLUME, ST_UISOUND, ST_CTEMP, ST_LED, ST_LEDB,
     ST_SCREENOFF, ST_SLEEP, ST_SLEEPMODE, ST_OFFAFTER, ST_PSHORT, ST_CPU,
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
@@ -2459,7 +2459,7 @@ enum {
 typedef struct { int id; const char *label; } SetRow;
 static const SetRow SET_TABLE[]={
     {ST_HEAD,"外观"},
-    {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_LANG,"语言"},
+    {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_SHOWFILE,"显示文件名"},{ST_LANG,"语言"},
     {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
     {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_SCRAPER,"在线刮削"},
@@ -2611,6 +2611,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
         }
         break; }
     case ST_FAV: draw_toggle(a,p,300,y+2,a->set.fav_filter); break;
+    case ST_SHOWFILE: draw_toggle(a,p,300,y+2,sysconf_get(SC_SHOW_FILE)); break;
     case ST_INTRO: draw_toggle(a,p,300,y+2,sysconf_get(SC_INTRO)); break;
     case ST_BATPCT: draw_toggle(a,p,300,y+2,sysconf_get(SC_BATTERY_PCT)); break;
     case ST_LOWBAT:{
@@ -2719,6 +2720,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_THEMES: if(is_a){ ui_themes(a); return; } break;
     case ST_ICONS: a->set.icon_pack=(a->set.icon_pack+d+ICON_PACKS)%ICON_PACKS; icons_reset(a); settings_save(a); a->dirty=1; break;
     case ST_SORT: set_sort(a,(a->set.sort+d+SORT_MODES)%SORT_MODES); break;
+    case ST_SHOWFILE: sc_toggle(a,SC_SHOW_FILE); build_list(a); a->dirty=1; break;
     case ST_LANG: a->set.lang=!a->set.lang; lang_apply(a); settings_save(a); a->dirty=1; break;
     case ST_FAV: toggle_fav_filter(a); break;
     case ST_INTRO: sc_toggle(a,SC_INTRO); break;

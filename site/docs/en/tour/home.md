@@ -52,7 +52,9 @@ remap still wins.
 
 ### Letters
 
-Name sort is the default (**Settings → 排序 → 名称**). The list is grouped:
+Name sort is the default (**Settings → 排序 → 名称**). The list is grouped.
+**显示文件名** (`osctl settings set show_file 1`) shows the file stem instead,
+and name order follows that stem. Search still uses the cleaned title.
 
 - A–Z, case-insensitive. `(USA)`, `[!]`, and similar tags are ignored, so
   `Zelda (USA)` is under **Z**.
