@@ -40,7 +40,7 @@ static int http(int port,const char *method,const char *path,char *out,int cap){
 
 int main(int argc,char **argv){
     if(argc<2){ fprintf(stderr,"usage: %s <dir>\n",argv[0]); return 2; }
-    char cfg[512], state[512], path[512];
+    char cfg[512], state[512], path[768];
     snprintf(cfg,sizeof(cfg),"%s/cfg",argv[1]);
     snprintf(state,sizeof(state),"%s/state",argv[1]);
     if(mkdir(cfg,0755)&&access(cfg,F_OK)!=0){ perror(cfg); return 2; }

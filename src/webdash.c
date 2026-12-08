@@ -85,7 +85,9 @@ static void read_version(char *out,int n){
         char *s=line+12;
         if(*s=='"') s++;
         s[strcspn(s,"\"\r\n")]=0;
-        snprintf(out,(size_t)n,"%s",s);
+        size_t i=0;
+        for(;s[i]&&i+1<(size_t)n;i++) out[i]=s[i];
+        out[i]=0;
         break;
     }
     fclose(f);
