@@ -69,6 +69,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/asave?rom=` reads the per-game auto-save override (`mode` 0, 1, 2, 3, or null). 0 is both off, 1 is save only, 2 is load only, and 3 is both. null leaves the global toggles. It does not delete saves. A missing `rom` is rejected.
 
+`GET /api/crop?rom=` reads the per-game overscan crop (`mode` 0 full frame, 1 crop edges, or null). It does not change aspect ratio and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

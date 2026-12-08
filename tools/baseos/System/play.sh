@@ -404,6 +404,27 @@ if [ -f "$_avf" ]; then
     fi
 fi
 
+# Per-game overscan crop, "0|1<TAB>rom".
+# 0 keeps the full frame. 1 sets video_crop_overscan.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+CROP_CFG=
+_crf="${TSUCHI_CONFIG:-/data/tsuchi}/game-crop.txt"
+if [ -f "$_crf" ]; then
+    _tab=$(printf '\t')
+    _cr=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _cr=$_m; break; }
+    done < "$_crf"
+    case "$_cr" in
+        0|1)
+            echo "play: video_crop_overscan $_cr" >> "$LOG" 2>/dev/null
+            CROP_CFG=/tmp/tsuchi-crop.cfg
+            if [ "$_cr" = 1 ]; then _cv=true; else _cv=false; fi
+            printf 'video_crop_overscan = "%s"\n' "$_cv" > "$CROP_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -533,6 +554,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$AHEAD_CFG" ] && _app=${_app:+$_app|}$AHEAD_CFG
         [ -n "$FDELAY_CFG" ] && _app=${_app:+$_app|}$FDELAY_CFG
         [ -n "$ASAVE_CFG" ] && _app=${_app:+$_app|}$ASAVE_CFG
+        [ -n "$CROP_CFG" ] && _app=${_app:+$_app|}$CROP_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

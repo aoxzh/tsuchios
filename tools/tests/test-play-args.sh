@@ -287,4 +287,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'savestate_auto' "$T/args" && { echo "FAIL: bad asave applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game savestate auto is 0, 1, 2, or 3"
+
+# Per-game overscan. 1 crops. 0 keeps the frame. 2 is not. Aspect is left alone.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-crop.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-crop.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_crop_overscan 1' "$CARD/tsuchi-play.log" || { echo "FAIL: crop not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_crop_overscan = "true"' /tmp/tsuchi-crop.cfg || { echo "FAIL: crop on"; cat /tmp/tsuchi-crop.cfg; exit 1; }
+grep -q 'aspect_ratio' /tmp/tsuchi-crop.cfg && { echo "FAIL: crop changed aspect"; cat /tmp/tsuchi-crop.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-crop.cfg' "$T/args" || { echo "FAIL: crop not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-crop.txt"
+rm -f /tmp/tsuchi-crop.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_crop_overscan = "false"' /tmp/tsuchi-crop.cfg || { echo "FAIL: crop off"; cat /tmp/tsuchi-crop.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-crop.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_crop_overscan' "$T/args" && { echo "FAIL: bad crop applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_crop_overscan is 0 or 1"
 echo "PASS test-play-args"
