@@ -301,6 +301,9 @@ TOOLS = [
      {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
      "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+    ("tsuchi_themes", "List themes in launcher order: index, id, name, English name, accent. "
+     "Does not change the current theme. The index is what settings set theme uses.",
+     {}, [], lambda a: text(osctl("themes"))),
     ("tsuchi_activity", "Play time from playtime.txt, longest session first. "
      "Each line is seconds<TAB>launches<TAB>rom. Does not start a game or change the file.",
      {}, [], lambda a: text(osctl("activity"))),

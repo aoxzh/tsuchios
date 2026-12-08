@@ -378,6 +378,9 @@ int games_list(const char **roots, int nroots, int depth, FILE *out);
 /* playtime.txt: longest sessions first, at most 8. Missing file returns 0. */
 typedef struct { unsigned secs; unsigned launches; char rom[180]; } ActivityRow;
 int activity_top(const char *path, ActivityRow *out, int max);
+/* Theme files in dir, after the two built-in themes. Same order as the launcher. */
+typedef struct { char id[80]; char name[64]; char name_en[64]; char accent[8]; } ThemeRow;
+int theme_list(const char *dir, ThemeRow *out, int max);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

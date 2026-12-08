@@ -36,7 +36,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Jump to a launcher page | `osctl ui screen apps`, `osctl ui key down down a`, `osctl ui state` |
 | Resume a recent game | `osctl ui screen switcher` → A continues the auto save, X starts fresh |
 | See game details | `osctl ui screen gameinfo` (selected game), or Y on the game options page |
-| Manage themes | `osctl ui screen themes` (Settings → Theme manager); import a zip, pick a `store.txt` entry, or set `catalog=` in `theme-store.conf` and press Y to refresh the JSON catalog |
+| Manage themes | `osctl themes` lists index, id, names, and accent in launcher order (does not apply one). `osctl settings set theme N` uses that index. `osctl ui screen themes` is the theme manager: import a zip, pick a `store.txt` entry, or set `catalog=` in `theme-store.conf` and press Y to refresh the JSON catalog |
 | Scrape metadata | `osctl ui screen scrape` (Settings → Online scraper); configure `/data/tsuchi/scraper.conf`, then A on the current game |
 | Play a game video | Game details (`Y` on the game options page) then **L**; plays the `<video>` URL or `media/videos/<game>.mp4` through mpv/ffplay |
 | In-game quick menu | In a game press **MENU + SELECT** (save + screenshot + quit, then the launcher pause menu). Over SSH: `osctl game status|save|load|shot|pause|menu|exit`; `osctl ui screen quickmenu` opens the menu when the launcher is up |

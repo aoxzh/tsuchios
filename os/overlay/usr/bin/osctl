@@ -217,6 +217,15 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_themes() {
+	bin=$(launcher_bin) || bin=
+	if [ -n "$bin" ]; then
+		if [ -n "${1:-}" ]; then "$bin" --themes "$1"; else "$bin" --themes; fi
+		return
+	fi
+	printf '%s\n' "0	builtin	石墨	Graphite	#e2574c"
+	printf '%s\n' "1	builtin	深蓝	Navy	#5aa9ea"
+}
 cmd_activity() {
 	bin=$(launcher_bin) || bin=
 	if [ -n "$bin" ]; then
@@ -755,6 +764,7 @@ apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 games [text]                 list ROMs two folders deep: system<TAB>path (skips APPS, Imgs, media, saves)
 activity                     play time, longest first: seconds<TAB>launches<TAB>rom
+themes                       theme index<TAB>id<TAB>name<TAB>english<TAB>accent. Index matches settings set theme
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -792,6 +802,7 @@ case "$cmd" in
 	shot|screenshot) cmd_shot "$@" ;;
 	games) cmd_games "$@" ;;
 	activity) cmd_activity "$@" ;;
+	themes) cmd_themes "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

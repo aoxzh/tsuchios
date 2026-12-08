@@ -46,6 +46,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --collection-list | --collection-add NAME | --collection-toggle NAME ROM | --collection-remove NAME ROM\n",p);
     fprintf(stderr,"       %s --games     list ROMs under the ROM roots, two subfolders deep\n",p);
     fprintf(stderr,"       %s --activity [playtime.txt]   longest sessions: seconds, launches, rom\n",p);
+    fprintf(stderr,"       %s --themes [dir]   theme index, id, name, English name, accent\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -94,6 +95,7 @@ int main(int argc,char**argv){
     int task_mode=0; const char *task_arg=NULL;
     int games_mode=0;
     int activity_mode=0; const char *activity_path=NULL;
+    int themes_mode=0; const char *themes_dir=NULL;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -145,6 +147,10 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--activity")){
             activity_mode=1;
             if(i+1<argc&&argv[i+1][0]!='-') activity_path=argv[++i];
+        }
+        else if(!strcmp(argv[i],"--themes")){
+            themes_mode=1;
+            if(i+1<argc&&argv[i+1][0]!='-') themes_dir=argv[++i];
         }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
@@ -243,6 +249,21 @@ int main(int argc,char**argv){
             return 0;
         }
         printf("%s\n",a->coll_name[idx]);
+        return 0;
+    }
+    if(themes_mode){
+        char path[512];
+        const char *dir=themes_dir;
+        if(!dir){
+            int k=snprintf(path,sizeof(path),"%s/themes",assets);
+            if(k<=0||k>=(int)sizeof(path)) return 1;
+            dir=path;
+        }
+        ThemeRow rows[40];
+        int n=theme_list(dir,rows,40);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++)
+            printf("%d\t%s\t%s\t%s\t%s\n",i,rows[i].id,rows[i].name,rows[i].name_en,rows[i].accent);
         return 0;
     }
     if(activity_mode){

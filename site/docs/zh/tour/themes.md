@@ -4,6 +4,8 @@
 
 **设置 → 主题** 换配色。**设置 → 图标** 只换图标包：经典、Material、Phosphor、Lucide。
 
+`osctl themes` 按启动器的同一顺序列出：两套内置，然后 `*.txt`，再然后带 `theme.txt` 的文件夹。每行是 `序号<TAB>id<TAB>名字<TAB>英文名<TAB>强调色`。序号就是 `osctl settings set theme N` 用的那个。这条命令不改当前主题。
+
 ## 主题管理
 
 **设置 → 主题管理**（`osctl ui screen themes`）：

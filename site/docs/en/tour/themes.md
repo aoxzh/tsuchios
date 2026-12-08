@@ -8,6 +8,11 @@ that include a background.
 **Settings → 主题** flips the colour preset. **Settings → 图标** flips the
 icon pack without changing colours: Classic, Material, Phosphor, Lucide.
 
+`osctl themes` lists the same order the launcher uses: the two built-in
+themes, then `*.txt` files, then folders that contain `theme.txt`. Each line
+is `index<TAB>id<TAB>name<TAB>english<TAB>accent`. The index is what
+`osctl settings set theme N` applies. It does not change the current theme.
+
 ## Theme manager
 
 **Settings → 主题管理** (`osctl ui screen themes`):
