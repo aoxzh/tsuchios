@@ -2128,17 +2128,20 @@ static void draw_tasks(App*a){
     ui_page_header(a,p,"维护","不删除游戏和存档");
     int n=task_count(); if(n<1) n=0;
     if(task_sel<0) task_sel=0; if(n>0&&task_sel>=n) task_sel=n-1;
+    int compact=n>4;
+    int rh=compact?54:70, y0=compact?108:132;
     for(int i=0;i<n;i++){
-        int y=132+i*78, sel=(i==task_sel);
-        if(sel) ui_sel_row(a,28,y,664,70);
-        else fill_round(c,28,y,664,70,12,rgb(32,33,40));
-        draw_text(a,48,y+8,22,sel?p.text:p.dim,task_title(i));
-        draw_text(a,48,y+38,15,p.dim,task_blurb(i));
+        int y=y0+i*rh, h=rh-6, sel=(i==task_sel);
+        if(sel) ui_sel_row(a,28,y,664,h);
+        else fill_round(c,28,y,664,h,12,rgb(32,33,40));
+        draw_text(a,48,y+4,compact?18:22,sel?p.text:p.dim,task_title(i));
+        draw_text(a,48,y+(compact?24:38),compact?13:15,p.dim,task_blurb(i));
     }
-    draw_text(a,40,460,16,p.accent,"进度");
-    if(task_nlog<=0) draw_text(a,40,492,16,p.dim,"还没有运行");
+    int logy=y0+n*rh+6;
+    draw_text(a,40,logy,16,p.accent,"进度");
+    if(task_nlog<=0) draw_text(a,40,logy+28,16,p.dim,"还没有运行");
     for(int i=0;i<task_nlog&&i<8;i++)
-        draw_text(a,40,492+i*26,16,p.text,task_log[i]);
+        draw_text(a,40,logy+28+i*22,16,p.text,task_log[i]);
     draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
 }
 static void tasks_key(App*a,int key){

@@ -22,10 +22,12 @@ int main(int argc, char **argv){
     char lines[8][TASK_LINE];
     int n=0;
 
-    CHECK(task_count()==4);
+    CHECK(task_count()==5);
     CHECK(!strcmp(task_id(0),"check"));
-    CHECK(!strcmp(task_id(3),"rescan"));
+    CHECK(!strcmp(task_id(3),"space"));
+    CHECK(!strcmp(task_id(4),"rescan"));
     CHECK(task_wants_restart("rescan")==1);
+    CHECK(task_wants_restart("space")==0);
     CHECK(task_wants_restart("check")==0);
     CHECK(task_run("nope", dir, lines, 8, &n)==2);
     CHECK(task_run(NULL, dir, lines, 8, &n)==2);
@@ -84,6 +86,29 @@ int main(int argc, char **argv){
     CHECK(access(path,F_OK)!=0);
     CHECK(!strcmp(lines[n-1],"将重启启动器"));
     snprintf(path,sizeof(path),"%s/keep.txt", dir);
+    CHECK(access(path,F_OK)==0);
+
+    n=0;
+    CHECK(task_run("space", dir, lines, 8, &n)==0);
+    CHECK(n==8);
+    CHECK(!strcmp(lines[0],"可用空间"));
+    CHECK(strstr(lines[1],"MB")!=NULL);
+    CHECK(!strcmp(lines[2],"扫描缓存"));
+    CHECK(!strcmp(lines[3],"无"));
+    CHECK(!strcmp(lines[4],"主题缓存"));
+    CHECK(!strcmp(lines[6],"游玩记录"));
+    snprintf(path,sizeof(path),"%s/index.cache", dir);
+    touch(path);
+    snprintf(path,sizeof(path),"%s/history.txt", dir);
+    touch(path);
+    n=0;
+    CHECK(task_run("space", dir, lines, 8, &n)==0);
+    CHECK(strcmp(lines[3],"无")!=0);
+    CHECK(strstr(lines[3],"B")!=NULL);
+    CHECK(strcmp(lines[7],"无")!=0);
+    snprintf(path,sizeof(path),"%s/keep.txt", dir);
+    CHECK(access(path,F_OK)==0);
+    snprintf(path,sizeof(path),"%s/history.txt", dir);
     CHECK(access(path,F_OK)==0);
 
     CHECK(task_run("check", "/no/such/tsuchi-task-dir", lines, 8, &n)==1);

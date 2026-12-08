@@ -23,7 +23,7 @@
 #include <time.h>
 #include <unistd.h>
 
-static const char *WEB_TASKS[]={"check","clear-scan","clear-catalog",NULL};
+static const char *WEB_TASKS[]={"check","clear-scan","clear-catalog","space",NULL};
 
 static int send_all(int fd,const char *buf,size_t n){
     size_t off=0;
@@ -181,6 +181,7 @@ static void page(int fd,const char *config,const char *state){
         "<button data-id=check>Check config</button>"
         "<button data-id=clear-scan>Clear scan cache</button>"
         "<button data-id=clear-catalog>Clear theme cache</button>"
+        "<button data-id=space>Free space</button>"
         "<pre id=m></pre></section>"
         "<script>async function load(){const r=await fetch('/api/status');document.getElementById('s').textContent=JSON.stringify(await r.json(),null,2)}"
         "load();document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{"

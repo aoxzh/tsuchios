@@ -22,11 +22,11 @@ osctl web off
 
 - 显示有没有扫描缓存、设置和游玩记录；内核导出了电量就显示百分比；从 `/etc/os-release` 读系统名。
 - 显示启动器最近一行状态（和 `osctl ui state` 同一份 JSON）、最近八条游玩记录，以及合集名字。
-- 跑三项维护：检查配置、清除扫描缓存、清除主题目录缓存。和[维护](apps.md)是同一套代码。不删除 ROM、存档或游玩记录。
+- 跑四项维护：检查配置、清除扫描缓存、清除主题目录缓存、查看剩余空间。和[维护](apps.md)是同一套代码。不删除 ROM、存档或游玩记录。
 
 会重启启动器的 `rescan`、重启、关机和 shell 都不在这一页。那些用 `osctl`。
 
-`GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog` 执行任务。其他任务会被拒绝。
+`GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 在内的其他任务会被拒绝。
 
 ## 游戏库
 

@@ -343,14 +343,14 @@ TOOLS = [
      "screen and game off, Wi-Fi and SSH stay up, so you keep control. wake returns when awake.",
      {"action": dict(S, enum=["status", "sleep", "wake"])}, ["action"], power),
     ("tsuchi_task", "Maintenance tasks that do not delete ROMs or saves. action=list, or action=run "
-     "with id check, clear-scan, clear-catalog, or rescan. rescan only deletes the scan cache; "
+     "with id check, clear-scan, clear-catalog, space, or rescan. space only reports free space and cache sizes. rescan only deletes the scan cache; "
      "restart the launcher (tsuchi_frontend) to rebuild the library. The same list is Apps → 维护.",
      {"action": dict(S, enum=["list", "run"]), "id": S},
      ["action"], lambda a: text(osctl("task", "list") if a["action"] == "list"
                                 else osctl("task", "run", a.get("id", "")))),
     ("tsuchi_web", "LAN status page on port 8765 (no password; trusted network only). "
      "action=status|on|off. The page reads launcher state, recent history and collection "
-     "names, and can run check, clear-scan or clear-catalog. It cannot reboot or delete saves.",
+     "names, and can run check, clear-scan, clear-catalog, or space. It cannot reboot or delete saves.",
      {"action": dict(S, enum=["status", "on", "off"]), "port": {"type": "integer"}},
      ["action"], lambda a: text(osctl("web", a["action"], *([str(a["port"])] if a.get("port") and a["action"]=="on" else [])))),
     ("tsuchi_frontend", "Restart, stop or start the launcher process (use restart when it is frozen).",

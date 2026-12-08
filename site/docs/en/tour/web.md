@@ -27,16 +27,16 @@ Then open `http://tsuchi.local:8765/` from a browser on the LAN.
   `/etc/os-release`.
 - Show the launcher's last state line (the same JSON as `osctl ui state`),
   the last eight history lines, and collection names.
-- Run three maintenance tasks: check config, clear the scan cache, clear the
-  theme catalog. These are the same tasks as [维护](apps.md). They do not
-  delete ROMs, saves, or history.
+- Run four maintenance tasks: check config, clear the scan cache, clear the
+  theme catalog, and report free space. These are the same tasks as
+  [维护](apps.md). They do not delete ROMs, saves, or history.
 
 `rescan` (which restarts the launcher), reboot, power off, and a shell are
 not on this page. Use `osctl` for those.
 
 `GET /api/status` is the same information as JSON. `POST /api/task/check`,
-`POST /api/task/clear-scan`, and `POST /api/task/clear-catalog` run a task.
-Anything else is refused.
+`POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
+`POST /api/task/space` run a task. Anything else, including `rescan`, is refused.
 
 ## Library
 

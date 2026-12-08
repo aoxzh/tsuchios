@@ -1,18 +1,20 @@
-/* On-device maintenance. Four tasks, all under the config directory:
+/* On-device maintenance. Five tasks, all under the config directory:
  * check it is writable, drop the ROM scan cache, drop the theme-catalog
- * cache, or drop the scan cache and ask the UI to restart. Nothing here
- * deletes ROMs, saves, history, or settings. */
+ * cache, report free space and cache sizes, or drop the scan cache and ask
+ * the UI to restart. Nothing here deletes ROMs, saves, history, or settings. */
 #include "tsuchi.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 
 static const struct { const char *id, *title, *blurb; int restart; } TASKS[] = {
     {"check", "检查配置", "确认配置目录可写，并列出缓存", 0},
     {"clear-scan", "清除扫描缓存", "删除游戏库扫描缓存", 0},
     {"clear-catalog", "清除主题缓存", "删除已下载的主题目录", 0},
+    {"space", "剩余空间", "查看剩余空间和缓存大小", 0},
     {"rescan", "重新扫描", "清除扫描缓存并重启启动器", 1},
 };
 #define NTASKS ((int)(sizeof(TASKS)/sizeof(TASKS[0])))
@@ -59,6 +61,44 @@ static int drop(const char *dir, const char *name){
     if(access(path,F_OK)!=0) return 0;
     return unlink(path)==0?1:-1;
 }
+static long long file_bytes(const char *dir, const char *name){
+    char path[512];
+    struct stat st;
+    if(under(dir,name,path,(int)sizeof(path))) return -1;
+    if(stat(path,&st)||!S_ISREG(st.st_mode)) return -1;
+    return (long long)st.st_size;
+}
+static void push_bytes(char lines[][TASK_LINE], int max, int *n, long long bytes){
+    char b[TASK_LINE];
+    if(bytes<0){ push(lines,max,n,"无"); return; }
+    if(bytes>=1024*1024)
+        snprintf(b,sizeof(b),"%lld MB", bytes/(1024*1024));
+    else if(bytes>=1024)
+        snprintf(b,sizeof(b),"%lld KB", bytes/1024);
+    else
+        snprintf(b,sizeof(b),"%lld B", bytes);
+    push(lines,max,n,b);
+}
+static int report_space(const char *dir, char lines[][TASK_LINE], int max, int *n){
+    struct statvfs v;
+    push(lines,max,n,"可用空间");
+    if(statvfs(dir,&v)!=0){
+        push(lines,max,n,"无法读取剩余空间");
+    } else {
+        unsigned long long fr=v.f_frsize?v.f_frsize:v.f_bsize;
+        unsigned long long mb=((unsigned long long)v.f_bavail*fr)/(1024ull*1024ull);
+        char b[TASK_LINE];
+        snprintf(b,sizeof(b),"%llu MB", mb);
+        push(lines,max,n,b);
+    }
+    push(lines,max,n,"扫描缓存");
+    push_bytes(lines,max,n,file_bytes(dir,"index.cache"));
+    push(lines,max,n,"主题缓存");
+    push_bytes(lines,max,n,file_bytes(dir,"theme-catalog.json"));
+    push(lines,max,n,"游玩记录");
+    push_bytes(lines,max,n,file_bytes(dir,"history.txt"));
+    return 0;
+}
 static int drop_scan(const char *dir, char lines[][TASK_LINE], int max, int *n){
     push(lines,max,n,"正在清除扫描缓存");
     int a=drop(dir,"index.cache");
@@ -94,6 +134,8 @@ int task_run(const char *id, const char *config, char lines[][TASK_LINE], int ma
         int d=drop(config,"theme-catalog.json");
         if(d<0){ push(lines,max_lines,&n,"配置目录不可写"); rc=1; }
         else push(lines,max_lines,&n,d?"已删除主题目录缓存":"主题目录缓存本来就没有");
+    } else if(which==3){
+        if(report_space(config,lines,max_lines,&n)) rc=1;
     } else {
         if(drop_scan(config,lines,max_lines,&n)) rc=1;
         else push(lines,max_lines,&n,"将重启启动器");

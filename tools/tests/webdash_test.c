@@ -84,6 +84,10 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"/api/task/")!=NULL);
     CHECK(http(port,"POST","/api/task/rescan",out,sizeof(out))>0);
     CHECK(strstr(out,"403")!=NULL);
+    CHECK(http(port,"POST","/api/task/space",out,sizeof(out))>0);
+    CHECK(strstr(out,"200 OK")!=NULL);
+    CHECK(strstr(out,"可用空间")!=NULL);
+    CHECK(strstr(out,"扫描缓存")!=NULL);
     CHECK(access(cache,F_OK)==0);
     CHECK(http(port,"POST","/api/task/clear-scan",out,sizeof(out))>0);
     CHECK(strstr(out,"200 OK")!=NULL);

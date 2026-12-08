@@ -70,6 +70,13 @@ RPG制作大师	RPG Maker
 清除主题缓存	Clear theme cache
 删除已下载的主题目录	Delete the downloaded theme catalog
 重新扫描	Rescan library
+剩余空间	Free space
+查看剩余空间和缓存大小	Show free space and cache sizes
+可用空间	Free space
+无法读取剩余空间	Could not read free space
+扫描缓存	Scan cache
+主题缓存	Theme cache
+游玩记录	Play history
 清除扫描缓存并重启启动器	Clear the scan cache and restart the launcher
 进度	Progress
 还没有运行	Nothing run yet
