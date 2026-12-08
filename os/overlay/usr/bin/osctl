@@ -560,6 +560,12 @@ cmd_task() {
 	run)
 		[ $# -ge 2 ] || usage "task run <id>"
 		audit task run "$2"
+		if [ "$2" = clear-history ]; then
+			"$bin" --task clear-history
+			rc=$?
+			if launcher_up; then send history-clear; fi
+			exit "$rc"
+		fi
 		exec "$bin" --task "$2"
 		;;
 	*) usage "task list | task run <id>" ;;
@@ -757,7 +763,7 @@ backup [--saves] [file|-]    settings, favourites, history, play time, SSH keys 
 restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
 reboot | poweroff
 agents                       the operating manual for AI agents
-task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, rescan (no ROM/save delete)
+task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, rescan (no ROM/save delete; clear-history drops play history only)
 web status|on [port]|off    LAN status page (default port 8765, no password)
 help [--json]                this table'
 

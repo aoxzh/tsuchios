@@ -448,6 +448,7 @@ static void hotkeys_key(App*a,int key);
 static void time_key(App*a,int key);
 static void power_key(App*a,int key);
 static void factory_reset(App*a);
+static void open_confirm(App*a,int action,Screen back);
 static int set_row_y(int row);
 static int set_row_of(int id);
 static void draw_grid(App*a){
@@ -475,6 +476,7 @@ static void draw_confirm(App*a){
     if(a->confirm_action==1)msg="回到原厂启动器？"; else if(a->confirm_action==2)msg="确定重启设备？";
     else if(a->confirm_action==4){ msg="恢复出厂设置？"; sub="清除设置、Wi-Fi 和按键，保留游戏、存档、收藏"; }
     else if(a->confirm_action==5){ msg="进入 U 盘模式？"; sub="重启后用数据线连电脑；弹出后重启回到系统"; }
+    else if(a->confirm_action==6){ msg="清除游玩记录？"; sub="删除最近记录和游戏时长，保留游戏、存档、收藏"; }
     else msg="确定关机？";
     draw_text_center(a,360,284,24,p.text,msg);
     draw_text_center(a,360,326,16,p.dim,sub);
@@ -2152,8 +2154,9 @@ static void tasks_key(App*a,int key){
         if(a->app_count<=0) apps_scan(a);
         a->screen=SCR_INSTALLED; a->dirty=1;
     } else if(key==K_A){
-        char lines[8][TASK_LINE]; int nl=0;
         const char *id=task_id(task_sel);
+        if(id&&!strcmp(id,"clear-history")){ open_confirm(a,6,SCR_TASKS); return; }
+        char lines[8][TASK_LINE]; int nl=0;
         int rc=task_run(id,a->config,lines,8,&nl);
         task_nlog=nl<8?nl:8;
         for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
@@ -2164,6 +2167,19 @@ static void tasks_key(App*a,int key){
         }
         (void)rc;
     }
+}
+void ui_history_clear(App*a){
+    if(!a) return;
+    char lines[8][TASK_LINE]; int nl=0;
+    task_run("clear-history",a->config,lines,8,&nl);
+    task_nlog=nl<8?nl:8;
+    for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
+    a->nrecent=0;
+    if(a->ngames>0&&a->play_secs) memset(a->play_secs,0,sizeof(uint32_t)*(size_t)a->ngames);
+    if(a->ngames>0&&a->play_count) memset(a->play_count,0,sizeof(uint16_t)*(size_t)a->ngames);
+    if(a->recent_mode){ build_list(a); a->list_pos=0; list_sync(a); }
+    ui_show_toast(a,"已删除游玩记录");
+    a->dirty=1;
 }
 static char browse_rel[240];
 static int browse_sel, browse_n, browse_trunc, browse_nroots;
@@ -3264,6 +3280,7 @@ void ui_key(App*a,int key,int down){
             else if(a->confirm_action==3){ disp_shutdown(a); sync(); system("poweroff"); }
             else if(a->confirm_action==4){ factory_reset(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==5){ FILE*f=fopen("/data/usb-storage-once","w"); if(f)fclose(f); settings_save(a); disp_shutdown(a); sync(); system("reboot"); }
+            else if(a->confirm_action==6){ ui_history_clear(a); a->screen=a->confirm_back; a->dirty=1; }
         } }
         else if(key==K_B){ a->screen=a->confirm_back; a->dirty=1; }
         return;

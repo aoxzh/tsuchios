@@ -37,7 +37,7 @@ not on this page. Use `osctl` for those.
 
 `GET /api/status` is the same information as JSON. `POST /api/task/check`,
 `POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
-`POST /api/task/space` run a task. Anything else, including `rescan`, is refused.
+`POST /api/task/space` run a task. Anything else, including `rescan` and `clear-history`, is refused.
 
 ## Library
 

@@ -36,7 +36,7 @@
 | 设置向导 | 语言、网络、时间、游戏库 |
 | 截图 | 截图 |
 | 模拟器核心 | 数 TF1 上的 libretro 核心。它不下载核心。 |
-| 维护 | 检查配置目录、清除游戏库扫描缓存、清除主题目录缓存、查看剩余空间和缓存大小，或清缓存后重启启动器。每次运行把步骤列在 **进度** 下面。不删除 ROM、存档或游玩记录。`osctl task list` / `osctl task run <id>`（`check`、`clear-scan`、`clear-catalog`、`space`、`rescan`）。 |
+| 维护 | 检查配置目录、清除游戏库扫描缓存、清除主题目录缓存、查看剩余空间，或在确认后清除游玩记录和时长，或清缓存后重启启动器。每次运行把步骤列在 **进度** 下面。不删除 ROM 或存档。`osctl task list` / `osctl task run <id>`（`check`、`clear-scan`、`clear-catalog`、`space`、`clear-history`、`rescan`）。 |
 | 网页状态 | 开关 [局域网状态页](web.md)，端口 8765，没有密码。`/library` 只读列出 ROM 文件夹。 |
 | 目录 | 在 `Roms/` 里[按文件夹浏览](browse.md)。 |
 | PortMaster | [运行时检查](portmaster.md)：bash、Python、SDL2。不安装，不启动。 |

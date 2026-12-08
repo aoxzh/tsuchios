@@ -26,7 +26,7 @@ osctl web off
 
 会重启启动器的 `rescan`、重启、关机和 shell 都不在这一页。那些用 `osctl`。
 
-`GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 在内的其他任务会被拒绝。
+`GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 和 `clear-history` 在内的其他任务会被拒绝。
 
 ## 游戏库
 

@@ -22,11 +22,13 @@ int main(int argc, char **argv){
     char lines[8][TASK_LINE];
     int n=0;
 
-    CHECK(task_count()==5);
+    CHECK(task_count()==6);
     CHECK(!strcmp(task_id(0),"check"));
     CHECK(!strcmp(task_id(3),"space"));
-    CHECK(!strcmp(task_id(4),"rescan"));
+    CHECK(!strcmp(task_id(4),"clear-history"));
+    CHECK(!strcmp(task_id(5),"rescan"));
     CHECK(task_wants_restart("rescan")==1);
+    CHECK(task_wants_restart("clear-history")==0);
     CHECK(task_wants_restart("space")==0);
     CHECK(task_wants_restart("check")==0);
     CHECK(task_run("nope", dir, lines, 8, &n)==2);
@@ -110,6 +112,31 @@ int main(int argc, char **argv){
     CHECK(access(path,F_OK)==0);
     snprintf(path,sizeof(path),"%s/history.txt", dir);
     CHECK(access(path,F_OK)==0);
+
+    snprintf(path,sizeof(path),"%s/history.txt", dir);
+    touch(path);
+    snprintf(path,sizeof(path),"%s/playtime.txt", dir);
+    touch(path);
+    snprintf(path,sizeof(path),"%s/playing", dir);
+    touch(path);
+    snprintf(path,sizeof(path),"%s/settings.bin", dir);
+    touch(path);
+    n=0;
+    CHECK(task_run("clear-history", dir, lines, 8, &n)==0);
+    CHECK(!strcmp(lines[n-1],"已删除游玩记录"));
+    snprintf(path,sizeof(path),"%s/history.txt", dir);
+    CHECK(access(path,F_OK)!=0);
+    snprintf(path,sizeof(path),"%s/playtime.txt", dir);
+    CHECK(access(path,F_OK)!=0);
+    snprintf(path,sizeof(path),"%s/playing", dir);
+    CHECK(access(path,F_OK)!=0);
+    snprintf(path,sizeof(path),"%s/settings.bin", dir);
+    CHECK(access(path,F_OK)==0);
+    snprintf(path,sizeof(path),"%s/keep.txt", dir);
+    CHECK(access(path,F_OK)==0);
+    n=0;
+    CHECK(task_run("clear-history", dir, lines, 8, &n)==0);
+    CHECK(!strcmp(lines[n-1],"游玩记录本来就没有"));
 
     CHECK(task_run("check", "/no/such/tsuchi-task-dir", lines, 8, &n)==1);
 

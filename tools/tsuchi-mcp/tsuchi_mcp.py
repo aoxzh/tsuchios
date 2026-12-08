@@ -347,7 +347,7 @@ TOOLS = [
      "screen and game off, Wi-Fi and SSH stay up, so you keep control. wake returns when awake.",
      {"action": dict(S, enum=["status", "sleep", "wake"])}, ["action"], power),
     ("tsuchi_task", "Maintenance tasks that do not delete ROMs or saves. action=list, or action=run "
-     "with id check, clear-scan, clear-catalog, space, or rescan. space only reports free space and cache sizes. rescan only deletes the scan cache; "
+     "with id check, clear-scan, clear-catalog, space, clear-history, or rescan. space only reports free space and cache sizes. clear-history deletes the recent list and play time, not saves, and the on-device screen asks first. rescan only deletes the scan cache; "
      "restart the launcher (tsuchi_frontend) to rebuild the library. The same list is Apps → 维护.",
      {"action": dict(S, enum=["list", "run"]), "id": S},
      ["action"], lambda a: text(osctl("task", "list") if a["action"] == "list"

@@ -1,7 +1,7 @@
-/* On-device maintenance. Five tasks, all under the config directory:
- * check it is writable, drop the ROM scan cache, drop the theme-catalog
- * cache, report free space and cache sizes, or drop the scan cache and ask
- * the UI to restart. Nothing here deletes ROMs, saves, history, or settings. */
+/* On-device maintenance under the config directory: check it is writable,
+ * drop the ROM scan cache, drop the theme-catalog cache, report free space,
+ * drop play history and play time (not saves), or drop the scan cache and
+ * ask the UI to restart. Nothing here deletes ROMs, saves, or settings. */
 #include "tsuchi.h"
 
 #include <stdio.h>
@@ -15,6 +15,7 @@ static const struct { const char *id, *title, *blurb; int restart; } TASKS[] = {
     {"clear-scan", "清除扫描缓存", "删除游戏库扫描缓存", 0},
     {"clear-catalog", "清除主题缓存", "删除已下载的主题目录", 0},
     {"space", "剩余空间", "查看剩余空间和缓存大小", 0},
+    {"clear-history", "清除游玩记录", "先确认，再删除最近记录和时长", 0},
     {"rescan", "重新扫描", "清除扫描缓存并重启启动器", 1},
 };
 #define NTASKS ((int)(sizeof(TASKS)/sizeof(TASKS[0])))
@@ -99,6 +100,15 @@ static int report_space(const char *dir, char lines[][TASK_LINE], int max, int *
     push_bytes(lines,max,n,file_bytes(dir,"history.txt"));
     return 0;
 }
+static int drop_history(const char *dir, char lines[][TASK_LINE], int max, int *n){
+    push(lines,max,n,"正在清除游玩记录");
+    int a=drop(dir,"history.txt");
+    int b=drop(dir,"playtime.txt");
+    int c=drop(dir,"playing");
+    if(a<0||b<0||c<0){ push(lines,max,n,"配置目录不可写"); return -1; }
+    push(lines,max,n,(a||b||c)?"已删除游玩记录":"游玩记录本来就没有");
+    return 0;
+}
 static int drop_scan(const char *dir, char lines[][TASK_LINE], int max, int *n){
     push(lines,max,n,"正在清除扫描缓存");
     int a=drop(dir,"index.cache");
@@ -136,6 +146,8 @@ int task_run(const char *id, const char *config, char lines[][TASK_LINE], int ma
         else push(lines,max_lines,&n,d?"已删除主题目录缓存":"主题目录缓存本来就没有");
     } else if(which==3){
         if(report_space(config,lines,max_lines,&n)) rc=1;
+    } else if(which==4){
+        if(drop_history(config,lines,max_lines,&n)) rc=1;
     } else {
         if(drop_scan(config,lines,max_lines,&n)) rc=1;
         else push(lines,max_lines,&n,"将重启启动器");

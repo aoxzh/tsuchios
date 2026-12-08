@@ -70,6 +70,13 @@ RPG制作大师	RPG Maker
 清除主题缓存	Clear theme cache
 删除已下载的主题目录	Delete the downloaded theme catalog
 重新扫描	Rescan library
+清除游玩记录	Clear play history
+先确认，再删除最近记录和时长	Ask first, then delete recent list and play time
+清除游玩记录？	Clear play history?
+删除最近记录和游戏时长，保留游戏、存档、收藏	Deletes the recent list and play time. Keeps games, saves, and favourites
+正在清除游玩记录	Clearing play history
+已删除游玩记录	Play history deleted
+游玩记录本来就没有	Play history was already absent
 剩余空间	Free space
 查看剩余空间和缓存大小	Show free space and cache sizes
 可用空间	Free space

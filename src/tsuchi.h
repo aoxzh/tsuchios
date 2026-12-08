@@ -458,6 +458,7 @@ void wifi_read_ssid(App *a);
 void ui_init(App *a);
 void ui_open_screen(App *a, int screen);
 void ui_letter_goto(App *a, const char *spec);
+void ui_history_clear(App *a);
 void ui_render(App *a);
 void ui_tick(App *a);
 void ui_key(App *a, int key, int down);
