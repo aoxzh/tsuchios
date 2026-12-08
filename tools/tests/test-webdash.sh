@@ -9,7 +9,7 @@ $CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/webdash_test" \
     "$R/tools/tests/webdash_test.c" "$R/src/webdash.c" "$R/src/tasks.c" "$R/src/browse.c" \
     "$R/src/activity.c" "$R/src/savescan.c" "$R/src/util.c" "$R/src/dupes.c" "$R/src/alpha.c" \
     "$R/src/playlist.c" "$R/src/scale.c" "$R/src/iscale.c" "$R/src/amute.c" \
-    "$R/src/vsmooth.c" "$R/src/rewind.c" "$R/src/ffwd.c" "$R/src/gvol.c" "$R/src/aspect.c" "$R/src/rotate.c" "$R/src/ahead.c" "$R/src/fdelay.c" "$R/src/asave.c" "$R/src/crop.c" "$R/src/latency.c" "$R/src/clockfmt.c" \
+    "$R/src/vsmooth.c" "$R/src/rewind.c" "$R/src/ffwd.c" "$R/src/gvol.c" "$R/src/aspect.c" "$R/src/rotate.c" "$R/src/ahead.c" "$R/src/fdelay.c" "$R/src/asave.c" "$R/src/crop.c" "$R/src/latency.c" "$R/src/vsync.c" "$R/src/clockfmt.c" \
     "$R/src/sysconf.c" "$R/src/bios.c" "$R/src/sidecar.c" "$R/src/added.c" \
     "$R/src/overrides.c" "$R/src/batlow.c" "$R/src/patches.c" "$R/src/uisound.c" \
     "$R/src/dispname.c" "$R/src/shots.c" "$R/src/counts.c" "$R/src/launchask.c" \

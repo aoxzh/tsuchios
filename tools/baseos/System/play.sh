@@ -445,6 +445,27 @@ if [ -f "$_lyf" ]; then
     esac
 fi
 
+# Per-game vertical sync, "0|1<TAB>rom".
+# 0 turns video_vsync off. 1 turns it on.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+VSYNC_CFG=
+_vyf="${TSUCHI_CONFIG:-/data/tsuchi}/game-vsync.txt"
+if [ -f "$_vyf" ]; then
+    _tab=$(printf '\t')
+    _vy=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _vy=$_m; break; }
+    done < "$_vyf"
+    case "$_vy" in
+        0|1)
+            echo "play: video_vsync $_vy" >> "$LOG" 2>/dev/null
+            VSYNC_CFG=/tmp/tsuchi-vsync.cfg
+            if [ "$_vy" = 1 ]; then _vv=true; else _vv=false; fi
+            printf 'video_vsync = "%s"\n' "$_vv" > "$VSYNC_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -576,6 +597,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$ASAVE_CFG" ] && _app=${_app:+$_app|}$ASAVE_CFG
         [ -n "$CROP_CFG" ] && _app=${_app:+$_app|}$CROP_CFG
         [ -n "$LATENCY_CFG" ] && _app=${_app:+$_app|}$LATENCY_CFG
+        [ -n "$VSYNC_CFG" ] && _app=${_app:+$_app|}$VSYNC_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

@@ -614,6 +614,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",lbody,lnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/vsync")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char yp[512];
+        int yk=config?snprintf(yp,sizeof(yp),"%s/game-vsync.txt",config):-1;
+        if(yk<=0||yk>=(int)sizeof(yp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int ym=vsync_lookup(yp,romq);
+        char ybody[80];
+        int ynb=ym<0?snprintf(ybody,sizeof(ybody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(ybody,sizeof(ybody),"{\"ok\":true,\"mode\":%d}\n",ym);
+        if(ynb<0||ynb>=(int)sizeof(ybody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",ybody,ynb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

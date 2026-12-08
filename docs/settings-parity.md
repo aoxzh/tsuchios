@@ -50,6 +50,7 @@
 | 单游戏自动存档 | ? | ? | ✅ `osctl asave set <rom> 0|1|2|3` 写 `game-asave.txt`。0 关闭自动存档和启动续玩，1 只存，2 只读，3 都开。下次启动盖过设置里的全局开关。没有记录就沿用全局。不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏过扫描 | ? | ? | ✅ `osctl crop set <rom> 0|1` 写 `game-crop.txt`。0 保留整幅画面，1 是 RetroArch `video_crop_overscan`。其他数字不接受。不改画面比例，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏音频延迟 | ? | ? | ✅ `osctl latency set <rom> 32|64|96|128` 写 `game-latency.txt`。单位是毫秒，对应 RetroArch `audio_latency`。其他数字不接受。不改音量和静音，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏垂直同步 | ? | ? | ✅ `osctl vsync set <rom> 0|1` 写 `game-vsync.txt`。0 关闭 RetroArch `video_vsync`，1 打开。其他数字不接受。不改过扫描和音频延迟，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

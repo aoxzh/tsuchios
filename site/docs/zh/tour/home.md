@@ -87,6 +87,7 @@ osctl ui state
 | 自动存档 | 全局开关在设置里。这一款可以单独覆盖：`osctl asave set "<ROM 路径>" 0|1|2|3` 写 `game-asave.txt`。0 都关，1 只在退出时存，2 只在启动时读，3 都开。没有记录就沿用全局。不删存档。`GET /api/asave?rom=` 读同一份文件。 |
 | 过扫描 | 这一页没有这一行。`osctl crop set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_crop_overscan` 记在 `game-crop.txt`。0 保留整幅，1 裁掉边缘。下次启动由 `play.sh` 传进去。不改画面比例。`GET /api/crop?rom=` 读同一份文件。这不会画在游戏上。 |
 | 音频延迟 | 这一页没有这一行。`osctl latency set "<ROM 路径>" 32|64|96|128` 把 RetroArch 的 `audio_latency` 记在 `game-latency.txt`，单位是毫秒。下次启动由 `play.sh` 传进去。不改音量和静音。`GET /api/latency?rom=` 读同一份文件。这不会画在游戏上。 |
+| 垂直同步 | 这一页没有这一行。`osctl vsync set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_vsync` 记在 `game-vsync.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。不改过扫描和音频延迟。`GET /api/vsync?rom=` 读同一份文件。这不会画在游戏上。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |
