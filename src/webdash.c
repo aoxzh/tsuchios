@@ -429,6 +429,32 @@ static void handle(int fd,const char *config,const char *state){
         free(js);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/dupes")){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[20][240];
+        int trunc=0;
+        int n=dupe_scan(roots,nr,lines,20,&trunc);
+        if(n<0){ respond(fd,500,"text/plain","scan failed\n",12); return; }
+        char *js=malloc(8192);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,8192,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        for(int i=0;i<n&&o<7600;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(!tab) continue;
+            *tab=0;
+            char ek[80], ep[240];
+            json_esc(lines[i],ek,sizeof(ek));
+            json_esc(tab+1,ep,sizeof(ep));
+            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"key\":\"%s\",\"path\":\"%s\"}",i?",":"",ek,ep);
+            if(w<0||o+w>=8192) break;
+            o+=w;
+        }
+        if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/library")){
         char *body=NULL; int len=library_json(rel,filt,&body);
         if(len<0){ respond(fd,400,"text/plain","bad path\n",9); return; }

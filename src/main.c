@@ -51,6 +51,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --vthread-get FILE ROM | --vthread-set FILE ROM 0|1 | --vthread-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
+    fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -104,6 +105,7 @@ int main(int argc,char**argv){
     int vt_op=0; const char *vt_file=NULL,*vt_rom=NULL; int vt_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
+    int dupes_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -170,6 +172,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--saves")&&i+2<argc){ saves_mode=1; saves_path=argv[++i]; saves_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -279,6 +282,17 @@ int main(int argc,char**argv){
         int mode=gov_op==3?-1:gov_mode_n;
         if(gov_set(gov_file,gov_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(dupes_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=dupe_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"dupes: truncated\n");
         return 0;
     }
     if(saves_mode){

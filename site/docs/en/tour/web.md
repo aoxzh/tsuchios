@@ -41,6 +41,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/saves?stem=Zelda` lists save slots for that name under the saves directory. Slot 0 is `.state`, slot 10 is the auto save. A stem that contains `..` or a slash is rejected. The response does not include the save bytes.
 
+`GET /api/dupes` lists ROM files under the ROM roots whose folded titles match. The fold ignores case and tags such as `(USA)`, and uses pinyin for Chinese. It does not delete files. A single copy of a name is omitted.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

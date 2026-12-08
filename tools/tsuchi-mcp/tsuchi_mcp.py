@@ -319,7 +319,10 @@ TOOLS = [
      lambda a: text(osctl("hide", a["action"], *([a["rom"]] if a["action"] != "list" else [])))),
     ("tsuchi_save_slots", "List RetroArch save slots for one ROM path. Each line is slot, bytes, and 1 if a thumbnail exists. "
      "Slot 0 is .state, slot 10 is the auto save. Does not download or delete a save.",
-     {"rom": S}, ["rom"], lambda a: text(osctl("saves", a["rom"]))),
+     {"rom": S}, ["rom"],      lambda a: text(osctl("saves", a["rom"]))),
+    ("tsuchi_dupes", "List ROM files whose folded titles match (case, parenthetical tags, pinyin). "
+     "Each line is key<TAB>path. Does not delete a file.",
+     {}, [], lambda a: text(osctl("dupes") or "(none)")),
     ("tsuchi_fav", "List favourite ROM paths, one per line, from fav.txt. "
      "Does not add or remove a favourite. The launcher rewrites this file when a star changes.",
      {}, [], lambda a: text(osctl("fav") or "(none)")),
