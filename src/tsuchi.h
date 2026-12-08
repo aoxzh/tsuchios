@@ -412,6 +412,9 @@ int playlist_scan(const char **roots, int nroots, char lines[][240], int max, in
 /* ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack.
  * A root containing ".." is rejected. */
 int sidecar_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* ROM files by mtime, newest first. Each line is mtime<TAB>path.
+ * This is file time, not play history. A root containing ".." is rejected. */
+int added_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* BIOS the game-options page warns about. 0 = not needed, 1 = present, 2 = missing.
  * bios_report lines are id<TAB>ok or id<TAB>missing[<TAB>file]. A dir with ".." is rejected. */
 const char *bios_folder(void);

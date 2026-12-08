@@ -53,6 +53,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/sidecar` lists ROM paths that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack` and it does not download art.
 
+`GET /api/added` lists ROM files by modification time, newest first. Each row has `mtime` (seconds) and `path`. This is file time, not play history. It does not delete a file.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

@@ -190,6 +190,10 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"set.m3u")!=NULL);
     CHECK(strstr(out,"Zelda.gba")==NULL);
     CHECK(strstr(out,"notes.txt")==NULL);
+    CHECK(http(port,"GET","/api/added",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mtime\":")!=NULL);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"notes.txt")==NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

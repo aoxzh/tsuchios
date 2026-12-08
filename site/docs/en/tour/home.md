@@ -30,7 +30,7 @@ ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`.
 2. Your collections, up to eight.
 3. One icon per system that actually has ROMs.
 
-Recent is play history, newest first. It does not follow the name sort.
+Recent is play history, newest first. It does not follow the name sort. `osctl added` lists ROM files by modification time instead, newest first. That is not play history.
 
 ## The list
 

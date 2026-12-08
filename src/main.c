@@ -57,6 +57,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --geometry W H     letterbox square for a framebuffer; does not switch HDMI\n",p);
     fprintf(stderr,"       %s --bios             BIOS files the game-options page warns about\n",p);
     fprintf(stderr,"       %s --sidecar          ROMs with no Imgs/<stem>.png beside them\n",p);
+    fprintf(stderr,"       %s --added            ROMs by file time, newest first\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -116,6 +117,7 @@ int main(int argc,char**argv){
     int geom_mode=0, geom_w=0, geom_h=0;
     int bios_mode=0;
     int side_mode=0;
+    int added_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -190,6 +192,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--geometry")&&i+2<argc){ geom_mode=1; geom_w=atoi(argv[++i]); geom_h=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--bios")) bios_mode=1;
         else if(!strcmp(argv[i],"--sidecar")) side_mode=1;
+        else if(!strcmp(argv[i],"--added")) added_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -348,6 +351,17 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++) printf("%s\n",lines[i]);
         if(trunc) fprintf(stderr,"sidecar: truncated\n");
+        return 0;
+    }
+    if(added_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=added_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"added: truncated\n");
         return 0;
     }
     if(saves_mode){

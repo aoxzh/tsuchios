@@ -507,6 +507,38 @@ static void handle(int fd,const char *config,const char *state){
         free(js);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/added")){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[20][240];
+        int trunc=0;
+        int n=added_scan(roots,nr,lines,20,&trunc);
+        if(n<0){ respond(fd,400,"text/plain","bad roots\n",10); return; }
+        char *js=malloc(8192);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,8192,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
+        for(int i=0;i<n&&o<7600;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(!tab||tab==lines[i]) continue;
+            int digits=1;
+            for(char *p=lines[i];p<tab;p++) if(*p<'0'||*p>'9') digits=0;
+            if(!digits) continue;
+            char num[32];
+            size_t nl=(size_t)(tab-lines[i]);
+            if(nl>=sizeof(num)) continue;
+            memcpy(num,lines[i],nl); num[nl]=0;
+            char ep[320];
+            json_esc(tab+1,ep,sizeof(ep));
+            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"mtime\":%s,\"path\":\"%s\"}",wrote?",":"",num,ep);
+            if(w<0||o+w>=8192) break;
+            o+=w; wrote++;
+        }
+        if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
         SaveSlot slots[16];
         int n=saves_for_stem(saves_dir(),stem,slots,16);
