@@ -26,7 +26,7 @@ osctl web off
 
 会重启启动器的 `rescan`、重启、关机和 shell 都不在这一页。那些用 `osctl`。
 
-`GET /api/status` 是同一份信息的 JSON，另外带 `hour12`、`clock`、`low_bat`、`battery_low`、`ui_sound` 和 `show_file`。`clock` 跟启动器设置走：24 小时，或带 AM/PM 的 12 小时。`low_bat` 是启动器电量图标变红的百分比。`battery_low` 在读数不高于这个百分比时为 true。`ui_sound` 是启动器按键音开关。`show_file` 为 1 时列表显示文件名。它们不会画在游戏画面上。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 和 `clear-history` 在内的其他任务会被拒绝。
+`GET /api/status` 是同一份信息的 JSON，另外带 `hour12`、`clock`、`low_bat`、`battery_low`、`ui_sound`、`show_file` 和 `confirm_launch`。`clock` 跟启动器设置走：24 小时，或带 AM/PM 的 12 小时。`low_bat` 是启动器电量图标变红的百分比。`battery_low` 在读数不高于这个百分比时为 true。`ui_sound` 是启动器按键音开关。`show_file` 为 1 时列表显示文件名。`confirm_launch` 为 1 时，从界面启动前会先问。它们不会画在游戏画面上。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog`、`POST /api/task/space` 执行任务。包括 `rescan` 和 `clear-history` 在内的其他任务会被拒绝。
 
 `GET /api/saves?stem=Zelda` 列出这个名字的存档槽。0 是 `.state`，10 是自动存档。名字里有 `..` 或斜杠会被拒绝。响应里没有存档内容。
 

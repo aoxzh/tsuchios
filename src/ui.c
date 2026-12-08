@@ -477,6 +477,7 @@ static void draw_confirm(App*a){
     else if(a->confirm_action==4){ msg="恢复出厂设置？"; sub="清除设置、Wi-Fi 和按键，保留游戏、存档、收藏"; }
     else if(a->confirm_action==5){ msg="进入 U 盘模式？"; sub="重启后用数据线连电脑；弹出后重启回到系统"; }
     else if(a->confirm_action==6){ msg="清除游玩记录？"; sub="删除最近记录和游戏时长，保留游戏、存档、收藏"; }
+    else if(a->confirm_action==7){ msg="启动这款游戏？"; sub="确认后才会开始"; }
     else msg="确定关机？";
     draw_text_center(a,360,284,24,p.text,msg);
     draw_text_center(a,360,326,16,p.dim,sub);
@@ -730,7 +731,7 @@ int ui_launch_query(App*a,const char*q){
     for(int i=0;i<a->ngames;i++){
         const char*t=ui_disp_title(&a->games[i]);
         if(strcasestr(t,q)||strcasestr(a->games[i].title,q)||strcasestr(a->games[i].rom,q)){
-            ui_launch_game(a,i); return i;
+            a->confirm_skip=1; ui_launch_game(a,i); return i;
         }
     }
     ui_show_toast(a,tr("没有找到: %s"),q);
@@ -2450,7 +2451,7 @@ enum {
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
     ST_TZ, ST_HOUR12, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
     ST_MOTION, ST_CONTRAST,
-    ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST,
+    ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST, ST_CONFIRM_LAUNCH,
     ST_LARGETEXT,
     ST_SCRAPER,
     ST_SAVESHARE,
@@ -2462,7 +2463,7 @@ static const SetRow SET_TABLE[]={
     {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_SHOWFILE,"显示文件名"},{ST_LANG,"语言"},
     {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
-    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_SCRAPER,"在线刮削"},
+    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
     {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_UISOUND,"界面音效"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
@@ -2629,6 +2630,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_AUTOSAVE: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_SAVE)); break;
     case ST_AUTORESUME: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_RESUME)); break;
     case ST_SCANNEST: draw_toggle(a,p,300,y+2,sysconf_get(SC_SCAN_NESTED)); break;
+    case ST_CONFIRM_LAUNCH: draw_toggle(a,p,300,y+2,launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))); break;
     case ST_LARGETEXT: draw_toggle(a,p,300,y+2,sysconf_get(SC_LARGE_TEXT)); break;
     case ST_SCRAPER: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_SAVESHARE: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
@@ -2736,6 +2738,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
         if(kn>0&&kn<(int)sizeof(cache)) unlink(cache);
         ui_show_toast(a,"下次启动后重新扫描");
         break; }
+    case ST_CONFIRM_LAUNCH: sc_toggle(a,SC_CONFIRM_LAUNCH); break;
     case ST_LARGETEXT: sc_toggle(a,SC_LARGE_TEXT); text_scale_set(a, sysconf_get(SC_LARGE_TEXT)?115:100); a->dirty=1; break;
     case ST_SCRAPER: if(is_a){ ui_scrape(a); return; } break;
     case ST_SAVESHARE: if(is_a){ ui_saveshare(a); return; } break;
@@ -3002,13 +3005,26 @@ static void run_inline(App*a,int port,const char*portdir){
 }
 static void launch_prepared(App*a,const char*rompath,System*s,int gi);
 void ui_launch_game(App*a,int gi){
-    if(gi<0||gi>=a->ngames){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(gi<0||gi>=a->ngames){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+        a->confirm_kind=1; a->confirm_gi=gi; a->confirm_rom[0]=0;
+        open_confirm(a,7,a->screen); return;
+    }
+    a->confirm_skip=0;
     Game*g=&a->games[gi];
     System*s=(g->sys<(uint32_t)a->nsys)?&a->systems[g->sys]:NULL;
     launch_prepared(a,g->rom,s,gi);
 }
 void ui_launch_path(App*a,const char*path){
-    if(!path||!path[0]){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(!path||!path[0]){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+        size_t n=strlen(path);
+        if(n>=sizeof(a->confirm_rom)) n=sizeof(a->confirm_rom)-1;
+        memcpy(a->confirm_rom,path,n); a->confirm_rom[n]=0;
+        a->confirm_kind=2; a->confirm_gi=-1;
+        open_confirm(a,7,a->screen); return;
+    }
+    a->confirm_skip=0;
     int gi=game_find_rom(a,path);
     if(gi>=0){ ui_launch_game(a,gi); return; }
     if(!rom_name_ok(path)){ ui_show_toast(a,"不是游戏文件"); return; }
@@ -3280,6 +3296,12 @@ void ui_key(App*a,int key,int down){
             else if(a->confirm_action==4){ factory_reset(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==5){ FILE*f=fopen("/data/usb-storage-once","w"); if(f)fclose(f); settings_save(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==6){ ui_history_clear(a); a->screen=a->confirm_back; a->dirty=1; }
+            else if(a->confirm_action==7){
+                a->confirm_skip=1;
+                if(a->confirm_kind==1) ui_launch_game(a,a->confirm_gi);
+                else if(a->confirm_kind==2) ui_launch_path(a,a->confirm_rom);
+                else { a->confirm_skip=0; a->screen=a->confirm_back; a->dirty=1; }
+            }
         } }
         else if(key==K_B){ a->screen=a->confirm_back; a->dirty=1; }
         return;

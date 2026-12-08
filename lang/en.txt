@@ -305,6 +305,9 @@ A 输入/启动   B 返回   X 退格   Y 清空   START 切换	A Type/Play   B 
 低电量变色	Low battery tint
 界面音效	UI sounds
 显示文件名	Show file name
+启动前确认	Confirm before launch
+启动这款游戏？	Start this game?
+确认后才会开始	It starts after you confirm
 显示与声音	Display & sound
 色温	Color temperature
 灯光	Lights

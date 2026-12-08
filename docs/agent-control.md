@@ -72,6 +72,7 @@
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |
 | `osctl settings set ui_sound 0\|1` | 启动器按键音。1 开，0 安静。不改游戏声音 | 数字 |
 | `osctl settings set show_file 0\|1` | 列表用文件名还是清洗后的标题。1 是文件名。搜索仍用清洗后的标题 | 数字 |
+| `osctl settings set confirm_launch 0\|1` | 从界面启动前先问。1 先问，默认按钮是取消。`osctl launch` 直接启动 | 数字 |
 | `osctl shots` | 启动器截图目录里的 png/jpg/bmp，新的在前。不返回图片内容 | `秒<TAB>文件名` |
 | `osctl counts` | 每个机种文件夹里的 ROM 数量。同名目录加在一起。不启动 | `名字<TAB>数量` |
 | `osctl bios` | 需要 BIOS 的机种。`ok` 或 `missing`，NDS 会带上缺的文件名。不下载，不阻止启动 | `机种<TAB>状态` |

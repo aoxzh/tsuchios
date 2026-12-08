@@ -225,6 +225,10 @@ typedef struct App {
     int settings_row;
     int grid_page, grid_sel;
     int confirm_action, confirm_sel;
+    int confirm_kind;           /* 1 = confirm_gi, 2 = confirm_rom */
+    int confirm_gi;
+    int confirm_skip;           /* agent launch skips the question once */
+    char confirm_rom[256];
     Screen confirm_back;
     int apps_sel, system_sel, net_sel, net_count;
     double apps_anim;
@@ -555,6 +559,7 @@ enum {
     SC_LOW_BAT,         /* status-bar tint at or below this percent; 0 off */
     SC_UI_SOUND,        /* 1 = launcher click sounds, 0 = quiet. Not game audio */
     SC_SHOW_FILE,       /* 1 = list the file stem, 0 = cleaned title */
+    SC_CONFIRM_LAUNCH,  /* 1 = ask before starting a game from the UI */
     SC_COUNT
 };
 void sysconf_load(const char *config);
@@ -571,6 +576,8 @@ int battery_low_at(int level, int threshold);
 int ui_sound_on(int setting);
 /* dispname.c — cleaned title or the file stem. */
 const char *disp_name(const char *clean, const char *raw, int show_file);
+/* launchask.c — 1 asks before a UI launch. */
+int launch_needs_confirm(int setting);
 /* shots.c — names and mtimes in one screenshot folder. No image bytes. */
 int shot_list(const char *dir, char lines[][240], int max, int *trunc);
 const char *shots_folder(void);

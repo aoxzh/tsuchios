@@ -30,6 +30,7 @@
 | 亮度 / 音量 | ✅ | ✅ | ✅（游戏中 MENU+音量 调亮度、音量键调音量） | 原厂热键表 |
 | 界面音效 | ? | ✅ | ✅ 设置 → 显示与声音 → 界面音效，或 `osctl settings set ui_sound 0\|1`。1 播放启动器按键音，0 安静。不改游戏声音。`GET /api/status` 带 `ui_sound` | 自己做 |
 | 显示文件名 | ? | ✅ | ✅ 设置 → 外观 → 显示文件名，或 `osctl settings set show_file 0\|1`。1 显示文件名，0 显示清洗后的标题。搜索仍用清洗后的标题。`GET /api/status` 带 `show_file` | 自己做 |
+| 启动前确认 | ? | ✅ | ✅ 设置 → 游戏 → 启动前确认，或 `osctl settings set confirm_launch 0\|1`。1 时列表、搜索、目录和游戏选项会先问。默认关，默认按钮是取消。`osctl launch` 直接启动。`GET /api/status` 带 `confirm_launch` | 自己做 |
 | 截图列表 | ? | ✅ | ✅ `osctl shots` 和 `GET /api/shots` 列出 `/mnt/sdcard/tsuchi/screenshots` 里的 png/jpg/bmp，新的在前。不返回图片内容。`osctl shot` 仍是截一张图 | 自己做 |
 | 机种数量 | ? | ✅ | ✅ `osctl counts` 和 `GET /api/counts` 按机种文件夹汇总 ROM 数量，同名目录加在一起。不启动游戏 | 自己做 |
 | 色温 | ? | ✅（-255…255） | ✅ | muOS `screen/colour` 路径 |

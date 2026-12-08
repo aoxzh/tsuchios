@@ -146,6 +146,8 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
                     ui_sound_on(sysconf_get(SC_UI_SOUND))?"true":"false");
         o+=snprintf(out+o,(size_t)(cap-o),",\"show_file\":%s",
                     sysconf_get(SC_SHOW_FILE)?"true":"false");
+        o+=snprintf(out+o,(size_t)(cap-o),",\"confirm_launch\":%s",
+                    launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))?"true":"false");
     }
     o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
     char hist[512];

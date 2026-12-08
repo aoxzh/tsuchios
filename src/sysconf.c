@@ -64,6 +64,9 @@ static const Key keys[SC_COUNT] = {
     {"ui_sound",1},
     /* 0 shows the cleaned title. 1 shows the file stem. */
     {"show_file",0},
+    /* 1 asks before a game starts from the UI. 0 starts immediately.
+     * osctl launch skips the question. */
+    {"confirm_launch",0},
 };
 
 static int vals[SC_COUNT];
