@@ -438,6 +438,9 @@ int latency_set(const char *path, const char *rom, int mode);
 /* game-vsync.txt: 0 video_vsync off, 1 on. -1 if unset. */
 int vsync_lookup(const char *path, const char *rom);
 int vsync_set(const char *path, const char *rom, int mode);
+/* game-audsync.txt: 0 audio_sync off, 1 on. -1 if unset. */
+int audsync_lookup(const char *path, const char *rom);
+int audsync_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

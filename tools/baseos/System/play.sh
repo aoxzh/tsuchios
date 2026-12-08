@@ -466,6 +466,27 @@ if [ -f "$_vyf" ]; then
     esac
 fi
 
+# Per-game audio sync, "0|1<TAB>rom".
+# 0 turns audio_sync off. 1 turns it on.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+AUDSYNC_CFG=
+_auf="${TSUCHI_CONFIG:-/data/tsuchi}/game-audsync.txt"
+if [ -f "$_auf" ]; then
+    _tab=$(printf '\t')
+    _au=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _au=$_m; break; }
+    done < "$_auf"
+    case "$_au" in
+        0|1)
+            echo "play: audio_sync $_au" >> "$LOG" 2>/dev/null
+            AUDSYNC_CFG=/tmp/tsuchi-audsync.cfg
+            if [ "$_au" = 1 ]; then _uv=true; else _uv=false; fi
+            printf 'audio_sync = "%s"\n' "$_uv" > "$AUDSYNC_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -598,6 +619,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$CROP_CFG" ] && _app=${_app:+$_app|}$CROP_CFG
         [ -n "$LATENCY_CFG" ] && _app=${_app:+$_app|}$LATENCY_CFG
         [ -n "$VSYNC_CFG" ] && _app=${_app:+$_app|}$VSYNC_CFG
+        [ -n "$AUDSYNC_CFG" ] && _app=${_app:+$_app|}$AUDSYNC_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

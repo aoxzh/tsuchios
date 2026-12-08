@@ -341,4 +341,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_vsync' "$T/args" && { echo "FAIL: bad vsync applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_vsync is 0 or 1"
+
+# Per-game audio sync. 0 is off. 1 is on. 2 is not. Vsync and latency are left alone.
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-audsync.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-audsync.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_sync 0' "$CARD/tsuchi-play.log" || { echo "FAIL: audsync not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_sync = "false"' /tmp/tsuchi-audsync.cfg || { echo "FAIL: audsync off"; cat /tmp/tsuchi-audsync.cfg; exit 1; }
+grep -q 'audio_latency\|video_vsync' /tmp/tsuchi-audsync.cfg && { echo "FAIL: audsync changed other settings"; cat /tmp/tsuchi-audsync.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-audsync.cfg' "$T/args" || { echo "FAIL: audsync not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-audsync.txt"
+rm -f /tmp/tsuchi-audsync.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_sync = "true"' /tmp/tsuchi-audsync.cfg || { echo "FAIL: audsync on"; cat /tmp/tsuchi-audsync.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-audsync.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_sync' "$T/args" && { echo "FAIL: bad audsync applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_sync is 0 or 1"
 echo "PASS test-play-args"

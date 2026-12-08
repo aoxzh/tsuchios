@@ -75,6 +75,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/vsync?rom=` reads the per-game vertical sync (`mode` 0 off, 1 on, or null). It does not change overscan or audio latency and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/audsync?rom=` reads the per-game audio sync (`mode` 0 off, 1 on, or null). It does not change audio latency or vertical sync and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

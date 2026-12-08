@@ -627,6 +627,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",ybody,ynb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/audsync")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char up[512];
+        int uk=config?snprintf(up,sizeof(up),"%s/game-audsync.txt",config):-1;
+        if(uk<=0||uk>=(int)sizeof(up)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int um=audsync_lookup(up,romq);
+        char ubody[80];
+        int unb=um<0?snprintf(ubody,sizeof(ubody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(ubody,sizeof(ubody),"{\"ok\":true,\"mode\":%d}\n",um);
+        if(unb<0||unb>=(int)sizeof(ubody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",ubody,unb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();
