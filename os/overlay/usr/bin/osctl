@@ -928,6 +928,27 @@ cmd_mlat() {
 		*) usage "mlat get <rom> | mlat set <rom> <1|2|3> | mlat clear <rom>" ;;
 	esac
 }
+cmd_tper() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-tper.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "tper get <rom>"
+			"$bin" --tper-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "tper set <rom> <2|4|6|8|10>"
+			case "$3" in 2|4|6|8|10) ;; *) usage "tper set <rom> <2|4|6|8|10>" ;; esac
+			"$bin" --tper-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "tper clear <rom>"
+			"$bin" --tper-clear "$f" "$2"
+			;;
+		*) usage "tper get <rom> | tper set <rom> <2|4|6|8|10> | tper clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -1107,7 +1128,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-ipoll.txt data/tsuchi/game-rbuf.txt data/tsuchi/game-resamp.txt data/tsuchi/game-mlat.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-ipoll.txt data/tsuchi/game-rbuf.txt data/tsuchi/game-resamp.txt data/tsuchi/game-mlat.txt data/tsuchi/game-tper.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1599,6 +1620,9 @@ resamp clear <rom>           drop the per-game resampler
 mlat get <rom>               per-game max frame latency: 1, 2, 3, or none
 mlat set <rom> <1|2|3>       remember that; 1 is the shortest queue. Does not change vsync or frame delay
 mlat clear <rom>             drop the per-game max frame latency
+tper get <rom>               per-game turbo period: 2, 4, 6, 8, 10 frames, or none
+tper set <rom> <2|4|6|8|10>  remember that; does not change turbo mode or bind a button
+tper clear <rom>             drop the per-game turbo period
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1685,6 +1709,7 @@ case "$cmd" in
 	rbuf) cmd_rbuf "$@" ;;
 	resamp) cmd_resamp "$@" ;;
 	mlat) cmd_mlat "$@" ;;
+	tper) cmd_tper "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

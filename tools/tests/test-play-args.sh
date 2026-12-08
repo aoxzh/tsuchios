@@ -623,4 +623,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_max_frame_latency' "$T/args" && { echo "FAIL: bad mlat applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_max_frame_latency is 1, 2, or 3"
+
+# Per-game turbo period. 6 and 10 pass. 3 does not.
+# Turbo mode and the turbo button stay out of this cfg.
+printf '%s\t%s\n' 6 "$ROM" > "$T/cfg/game-tper.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-tper.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: input_turbo_period 6' "$CARD/tsuchi-play.log" || { echo "FAIL: tper not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'input_turbo_period = "6"' /tmp/tsuchi-tper.cfg || { echo "FAIL: tper cfg"; cat /tmp/tsuchi-tper.cfg; exit 1; }
+grep -q 'input_turbo_mode\|input_turbo_default_button' /tmp/tsuchi-tper.cfg && { echo "FAIL: tper changed turbo mode"; cat /tmp/tsuchi-tper.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-tper.cfg' "$T/args" || { echo "FAIL: tper not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 10 "$ROM" > "$T/cfg/game-tper.txt"
+rm -f /tmp/tsuchi-tper.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_turbo_period = "10"' /tmp/tsuchi-tper.cfg || { echo "FAIL: period 10"; cat /tmp/tsuchi-tper.cfg; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-tper.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_turbo_period' "$T/args" && { echo "FAIL: bad tper applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game input_turbo_period is 2, 4, 6, 8, or 10"
 echo "PASS test-play-args"

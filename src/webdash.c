@@ -822,6 +822,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",cbody,cnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/tper")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char zp[512];
+        int zk=config?snprintf(zp,sizeof(zp),"%s/game-tper.txt",config):-1;
+        if(zk<=0||zk>=(int)sizeof(zp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int zm=tper_lookup(zp,romq);
+        char zbody[80];
+        int znb=zm<0?snprintf(zbody,sizeof(zbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(zbody,sizeof(zbody),"{\"ok\":true,\"mode\":%d}\n",zm);
+        if(znb<0||znb>=(int)sizeof(zbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",zbody,znb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

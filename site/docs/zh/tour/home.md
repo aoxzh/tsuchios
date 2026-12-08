@@ -103,6 +103,7 @@ osctl ui state
 | 回溯缓冲 | 这一页没有这一行。`osctl rbuf set "<ROM 路径>" 10|20|50|100` 把 RetroArch 的 `rewind_buffer_size` 记在 `game-rbuf.txt`，单位是兆字节。不改回溯开关和步长。`GET /api/rbuf?rom=` 读同一份文件。 |
 | 重采样 | 这一页没有这一行。`osctl resamp set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_resampler` 记在 `game-resamp.txt`。0 是 sinc，1 是 nearest。不改延迟、采样率、音频同步、音量和静音。`GET /api/resamp?rom=` 读同一份文件。 |
 | 最大帧延迟 | 这一页没有这一行。`osctl mlat set "<ROM 路径>" 1|2|3` 把 RetroArch 的 `video_max_frame_latency` 记在 `game-mlat.txt`。1 队列最短。不改垂直同步、硬同步、交换间隔、交换链和帧延迟。`GET /api/mlat?rom=` 读同一份文件。 |
+| 连发间隔 | 这一页没有这一行。`osctl tper set "<ROM 路径>" 2|4|6|8|10` 把 RetroArch 的 `input_turbo_period` 记在 `game-tper.txt`，单位是帧。不改连发模式，不绑定连发键。`GET /api/tper?rom=` 读同一份文件。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

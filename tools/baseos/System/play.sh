@@ -782,6 +782,25 @@ if [ -f "$_mlf" ]; then
     esac
 fi
 
+# Per-game turbo period, "2|4|6|8|10<TAB>rom", in frames.
+# This does not change turbo mode and does not bind a turbo button.
+TPER_CFG=
+_tpf="${TSUCHI_CONFIG:-/data/tsuchi}/game-tper.txt"
+if [ -f "$_tpf" ]; then
+    _tab=$(printf '\t')
+    _tp=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _tp=$_m; break; }
+    done < "$_tpf"
+    case "$_tp" in
+        2|4|6|8|10)
+            echo "play: input_turbo_period $_tp" >> "$LOG" 2>/dev/null
+            TPER_CFG=/tmp/tsuchi-tper.cfg
+            printf 'input_turbo_period = "%s"\n' "$_tp" > "$TPER_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -929,6 +948,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$RBUF_CFG" ] && _app=${_app:+$_app|}$RBUF_CFG
         [ -n "$RESAMP_CFG" ] && _app=${_app:+$_app|}$RESAMP_CFG
         [ -n "$MLAT_CFG" ] && _app=${_app:+$_app|}$MLAT_CFG
+        [ -n "$TPER_CFG" ] && _app=${_app:+$_app|}$TPER_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
