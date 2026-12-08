@@ -74,6 +74,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w");
     fputs("hour12=1\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/game-cores.txt",cfg);
+    f=fopen(path,"w");
+    fputs("gambatte\t/rom/a.gba\n../evil\t/rom/b.gba\nmgba\t/rom/../secret.gba\n",f);
+    fclose(f);
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
@@ -194,6 +198,11 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"mtime\":")!=NULL);
     CHECK(strstr(out,"Zelda.gba")!=NULL);
     CHECK(strstr(out,"notes.txt")==NULL);
+    CHECK(http(port,"GET","/api/overrides",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"core\":\"gambatte\"")!=NULL);
+    CHECK(strstr(out,"/rom/a.gba")!=NULL);
+    CHECK(strstr(out,"evil")==NULL);
+    CHECK(strstr(out,"secret")==NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

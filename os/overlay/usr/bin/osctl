@@ -224,6 +224,10 @@ cmd_geometry() {
 	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
 	"$bin" --geometry "$w" "$h"
 }
+cmd_overrides() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --overrides /data/tsuchi/game-cores.txt
+}
 cmd_added() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --added
@@ -487,7 +491,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -901,6 +905,7 @@ missing                      playlist rows whose file is not in the same folder:
 bios                         systems that need a BIOS: id<TAB>ok or id<TAB>missing[<TAB>file]
 sidecar                      ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack
 added                        ROMs by file mtime, newest first: seconds<TAB>path. Not play history
+overrides                    per-game cores: core<TAB>rom. Skips a name or path that contains ..
 geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
@@ -951,6 +956,7 @@ case "$cmd" in
 	bios) cmd_bios "$@" ;;
 	sidecar) cmd_sidecar "$@" ;;
 	added) cmd_added "$@" ;;
+	overrides) cmd_overrides "$@" ;;
 	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;

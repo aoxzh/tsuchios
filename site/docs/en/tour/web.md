@@ -55,6 +55,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/added` lists ROM files by modification time, newest first. Each row has `mtime` (seconds) and `path`. This is file time, not play history. It does not delete a file.
 
+`GET /api/overrides` lists per-game cores from `game-cores.txt`. Each row has `core` and `rom`. A core must be a plain name. A path containing `..` is left out. It does not start a game.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

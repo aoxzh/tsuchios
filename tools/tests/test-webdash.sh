@@ -9,6 +9,6 @@ $CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/webdash_test" \
     "$R/tools/tests/webdash_test.c" "$R/src/webdash.c" "$R/src/tasks.c" "$R/src/browse.c" \
     "$R/src/activity.c" "$R/src/savescan.c" "$R/src/util.c" "$R/src/dupes.c" "$R/src/alpha.c" \
     "$R/src/playlist.c" "$R/src/scale.c" "$R/src/iscale.c" "$R/src/clockfmt.c" \
-    "$R/src/sysconf.c" "$R/src/bios.c" "$R/src/sidecar.c" "$R/src/added.c"
+    "$R/src/sysconf.c" "$R/src/bios.c" "$R/src/sidecar.c" "$R/src/added.c" "$R/src/overrides.c"
 "$T/webdash_test" "$T"
 echo "PASS test-webdash"

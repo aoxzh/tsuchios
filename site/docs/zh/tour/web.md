@@ -44,6 +44,8 @@ osctl web off
 
 `GET /api/added` 按文件修改时间列出 ROM，新的在前。每行有 `mtime`（秒）和 `path`。这是文件时间，不是游玩记录。它不删除文件。
 
+`GET /api/overrides` 从 `game-cores.txt` 列出单游戏核心。每行有 `core` 和 `rom`。核心名必须是普通名字。路径里有 `..` 的行会丢掉。它不启动游戏。
+
 ## 游戏库
 
 `/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。

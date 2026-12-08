@@ -342,6 +342,9 @@ TOOLS = [
     ("tsuchi_added", "List ROM files by mtime, newest first. Each line is seconds<TAB>path. "
      "This is when the file was written, not when it was played. Does not delete a file.",
      {}, [], lambda a: text(osctl("added") or "(none)")),
+    ("tsuchi_overrides", "List per-game core overrides from game-cores.txt. Each line is core<TAB>rom. "
+     "A core must be a plain name. A path containing .. is dropped. Does not start a game.",
+     {}, [], lambda a: text(osctl("overrides") or "(none)")),
     ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
      "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
      {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],

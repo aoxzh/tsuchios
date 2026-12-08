@@ -539,6 +539,37 @@ static void handle(int fd,const char *config,const char *state){
         free(js);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/overrides")){
+        if(!config||strstr(config,"..")){ respond(fd,400,"text/plain","bad config\n",11); return; }
+        size_t cl=strlen(config);
+        if(cl+15>sizeof(char)*512){ respond(fd,500,"text/plain","no config\n",10); return; }
+        char p[512];
+        memcpy(p,config,cl);
+        memcpy(p+cl,"/game-cores.txt",15);
+        char lines[20][240];
+        int trunc=0;
+        int n=core_overrides(p,lines,20,&trunc);
+        if(n<0){ respond(fd,400,"text/plain","bad config\n",11); return; }
+        char *js=malloc(8192);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,8192,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
+        for(int i=0;i<n&&o<7600;i++){
+            char *tab=strchr(lines[i],'\t');
+            if(!tab) continue;
+            *tab=0;
+            char ec[80], er[320];
+            json_esc(lines[i],ec,sizeof(ec));
+            json_esc(tab+1,er,sizeof(er));
+            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"core\":\"%s\",\"rom\":\"%s\"}",wrote?",":"",ec,er);
+            if(w<0||o+w>=8192) break;
+            o+=w; wrote++;
+        }
+        if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
         SaveSlot slots[16];
         int n=saves_for_stem(saves_dir(),stem,slots,16);
