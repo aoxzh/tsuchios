@@ -71,7 +71,7 @@ osctl ui state
 | 行 | 作用 |
 |---|---|
 | 开始游戏 | A 启动。如果选了存档槽，就从那个槽读。PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺 BIOS 时这一行标红，游戏仍然能启动。`osctl bios` 列出同一份检查。 |
-| 核心 | 左右键只给这一款换核心。写在 `game-cores.txt`，`play.sh` 读的是同一份。`osctl overrides` 列出这些行。核心名必须是普通名字。路径里有 `..` 的行会丢掉。它不启动游戏。 |
+| 核心 | 左右键只给这一款换核心。写在 `game-cores.txt`，`play.sh` 读的是同一份。`osctl overrides` 列出这些行。核心名必须是普通名字。路径里有 `..` 的行会丢掉。它不启动游戏。`osctl patches` 列出旁边同名的 `.ips` 或 `.bps`。补丁不读取，也不应用。 |
 | CPU | 这一页没有这一行。`osctl gov set "<ROM 路径>" 0|1|2` 把省电、均衡或性能记在 `game-gov.txt`。下次启动时，内核有 governor 文件，`play.sh` 才会写进去。`osctl gov clear` 去掉覆盖。 |
 | 视频线程 | 这一页没有这一行。`osctl vthread set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_threaded` 关或开记在 `game-thread.txt`。下次启动由 `play.sh` 传进去。`osctl vthread clear` 去掉覆盖。这不会在游戏上画电量或时钟。 |
 | 整数缩放 | 这一页没有这一行。`osctl iscale set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_scale_integer` 关或开记在 `game-scale.txt`。下次启动由 `play.sh` 传进去。`osctl iscale clear` 去掉覆盖。`GET /api/iscale?rom=` 读同一份文件。这不会在游戏上画电量或时钟。 |

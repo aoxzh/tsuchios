@@ -57,6 +57,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/overrides` lists per-game cores from `game-cores.txt`. Each row has `core` and `rom`. A core must be a plain name. A path containing `..` is left out. It does not start a game.
 
+`GET /api/patches` lists ROMs that have a same-name `.ips` or `.bps` beside them. Each row has `kind` (`ips` or `bps`) and `path`. The patch file is not read and not applied.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

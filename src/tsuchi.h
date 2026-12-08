@@ -417,6 +417,8 @@ int sidecar_scan(const char **roots, int nroots, char lines[][240], int max, int
 int added_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* game-cores.txt lines that are a plain core name and a path without "..". */
 int core_overrides(const char *path, char lines[][240], int max, int *trunc);
+/* Same-stem .ips or .bps beside a ROM. Lines are kind<TAB>path. The patch is not read or applied. */
+int patch_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* BIOS the game-options page warns about. 0 = not needed, 1 = present, 2 = missing.
  * bios_report lines are id<TAB>ok or id<TAB>missing[<TAB>file]. A dir with ".." is rejected. */
 const char *bios_folder(void);

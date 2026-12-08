@@ -345,6 +345,9 @@ TOOLS = [
     ("tsuchi_overrides", "List per-game core overrides from game-cores.txt. Each line is core<TAB>rom. "
      "A core must be a plain name. A path containing .. is dropped. Does not start a game.",
      {}, [], lambda a: text(osctl("overrides") or "(none)")),
+    ("tsuchi_patches", "List ROMs that have a same-name .ips or .bps beside them. "
+     "Each line is ips or bps, then the ROM path. The patch is not read and not applied.",
+     {}, [], lambda a: text(osctl("patches") or "(none)")),
     ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
      "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
      {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],

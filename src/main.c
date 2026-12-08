@@ -59,6 +59,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --sidecar          ROMs with no Imgs/<stem>.png beside them\n",p);
     fprintf(stderr,"       %s --added            ROMs by file time, newest first\n",p);
     fprintf(stderr,"       %s --overrides FILE   per-game cores from game-cores.txt\n",p);
+    fprintf(stderr,"       %s --patches          .ips/.bps beside a ROM; does not apply them\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -120,6 +121,7 @@ int main(int argc,char**argv){
     int side_mode=0;
     int added_mode=0;
     int ov_mode=0; const char *ov_file=NULL;
+    int patch_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -196,6 +198,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--sidecar")) side_mode=1;
         else if(!strcmp(argv[i],"--added")) added_mode=1;
         else if(!strcmp(argv[i],"--overrides")&&i+1<argc){ ov_mode=1; ov_file=argv[++i]; }
+        else if(!strcmp(argv[i],"--patches")) patch_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -374,6 +377,17 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++) printf("%s\n",lines[i]);
         if(trunc) fprintf(stderr,"overrides: truncated\n");
+        return 0;
+    }
+    if(patch_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=patch_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"patches: truncated\n");
         return 0;
     }
     if(saves_mode){

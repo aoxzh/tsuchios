@@ -87,6 +87,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Sidecar art | `osctl sidecar` lists ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`, so a packed cover can still exist |
 | Recently added | `osctl added` lists ROM files by mtime, newest first. Each line is `seconds<TAB>path`. This is file time, not play history. It does not delete a file |
 | Per-game cores | `osctl overrides` lists `game-cores.txt`. Each line is `core<TAB>rom`. A core must be a plain name. A path containing `..` is dropped. It does not start a game |
+| Soft patches | `osctl patches` lists ROMs that have a same-name `.ips` or `.bps` beside them. Each line is `ips` or `bps`, then the ROM path. The patch is not read and not applied |
 | Hide a game | `osctl hide add "<rom>"` drops it from the home list, Recent, and collections. `osctl hide remove` puts it back. `osctl hide list` prints `hidden.txt`. The folder browser can still open the file |
 | Save slots | `osctl saves "<rom>"` lists RetroArch states for that game: slot, bytes, and whether a thumbnail exists. Slot 0 is `.state`, slot 10 is `.state.auto`. It does not download or delete a save |
 | Same folded title | `osctl dupes` lists ROM files whose folded titles match (case, tags in parentheses, pinyin). Each line is `key<TAB>path`. It does not delete a file. The LAN page `GET /api/dupes` is the same list |
