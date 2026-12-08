@@ -446,6 +446,45 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",body,nb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/bios")){
+        char rows[16][96];
+        int trunc=0;
+        int n=bios_report(bios_folder(),rows,16,&trunc);
+        if(n<0){ respond(fd,400,"text/plain","bad bios dir\n",13); return; }
+        char *js=malloc(4096);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,4096,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        for(int i=0;i<n&&o<3600;i++){
+            char id[32], st[16], file[64];
+            id[0]=st[0]=file[0]=0;
+            const char *t1=strchr(rows[i],'\t');
+            if(!t1) continue;
+            size_t il=(size_t)(t1-rows[i]); if(il>=sizeof(id)) il=sizeof(id)-1;
+            memcpy(id,rows[i],il); id[il]=0;
+            const char *t2=strchr(t1+1,'\t');
+            size_t sl=t2?(size_t)(t2-(t1+1)):strlen(t1+1);
+            if(sl>=sizeof(st)) sl=sizeof(st)-1;
+            memcpy(st,t1+1,sl); st[sl]=0;
+            if(t2){
+                size_t fl=strlen(t2+1); if(fl>=sizeof(file)) fl=sizeof(file)-1;
+                memcpy(file,t2+1,fl); file[fl]=0;
+            }
+            char eid[64], est[32], efile[96];
+            json_esc(id,eid,sizeof(eid));
+            json_esc(st,est,sizeof(est));
+            json_esc(file,efile,sizeof(efile));
+            int w=t2?snprintf(js+o,(size_t)(4096-o),"%s{\"id\":\"%s\",\"status\":\"%s\",\"file\":\"%s\"}",
+                              i?",":"",eid,est,efile)
+                    :snprintf(js+o,(size_t)(4096-o),"%s{\"id\":\"%s\",\"status\":\"%s\"}",
+                              i?",":"",eid,est);
+            if(w<0||o+w>=4096) break;
+            o+=w;
+        }
+        if(o<4000) o+=snprintf(js+o,(size_t)(4096-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
         SaveSlot slots[16];
         int n=saves_for_stem(saves_dir(),stem,slots,16);

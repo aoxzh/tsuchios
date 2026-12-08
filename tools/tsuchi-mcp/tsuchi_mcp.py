@@ -332,6 +332,10 @@ TOOLS = [
     ("tsuchi_missing", "List .m3u, .cue, and .gdi entries whose file is not in the same folder. "
      "Each line is playlist<TAB>name. Does not delete a file.",
      {}, [], lambda a: text(osctl("missing") or "(none)")),
+    ("tsuchi_bios", "Report BIOS files the game-options page warns about. "
+     "Each row is a system id with status ok or missing. NDS lists each missing file. "
+     "Does not download a BIOS and does not block launch.",
+     {}, [], lambda a: text(osctl("bios") or "(none)")),
     ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
      "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
      {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],

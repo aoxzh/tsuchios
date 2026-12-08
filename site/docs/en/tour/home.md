@@ -82,7 +82,7 @@ osctl ui state
 
 | Row | What it does |
 |---|---|
-| 开始游戏 | A launches. If a save slot is selected, that slot is the one loaded. |
+| 开始游戏 | A launches. If a save slot is selected, that slot is the one loaded. PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS mark this row when a BIOS file is missing. The game still starts. `osctl bios` lists the same check. |
 | 核心 | Left/right picks a core for this game only. Stored in `game-cores.txt`, which `play.sh` reads. |
 | CPU | Not a row on this page. `osctl gov set "<rom path>" 0|1|2` stores power-save, balanced, or performance in `game-gov.txt`. `play.sh` applies it on the next launch when the kernel exports a governor. `osctl gov clear` removes it. |
 | Video thread | Not a row on this page. `osctl vthread set "<rom path>" 0|1` stores RetroArch `video_threaded` off or on in `game-thread.txt`. `play.sh` passes it on the next launch. `osctl vthread clear` removes it. This does not draw a battery or clock over the game. |

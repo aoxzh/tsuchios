@@ -117,6 +117,12 @@ int main(int argc,char **argv){
     snprintf(path,sizeof(path),"%s/Other.state",saves);
     f=fopen(path,"w"); fputs("no",f); fclose(f);
     setenv("TSUCHI_SAVES",saves,1);
+    char biosd[400];
+    snprintf(biosd,sizeof(biosd),"%s/bios",argv[1]);
+    mkdir(biosd,0755);
+    snprintf(path,sizeof(path),"%s/scph5501.bin",biosd);
+    f=fopen(path,"w"); fputs("x",f); fclose(f);
+    setenv("TSUCHI_BIOS",biosd,1);
 
     int port=18766;
     pid_t srv=fork();
@@ -171,6 +177,11 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"mode\":null")!=NULL);
     CHECK(http(port,"GET","/api/iscale",out,sizeof(out))>0);
     CHECK(strstr(out,"400")!=NULL);
+    CHECK(http(port,"GET","/api/bios",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"id\":\"PS\"")!=NULL);
+    CHECK(strstr(out,"\"status\":\"ok\"")!=NULL);
+    CHECK(strstr(out,"\"id\":\"NDS\"")!=NULL);
+    CHECK(strstr(out,"\"file\":\"bios7.bin\"")!=NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

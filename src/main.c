@@ -55,6 +55,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
     fprintf(stderr,"       %s --missing          playlist entries whose files are not in the same folder\n",p);
     fprintf(stderr,"       %s --geometry W H     letterbox square for a framebuffer; does not switch HDMI\n",p);
+    fprintf(stderr,"       %s --bios             BIOS files the game-options page warns about\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -112,6 +113,7 @@ int main(int argc,char**argv){
     int dupes_mode=0;
     int missing_mode=0;
     int geom_mode=0, geom_w=0, geom_h=0;
+    int bios_mode=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -184,6 +186,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
         else if(!strcmp(argv[i],"--missing")) missing_mode=1;
         else if(!strcmp(argv[i],"--geometry")&&i+2<argc){ geom_mode=1; geom_w=atoi(argv[++i]); geom_h=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--bios")) bios_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -322,6 +325,15 @@ int main(int argc,char**argv){
         int dw=0,dh=0,ox=0,oy=0;
         disp_scale_geometry(geom_w,geom_h,&dw,&dh,&ox,&oy);
         printf("{\"w\":%d,\"h\":%d,\"draw_w\":%d,\"draw_h\":%d,\"ox\":%d,\"oy\":%d}\n",geom_w,geom_h,dw,dh,ox,oy);
+        return 0;
+    }
+    if(bios_mode){
+        char rows[16][96];
+        int trunc=0;
+        int n=bios_report(bios_folder(),rows,16,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",rows[i]);
+        if(trunc) fprintf(stderr,"bios: truncated\n");
         return 0;
     }
     if(saves_mode){

@@ -68,6 +68,7 @@
 | `osctl vthread get\|set\|clear` | 单款游戏的 RetroArch `video_threaded`，0 关、1 开。存在 `game-thread.txt`。不是画面上的电量或时钟 | 数字或 none |
 | `osctl iscale get\|set\|clear` | 单款游戏的整数缩放，0 拉伸、1 开 `video_scale_integer`。存在 `game-scale.txt`。不是画面上的电量或时钟 | 数字或 none |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
+| `osctl bios` | 需要 BIOS 的机种。`ok` 或 `missing`，NDS 会带上缺的文件名。不下载，不阻止启动 | `机种<TAB>状态` |
 | `osctl hide list\|add\|remove` | 从游戏列表拿掉或放回一款 ROM。目录浏览仍可打开。存在 `hidden.txt` | 每行一个路径 |
 | `osctl saves <rom>` | 列出这款的 RetroArch 存档槽。0 是 `.state`，10 是自动存档 | `槽<TAB>字节<TAB>有无缩略图` |
 | `osctl dupes` | 列出折成同一个名字的 ROM（大小写、括号标记、拼音）。不删文件 | `名字<TAB>路径` |

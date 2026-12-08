@@ -49,6 +49,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/iscale?rom=` reads the per-game integer-scale override (`mode` 0, 1, or null). It does not change the setting and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

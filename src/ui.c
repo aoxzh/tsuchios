@@ -1062,35 +1062,10 @@ static void opt_entry_write(App*a,int slot){
  * some titles work without. Checks the stock system directory plus the usual
  * user BIOS folders; TSUCHI_BIOS overrides for tests. */
 static const char *bios_dir(void){
-    const char*e=getenv("TSUCHI_BIOS"); if(e&&*e)return e;
-    static const char*c[]={"/mnt/system/stock/deep/retro/system","/mnt/sdcard/Bios",
-                           "/mnt/sdcard/bios","/data/retroarch/system",NULL};
-    for(int i=0;c[i];i++) if(access(c[i],R_OK)==0)return c[i];
-    return NULL;
-}
-static int bios_has(const char*dir,const char*name){
-    char p[900]; snprintf(p,sizeof(p),"%s/%s",dir,name);
-    return access(p,R_OK)==0;
+    return bios_folder();
 }
 static int bios_check(const char*id){
-    static const char*ps[]={"scph5500.bin","scph5501.bin","scph5502.bin","scph1001.bin",NULL};
-    static const char*pce[]={"syscard3.pce","syscard2.pce","syscard1.pce",NULL};
-    static const char*scd[]={"bios_CD_U.bin","bios_CD_E.bin","bios_CD_J.bin",NULL};
-    static const char*sat[]={"sega_101.bin","mpr-17933.bin",NULL};
-    static const char*three[]={"panafz10.bin","panafz1.bin",NULL};
-    static const char*pcfx[]={"pcfx.rom",NULL};
-    static const char*neocd[]={"neocd.bin","neocd.zip",NULL};
-    static const char*nds[]={"bios7.bin","bios9.bin","firmware.bin",NULL};
-    const char**any=NULL; const char**all=NULL;
-    if(!strcmp(id,"PS"))any=ps; else if(!strcmp(id,"PCECD"))any=pce;
-    else if(!strcmp(id,"SEGACD"))any=scd; else if(!strcmp(id,"SATURN"))any=sat;
-    else if(!strcmp(id,"3DO"))any=three; else if(!strcmp(id,"PCFX"))any=pcfx;
-    else if(!strcmp(id,"NEOCD"))any=neocd; else if(!strcmp(id,"NDS"))all=nds;
-    if(!any&&!all)return 0;
-    const char*d=bios_dir(); if(!d)return 2;
-    if(any){ for(int i=0;any[i];i++) if(bios_has(d,any[i]))return 1; return 2; }
-    for(int i=0;all[i];i++) if(!bios_has(d,all[i]))return 2;
-    return 1;
+    return bios_status(bios_dir(),id);
 }
 void ui_game_options(App*a){
     if(!a->list||a->nlist<=0)return;

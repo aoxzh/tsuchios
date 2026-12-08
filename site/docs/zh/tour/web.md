@@ -38,6 +38,8 @@ osctl web off
 
 `GET /api/iscale?rom=` 读取单款游戏的整数缩放（`mode` 为 0、1 或 null）。它不改设置，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。
+
 ## 游戏库
 
 `/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。
