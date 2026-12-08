@@ -35,7 +35,7 @@ Then open `http://tsuchi.local:8765/` from a browser on the LAN.
 `rescan` (which restarts the launcher), reboot, power off, and a shell are
 not on this page. Use `osctl` for those.
 
-`GET /api/status` is the same information as JSON. `POST /api/task/check`,
+`GET /api/status` is the same information as JSON, plus `hour12` and `clock`. `clock` follows the launcher setting: 24-hour, or 12-hour with AM/PM. It is not drawn over a game. `POST /api/task/check`,
 `POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
 `POST /api/task/space` run a task. Anything else, including `rescan` and `clear-history`, is refused.
 

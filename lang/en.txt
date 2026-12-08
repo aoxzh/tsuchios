@@ -318,6 +318,7 @@ X/Y 键对调	Swap X/Y
 游戏热键	Game hotkeys
 震动反馈	Vibration
 时区	Time zone
+12 小时制	12-hour clock
 日期与时间	Date & time
 HDMI 输出	HDMI output
 USB 功能	USB mode

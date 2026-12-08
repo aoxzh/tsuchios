@@ -42,6 +42,7 @@
 | 按文件夹浏览 | ? | ✅ | ✅ 应用 → 目录可启动子文件夹里的 ROM。`osctl games` 列出下面两层。设置 → 扫描子目录（默认关，`scan_nested`）让游戏列表也收录下面两层，下次启动生效 | 自己做 |
 | PortMaster 检查页 | ? | ✅ | ◐ 应用 → PortMaster 检查 bash、python3、SDL2 在不在。不安装、不启动。画面仍要上机 | 自己做 |
 | 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
+| 12 小时制 | ? | ✅ | ✅ 设置 → 系统 → 12 小时制，或 `osctl settings set hour12 1`。启动器顶栏、系统页和 `GET /api/status` 的 `clock` 用 AM/PM。默认仍是 24 小时。不在游戏画面上画时钟 | 自己做 |
 | 手动设置日期时间 | ? | ✅ | ✅ | BusyBox `date` + `hwclock` |
 | HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机）。`osctl geometry W H` 和 `GET /api/geometry` 只计算居中方块，不切换输出 | muOS `hdmi.sh` 的 dispdbg 切换 |
 | USB 模式 | ? | ✅ | ✅ ADB / 仅充电；U 盘模式一键重启进入 | BaseOS `usb-storage-mode` |

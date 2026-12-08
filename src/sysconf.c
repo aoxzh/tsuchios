@@ -53,6 +53,9 @@ static const Key keys[SC_COUNT] = {
     /* 1 = also index ROMs in subfolders of each system (depth 2). Off keeps
      * the fast one-level scan. Takes effect on the next library scan. */
     {"scan_nested",0},
+    /* 0 = 24-hour clock in the launcher, 1 = 12-hour with AM/PM.
+     * The game screen is unchanged. */
+    {"hour12",0},
 };
 
 static int vals[SC_COUNT];

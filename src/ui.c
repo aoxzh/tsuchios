@@ -886,7 +886,8 @@ static void draw_system(App*a){
     snprintf(value[1],80,"%s",(a->bt_powered||a->bt_state)?"开启":"关闭");
     snprintf(value[2],80,"%d%%",(a->set.brightness-20)*100/235);
     snprintf(value[3],80,"%d%%",a->set.volume);
-    time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm); snprintf(value[4],80,"%02d:%02d",tm.tm_hour,tm.tm_min);
+    time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),value[4],80);
     snprintf(value[5],80,tr("SD 剩余 %.1f GB"),ui_free_gb("/mnt/sdcard"));
     snprintf(value[6],80,"查看");
     snprintf(value[7],80,"%s",a->ssh_on?"已开启":"已关闭");
@@ -2472,7 +2473,7 @@ enum {
     ST_BRIGHT, ST_VOLUME, ST_CTEMP, ST_LED, ST_LEDB,
     ST_SCREENOFF, ST_SLEEP, ST_SLEEPMODE, ST_OFFAFTER, ST_PSHORT, ST_CPU,
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
-    ST_TZ, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
+    ST_TZ, ST_HOUR12, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
     ST_MOTION, ST_CONTRAST,
     ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST,
     ST_LARGETEXT,
@@ -2498,7 +2499,7 @@ static const SetRow SET_TABLE[]={
     {ST_HEAD,"控制"},
     {ST_ABSWAP,"A/B 键对调"},{ST_XYSWAP,"X/Y 键对调"},{ST_KEYMAP,"按键映射"},{ST_HOTKEYS,"游戏热键"},{ST_RUMBLE,"震动反馈"},
     {ST_HEAD,"系统"},
-    {ST_TZ,"时区"},{ST_TIME,"日期与时间"},{ST_HDMI,"HDMI 输出"},{ST_USB,"USB 功能"},
+    {ST_TZ,"时区"},{ST_HOUR12,"12 小时制"},{ST_TIME,"日期与时间"},{ST_HDMI,"HDMI 输出"},{ST_USB,"USB 功能"},
     {ST_USBDISK,"U 盘模式"},{ST_RESET,"恢复出厂设置"},{ST_STOCK,"回到原厂启动器"},
     {ST_REBOOT,"重启设备"},{ST_OFF,"关机"},
 };
@@ -2636,6 +2637,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_FAV: draw_toggle(a,p,300,y+2,a->set.fav_filter); break;
     case ST_INTRO: draw_toggle(a,p,300,y+2,sysconf_get(SC_INTRO)); break;
     case ST_BATPCT: draw_toggle(a,p,300,y+2,sysconf_get(SC_BATTERY_PCT)); break;
+    case ST_HOUR12: draw_toggle(a,p,300,y+2,sysconf_get(SC_HOUR12)); break;
     case ST_ABSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_AB_SWAP)); break;
     case ST_XYSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_XY_SWAP)); break;
     case ST_RUMBLE: draw_toggle(a,p,300,y+2,sysconf_get(SC_RUMBLE)); break;
@@ -2738,6 +2740,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_FAV: toggle_fav_filter(a); break;
     case ST_INTRO: sc_toggle(a,SC_INTRO); break;
     case ST_BATPCT: sc_toggle(a,SC_BATTERY_PCT); break;
+    case ST_HOUR12: sc_toggle(a,SC_HOUR12); a->clock_min=-1; break;
     case ST_AUTOSAVE: sc_toggle(a,SC_AUTO_SAVE); hw_ra_override_write(a->config); break;
     case ST_AUTORESUME: sc_toggle(a,SC_AUTO_RESUME); hw_ra_override_write(a->config); break;
     case ST_SCANNEST:{

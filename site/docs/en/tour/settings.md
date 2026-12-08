@@ -84,6 +84,7 @@ Sleep timing, what a short power press does, and the CPU governor. The
 | Row | What it does |
 |---|---|
 | 时区 | One of 22 common zones. |
+| 12 小时制 | Launcher clock only. Off is 24-hour. On shows AM/PM in the status bar, on the system page, and in `GET /api/status` as `clock`. `osctl settings set hour12 0|1`. This does not draw a clock over a game. |
 | 日期与时间 | Set the clock by hand. Doing so turns network time off until you sync again from the System page. |
 | HDMI 输出 | Experimental. Plugging the Mini-HDMI switches to 720p and letterboxes the UI. Not validated on hardware. `osctl geometry 1280 720` only computes that centred 720 square (x=280). It does not switch the output. |
 | USB 功能 | ADB or charge-only. |

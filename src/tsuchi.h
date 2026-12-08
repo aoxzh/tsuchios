@@ -533,6 +533,7 @@ enum {
     SC_AUTO_SAVE, SC_AUTO_RESUME,
     SC_LARGE_TEXT,
     SC_SCAN_NESTED,
+    SC_HOUR12,          /* 0 = 24-hour launcher clock, 1 = 12-hour with AM/PM */
     SC_COUNT
 };
 void sysconf_load(const char *config);
@@ -542,6 +543,9 @@ void sysconf_set(int key, int value);
 int  sysconf_key(const char *name);
 const char *sysconf_name(int key);
 long sysconf_stamp(const char *config);
+
+/* clockfmt.c — launcher clock text. Not an in-game overlay. */
+int clock_format(int hour, int min, int hour12, char *out, int cap);
 
 /* hw.c — hardware behind the settings */
 enum { LB_A, LB_B, LB_X, LB_Y, LB_L1, LB_R1, LB_L2, LB_R2, LB_SELECT, LB_START, LB_COUNT };

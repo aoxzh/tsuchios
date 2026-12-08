@@ -132,6 +132,12 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
         (file_here(config,"settings.bin")||file_here(config,"system.conf"))?"true":"false",
         file_here(config,"history.txt")?"true":"false",
         batbuf, vesc);
+    if(config) sysconf_load(config);
+    int h12=sysconf_get(SC_HOUR12)?1:0;
+    char clk[16];
+    time_t now=time(NULL); struct tm tm; localtime_r(&now,&tm);
+    if(clock_format(tm.tm_hour,tm.tm_min,h12,clk,sizeof(clk))!=0) clk[0]=0;
+    o+=snprintf(out+o,(size_t)(cap-o),",\"hour12\":%s,\"clock\":\"%s\"",h12?"true":"false",clk);
     o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
     char hist[512];
     if(config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))

@@ -70,6 +70,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w");
     fputs("1\t/rom/Zelda.gba\n0\t/rom/other.gba\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/system.conf",cfg);
+    f=fopen(path,"w");
+    fputs("hour12=1\n",f);
+    fclose(f);
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
@@ -122,6 +126,8 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/status",out,sizeof(out))>0);
     CHECK(strstr(out,"200 OK")!=NULL);
     CHECK(strstr(out,"\"scan_cache\":true")!=NULL);
+    CHECK(strstr(out,"\"hour12\":true")!=NULL);
+    CHECK(strstr(out,"AM")!=NULL||strstr(out,"PM")!=NULL);
     CHECK(http(port,"GET","/",out,sizeof(out))>0);
     CHECK(strstr(out,"No password")!=NULL);
     CHECK(strstr(out,"/api/task/")!=NULL);

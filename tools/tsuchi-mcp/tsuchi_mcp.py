@@ -376,7 +376,8 @@ TOOLS = [
                           timeout=60))),
     ("tsuchi_settings", "Read or change device settings. action=get (all, or one key) or action=set "
      "with key/value. Keys: theme volume brightness(0-100) lang sort contrast motion cpu sleep_after "
-     "screen_off ab_swap xy_swap rumble hdmi led color_temp power_short and the rest of system.conf. "
+     "screen_off ab_swap xy_swap rumble hdmi led color_temp power_short hour12 "
+     "and the rest of system.conf. hour12 is 0 for 24-hour and 1 for 12-hour on the launcher clock. "
      "Returns JSON.",
      {"action": dict(S, enum=["get", "set"]), "key": S, "value": {"type": ["string", "integer"]}},
      ["action"], settings),

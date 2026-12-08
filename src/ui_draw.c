@@ -43,7 +43,8 @@ void ui_header(App*a,Pal p){
      * the same 2 px rounded stroke as the line icons (the old PNG was a 1 px
      * hairline and sat on its own baseline). */
     enum { SB_CY=33, SB_L=28, SB_R=692, SB_GAP=10, SB_TXT=14 };
-    char buf[64]; snprintf(buf,sizeof(buf),"%02d:%02d",tm.tm_hour,tm.tm_min);
+    char buf[64]="";
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),buf,sizeof(buf));
     int base=SB_CY+text_cap(a,22)/2;
     draw_text_base(a,SB_L,base,22,p.text,buf);
     int x=SB_L+text_width(a,22,buf)+12;
