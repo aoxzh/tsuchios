@@ -357,6 +357,27 @@ cmd_amute() {
 		*) usage "amute get <rom> | amute set <rom> <0|1> | amute clear <rom>" ;;
 	esac
 }
+cmd_vsmooth() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-smooth.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vsmooth get <rom>"
+			"$bin" --vsmooth-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vsmooth set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "vsmooth set <rom> <0|1>" ;; esac
+			"$bin" --vsmooth-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vsmooth clear <rom>"
+			"$bin" --vsmooth-clear "$f" "$2"
+			;;
+		*) usage "vsmooth get <rom> | vsmooth set <rom> <0|1> | vsmooth clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -536,7 +557,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -946,6 +967,9 @@ iscale clear <rom>           drop the per-game integer scaling setting
 amute get <rom>              per-game RetroArch audio_mute: 0 sound on, 1 muted, or none
 amute set <rom> <0|1>        remember that for the next launch of this ROM
 amute clear <rom>            drop the per-game audio mute setting
+vsmooth get <rom>            per-game RetroArch video_smooth: 0 sharp, 1 bilinear, or none
+vsmooth set <rom> <0|1>      remember that for the next launch of this ROM
+vsmooth clear <rom>          drop the per-game bilinear filter setting
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1005,6 +1029,7 @@ case "$cmd" in
 	vthread) cmd_vthread "$@" ;;
 	iscale) cmd_iscale "$@" ;;
 	amute) cmd_amute "$@" ;;
+	vsmooth) cmd_vsmooth "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;
 	dupes) cmd_dupes "$@" ;;

@@ -323,6 +323,11 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("amute", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_vsmooth", "Per-game RetroArch video_smooth. action=get|set|clear. mode 0 is sharp pixels, 1 is bilinear. "
+     "Stored in game-smooth.txt and passed on the next launch. This does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("vsmooth", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_hide", "Hide or show one ROM in the game list. action=list|add|remove. "
      "Paths live in hidden.txt. The folder browser can still open a hidden ROM. list takes no rom.",
      {"action": dict(S, enum=["list", "add", "remove"]), "rom": S},

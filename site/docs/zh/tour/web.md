@@ -40,6 +40,8 @@ osctl web off
 
 `GET /api/amute?rom=` 读取单款游戏的静音（`mode` 为 0 有声、1 静音或 null）。它不改设置，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/vsmooth?rom=` 读取单款游戏的双线性过滤（`mode` 为 0 锐利、1 平滑或 null）。它不改设置，也不在画面上画东西。没有 `rom` 会被拒绝。
+
 `GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。
 
 `GET /api/sidecar` 列出旁边没有 `Imgs/<名字>.png` 的 ROM 路径。它不读 `covers.pack`，也不下载图片。

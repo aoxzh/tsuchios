@@ -92,6 +92,7 @@ osctl ui state
 | Video thread | Not a row on this page. `osctl vthread set "<rom path>" 0|1` stores RetroArch `video_threaded` off or on in `game-thread.txt`. `play.sh` passes it on the next launch. `osctl vthread clear` removes it. This does not draw a battery or clock over the game. |
 | Integer scale | Not a row on this page. `osctl iscale set "<rom path>" 0|1` stores RetroArch `video_scale_integer` off or on in `game-scale.txt`. `play.sh` passes it on the next launch. `osctl iscale clear` removes it. `GET /api/iscale?rom=` reads the same file. This does not draw a battery or clock over the game. |
 | Mute | Not a row on this page. `osctl amute set "<rom path>" 0|1` stores RetroArch `audio_mute` in `game-mute.txt`. 0 is sound on, 1 is muted. `play.sh` passes it on the next launch. `GET /api/amute?rom=` reads the same file. This does not draw over the game. |
+| Smooth | Not a row on this page. `osctl vsmooth set "<rom path>" 0|1` stores RetroArch `video_smooth` in `game-smooth.txt`. 0 is sharp pixels, 1 is bilinear. `play.sh` passes it on the next launch. `GET /api/vsmooth?rom=` reads the same file. This does not draw over the game. |
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |

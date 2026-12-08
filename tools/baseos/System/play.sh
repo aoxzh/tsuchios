@@ -211,6 +211,26 @@ if [ -f "$_amf" ]; then
     esac
 fi
 
+# Per-game bilinear filter, "0|1<TAB>rom". 1 sets RetroArch video_smooth.
+# No line leaves RetroArch's own default. This is not an on-screen overlay.
+VSMOOTH_CFG=
+_smf="${TSUCHI_CONFIG:-/data/tsuchi}/game-smooth.txt"
+if [ -f "$_smf" ]; then
+    _tab=$(printf '\t')
+    _sm=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _sm=$_m; break; }
+    done < "$_smf"
+    case "$_sm" in
+        0|1)
+            echo "play: video_smooth $_sm" >> "$LOG" 2>/dev/null
+            VSMOOTH_CFG=/tmp/tsuchi-vsmooth.cfg
+            if [ "$_sm" = 1 ]; then _svs=true; else _svs=false; fi
+            printf 'video_smooth = "%s"\n' "$_svs" > "$VSMOOTH_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -331,6 +351,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$VTHREAD_CFG" ] && _app=${_app:+$_app|}$VTHREAD_CFG
         [ -n "$ISCALE_CFG" ] && _app=${_app:+$_app|}$ISCALE_CFG
         [ -n "$AMUTE_CFG" ] && _app=${_app:+$_app|}$AMUTE_CFG
+        [ -n "$VSMOOTH_CFG" ] && _app=${_app:+$_app|}$VSMOOTH_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

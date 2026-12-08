@@ -51,6 +51,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/amute?rom=` reads the per-game mute (`mode` 0 sound on, 1 muted, or null). It does not change the setting and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/vsmooth?rom=` reads the per-game bilinear filter (`mode` 0 sharp, 1 smooth, or null). It does not change the setting and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.
 
 `GET /api/sidecar` lists ROM paths that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack` and it does not download art.

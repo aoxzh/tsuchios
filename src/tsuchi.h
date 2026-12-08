@@ -401,6 +401,9 @@ int iscale_set(const char *path, const char *rom, int mode);
 /* game-mute.txt: 0 sound on, 1 audio_mute. -1 if unset. */
 int amute_lookup(const char *path, const char *rom);
 int amute_set(const char *path, const char *rom, int mode);
+/* game-smooth.txt: 0 sharp pixels, 1 video_smooth. -1 if unset. */
+int vsmooth_lookup(const char *path, const char *rom);
+int vsmooth_set(const char *path, const char *rom, int mode);
 /* hidden.txt: one ROM path per line. The home list skips these. */
 int hidden_has(const char *path, const char *rom);
 int hidden_set(const char *path, const char *rom, int hide);

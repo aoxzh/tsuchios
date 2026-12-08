@@ -82,6 +82,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Per-game video thread | `osctl vthread get "<rom>"`, `osctl vthread set "<rom>" 0|1`, `osctl vthread clear "<rom>"`. Stored in `game-thread.txt` as RetroArch `video_threaded`. The next launch passes it. This is not an on-screen battery or clock |
 | Per-game integer scale | `osctl iscale get "<rom>"`, `osctl iscale set "<rom>" 0|1`, `osctl iscale clear "<rom>"`. Stored in `game-scale.txt` as RetroArch `video_scale_integer`. The next launch passes it. This is not an on-screen battery or clock |
 | Per-game mute | `osctl amute get "<rom>"`, `osctl amute set "<rom>" 0|1`, `osctl amute clear "<rom>"`. 0 leaves sound on, 1 sets RetroArch `audio_mute`. Stored in `game-mute.txt`. This is not an on-screen overlay |
+| Per-game smooth | `osctl vsmooth get "<rom>"`, `osctl vsmooth set "<rom>" 0|1`, `osctl vsmooth clear "<rom>"`. 0 is sharp pixels, 1 sets RetroArch `video_smooth`. Stored in `game-smooth.txt`. This is not an on-screen overlay |
 | 12-hour clock | `osctl settings set hour12 0|1`. 0 is 24-hour. 1 shows AM/PM on the launcher status bar and in `GET /api/status`. This does not draw a clock over a game |
 | Low battery tint | `osctl settings set low_bat N`. 0 turns the launcher battery tint off. The default is 15. Values above 50 act as 50. `GET /api/status` reports `low_bat` and `battery_low`. This does not draw over a game |
 | UI sounds | `osctl settings set ui_sound 0|1`. 1 plays launcher clicks. 0 is quiet. Game audio is unchanged |

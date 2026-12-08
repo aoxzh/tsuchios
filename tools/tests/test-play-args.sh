@@ -134,4 +134,17 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_mute' "$T/args" && { echo "FAIL: bad audio mute applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_mute is passed only for 0 or 1"
+
+# Per-game video_smooth is an extra RetroArch config, not an overlay.
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-smooth.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-vsmooth.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_smooth 1' "$CARD/tsuchi-play.log" || { echo "FAIL: video smooth not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_smooth = "true"' /tmp/tsuchi-vsmooth.cfg || { echo "FAIL: vsmooth cfg"; cat /tmp/tsuchi-vsmooth.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-vsmooth.cfg' "$T/args" || { echo "FAIL: vsmooth not passed"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-smooth.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_smooth' "$T/args" && { echo "FAIL: bad video smooth applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_smooth is passed only for 0 or 1"
 echo "PASS test-play-args"

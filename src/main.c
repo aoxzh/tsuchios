@@ -51,6 +51,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --vthread-get FILE ROM | --vthread-set FILE ROM 0|1 | --vthread-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --iscale-get FILE ROM | --iscale-set FILE ROM 0|1 | --iscale-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --amute-get FILE ROM | --amute-set FILE ROM 0|1 | --amute-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --vsmooth-get FILE ROM | --vsmooth-set FILE ROM 0|1 | --vsmooth-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -118,6 +119,7 @@ int main(int argc,char**argv){
     int vt_op=0; const char *vt_file=NULL,*vt_rom=NULL; int vt_mode_n=-1;
     int sc_op=0; const char *sc_file=NULL,*sc_rom=NULL; int sc_mode_n=-1;
     int mu_op=0; const char *mu_file=NULL,*mu_rom=NULL; int mu_mode_n=-1;
+    int sm_op=0; const char *sm_file=NULL,*sm_rom=NULL; int sm_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -200,6 +202,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--amute-get")&&i+2<argc){ mu_op=1; mu_file=argv[++i]; mu_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--amute-set")&&i+3<argc){ mu_op=2; mu_file=argv[++i]; mu_rom=argv[++i]; mu_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--amute-clear")&&i+2<argc){ mu_op=3; mu_file=argv[++i]; mu_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsmooth-get")&&i+2<argc){ sm_op=1; sm_file=argv[++i]; sm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsmooth-set")&&i+3<argc){ sm_op=2; sm_file=argv[++i]; sm_rom=argv[++i]; sm_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--vsmooth-clear")&&i+2<argc){ sm_op=3; sm_file=argv[++i]; sm_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -500,6 +505,18 @@ int main(int argc,char**argv){
         }
         int mode=mu_op==3?-1:mu_mode_n;
         if(amute_set(mu_file,mu_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sm_op){
+        if(sm_op==1){
+            int m=vsmooth_lookup(sm_file,sm_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sm_op==3?-1:sm_mode_n;
+        if(vsmooth_set(sm_file,sm_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }
