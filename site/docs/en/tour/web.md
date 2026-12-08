@@ -43,6 +43,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/dupes` lists ROM files under the ROM roots whose folded titles match. The fold ignores case and tags such as `(USA)`, and uses pinyin for Chinese. It does not delete files. A single copy of a name is omitted.
 
+`GET /api/missing` lists `.m3u`, `.cue`, and `.gdi` entries whose file is not in the same folder. A name containing `..` is ignored. It does not delete files.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

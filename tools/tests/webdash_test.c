@@ -77,6 +77,8 @@ int main(int argc,char **argv){
     f=fopen(path,"w"); fputs("readme\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/GBA/Zelda (USA).gba",roms);
     f=fopen(path,"w"); fputs("rom\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/GBA/set.m3u",roms);
+    f=fopen(path,"w"); fputs("Zelda.gba\ngone.chd\n",f); fclose(f);
     setenv("TSUCHI_ROMS",roms,1);
 
     char st[4096];
@@ -143,6 +145,9 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/dupes",out,sizeof(out))>0);
     CHECK(strstr(out,"\"key\":\"zelda\"")!=NULL);
     CHECK(strstr(out,"Zelda (USA).gba")!=NULL);
+    CHECK(http(port,"GET","/api/missing",out,sizeof(out))>0);
+    CHECK(strstr(out,"gone.chd")!=NULL);
+    CHECK(strstr(out,"\"missing\":\"Zelda.gba\"")==NULL);
     CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);

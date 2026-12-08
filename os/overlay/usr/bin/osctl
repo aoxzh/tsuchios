@@ -217,6 +217,10 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_missing() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --missing
+}
 cmd_dupes() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --dupes
@@ -850,6 +854,7 @@ hide add <rom>               hide that ROM from the game list; the folder browse
 hide remove <rom>            show that ROM in the game list again
 saves <rom>                  list RetroArch save slots for that ROM: slot, bytes, thumbnail 0/1
 dupes                        ROM files whose folded titles match: key<TAB>path
+missing                      playlist rows whose file is not in the same folder: playlist<TAB>name
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -894,6 +899,7 @@ case "$cmd" in
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;
 	dupes) cmd_dupes "$@" ;;
+	missing) cmd_missing "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

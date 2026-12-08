@@ -28,7 +28,13 @@ int main(int argc, char **argv){
     snprintf(p,sizeof(p),"%s/GBA/Zelda (USA).gba",root); touch(p);
     snprintf(p,sizeof(p),"%s/GBA/Zelda.gba",root); touch(p);
     snprintf(p,sizeof(p),"%s/GBA/Metroid.gba",root); touch(p);
-    snprintf(p,sizeof(p),"%s/GBA/notes.txt",root); touch(p);
+    snprintf(p,sizeof(p),"%s/GBA/game.m3u",root); touch(p);
+    /* rewrite as a playlist that names a missing disc */
+    {
+        FILE *mf=fopen(p,"w");
+        if(mf){ fputs("present.chd\nmissing.chd\n",mf); fclose(mf); }
+        snprintf(p,sizeof(p),"%s/GBA/present.chd",root); touch(p);
+    }
 
     const char *roots[]={root};
     char lines[16][240];

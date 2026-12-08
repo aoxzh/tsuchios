@@ -403,6 +403,9 @@ int saves_for_rom(const char *dir, const char *rom, SaveSlot *out, int max);
 const char *saves_dir(void);
 /* Folded-title collisions under the ROM roots. Each line is key<TAB>path. */
 int dupe_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* Missing files named by .m3u, .cue, or .gdi in the same folder. */
+int playlist_missing(const char *path, char missing[][80], int max);
+int playlist_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
 const char *pm_need_path(int i);

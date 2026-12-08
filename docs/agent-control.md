@@ -69,6 +69,7 @@
 | `osctl hide list\|add\|remove` | 从游戏列表拿掉或放回一款 ROM。目录浏览仍可打开。存在 `hidden.txt` | 每行一个路径 |
 | `osctl saves <rom>` | 列出这款的 RetroArch 存档槽。0 是 `.state`，10 是自动存档 | `槽<TAB>字节<TAB>有无缩略图` |
 | `osctl dupes` | 列出折成同一个名字的 ROM（大小写、括号标记、拼音）。不删文件 | `名字<TAB>路径` |
+| `osctl missing` | 播放列表点名、但同目录里没有的文件。不删文件 | `列表<TAB>文件名` |
 | `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
 | `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
 | `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |
