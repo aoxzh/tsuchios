@@ -455,6 +455,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",body,nb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/amute")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char mp[512];
+        int mk=config?snprintf(mp,sizeof(mp),"%s/game-mute.txt",config):-1;
+        if(mk<=0||mk>=(int)sizeof(mp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int mm=amute_lookup(mp,romq);
+        char mbody[80];
+        int mnb=mm<0?snprintf(mbody,sizeof(mbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(mbody,sizeof(mbody),"{\"ok\":true,\"mode\":%d}\n",mm);
+        if(mnb<0||mnb>=(int)sizeof(mbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",mbody,mnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/bios")){
         char rows[16][96];
         int trunc=0;

@@ -191,6 +191,26 @@ if [ -f "$_scf" ]; then
     esac
 fi
 
+# Per-game audio mute, "0|1<TAB>rom". 1 sets RetroArch audio_mute.
+# No line leaves RetroArch's own default. This is not an on-screen overlay.
+AMUTE_CFG=
+_amf="${TSUCHI_CONFIG:-/data/tsuchi}/game-mute.txt"
+if [ -f "$_amf" ]; then
+    _tab=$(printf '\t')
+    _am=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _am=$_m; break; }
+    done < "$_amf"
+    case "$_am" in
+        0|1)
+            echo "play: audio_mute $_am" >> "$LOG" 2>/dev/null
+            AMUTE_CFG=/tmp/tsuchi-amute.cfg
+            if [ "$_am" = 1 ]; then _av=true; else _av=false; fi
+            printf 'audio_mute = "%s"\n' "$_av" > "$AMUTE_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -310,6 +330,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$OVERLAY_CFG" ] && _app=${_app:+$_app|}$OVERLAY_CFG
         [ -n "$VTHREAD_CFG" ] && _app=${_app:+$_app|}$VTHREAD_CFG
         [ -n "$ISCALE_CFG" ] && _app=${_app:+$_app|}$ISCALE_CFG
+        [ -n "$AMUTE_CFG" ] && _app=${_app:+$_app|}$AMUTE_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

@@ -75,6 +75,7 @@ osctl ui state
 | CPU | 这一页没有这一行。`osctl gov set "<ROM 路径>" 0|1|2` 把省电、均衡或性能记在 `game-gov.txt`。下次启动时，内核有 governor 文件，`play.sh` 才会写进去。`osctl gov clear` 去掉覆盖。 |
 | 视频线程 | 这一页没有这一行。`osctl vthread set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_threaded` 关或开记在 `game-thread.txt`。下次启动由 `play.sh` 传进去。`osctl vthread clear` 去掉覆盖。这不会在游戏上画电量或时钟。 |
 | 整数缩放 | 这一页没有这一行。`osctl iscale set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_scale_integer` 关或开记在 `game-scale.txt`。下次启动由 `play.sh` 传进去。`osctl iscale clear` 去掉覆盖。`GET /api/iscale?rom=` 读同一份文件。这不会在游戏上画电量或时钟。 |
+| 静音 | 这一页没有这一行。`osctl amute set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_mute` 记在 `game-mute.txt`。0 是有声，1 是静音。下次启动由 `play.sh` 传进去。`GET /api/amute?rom=` 读同一份文件。这不会画在游戏上。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

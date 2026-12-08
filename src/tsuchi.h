@@ -394,6 +394,9 @@ int vthread_set(const char *path, const char *rom, int mode);
 /* game-scale.txt: 0 stretch, 1 video_scale_integer. -1 if unset. */
 int iscale_lookup(const char *path, const char *rom);
 int iscale_set(const char *path, const char *rom, int mode);
+/* game-mute.txt: 0 sound on, 1 audio_mute. -1 if unset. */
+int amute_lookup(const char *path, const char *rom);
+int amute_set(const char *path, const char *rom, int mode);
 /* hidden.txt: one ROM path per line. The home list skips these. */
 int hidden_has(const char *path, const char *rom);
 int hidden_set(const char *path, const char *rom, int hide);

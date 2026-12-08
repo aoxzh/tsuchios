@@ -121,4 +121,17 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_scale_integer' "$T/args" && { echo "FAIL: bad integer scale applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game integer scale is passed only for 0 or 1"
+
+# Per-game audio_mute is an extra RetroArch config, not an overlay.
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-mute.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-amute.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_mute 1' "$CARD/tsuchi-play.log" || { echo "FAIL: audio mute not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_mute = "true"' /tmp/tsuchi-amute.cfg || { echo "FAIL: amute cfg"; cat /tmp/tsuchi-amute.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-amute.cfg' "$T/args" || { echo "FAIL: amute not passed"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-mute.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_mute' "$T/args" && { echo "FAIL: bad audio mute applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_mute is passed only for 0 or 1"
 echo "PASS test-play-args"

@@ -318,6 +318,11 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("iscale", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_amute", "Per-game RetroArch audio_mute. action=get|set|clear. mode 0 is sound on, 1 is muted. "
+     "Stored in game-mute.txt and passed on the next launch. This does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("amute", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_hide", "Hide or show one ROM in the game list. action=list|add|remove. "
      "Paths live in hidden.txt. The folder browser can still open a hidden ROM. list takes no rom.",
      {"action": dict(S, enum=["list", "add", "remove"]), "rom": S},
