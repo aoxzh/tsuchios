@@ -45,6 +45,7 @@
 | 单游戏音量 | ? | ? | ✅ `osctl gvol set <rom> <-12..12>` 写 `game-vol.txt`。单位是分贝，下次启动追加 RetroArch `audio_volume`。0 也会记下，和没有记录不同。超出 -12..12 不接受。不改启动器音量，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏画面比例 | ? | ? | ✅ `osctl aspect set <rom> 0|1|5|22` 写 `game-aspect.txt`。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例，对应 RetroArch `aspect_ratio_index`。其他数字不接受。不改整数缩放，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏旋转 | ? | ? | ✅ `osctl rotate set <rom> 0|1|2|3` 写 `game-rotate.txt`。0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度，对应 RetroArch `video_rotation`。其他数字不接受。不改画面比例，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏提前运行 | ? | ? | ✅ `osctl ahead set <rom> 0|1|2|3|4` 写 `game-ahead.txt`。0 关闭 RetroArch `run_ahead_enabled`，1–4 打开并设置 `run_ahead_frames`。不写第二核心实例。其他数字不接受。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

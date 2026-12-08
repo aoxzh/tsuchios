@@ -420,6 +420,9 @@ int aspect_set(const char *path, const char *rom, int mode);
 /* game-rotate.txt: video_rotation 0–3 quarter turns. -1 if unset. */
 int rotate_lookup(const char *path, const char *rom);
 int rotate_set(const char *path, const char *rom, int mode);
+/* game-ahead.txt: 0 off, 1–4 run_ahead_frames. -1 if unset. No second instance. */
+int ahead_lookup(const char *path, const char *rom);
+int ahead_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

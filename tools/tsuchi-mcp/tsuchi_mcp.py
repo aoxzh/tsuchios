@@ -361,6 +361,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("rotate", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_ahead", "Per-game RetroArch run-ahead. action=get|set|clear. "
+     "mode 0 turns run_ahead_enabled off. 1–4 turns it on and sets run_ahead_frames. "
+     "5 and above are rejected. This does not enable a second core instance. "
+     "Stored in game-ahead.txt and passed on the next launch. This does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("ahead", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

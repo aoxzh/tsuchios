@@ -63,6 +63,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/rotate?rom=` reads the per-game rotation (`mode` 0, 1, 2, 3, or null). 0 is none, 1 is 90 degrees clockwise, 2 is 180, and 3 is 270. It does not change aspect ratio and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/ahead?rom=` reads the per-game run-ahead (`mode` 0–4, or null). 0 is off, and 1–4 is that many frames. It does not enable a second core instance and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

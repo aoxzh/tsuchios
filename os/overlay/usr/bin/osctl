@@ -487,6 +487,27 @@ cmd_rotate() {
 		*) usage "rotate get <rom> | rotate set <rom> <0|1|2|3> | rotate clear <rom>" ;;
 	esac
 }
+cmd_ahead() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ahead.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ahead get <rom>"
+			"$bin" --ahead-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ahead set <rom> <0|1|2|3|4>"
+			case "$3" in 0|1|2|3|4) ;; *) usage "ahead set <rom> <0|1|2|3|4>" ;; esac
+			"$bin" --ahead-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ahead clear <rom>"
+			"$bin" --ahead-clear "$f" "$2"
+			;;
+		*) usage "ahead get <rom> | ahead set <rom> <0|1|2|3|4> | ahead clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -666,7 +687,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1095,6 +1116,9 @@ aspect clear <rom>           drop the per-game aspect ratio
 rotate get <rom>             per-game video_rotation: 0 none, 1 90, 2 180, 3 270, or none
 rotate set <rom> <0|1|2|3>   remember that quarter-turn for the next launch of this ROM
 rotate clear <rom>           drop the per-game rotation
+ahead get <rom>              per-game run-ahead: 0 off, 1–4 frames, or none
+ahead set <rom> <0|1|2|3|4>  remember that for the next launch; does not start a second core
+ahead clear <rom>            drop the per-game run-ahead setting
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1160,6 +1184,7 @@ case "$cmd" in
 	gvol) cmd_gvol "$@" ;;
 	aspect) cmd_aspect "$@" ;;
 	rotate) cmd_rotate "$@" ;;
+	ahead) cmd_ahead "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

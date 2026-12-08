@@ -228,4 +228,25 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_rotation' "$T/args" && { echo "FAIL: bad rotate applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_rotation is 0, 1, 2, or 3"
+
+# Per-game run-ahead. 0 is off. 1–4 sets the frame count. 5 is not.
+# A second core instance is never written.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-ahead.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-ahead.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: run_ahead 2' "$CARD/tsuchi-play.log" || { echo "FAIL: ahead not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'run_ahead_enabled = "true"' /tmp/tsuchi-ahead.cfg || { echo "FAIL: ahead enabled"; cat /tmp/tsuchi-ahead.cfg; exit 1; }
+grep -q 'run_ahead_frames = "2"' /tmp/tsuchi-ahead.cfg || { echo "FAIL: ahead frames"; cat /tmp/tsuchi-ahead.cfg; exit 1; }
+grep -q 'run_ahead_secondary_instance' /tmp/tsuchi-ahead.cfg && { echo "FAIL: second instance"; cat /tmp/tsuchi-ahead.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-ahead.cfg' "$T/args" || { echo "FAIL: ahead not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-ahead.txt"
+rm -f /tmp/tsuchi-ahead.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'run_ahead_enabled = "false"' /tmp/tsuchi-ahead.cfg || { echo "FAIL: ahead off"; cat /tmp/tsuchi-ahead.cfg; exit 1; }
+grep -q 'run_ahead_frames' /tmp/tsuchi-ahead.cfg && { echo "FAIL: frames while off"; cat /tmp/tsuchi-ahead.cfg; exit 1; }
+printf '%s\t%s\n' 5 "$ROM" > "$T/cfg/game-ahead.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'run_ahead' "$T/args" && { echo "FAIL: bad ahead applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game run_ahead is 0 or 1-4, with no second instance"
 echo "PASS test-play-args"

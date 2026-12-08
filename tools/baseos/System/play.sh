@@ -331,6 +331,31 @@ if [ -f "$_rotf" ]; then
     esac
 fi
 
+# Per-game run-ahead, "0|1|2|3|4<TAB>rom".
+# 0 sets run_ahead_enabled false. 1–4 also sets run_ahead_frames.
+# This does not turn on a second core instance.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+AHEAD_CFG=
+_ahf="${TSUCHI_CONFIG:-/data/tsuchi}/game-ahead.txt"
+if [ -f "$_ahf" ]; then
+    _tab=$(printf '\t')
+    _ah=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _ah=$_m; break; }
+    done < "$_ahf"
+    case "$_ah" in
+        0|1|2|3|4)
+            echo "play: run_ahead $_ah" >> "$LOG" 2>/dev/null
+            AHEAD_CFG=/tmp/tsuchi-ahead.cfg
+            if [ "$_ah" = 0 ]; then
+                printf 'run_ahead_enabled = "false"\n' > "$AHEAD_CFG"
+            else
+                printf 'run_ahead_enabled = "true"\nrun_ahead_frames = "%s"\n' "$_ah" > "$AHEAD_CFG"
+            fi
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -457,6 +482,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$GVOL_CFG" ] && _app=${_app:+$_app|}$GVOL_CFG
         [ -n "$ASPECT_CFG" ] && _app=${_app:+$_app|}$ASPECT_CFG
         [ -n "$ROTATE_CFG" ] && _app=${_app:+$_app|}$ROTATE_CFG
+        [ -n "$AHEAD_CFG" ] && _app=${_app:+$_app|}$AHEAD_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

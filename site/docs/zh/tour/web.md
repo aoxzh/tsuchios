@@ -52,6 +52,8 @@ osctl web off
 
 `GET /api/rotate?rom=` 读取单款游戏的画面旋转（`mode` 为 0、1、2、3 或 null）。0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度。它不改画面比例，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/ahead?rom=` 读取单款游戏的提前运行（`mode` 为 0–4 或 null）。0 是关闭，1–4 是提前几帧。它不开启第二核心实例，也不在画面上画东西。没有 `rom` 会被拒绝。
+
 `GET /api/zones` 按设置页的顺序列出 22 个时区。`current` 是 `TSUCHI_TZ` 或 `/data/timezone` 的序号；对不上时是 -1。它不改时区。
 
 `GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。
