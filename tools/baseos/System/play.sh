@@ -231,6 +231,26 @@ if [ -f "$_smf" ]; then
     esac
 fi
 
+# Per-game rewind, "0|1<TAB>rom". 1 sets RetroArch rewind_enable.
+# No line leaves RetroArch's own default. This is not an on-screen overlay.
+REWIND_CFG=
+_rwf="${TSUCHI_CONFIG:-/data/tsuchi}/game-rewind.txt"
+if [ -f "$_rwf" ]; then
+    _tab=$(printf '\t')
+    _rw=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rw=$_m; break; }
+    done < "$_rwf"
+    case "$_rw" in
+        0|1)
+            echo "play: rewind_enable $_rw" >> "$LOG" 2>/dev/null
+            REWIND_CFG=/tmp/tsuchi-rewind.cfg
+            if [ "$_rw" = 1 ]; then _rv=true; else _rv=false; fi
+            printf 'rewind_enable = "%s"\n' "$_rv" > "$REWIND_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -352,6 +372,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$ISCALE_CFG" ] && _app=${_app:+$_app|}$ISCALE_CFG
         [ -n "$AMUTE_CFG" ] && _app=${_app:+$_app|}$AMUTE_CFG
         [ -n "$VSMOOTH_CFG" ] && _app=${_app:+$_app|}$VSMOOTH_CFG
+        [ -n "$REWIND_CFG" ] && _app=${_app:+$_app|}$REWIND_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

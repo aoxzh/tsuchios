@@ -147,4 +147,17 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_smooth' "$T/args" && { echo "FAIL: bad video smooth applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_smooth is passed only for 0 or 1"
+
+# Per-game rewind is an extra RetroArch config, not an overlay.
+printf '1\t%s\n' "$ROM" > "$T/cfg/game-rewind.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-rewind.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: rewind_enable 1' "$CARD/tsuchi-play.log" || { echo "FAIL: rewind not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'rewind_enable = "true"' /tmp/tsuchi-rewind.cfg || { echo "FAIL: rewind cfg"; cat /tmp/tsuchi-rewind.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-rewind.cfg' "$T/args" || { echo "FAIL: rewind not passed"; cat "$T/args"; exit 1; }
+printf '9\t%s\n' "$ROM" > "$T/cfg/game-rewind.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'rewind_enable' "$T/args" && { echo "FAIL: bad rewind applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game rewind_enable is passed only for 0 or 1"
 echo "PASS test-play-args"

@@ -69,6 +69,7 @@
 | `osctl iscale get\|set\|clear` | 单款游戏的整数缩放，0 拉伸、1 开 `video_scale_integer`。存在 `game-scale.txt`。不是画面上的电量或时钟 | 数字或 none |
 | `osctl amute get\|set\|clear` | 单款游戏静音。0 有声，1 开 `audio_mute`。存在 `game-mute.txt`。不是画面上的叠加 | 数字或 none |
 | `osctl vsmooth get\|set\|clear` | 单款游戏双线性过滤。0 锐利，1 开 `video_smooth`。存在 `game-smooth.txt`。不是画面上的叠加 | 数字或 none |
+| `osctl rewind get\|set\|clear` | 单款游戏回溯。0 关，1 开 `rewind_enable`。存在 `game-rewind.txt`。不是画面上的叠加 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

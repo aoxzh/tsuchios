@@ -40,6 +40,7 @@
 | 单游戏整数缩放 | ? | ? | ✅ `osctl iscale set <rom> 0|1` 写 `game-scale.txt`。下次启动追加 RetroArch `video_scale_integer`。没有记录就沿用 RetroArch 自己的设置。不在画面上画电量或时钟 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏静音 | ? | ? | ✅ `osctl amute set <rom> 0|1` 写 `game-mute.txt`。1 是静音。下次启动追加 RetroArch `audio_mute`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏平滑 | ? | ? | ✅ `osctl vsmooth set <rom> 0|1` 写 `game-smooth.txt`。0 是锐利像素，1 是 RetroArch `video_smooth`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏回溯 | ? | ? | ✅ `osctl rewind set <rom> 0|1` 写 `game-rewind.txt`。0 关闭，1 是 RetroArch `rewind_enable`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

@@ -404,6 +404,9 @@ int amute_set(const char *path, const char *rom, int mode);
 /* game-smooth.txt: 0 sharp pixels, 1 video_smooth. -1 if unset. */
 int vsmooth_lookup(const char *path, const char *rom);
 int vsmooth_set(const char *path, const char *rom, int mode);
+/* game-rewind.txt: 0 off, 1 rewind_enable. -1 if unset. Not an overlay. */
+int rewind_lookup(const char *path, const char *rom);
+int rewind_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);
