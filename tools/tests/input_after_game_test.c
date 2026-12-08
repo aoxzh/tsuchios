@@ -40,6 +40,7 @@ void ui_state_write(App *a){ (void)a; }
 void ui_power_menu(App *a){ (void)a; }
 void ui_ssh_refresh(App *a){ (void)a; }
 void ui_open_screen(App *a, int screen){ (void)a; (void)screen; }
+void ui_letter_goto(App *a, const char *spec){ (void)a; (void)spec; }
 void ui_set_motion(App *a, int on){ (void)a; (void)on; }
 void ui_set_volume(App *a, int v){ (void)a; (void)v; }
 void ui_set_theme(App *a, int n){ (void)a; (void)n; }
