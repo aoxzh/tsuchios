@@ -133,3 +133,34 @@ int browse_system_id(const char **roots,int nroots,const char *full,char *out,in
     }
     return -1;
 }
+
+static int skip_walk_dir(const char *name){
+    return !strcasecmp(name,"Imgs")||!strcasecmp(name,"media")||!strcasecmp(name,"saves");
+}
+int dir_walk(const char *dir,int depth,
+             int (*keep)(const char *name,void *ctx),
+             void (*onfile)(const char *path,void *ctx),void *ctx){
+    if(!dir||!keep||!onfile||depth<0) return 0;
+    DIR *d=opendir(dir); if(!d) return 0;
+    int n=0;
+    struct dirent *e;
+    while((e=readdir(d))){
+        if(e->d_name[0]=='.') continue;
+        char full[700];
+        int k=snprintf(full,sizeof(full),"%s/%s",dir,e->d_name);
+        if(k<=0||k>=(int)sizeof(full)) continue;
+        struct stat st;
+        if(stat(full,&st)) continue;
+        if(S_ISDIR(st.st_mode)){
+            if(depth>0&&!skip_walk_dir(e->d_name))
+                n+=dir_walk(full,depth-1,keep,onfile,ctx);
+            continue;
+        }
+        if(!S_ISREG(st.st_mode)||st.st_size<=0) continue;
+        if(!keep(e->d_name,ctx)) continue;
+        onfile(full,ctx);
+        n++;
+    }
+    closedir(d);
+    return n;
+}

@@ -332,6 +332,12 @@ static void hide_playlist_members(RawSys *r){
     free(refs);
 }
 
+static int keep_rom_name(const char *name,void *ctx){ (void)ctx; return is_rom(name); }
+static void on_rom_file(const char *path,void *ctx){
+    RawSys *r=ctx;
+    if(!r||r->n>=2048) return;
+    r->files[r->n++]=strdup(path);
+}
 static void scan_dir(const char *root, const char *sys, int only_missing, unsigned char ridx){
     if(only_missing && raw_find(sys)) return;
     char dir[320]; snprintf(dir,sizeof(dir),"%s/%s",root,sys);
@@ -339,6 +345,12 @@ static void scan_dir(const char *root, const char *sys, int only_missing, unsign
     DIR *d=opendir(dir); if(!d) return;
     RawSys *r=raw_find(sys); if(!r) r=raw_add(sys);
     if(r){ r->root=ridx; r->mt=mt; }
+    if(r && sysconf_get(SC_SCAN_NESTED)){
+        closedir(d);
+        dir_walk(dir,2,keep_rom_name,on_rom_file,r);
+        hide_playlist_members(r);
+        return;
+    }
     struct dirent *e;
     while(r && (e=readdir(d))){
         if(e->d_name[0]=='.') continue;
@@ -406,8 +418,11 @@ static int index_cache_load(App*a){
     FILE*f=fopen(path,"rb"); if(!f) return -1;
     char magic[4]; unsigned int ver=0,rm[2]={0,0},nr=0;
     if(fread(magic,1,4,f)!=4||memcmp(magic,"EMBI",4)){ fclose(f); return -1; }
-    if(fread(&ver,4,1,f)!=1||ver!=3){ fclose(f); return -1; }
+    if(fread(&ver,4,1,f)!=1||ver!=4){ fclose(f); return -1; }
     if(fread(rm,4,2,f)!=2){ fclose(f); return -1; }
+    unsigned int nest=0;
+    if(fread(&nest,4,1,f)!=1){ fclose(f); return -1; }
+    if(nest!=(sysconf_get(SC_SCAN_NESTED)?1u:0u)){ fclose(f); return -1; }
     for(int i=0;i<2;i++) if(path_mtime(ROOTS[i])!=rm[i]){ fclose(f); return -1; }
     if(fread(&nr,4,1,f)!=1||nr>MAX_SYSTEMS){ fclose(f); return -1; }
     for(unsigned i=0;i<nr;i++){
@@ -449,8 +464,9 @@ static int index_cache_load(App*a){
 static void index_cache_save(App*a,unsigned int rm0,unsigned int rm1){
     char path[512],tmp[520]; cache_file(a,path,sizeof(path)); snprintf(tmp,sizeof(tmp),"%s.tmp",path);
     FILE*f=fopen(tmp,"wb"); if(!f) return;
-    unsigned int ver=3,nr=(unsigned int)nraw,rm[2]={rm0,rm1};
-    fwrite("EMBI",1,4,f); fwrite(&ver,4,1,f); fwrite(rm,4,2,f); fwrite(&nr,4,1,f);
+    unsigned int ver=4,nr=(unsigned int)nraw,rm[2]={rm0,rm1};
+    unsigned int nest=sysconf_get(SC_SCAN_NESTED)?1u:0u;
+    fwrite("EMBI",1,4,f); fwrite(&ver,4,1,f); fwrite(rm,4,2,f); fwrite(&nest,4,1,f); fwrite(&nr,4,1,f);
     for(int i=0;i<nraw;i++){
         char id[24]={0}; snprintf(id,sizeof(id),"%s",raw[i].id);
         unsigned int mt=raw[i].mt,cnt=(unsigned int)raw[i].n;
@@ -636,6 +652,7 @@ int data_load(App*a){
     cores_load();
     covers_load(a);
     double t1=now_sec();
+    sysconf_load(a->config);   /* scan_nested is read while the library is built */
     /* A missing library is never fatal. A frontend that exits here is
      * restarted by the OS and exits again, forever, with a black screen: the
      * one-card setup (no Roms folder on any card) did exactly that. Wait

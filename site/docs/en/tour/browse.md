@@ -22,4 +22,4 @@ A Open   ↑↓ Move   B Back
 `APPS` and `System Volume Information` are skipped, same as the game scan.
 If a folder has more than 300 names, the screen shows the first 300.
 
-The same tree is on the LAN page at `/library`. That page is read-only.
+The home list stays one level deep unless **Settings → 扫描子目录** is on. That setting indexes two extra folder levels (not `Imgs`, `media`, or `saves`) on the next launch, and drops the scan cache so the new tree is actually read. Default is off, so boot stays the fast one-level scan.

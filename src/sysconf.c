@@ -50,6 +50,9 @@ static const Key keys[SC_COUNT] = {
     {"auto_resume",0},
     /* accessibility: render all text 15% larger (layout stays put) */
     {"large_text",0},
+    /* 1 = also index ROMs in subfolders of each system (depth 2). Off keeps
+     * the fast one-level scan. Takes effect on the next library scan. */
+    {"scan_nested",0},
 };
 
 static int vals[SC_COUNT];

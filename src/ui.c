@@ -2436,7 +2436,7 @@ enum {
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
     ST_TZ, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
     ST_MOTION, ST_CONTRAST,
-    ST_AUTOSAVE, ST_AUTORESUME,
+    ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST,
     ST_LARGETEXT,
     ST_SCRAPER,
     ST_SAVESHARE,
@@ -2448,7 +2448,7 @@ static const SetRow SET_TABLE[]={
     {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_LANG,"语言"},
     {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},
     {ST_HEAD,"游戏"},
-    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCRAPER,"在线刮削"},
+    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
     {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
@@ -2605,6 +2605,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_CONTRAST: draw_toggle(a,p,300,y+2,a->set.high_contrast); break;
     case ST_AUTOSAVE: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_SAVE)); break;
     case ST_AUTORESUME: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_RESUME)); break;
+    case ST_SCANNEST: draw_toggle(a,p,300,y+2,sysconf_get(SC_SCAN_NESTED)); break;
     case ST_LARGETEXT: draw_toggle(a,p,300,y+2,sysconf_get(SC_LARGE_TEXT)); break;
     case ST_SCRAPER: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_SAVESHARE: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
@@ -2701,6 +2702,13 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_BATPCT: sc_toggle(a,SC_BATTERY_PCT); break;
     case ST_AUTOSAVE: sc_toggle(a,SC_AUTO_SAVE); hw_ra_override_write(a->config); break;
     case ST_AUTORESUME: sc_toggle(a,SC_AUTO_RESUME); hw_ra_override_write(a->config); break;
+    case ST_SCANNEST:{
+        sc_toggle(a,SC_SCAN_NESTED);
+        char cache[512];
+        int kn=snprintf(cache,sizeof(cache),"%s/index.cache",a->config);
+        if(kn>0&&kn<(int)sizeof(cache)) unlink(cache);
+        ui_show_toast(a,"下次启动后重新扫描");
+        break; }
     case ST_LARGETEXT: sc_toggle(a,SC_LARGE_TEXT); text_scale_set(a, sysconf_get(SC_LARGE_TEXT)?115:100); a->dirty=1; break;
     case ST_SCRAPER: if(is_a){ ui_scrape(a); return; } break;
     case ST_SAVESHARE: if(is_a){ ui_saveshare(a); return; } break;

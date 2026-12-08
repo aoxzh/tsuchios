@@ -32,6 +32,7 @@ and the LED update immediately.
 |---|---|
 | 自动存档 | Ask RetroArch to write an auto save state on exit. |
 | 启动续玩 | Load that auto state the next time the game starts. |
+| 扫描子目录 | Also index ROMs two folders deeper. Off by default. Applies on the next launch. |
 | 在线刮削 | Open the scraper. It does nothing until you write `scraper.conf`. |
 | 存档共享 | [Save sharing](saves.md). |
 

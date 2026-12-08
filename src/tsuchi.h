@@ -364,6 +364,11 @@ int browse_list(const char **roots, int nroots, const char *rel, BrowseEnt *out,
 int browse_resolve(const char **roots, int nroots, const char *rel, const char *name, char *out, int cap);
 /* First directory under a ROM root: ".../Roms/GBA/disc/a.gba" -> "GBA". */
 int browse_system_id(const char **roots, int nroots, const char *full, char *out, int cap);
+/* depth 0 = files in dir only. Each extra level enters subfolders.
+ * Imgs, media and saves are not entered. */
+int dir_walk(const char *dir, int depth,
+             int (*keep)(const char *name, void *ctx),
+             void (*onfile)(const char *path, void *ctx), void *ctx);
 int rom_name_ok(const char *name);
 /* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
 int pm_need_count(void);
@@ -485,6 +490,7 @@ enum {
     SC_SLEEP_MODE,
     SC_AUTO_SAVE, SC_AUTO_RESUME,
     SC_LARGE_TEXT,
+    SC_SCAN_NESTED,
     SC_COUNT
 };
 void sysconf_load(const char *config);

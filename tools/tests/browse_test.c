@@ -10,6 +10,17 @@ static int failures;
 #define CHECK(cond) do { if(!(cond)){ \
     fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #cond); failures++; } } while(0)
 
+static char got[8][480];
+static int ngot;
+static int keep_gba(const char *name, void *ctx){
+    (void)ctx;
+    return strstr(name,".gba")||strstr(name,".nes");
+}
+static void take(const char *path, void *ctx){
+    (void)ctx;
+    if(ngot<8) snprintf(got[ngot++],480,"%s",path);
+}
+
 static void touch(const char *path){
     FILE *f=fopen(path,"w");
     if(!f){ perror(path); return; }
@@ -71,6 +82,21 @@ int main(int argc,char **argv){
     CHECK(browse_system_id(roots,2,full,id,sizeof(id))==0);
     CHECK(!strcmp(id,"FC"));
     CHECK(browse_system_id(roots,2,"/tmp/not-a-rom.gba",id,sizeof(id))!=0);
+
+    ngot=0;
+    CHECK(dir_walk(root,0,keep_gba,take,NULL)==0); /* Roms root has no rom files */
+    char gba[700];
+    snprintf(gba,sizeof(gba),"%s/GBA",root);
+    ngot=0;
+    CHECK(dir_walk(gba,0,keep_gba,take,NULL)==2); /* alpha + zelda, not disc/d1 */
+    int saw_nested=0;
+    for(int i=0;i<ngot;i++) if(strstr(got[i],"d1.gba")) saw_nested=1;
+    CHECK(!saw_nested);
+    ngot=0;
+    CHECK(dir_walk(gba,1,keep_gba,take,NULL)==3);
+    saw_nested=0;
+    for(int i=0;i<ngot;i++) if(strstr(got[i],"d1.gba")) saw_nested=1;
+    CHECK(saw_nested);
 
     if(failures){ fprintf(stderr,"%d checks failed\n",failures); return 1; }
     printf("browse ok\n");
