@@ -659,6 +659,26 @@ if [ -f "$_skf" ]; then
     fi
 fi
 
+# Per-game SRAM autosave interval, "0|10|30|60|300<TAB>rom", in seconds.
+# 0 is stored and means do not flush on a timer.
+# This does not change savestate auto save, auto load, or slot advance.
+SRAM_CFG=
+_srf="${TSUCHI_CONFIG:-/data/tsuchi}/game-sram.txt"
+if [ -f "$_srf" ]; then
+    _tab=$(printf '\t')
+    _sr=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _sr=$_m; break; }
+    done < "$_srf"
+    case "$_sr" in
+        0|10|30|60|300)
+            echo "play: autosave_interval $_sr" >> "$LOG" 2>/dev/null
+            SRAM_CFG=/tmp/tsuchi-sram.cfg
+            printf 'autosave_interval = "%s"\n' "$_sr" > "$SRAM_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -800,6 +820,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$CHAIN_CFG" ] && _app=${_app:+$_app|}$CHAIN_CFG
         [ -n "$SINDEX_CFG" ] && _app=${_app:+$_app|}$SINDEX_CFG
         [ -n "$SKEW_CFG" ] && _app=${_app:+$_app|}$SKEW_CFG
+        [ -n "$SRAM_CFG" ] && _app=${_app:+$_app|}$SRAM_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

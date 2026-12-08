@@ -744,6 +744,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",wbody,wnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/sram")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char xp[512];
+        int xk=config?snprintf(xp,sizeof(xp),"%s/game-sram.txt",config):-1;
+        if(xk<=0||xk>=(int)sizeof(xp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int xm=sram_lookup(xp,romq);
+        char xbody[80];
+        int xnb=xm<0?snprintf(xbody,sizeof(xbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(xbody,sizeof(xbody),"{\"ok\":true,\"mode\":%d}\n",xm);
+        if(xnb<0||xnb>=(int)sizeof(xbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",xbody,xnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

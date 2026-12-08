@@ -505,4 +505,27 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'audio_max_timing_skew' "$T/args" && { echo "FAIL: bad skew applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game audio_max_timing_skew is 0, 2, 5, or 10"
+
+# Per-game SRAM interval. 0 is stored. 60 and 300 pass. 15 does not.
+# Save-state auto save, load, and slot advance stay out of this cfg.
+printf '%s\t%s\n' 60 "$ROM" > "$T/cfg/game-sram.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-sram.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: autosave_interval 60' "$CARD/tsuchi-play.log" || { echo "FAIL: sram not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'autosave_interval = "60"' /tmp/tsuchi-sram.cfg || { echo "FAIL: sram cfg"; cat /tmp/tsuchi-sram.cfg; exit 1; }
+grep -q 'savestate_auto_save\|savestate_auto_load\|savestate_auto_index' /tmp/tsuchi-sram.cfg && { echo "FAIL: sram changed save states"; cat /tmp/tsuchi-sram.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-sram.cfg' "$T/args" || { echo "FAIL: sram not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-sram.txt"
+rm -f /tmp/tsuchi-sram.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'autosave_interval = "0"' /tmp/tsuchi-sram.cfg || { echo "FAIL: zero sram"; cat /tmp/tsuchi-sram.cfg; exit 1; }
+printf '%s\t%s\n' 300 "$ROM" > "$T/cfg/game-sram.txt"
+rm -f /tmp/tsuchi-sram.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'autosave_interval = "300"' /tmp/tsuchi-sram.cfg || { echo "FAIL: 300 sram"; cat /tmp/tsuchi-sram.cfg; exit 1; }
+printf '%s\t%s\n' 15 "$ROM" > "$T/cfg/game-sram.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'autosave_interval' "$T/args" && { echo "FAIL: bad sram applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game autosave_interval is 0, 10, 30, 60, or 300"
 echo "PASS test-play-args"

@@ -93,6 +93,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/skew?rom=` reads the per-game timing skew (`mode` 0, 2, 5, 10, or null). 5 means 0.05. It does not change latency, sample rate, or audio sync and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/sram?rom=` reads the per-game SRAM autosave interval in seconds (`mode` 0, 10, 30, 60, 300, or null). 0 disables the timer. It does not change save states and does not delete saves. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

@@ -465,6 +465,9 @@ int sindex_set(const char *path, const char *rom, int mode);
 /* game-skew.txt: hundredths 0, 2, 5, or 10. -1 if unset. */
 int skew_lookup(const char *path, const char *rom);
 int skew_set(const char *path, const char *rom, int mode);
+/* game-sram.txt: seconds 0, 10, 30, 60, or 300. -1 if unset. */
+int sram_lookup(const char *path, const char *rom);
+int sram_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

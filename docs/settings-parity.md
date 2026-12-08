@@ -60,6 +60,7 @@
 | 单游戏交换链 | ? | ? | ✅ `osctl chain set <rom> 2|3` 写 `game-chain.txt`。对应 RetroArch `video_max_swapchain_images`。2 延迟更低，3 更顺。其他数字不接受。不改垂直同步和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏存档槽递增 | ? | ? | ✅ `osctl sindex set <rom> 0|1` 写 `game-sindex.txt`。0 停在当前槽，1 是 RetroArch `savestate_auto_index`。其他数字不接受。不改自动存档和启动续玩，不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏时序容差 | ? | ? | ✅ `osctl skew set <rom> 0|2|5|10` 写 `game-skew.txt`。百分数对应 RetroArch `audio_max_timing_skew`：0 是 0.00，2 是 0.02，5 是 0.05，10 是 0.10。其他数字不接受。不改延迟、采样率和音频同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏记忆间隔 | ? | ? | ✅ `osctl sram set <rom> 0|10|30|60|300` 写 `game-sram.txt`。单位是秒，对应 RetroArch `autosave_interval`。0 也会记下，表示不按定时器写入卡带记忆。其他数字不接受。不改即时存档的自动存、启动续玩和槽位递增，不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

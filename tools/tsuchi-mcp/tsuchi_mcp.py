@@ -467,6 +467,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("skew", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_sram", "Per-game RetroArch autosave_interval for SRAM, in seconds. action=get|set|clear. "
+     "mode is 0, 10, 30, 60, or 300. 0 is stored and disables the timer. Other numbers are rejected. "
+     "Stored in game-sram.txt and passed on the next launch. This does not change savestate auto save, "
+     "auto load, or slot advance, does not delete saves, and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("sram", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

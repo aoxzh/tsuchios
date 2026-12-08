@@ -89,6 +89,7 @@
 | `osctl chain get\|set\|clear` | 单款游戏交换链张数，2 或 3。存在 `game-chain.txt`。不改垂直同步和硬同步，不是画面上的叠加 | 数字或 none |
 | `osctl sindex get\|set\|clear` | 单款游戏存档槽递增。0 停在当前槽，1 每次存档后进下一槽。存在 `game-sindex.txt`。不改自动存档和启动续玩，不删存档 | 数字或 none |
 | `osctl skew get\|set\|clear` | 单款游戏时序容差，百分数 0、2、5、10，对应 0.00、0.02、0.05、0.10。存在 `game-skew.txt`。不改延迟、采样率和音频同步 | 数字或 none |
+| `osctl sram get\|set\|clear` | 单款游戏记忆体自动保存间隔，秒：0、10、30、60、300。0 也会记下。存在 `game-sram.txt`。不改即时存档，不删存档 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

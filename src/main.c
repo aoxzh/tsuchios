@@ -73,6 +73,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --chain-get FILE ROM | --chain-set FILE ROM 2|3 | --chain-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --sindex-get FILE ROM | --sindex-set FILE ROM 0|1 | --sindex-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --skew-get FILE ROM | --skew-set FILE ROM 0|2|5|10 | --skew-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --sram-get FILE ROM | --sram-set FILE ROM 0|10|30|60|300 | --sram-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -162,6 +163,7 @@ int main(int argc,char**argv){
     int cn_op=0; const char *cn_file=NULL,*cn_rom=NULL; int cn_mode_n=-1;
     int si_op=0; const char *si_file=NULL,*si_rom=NULL; int si_mode_n=-1;
     int sk_op=0; const char *sk_file=NULL,*sk_rom=NULL; int sk_mode_n=-1;
+    int sr_op=0; const char *sr_file=NULL,*sr_rom=NULL; int sr_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -308,6 +310,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--skew-get")&&i+2<argc){ sk_op=1; sk_file=argv[++i]; sk_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--skew-set")&&i+3<argc){ sk_op=2; sk_file=argv[++i]; sk_rom=argv[++i]; sk_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--skew-clear")&&i+2<argc){ sk_op=3; sk_file=argv[++i]; sk_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sram-get")&&i+2<argc){ sr_op=1; sr_file=argv[++i]; sr_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sram-set")&&i+3<argc){ sr_op=2; sr_file=argv[++i]; sr_rom=argv[++i]; sr_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--sram-clear")&&i+2<argc){ sr_op=3; sr_file=argv[++i]; sr_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -874,6 +879,18 @@ int main(int argc,char**argv){
         }
         int mode=sk_op==3?-1:sk_mode_n;
         if(skew_set(sk_file,sk_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sr_op){
+        if(sr_op==1){
+            int m=sram_lookup(sr_file,sr_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sr_op==3?-1:sr_mode_n;
+        if(sram_set(sr_file,sr_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }
