@@ -403,12 +403,27 @@ static void handle(int fd,const char *config,const char *state){
     char rel[240]; query_val(target,"path",rel,sizeof(rel));
     char filt[64]; query_val(target,"q",filt,sizeof(filt));
     char stem[80]; query_val(target,"stem",stem,sizeof(stem));
+    char gw[16], gh[16];
+    query_val(target,"w",gw,sizeof(gw));
+    query_val(target,"h",gh,sizeof(gh));
     char *qq=strchr(target,'?'); if(qq) *qq=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/library")){
         library_page(fd,rel,filt); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/geometry")){
+        int w=atoi(gw), h=atoi(gh);
+        if(w<1||h<1||w>8192||h>8192){ respond(fd,400,"text/plain","bad size\n",9); return; }
+        int dw=0,dh=0,ox=0,oy=0;
+        disp_scale_geometry(w,h,&dw,&dh,&ox,&oy);
+        char body[160];
+        int n=snprintf(body,sizeof(body),
+            "{\"ok\":true,\"w\":%d,\"h\":%d,\"draw_w\":%d,\"draw_h\":%d,\"ox\":%d,\"oy\":%d}\n",
+            w,h,dw,dh,ox,oy);
+        respond(fd,200,"application/json",body,n);
+        return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/saves")){
         SaveSlot slots[16];

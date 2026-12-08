@@ -84,6 +84,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Save slots | `osctl saves "<rom>"` lists RetroArch states for that game: slot, bytes, and whether a thumbnail exists. Slot 0 is `.state`, slot 10 is `.state.auto`. It does not download or delete a save |
 | Same folded title | `osctl dupes` lists ROM files whose folded titles match (case, tags in parentheses, pinyin). Each line is `key<TAB>path`. It does not delete a file. The LAN page `GET /api/dupes` is the same list |
 | Missing playlist files | `osctl missing` lists `.m3u`, `.cue`, and `.gdi` entries whose file is not in the same folder. Each line is `playlist<TAB>name`. `..` in a name is ignored. It does not delete a file |
+| HDMI letterbox | `osctl geometry 1280 720` prints the centred square the UI would draw (`draw_w`, `draw_h`, `ox`, `oy`). It does not switch the HDMI output. The cable path is still unproven on a panel |
 | Change settings | `osctl settings` (all), `osctl settings get volume`, `osctl settings set volume 60`, `osctl settings set brightness 70`, `osctl settings set cpu 2` |
 | Collections | `osctl collections list`, `osctl collections add "通勤"`, `osctl collections toggle "通勤" "<rom path>"`, `osctl collections remove ...` |
 | Power | `osctl power status`, `osctl power sleep`, `osctl power wake` (standby keeps Wi-Fi/SSH up) |

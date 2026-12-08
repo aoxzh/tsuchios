@@ -34,6 +34,8 @@ osctl web off
 
 `GET /api/missing` 列出 `.m3u`、`.cue`、`.gdi` 点到的、同目录里没有的文件。名字里的 `..` 会被忽略。它不删文件。
 
+`GET /api/geometry?w=1280&h=720` 返回这种分辨率下界面居中方块（`draw_w`、`draw_h`、`ox`、`oy`）。它不切换 HDMI。宽或高不在 1 到 8192 会被拒绝。
+
 ## 游戏库
 
 `/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。

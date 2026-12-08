@@ -53,6 +53,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
     fprintf(stderr,"       %s --missing          playlist entries whose files are not in the same folder\n",p);
+    fprintf(stderr,"       %s --geometry W H     letterbox square for a framebuffer; does not switch HDMI\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -108,6 +109,7 @@ int main(int argc,char**argv){
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
     int missing_mode=0;
+    int geom_mode=0, geom_w=0, geom_h=0;
     int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
@@ -176,6 +178,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--saves")&&i+2<argc){ saves_mode=1; saves_path=argv[++i]; saves_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
         else if(!strcmp(argv[i],"--missing")) missing_mode=1;
+        else if(!strcmp(argv[i],"--geometry")&&i+2<argc){ geom_mode=1; geom_w=atoi(argv[++i]); geom_h=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -307,6 +310,13 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++) printf("%s\n",lines[i]);
         if(trunc) fprintf(stderr,"missing: truncated\n");
+        return 0;
+    }
+    if(geom_mode){
+        if(geom_w<1||geom_h<1||geom_w>8192||geom_h>8192) return 1;
+        int dw=0,dh=0,ox=0,oy=0;
+        disp_scale_geometry(geom_w,geom_h,&dw,&dh,&ox,&oy);
+        printf("{\"w\":%d,\"h\":%d,\"draw_w\":%d,\"draw_h\":%d,\"ox\":%d,\"oy\":%d}\n",geom_w,geom_h,dw,dh,ox,oy);
         return 0;
     }
     if(saves_mode){

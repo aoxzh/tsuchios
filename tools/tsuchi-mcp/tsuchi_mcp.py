@@ -326,6 +326,10 @@ TOOLS = [
     ("tsuchi_missing", "List .m3u, .cue, and .gdi entries whose file is not in the same folder. "
      "Each line is playlist<TAB>name. Does not delete a file.",
      {}, [], lambda a: text(osctl("missing") or "(none)")),
+    ("tsuchi_geometry", "Letterbox rectangle for a framebuffer size. Defaults to 1280x720, the HDMI mode. "
+     "Returns draw_w, draw_h, ox, oy. Does not switch the HDMI output.",
+     {"w": {"type": "integer"}, "h": {"type": "integer"}}, [],
+     lambda a: text(osctl("geometry", str(a.get("w", 1280)), str(a.get("h", 720))))),
     ("tsuchi_fav", "List favourite ROM paths, one per line, from fav.txt. "
      "Does not add or remove a favourite. The launcher rewrites this file when a star changes.",
      {}, [], lambda a: text(osctl("fav") or "(none)")),

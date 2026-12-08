@@ -85,7 +85,7 @@ Sleep timing, what a short power press does, and the CPU governor. The
 |---|---|
 | 时区 | One of 22 common zones. |
 | 日期与时间 | Set the clock by hand. Doing so turns network time off until you sync again from the System page. |
-| HDMI 输出 | Experimental. Plugging the Mini-HDMI switches to 720p and letterboxes the UI. Not validated on hardware. |
+| HDMI 输出 | Experimental. Plugging the Mini-HDMI switches to 720p and letterboxes the UI. Not validated on hardware. `osctl geometry 1280 720` only computes that centred 720 square (x=280). It does not switch the output. |
 | USB 功能 | ADB or charge-only. |
 | U 盘模式 | Reboot once with the card exported as USB storage. |
 | 恢复出厂设置 | Clears settings, Wi-Fi, and the button map. Keeps games, saves, favourites, and play history. |

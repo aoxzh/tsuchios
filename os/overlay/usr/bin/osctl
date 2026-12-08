@@ -217,6 +217,13 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_geometry() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	w=${1:-1280}
+	h=${2:-720}
+	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
+	"$bin" --geometry "$w" "$h"
+}
 cmd_missing() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	"$bin" --missing
@@ -855,6 +862,7 @@ hide remove <rom>            show that ROM in the game list again
 saves <rom>                  list RetroArch save slots for that ROM: slot, bytes, thumbnail 0/1
 dupes                        ROM files whose folded titles match: key<TAB>path
 missing                      playlist rows whose file is not in the same folder: playlist<TAB>name
+geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -900,6 +908,7 @@ case "$cmd" in
 	saves) cmd_saves "$@" ;;
 	dupes) cmd_dupes "$@" ;;
 	missing) cmd_missing "$@" ;;
+	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;

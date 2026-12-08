@@ -45,6 +45,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/missing` lists `.m3u`, `.cue`, and `.gdi` entries whose file is not in the same folder. A name containing `..` is ignored. It does not delete files.
 
+`GET /api/geometry?w=1280&h=720` returns the centred square the UI would draw on that framebuffer (`draw_w`, `draw_h`, `ox`, `oy`). It does not switch HDMI. Width or height outside 1..8192 is rejected.
+
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and

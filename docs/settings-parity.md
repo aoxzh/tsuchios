@@ -42,7 +42,7 @@
 | PortMaster 检查页 | ? | ✅ | ◐ 应用 → PortMaster 检查 bash、python3、SDL2 在不在。不安装、不启动。画面仍要上机 | 自己做 |
 | 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
 | 手动设置日期时间 | ? | ✅ | ✅ | BusyBox `date` + `hwclock` |
-| HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机） | muOS `hdmi.sh` 的 dispdbg 切换 |
+| HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机）。`osctl geometry W H` 和 `GET /api/geometry` 只计算居中方块，不切换输出 | muOS `hdmi.sh` 的 dispdbg 切换 |
 | USB 模式 | ? | ✅ | ✅ ADB / 仅充电；U 盘模式一键重启进入 | BaseOS `usb-storage-mode` |
 | 电量百分比 | ? | ✅ | ✅ 可关 | — |
 | 恢复出厂设置 | ? | ✅ | ✅ 保留游戏、存档、收藏、游玩记录 | — |
