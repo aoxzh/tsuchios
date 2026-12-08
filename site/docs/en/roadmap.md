@@ -32,7 +32,7 @@ These are the gaps worth doing next. Anything that needs a physical H700 to
 | Gap | Why it is still open |
 |---|---|
 | Wider maintenance | Apps → 维护 covers a config check, the scan cache, the theme catalog, and a rescan. It does not repair a filesystem or offer the rest of muOS Task Toolkit. |
-| A fuller web library | `osctl web` (port 8765) shows status, the last few history lines and collection names, and three safe tasks. It does not browse every ROM or change settings beyond those tasks. |
+| A fuller web console | `/library` lists ROM folders, read-only, and only under `Roms/`. The page cannot start a game or change anything beyond the three maintenance tasks. |
 | Live in-game HUD | Battery and clock cannot ride a static PNG. RetroArch owns the GL screen. `SHOW_MSG` covers volume and brightness only. |
 | PortMaster on a real panel | The image has the userspace pieces and an offline qemu test. The unknown is a 64-bit Mali window on `fb0`, plus `uinput`, audio, and the power-button quit path. Do not treat the offline test as a yes. |
 | Browse by directory | The library is systems, collections, and recent. There is no “open this folder” browser. The stock file manager appears in Apps only when its binary was copied in. |

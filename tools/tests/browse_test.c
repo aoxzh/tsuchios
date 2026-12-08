@@ -1,0 +1,69 @@
+/* Host checks for src/browse.c. No display or device. */
+#include "tsuchi.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static int failures;
+#define CHECK(cond) do { if(!(cond)){ \
+    fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #cond); failures++; } } while(0)
+
+static void touch(const char *path){
+    FILE *f=fopen(path,"w");
+    if(!f){ perror(path); return; }
+    fputs("x\n",f); fclose(f);
+}
+
+int main(int argc,char **argv){
+    if(argc<2){ fprintf(stderr,"usage: %s <dir>\n",argv[0]); return 2; }
+    char root[512];
+    snprintf(root,sizeof(root),"%s/Roms",argv[1]);
+    mkdir(root,0755);
+    char p[700];
+    snprintf(p,sizeof(p),"%s/GBA",root); mkdir(p,0755);
+    snprintf(p,sizeof(p),"%s/GBA/disc",root); mkdir(p,0755);
+    snprintf(p,sizeof(p),"%s/FC",root); mkdir(p,0755);
+    snprintf(p,sizeof(p),"%s/APPS",root); mkdir(p,0755);
+    snprintf(p,sizeof(p),"%s/GBA/Zelda.gba",root); touch(p);
+    snprintf(p,sizeof(p),"%s/GBA/alpha.gba",root); touch(p);
+    snprintf(p,sizeof(p),"%s/GBA/disc/d1.gba",root); touch(p);
+    snprintf(p,sizeof(p),"%s/FC/a.nes",root); touch(p);
+    snprintf(p,sizeof(p),"%s/APPS/tool.sh",root); touch(p);
+
+    const char *roots[]={root,"/no/such/roms"};
+    BrowseEnt ent[16];
+    int trunc=0;
+    int n=browse_list(roots,2,"",ent,16,&trunc);
+    CHECK(n==2);
+    CHECK(trunc==0);
+    CHECK(ent[0].is_dir&&ent[1].is_dir);
+    CHECK(!strcmp(ent[0].name,"FC"));
+    CHECK(!strcmp(ent[1].name,"GBA"));
+
+    n=browse_list(roots,2,"GBA",ent,16,&trunc);
+    CHECK(n==3);
+    CHECK(ent[0].is_dir&&!strcmp(ent[0].name,"disc"));
+    CHECK(!ent[1].is_dir&&!strcmp(ent[1].name,"alpha.gba"));
+    CHECK(!strcmp(ent[2].name,"Zelda.gba"));
+
+    n=browse_list(roots,2,"GBA/disc",ent,16,&trunc);
+    CHECK(n==1&&!strcmp(ent[0].name,"d1.gba"));
+    CHECK(browse_list(roots,2,"GBA/../FC",ent,16,&trunc)<0);
+    CHECK(browse_list(roots,2,"/GBA",ent,16,&trunc)<0);
+
+    BrowseEnt one[1];
+    n=browse_list(roots,2,"GBA",one,1,&trunc);
+    CHECK(n==1&&trunc==1);
+
+    char full[512];
+    CHECK(browse_resolve(roots,2,"GBA","Zelda.gba",full,sizeof(full))==0);
+    CHECK(strstr(full,"/GBA/Zelda.gba")!=NULL);
+    CHECK(browse_resolve(roots,2,"GBA","nope.gba",full,sizeof(full))!=0);
+    CHECK(browse_resolve(roots,2,"GBA","../FC",full,sizeof(full))!=0);
+
+    if(failures){ fprintf(stderr,"%d checks failed\n",failures); return 1; }
+    printf("browse ok\n");
+    return 0;
+}

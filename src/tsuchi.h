@@ -139,8 +139,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_KEYMAP = 16, SCR_HOTKEYS = 17, SCR_TIME = 18, SCR_POWER = 19, SCR_GAMEOPTS = 20,
                SCR_COLLPICK = 21, SCR_AI = 22, SCR_SETUP = 23, SCR_SWITCHER = 24, SCR_GAMEINFO = 25,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
-               SCR_TASKS = 30,
-               SCR_COUNT = 31 } Screen;
+               SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32,
+               SCR_COUNT = 33 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -357,6 +357,17 @@ const char *task_title(int i);
 const char *task_blurb(int i);
 int task_wants_restart(const char *id);
 int task_run(const char *id, const char *config, char lines[][TASK_LINE], int max_lines, int *nlines);
+/* Folder listing under the ROM roots. rel is "" or "SYS/subdir" with no "..". */
+typedef struct { char name[160]; int is_dir; } BrowseEnt;
+int browse_roots(const char **out, int max);
+int browse_list(const char **roots, int nroots, const char *rel, BrowseEnt *out, int max, int *truncated);
+int browse_resolve(const char **roots, int nroots, const char *rel, const char *name, char *out, int cap);
+/* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
+int pm_need_count(void);
+const char *pm_need_path(int i);
+int pm_need_ok(const char *root, int i);
+int pm_ready(const char *root);
+int game_find_rom(App *a, const char *rom);
 /* LAN status page. No authentication. POST is limited to check, clear-scan
  * and clear-catalog. seconds<=0 runs until the process is killed. */
 int webdash_status(const char *config, const char *state_path, char *out, int cap);

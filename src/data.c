@@ -786,6 +786,7 @@ static int game_by_rom(App*a,const char*rom){
     while(rom_hash[k]>=0){ if(!strcmp(a->games[rom_hash[k]].rom,rom)) return rom_hash[k]; k=(k+1)&(unsigned)(rom_hash_n-1); }
     return -1;
 }
+int game_find_rom(App *a, const char *rom){ return a&&rom?game_by_rom(a,rom):-1; }
 static void playtime_load(App*a);
 void history_load(App*a){
     a->nrecent=0;

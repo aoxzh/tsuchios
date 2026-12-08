@@ -52,8 +52,16 @@ int main(int argc,char **argv){
     f=fopen(path,"w"); fputs("/rom/a.nes\n/rom/b.gba\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/collections.txt",cfg);
     f=fopen(path,"w"); fputs("[通勤]\n/rom/a.nes\n",f); fclose(f);
-    snprintf(path,sizeof(path),"%s/index.cache",cfg);
-    f=fopen(path,"w"); fputs("x\n",f); fclose(f);
+    char cache[512];
+    snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
+    f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
+    char roms[512];
+    snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
+    mkdir(roms,0755);
+    snprintf(path,sizeof(path),"%s/GBA",roms); mkdir(path,0755);
+    snprintf(path,sizeof(path),"%s/GBA/Zelda.gba",roms);
+    f=fopen(path,"w"); fputs("rom\n",f); fclose(f);
+    setenv("TSUCHI_ROMS",roms,1);
 
     char st[4096];
     CHECK(webdash_status(cfg,state,st,sizeof(st))>0);
@@ -76,11 +84,19 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"/api/task/")!=NULL);
     CHECK(http(port,"POST","/api/task/rescan",out,sizeof(out))>0);
     CHECK(strstr(out,"403")!=NULL);
-    CHECK(access(path,F_OK)==0);
+    CHECK(access(cache,F_OK)==0);
     CHECK(http(port,"POST","/api/task/clear-scan",out,sizeof(out))>0);
     CHECK(strstr(out,"200 OK")!=NULL);
     CHECK(strstr(out,"\"ok\":true")!=NULL);
-    CHECK(access(path,F_OK)!=0);
+    CHECK(access(cache,F_OK)!=0);
+    CHECK(http(port,"GET","/api/library",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"GBA\"")!=NULL);
+    CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(http(port,"GET","/api/library?path=GBA/..",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
+    CHECK(http(port,"GET","/library?path=GBA",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
     snprintf(path,sizeof(path),"%s/history.txt",cfg);
     CHECK(access(path,F_OK)==0);
 

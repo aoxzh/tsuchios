@@ -172,6 +172,7 @@ static void page(int fd,const char *config,const char *state){
         "button{background:#c4784a;color:#1b1b1f;border:0;border-radius:9px;padding:8px 14px;margin:4px 8px 4px 0;font-weight:600}"
         "pre{white-space:pre-wrap;color:#ddd}small{color:#999}</style>"
         "<h2>TsuchiOS</h2>"
+        "<p><a href=\"/library\">Library / 游戏库</a></p>" /* notr */
         "<p><small>Status on this LAN. No password — turn it off when you are done. "
         "局域网状态。没有密码，用完请关闭。</small></p>" /* notr */
         "<section><h3>Status / 状态</h3><pre id=s>loading</pre></section>" /* notr */
@@ -189,21 +190,166 @@ static void page(int fd,const char *config,const char *state){
     respond(fd,200,"text/html; charset=utf-8",html,o);
     free(html);
 }
+static void htmlesc(const char *s,char *out,int n){
+    int o=0;
+    if(!s) s="";
+    for(const unsigned char *p=(const unsigned char *)s;*p&&o<n-8;p++){
+        if(*p=='&'){ memcpy(out+o,"&amp;",5); o+=5; }
+        else if(*p=='<'){ memcpy(out+o,"&lt;",4); o+=4; }
+        else if(*p=='>'){ memcpy(out+o,"&gt;",4); o+=4; }
+        else if(*p=='"'){ memcpy(out+o,"&quot;",6); o+=6; }
+        else out[o++]=*p;
+    }
+    out[o]=0;
+}
+static int urldec(const char *s,char *out,int n){
+    int o=0;
+    for(;*s&&o<n-1;s++){
+        if(*s=='%'&&s[1]&&s[2]){
+            char h[3]={s[1],s[2],0}; char *end=NULL;
+            long v=strtol(h,&end,16);
+            if(end&&end-h==2){ out[o++]=(char)v; s+=2; continue; }
+        } else if(*s=='+'){ out[o++]=' '; continue; }
+        out[o++]=*s;
+    }
+    out[o]=0;
+    return o;
+}
+static const char *query_val(const char *target,const char *key,char *out,int cap){
+    const char *q=strchr(target,'?');
+    if(!q){ if(out&&cap>0) out[0]=0; return out; }
+    size_t klen=strlen(key);
+    for(const char *p=q+1;*p;){
+        if(!strncmp(p,key,klen)&&p[klen]=='='){
+            p+=klen+1;
+            char raw[400]; int i=0;
+            while(*p&&*p!='&'&&i<(int)sizeof(raw)-1) raw[i++]=*p++;
+            raw[i]=0;
+            urldec(raw,out,cap);
+            return out;
+        }
+        const char *amp=strchr(p,'&');
+        if(!amp) break;
+        p=amp+1;
+    }
+    if(out&&cap>0) out[0]=0;
+    return out;
+}
+static int library_json(const char *rel,char **body){
+    const char *roots[4];
+    int nr=browse_roots(roots,4);
+    BrowseEnt *ent=calloc(400,sizeof(BrowseEnt));
+    if(!ent) return -1;
+    int trunc=0;
+    int n=browse_list(roots,nr,rel?rel:"",ent,400,&trunc);
+    if(n<0){ free(ent); return -1; }
+    char *js=malloc(96*1024);
+    if(!js){ free(ent); return -1; }
+    char pesc[400]; json_esc(rel?rel:"",pesc,sizeof(pesc));
+    int o=snprintf(js,96*1024,"{\"ok\":true,\"path\":\"%s\",\"truncated\":%s,\"dirs\":[",
+                   pesc,trunc?"true":"false");
+    int first=1;
+    for(int i=0;i<n&&o<90*1024;i++) if(ent[i].is_dir){
+        char e[240]; json_esc(ent[i].name,e,sizeof(e));
+        o+=snprintf(js+o,96*1024-(size_t)o,"%s\"%s\"",first?"":",",e);
+        first=0;
+    }
+    o+=snprintf(js+o,96*1024-(size_t)o,"],\"files\":[");
+    first=1;
+    for(int i=0;i<n&&o<90*1024;i++) if(!ent[i].is_dir){
+        char e[240]; json_esc(ent[i].name,e,sizeof(e));
+        o+=snprintf(js+o,96*1024-(size_t)o,"%s\"%s\"",first?"":",",e);
+        first=0;
+    }
+    o+=snprintf(js+o,96*1024-(size_t)o,"]}");
+    free(ent);
+    *body=js;
+    return o;
+}
+static void library_page(int fd,const char *rel){
+    const char *roots[4];
+    int nr=browse_roots(roots,4);
+    BrowseEnt *ent=calloc(400,sizeof(BrowseEnt));
+    if(!ent){ respond(fd,500,"text/plain","oom\n",4); return; }
+    int trunc=0;
+    int n=browse_list(roots,nr,rel?rel:"",ent,400,&trunc);
+    if(n<0){ free(ent); respond(fd,400,"text/plain","bad path\n",9); return; }
+    char *html=malloc(128*1024);
+    if(!html){ free(ent); respond(fd,500,"text/plain","oom\n",4); return; }
+    char pesc[400]; htmlesc(rel&&*rel?rel:"Roms",pesc,sizeof(pesc));
+    /* notr: fixed bilingual page, not a launcher string. */
+    int o=snprintf(html,128*1024,
+        "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
+        "<title>TsuchiOS library</title>"
+        "<style>body{background:#16171c;color:#eee;font:16px system-ui,sans-serif;padding:24px;max-width:720px;margin:auto}"
+        "a{color:#e0a070}li{margin:6px 0}small{color:#999}</style>"
+        "<p><a href=\"/\">Status / 状态</a></p>" /* notr */
+        "<h2>%s</h2><ul>",pesc);
+    if(rel&&*rel){
+        char parent[240]; snprintf(parent,sizeof(parent),"%s",rel);
+        char *sl=strrchr(parent,'/');
+        if(sl) *sl=0; else parent[0]=0;
+        char enc[400];
+        int ei=0;
+        for(const char *p=parent;*p&&ei<(int)sizeof(enc)-4;p++){
+            if((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')||*p=='/'||*p=='-'||*p=='_'||*p=='.')
+                enc[ei++]=*p;
+            else ei+=snprintf(enc+ei,sizeof(enc)-(size_t)ei,"%%%02X",(unsigned char)*p);
+        }
+        enc[ei]=0;
+        o+=snprintf(html+o,128*1024-(size_t)o,"<li><a href=\"/library%s%s\">..</a></li>",
+                    parent[0]?"?path=":"",enc);
+    }
+    for(int i=0;i<n&&o<120*1024;i++){
+        char e[240]; htmlesc(ent[i].name,e,sizeof(e));
+        if(ent[i].is_dir){
+            char next[360];
+            if(rel&&*rel) snprintf(next,sizeof(next),"%s/%s",rel,ent[i].name);
+            else snprintf(next,sizeof(next),"%s",ent[i].name);
+            char enc[500]; int ei=0;
+            for(const char *p=next;*p&&ei<(int)sizeof(enc)-4;p++){
+                if((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')||*p=='/'||*p=='-'||*p=='_'||*p=='.')
+                    enc[ei++]=*p;
+                else ei+=snprintf(enc+ei,sizeof(enc)-(size_t)ei,"%%%02X",(unsigned char)*p);
+            }
+            enc[ei]=0;
+            o+=snprintf(html+o,128*1024-(size_t)o,"<li><a href=\"/library?path=%s\">%s/</a></li>",enc,e);
+        } else {
+            o+=snprintf(html+o,128*1024-(size_t)o,"<li>%s</li>",e);
+        }
+    }
+    if(trunc) o+=snprintf(html+o,128*1024-(size_t)o,"<li><small>truncated</small></li>");
+    o+=snprintf(html+o,128*1024-(size_t)o,"</ul>");
+    free(ent);
+    if(o<0) o=0;
+    respond(fd,200,"text/html; charset=utf-8",html,o);
+    free(html);
+}
 static int task_allowed(const char *id){
     for(int i=0;WEB_TASKS[i];i++) if(!strcmp(id,WEB_TASKS[i])) return 1;
     return 0;
 }
 static void handle(int fd,const char *config,const char *state){
-    char req[4096]; ssize_t n=recv(fd,req,sizeof(req)-1,0);
+    char req[8192]; ssize_t n=recv(fd,req,sizeof(req)-1,0);
     if(n<=0) return;
     req[n]=0;
-    char method[16]={0},target[256]={0};
-    if(sscanf(req,"%15s %255s",method,target)!=2){
+    char method[16]={0},target[512]={0};
+    if(sscanf(req,"%15s %511s",method,target)!=2){
         respond(fd,400,"text/plain","bad request\n",12); return;
     }
+    char rel[240]; query_val(target,"path",rel,sizeof(rel));
     char *q=strchr(target,'?'); if(q) *q=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/library")){
+        library_page(fd,rel); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/library")){
+        char *body=NULL; int len=library_json(rel,&body);
+        if(len<0){ respond(fd,400,"text/plain","bad path\n",9); return; }
+        respond(fd,200,"application/json",body,len);
+        free(body); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/status")){
         char st[4096]; int len=webdash_status(config,state,st,sizeof(st));

@@ -79,6 +79,8 @@ plugins:
             Collections: 合集
             Save sharing: 存档共享
             Web status: 局域网状态
+            Folder browser: 文件夹
+            PortMaster check: PortMaster 检查
             In-game: 游戏中
             Agent control: Agent 控制
             Hotkeys: 热键
@@ -99,6 +101,8 @@ nav:
       - Collections: tour/collections.md
       - Save sharing: tour/saves.md
       - Web status: tour/web.md
+      - Folder browser: tour/browse.md
+      - PortMaster check: tour/portmaster.md
       - In-game: tour/ingame.md
       - Agent control: tour/agent.md
   - Hotkeys: hotkeys.md

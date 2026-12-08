@@ -37,3 +37,12 @@ not on this page. Use `osctl` for those.
 `GET /api/status` is the same information as JSON. `POST /api/task/check`,
 `POST /api/task/clear-scan`, and `POST /api/task/clear-catalog` run a task.
 Anything else is refused.
+
+## Library
+
+`/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and
+`/mnt/mmc/Roms`, or `TSUCHI_ROMS`). Open a system, then a subfolder. Files are
+names only. The page does not download ROMs and does not start games.
+
+`GET /api/library` and `GET /api/library?path=GBA` return the same list as
+JSON. A path that contains `..` is rejected.

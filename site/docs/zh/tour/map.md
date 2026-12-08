@@ -31,6 +31,8 @@
 | 已安装应用 | 应用网格里的「应用」 | `installed` |
 | 维护 | 应用列表 → 维护 | `tasks` |
 | [局域网状态](web.md) | 应用列表 → 网页状态，或 `osctl web on` | — |
+| [文件夹](browse.md) | 应用列表 → 目录 | `browse` |
+| [PortMaster 检查](portmaster.md) | 应用列表 → PortMaster | `pmcheck` |
 | 商店 | 只给远程打开；日常用主题管理 | `store` |
 | 确认 | 重启、关机、恢复出厂、U 盘模式、回原厂启动器 | — |
 | 密码键盘 | Wi-Fi 密码、SSH 密码、新合集的名字 | — |

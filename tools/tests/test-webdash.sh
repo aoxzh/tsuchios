@@ -6,6 +6,6 @@ R=$(cd "$(dirname "$0")/../.." && pwd)
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 CC=${CC:-cc}
 $CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/webdash_test" \
-    "$R/tools/tests/webdash_test.c" "$R/src/webdash.c" "$R/src/tasks.c"
+    "$R/tools/tests/webdash_test.c" "$R/src/webdash.c" "$R/src/tasks.c" "$R/src/browse.c"
 "$T/webdash_test" "$T"
 echo "PASS test-webdash"

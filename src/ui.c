@@ -28,6 +28,11 @@ static int motion_off;
 static void tasks_open(App*a);
 static void draw_tasks(App*a);
 static void tasks_key(App*a,int key);
+static void browse_open(App*a);
+static void draw_browse(App*a);
+static void browse_key(App*a,int key);
+static void pm_open(App*a);
+static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
     if(!an->active)return (float)an->to;
@@ -111,6 +116,8 @@ void ui_open_screen(App*a,int sc){
     case SCR_QUICKMENU: ui_quickmenu(a); break;
     case SCR_SAVESHARE: ui_saveshare(a); break;
     case SCR_TASKS: tasks_open(a); break;
+    case SCR_BROWSE: browse_open(a); break;
+    case SCR_PM: pm_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -525,6 +532,8 @@ static void apps_scan(App*a){
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
     app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
     app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
+    app_add(a,"目录","按文件夹浏览 ROM","@browse","sm_files.png");
+    app_add(a,"PortMaster","运行时检查","@pm","sm_game.png");
     app_add(a,"重启前端","重新加载 tsuchi","@reload","sm_power.png");
     /* Stock apps, each only when its program is on the card: the runtime that
      * make_runtime.sh extracts may hold RetroArch alone, and an entry that
@@ -657,6 +666,8 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@setup")){ a->setup_sel=0; a->screen=SCR_SETUP; a->dirty=1; return; }
     if(!strcmp(run,"@tasks")){ tasks_open(a); return; }
     if(!strcmp(run,"@web")){ web_toggle(a); return; }
+    if(!strcmp(run,"@browse")){ browse_open(a); return; }
+    if(!strcmp(run,"@pm")){ pm_open(a); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -2151,6 +2162,93 @@ static void tasks_key(App*a,int key){
         (void)rc;
     }
 }
+static char browse_rel[240];
+static int browse_sel, browse_n, browse_trunc, browse_nroots;
+static BrowseEnt browse_ent[300];
+static const char *browse_rootp[4];
+static void browse_reload(void){
+    browse_nroots=browse_roots(browse_rootp,4);
+    int trunc=0;
+    int n=browse_list(browse_rootp,browse_nroots,browse_rel,browse_ent,300,&trunc);
+    if(n<0){ browse_rel[0]=0; n=browse_list(browse_rootp,browse_nroots,"",browse_ent,300,&trunc); }
+    browse_n=n<0?0:n; browse_trunc=trunc;
+    if(browse_sel<0) browse_sel=0;
+    if(browse_n>0&&browse_sel>=browse_n) browse_sel=browse_n-1;
+    if(browse_n<=0) browse_sel=0;
+}
+static void browse_open(App*a){
+    browse_rel[0]=0; browse_sel=0; browse_reload();
+    a->screen=SCR_BROWSE; a->dirty=1;
+}
+static void browse_up(App*a){
+    if(!browse_rel[0]){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1; return;
+    }
+    char *sl=strrchr(browse_rel,'/');
+    if(sl) *sl=0; else browse_rel[0]=0;
+    browse_sel=0; browse_reload(); a->dirty=1;
+}
+static void draw_browse(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"目录",browse_rel[0]?browse_rel:"Roms");
+    if(browse_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"文件夹是空的");
+    } else {
+        int top=browse_sel-2; if(top<0) top=0;
+        if(top>browse_n-10) top=browse_n-10; if(top<0) top=0;
+        for(int i=top;i<browse_n&&i<top+10;i++){
+            int y=150+(i-top)*46, sel=i==browse_sel;
+            if(sel) ui_sel_row(a,28,y,664,40);
+            draw_text(a,48,y+8,20,sel?p.text:p.dim,browse_ent[i].name);
+            if(browse_ent[i].is_dir) draw_text_right(a,670,y+10,16,p.accent,"文件夹");
+        }
+    }
+    if(browse_trunc) draw_text(a,40,630,15,p.dim,"只显示前 300 项");
+    draw_text_center(a,360,676,16,p.dim,"A 打开   ↑↓ 选择   B 返回");
+}
+static void browse_key(App*a,int key){
+    if(key==K_UP){ if(browse_sel>0) browse_sel--; a->dirty=1; }
+    else if(key==K_DOWN){ if(browse_sel+1<browse_n) browse_sel++; a->dirty=1; }
+    else if(key==K_LEFT){ browse_sel-=10; if(browse_sel<0) browse_sel=0; a->dirty=1; }
+    else if(key==K_RIGHT){ browse_sel+=10; if(browse_n>0&&browse_sel>=browse_n) browse_sel=browse_n-1; a->dirty=1; }
+    else if(key==K_B) browse_up(a);
+    else if(key==K_A&&browse_n>0){
+        BrowseEnt *e=&browse_ent[browse_sel];
+        if(e->is_dir){
+            char next[240];
+            int k=browse_rel[0]?snprintf(next,sizeof(next),"%s/%s",browse_rel,e->name)
+                               :snprintf(next,sizeof(next),"%s",e->name);
+            if(k<=0||k>=(int)sizeof(next)) return;
+            snprintf(browse_rel,sizeof(browse_rel),"%s",next);
+            browse_sel=0; browse_reload(); a->dirty=1;
+        } else {
+            char full[512];
+            if(browse_resolve(browse_rootp,browse_nroots,browse_rel,e->name,full,sizeof(full))!=0){
+                ui_show_toast(a,"打不开"); return;
+            }
+            int gi=game_find_rom(a,full);
+            if(gi<0) ui_show_toast(a,"不在游戏列表里");
+            else ui_launch_game(a,gi);
+        }
+    }
+}
+static void pm_open(App*a){ a->screen=SCR_PM; a->dirty=1; }
+static void draw_pm(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"PortMaster","只检查文件，不安装、不启动");
+    int ready=pm_ready("/");
+    for(int i=0;i<pm_need_count()&&i<4;i++){
+        int y=170+i*70, ok=pm_need_ok("/",i);
+        fill_round(&a->canvas,28,y,664,60,12,rgb(32,33,40));
+        draw_text(a,48,y+8,18,p.text,pm_need_path(i));
+        draw_text(a,48,y+32,16,ok?p.accent:p.dim,ok?"已找到":"未找到");
+    }
+    draw_text(a,40,480,18,p.text,ready?
+        "三项运行时都在。屏幕上能不能画出窗口还要上机看。":
+        "还缺文件。这一页不会去安装。");
+    draw_text_center(a,360,676,16,p.dim,"B 返回");
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2209,6 +2307,8 @@ void ui_render(App*a){
         else if(a->screen==SCR_QUICKMENU){ draw_quickmenu(a); }
         else if(a->screen==SCR_SAVESHARE){ draw_saveshare(a); }
         else if(a->screen==SCR_TASKS){ draw_tasks(a); }
+        else if(a->screen==SCR_BROWSE){ draw_browse(a); }
+        else if(a->screen==SCR_PM){ draw_pm(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3143,6 +3243,8 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_QUICKMENU){ qm_key(a,key); return; }
     if(a->screen==SCR_SAVESHARE){ share_key(a,key); return; }
     if(a->screen==SCR_TASKS){ tasks_key(a,key); return; }
+    if(a->screen==SCR_BROWSE){ browse_key(a,key); return; }
+    if(a->screen==SCR_PM){ if(key==K_B){ if(a->app_count<=0) apps_scan(a); a->screen=SCR_INSTALLED; a->dirty=1; } return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

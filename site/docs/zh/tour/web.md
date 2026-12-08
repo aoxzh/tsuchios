@@ -27,3 +27,9 @@ osctl web off
 会重启启动器的 `rescan`、重启、关机和 shell 都不在这一页。那些用 `osctl`。
 
 `GET /api/status` 是同一份信息的 JSON。`POST /api/task/check`、`POST /api/task/clear-scan`、`POST /api/task/clear-catalog` 执行任务。其他任务会被拒绝。
+
+## 游戏库
+
+`/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。文件只显示名字。这一页不下载 ROM，也不启动游戏。
+
+`GET /api/library` 和 `GET /api/library?path=GBA` 是同一份 JSON。路径里有 `..` 会被拒绝。

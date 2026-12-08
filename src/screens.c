@@ -44,6 +44,8 @@ static const ScreenDef SCREENS[] = {
     {SCR_QUICKMENU,  "quickmenu", NULL,    1},
     {SCR_SAVESHARE,  "saveshare", NULL,    1},
     {SCR_TASKS,      "tasks",     NULL,    1},
+    {SCR_BROWSE,     "browse",    NULL,    1},
+    {SCR_PM,         "pmcheck",   NULL,    1},
 };
 
 #define SCREEN_N ((int)(sizeof(SCREENS) / sizeof(SCREENS[0])))
