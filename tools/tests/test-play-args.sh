@@ -547,4 +547,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_swap_interval' "$T/args" && { echo "FAIL: bad vswap applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game video_swap_interval is 1, 2, 3, or 4"
+
+# Per-game input poll. 0 is early and is stored. 2 is late. 3 is not.
+# Frame delay, run-ahead, and hard sync stay out of this cfg.
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-ipoll.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-ipoll.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: input_poll_type_behavior 0' "$CARD/tsuchi-play.log" || { echo "FAIL: ipoll not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'input_poll_type_behavior = "0"' /tmp/tsuchi-ipoll.cfg || { echo "FAIL: ipoll cfg"; cat /tmp/tsuchi-ipoll.cfg; exit 1; }
+grep -q 'video_frame_delay\|run_ahead_\|video_hard_sync' /tmp/tsuchi-ipoll.cfg && { echo "FAIL: ipoll changed latency"; cat /tmp/tsuchi-ipoll.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-ipoll.cfg' "$T/args" || { echo "FAIL: ipoll not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-ipoll.txt"
+rm -f /tmp/tsuchi-ipoll.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_poll_type_behavior = "2"' /tmp/tsuchi-ipoll.cfg || { echo "FAIL: late poll"; cat /tmp/tsuchi-ipoll.cfg; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-ipoll.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'input_poll_type_behavior' "$T/args" && { echo "FAIL: bad ipoll applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game input_poll_type_behavior is 0, 1, or 2"
 echo "PASS test-play-args"

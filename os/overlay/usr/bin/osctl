@@ -844,6 +844,27 @@ cmd_vswap() {
 		*) usage "vswap get <rom> | vswap set <rom> <1|2|3|4> | vswap clear <rom>" ;;
 	esac
 }
+cmd_ipoll() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ipoll.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ipoll get <rom>"
+			"$bin" --ipoll-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ipoll set <rom> <0|1|2>"
+			case "$3" in 0|1|2) ;; *) usage "ipoll set <rom> <0|1|2>" ;; esac
+			"$bin" --ipoll-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ipoll clear <rom>"
+			"$bin" --ipoll-clear "$f" "$2"
+			;;
+		*) usage "ipoll get <rom> | ipoll set <rom> <0|1|2> | ipoll clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -1023,7 +1044,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-ipoll.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1503,6 +1524,9 @@ sram clear <rom>             drop the per-game SRAM interval
 vswap get <rom>              per-game swap interval: 1, 2, 3, 4, or none
 vswap set <rom> <1|2|3|4>    remember that; 1 swaps every refresh. Does not change vsync or swapchain
 vswap clear <rom>            drop the per-game swap interval
+ipoll get <rom>              per-game input poll: 0 early, 1 normal, 2 late, or none
+ipoll set <rom> <0|1|2>      remember that; 0 is early. Does not change frame delay or run-ahead
+ipoll clear <rom>            drop the per-game input poll
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1585,6 +1609,7 @@ case "$cmd" in
 	skew) cmd_skew "$@" ;;
 	sram) cmd_sram "$@" ;;
 	vswap) cmd_vswap "$@" ;;
+	ipoll) cmd_ipoll "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;

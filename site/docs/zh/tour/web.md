@@ -86,6 +86,8 @@ osctl web off
 
 `GET /api/vswap?rom=` 读取单款游戏的交换间隔（`mode` 为 1、2、3、4 或 null）。1 表示每次刷新换一帧。它不改垂直同步、硬同步和交换链张数，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/ipoll?rom=` 读取单款游戏的输入轮询（`mode` 为 0 提前、1 正常、2 延后或 null）。它不改帧延迟、提前运行和硬同步，也不在画面上画东西。没有 `rom` 会被拒绝。
+
 `GET /api/zones` 按设置页的顺序列出 22 个时区。`current` 是 `TSUCHI_TZ` 或 `/data/timezone` 的序号；对不上时是 -1。它不改时区。
 
 `GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。

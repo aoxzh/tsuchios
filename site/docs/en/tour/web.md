@@ -97,6 +97,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/vswap?rom=` reads the per-game swap interval (`mode` 1, 2, 3, 4, or null). 1 swaps every refresh. It does not change vertical sync, hard sync, or the swapchain image count and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/ipoll?rom=` reads the per-game input poll (`mode` 0 early, 1 normal, 2 late, or null). It does not change frame delay, run-ahead, or hard sync and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

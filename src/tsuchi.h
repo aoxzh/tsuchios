@@ -471,6 +471,9 @@ int sram_set(const char *path, const char *rom, int mode);
 /* game-vswap.txt: swap interval 1, 2, 3, or 4. -1 if unset. */
 int vswap_lookup(const char *path, const char *rom);
 int vswap_set(const char *path, const char *rom, int mode);
+/* game-ipoll.txt: 0 early, 1 normal, 2 late. -1 if unset. */
+int ipoll_lookup(const char *path, const char *rom);
+int ipoll_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

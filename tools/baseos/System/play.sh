@@ -699,6 +699,26 @@ if [ -f "$_swf" ]; then
     esac
 fi
 
+# Per-game input poll timing, "0|1|2<TAB>rom".
+# 0 is early, 1 is normal, 2 is late.
+# This does not change frame delay, run-ahead, or hard sync.
+IPOLL_CFG=
+_plf="${TSUCHI_CONFIG:-/data/tsuchi}/game-ipoll.txt"
+if [ -f "$_plf" ]; then
+    _tab=$(printf '\t')
+    _pl=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _pl=$_m; break; }
+    done < "$_plf"
+    case "$_pl" in
+        0|1|2)
+            echo "play: input_poll_type_behavior $_pl" >> "$LOG" 2>/dev/null
+            IPOLL_CFG=/tmp/tsuchi-ipoll.cfg
+            printf 'input_poll_type_behavior = "%s"\n' "$_pl" > "$IPOLL_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -842,6 +862,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$SKEW_CFG" ] && _app=${_app:+$_app|}$SKEW_CFG
         [ -n "$SRAM_CFG" ] && _app=${_app:+$_app|}$SRAM_CFG
         [ -n "$VSWAP_CFG" ] && _app=${_app:+$_app|}$VSWAP_CFG
+        [ -n "$IPOLL_CFG" ] && _app=${_app:+$_app|}$IPOLL_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
