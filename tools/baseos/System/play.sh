@@ -311,6 +311,26 @@ if [ -f "$_asf" ]; then
     esac
 fi
 
+# Per-game rotation, "0|1|2|3<TAB>rom". RetroArch video_rotation.
+# 0 is none, 1 is 90 degrees clockwise, 2 is 180, 3 is 270.
+# A missing line leaves RetroArch's own setting. Not an on-screen overlay.
+ROTATE_CFG=
+_rotf="${TSUCHI_CONFIG:-/data/tsuchi}/game-rotate.txt"
+if [ -f "$_rotf" ]; then
+    _tab=$(printf '\t')
+    _rot=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rot=$_m; break; }
+    done < "$_rotf"
+    case "$_rot" in
+        0|1|2|3)
+            echo "play: video_rotation $_rot" >> "$LOG" 2>/dev/null
+            ROTATE_CFG=/tmp/tsuchi-rotate.cfg
+            printf 'video_rotation = "%s"\n' "$_rot" > "$ROTATE_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -436,6 +456,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$FFWD_CFG" ] && _app=${_app:+$_app|}$FFWD_CFG
         [ -n "$GVOL_CFG" ] && _app=${_app:+$_app|}$GVOL_CFG
         [ -n "$ASPECT_CFG" ] && _app=${_app:+$_app|}$ASPECT_CFG
+        [ -n "$ROTATE_CFG" ] && _app=${_app:+$_app|}$ROTATE_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

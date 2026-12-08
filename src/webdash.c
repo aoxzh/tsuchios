@@ -536,6 +536,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",abody,anb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/rotate")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char rp[512];
+        int rk=config?snprintf(rp,sizeof(rp),"%s/game-rotate.txt",config):-1;
+        if(rk<=0||rk>=(int)sizeof(rp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int rm=rotate_lookup(rp,romq);
+        char rbody[80];
+        int rnb=rm<0?snprintf(rbody,sizeof(rbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(rbody,sizeof(rbody),"{\"ok\":true,\"mode\":%d}\n",rm);
+        if(rnb<0||rnb>=(int)sizeof(rbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",rbody,rnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

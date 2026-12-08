@@ -57,6 +57,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --ffwd-get FILE ROM | --ffwd-set FILE ROM 0|2|3|4|5 | --ffwd-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --gvol-get FILE ROM | --gvol-set FILE ROM -12..12 | --gvol-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --aspect-get FILE ROM | --aspect-set FILE ROM 0|1|5|22 | --aspect-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --rotate-get FILE ROM | --rotate-set FILE ROM 0|1|2|3 | --rotate-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -130,6 +131,7 @@ int main(int argc,char**argv){
     int ff_op=0; const char *ff_file=NULL,*ff_rom=NULL; int ff_mode_n=-1;
     int gv_op=0; const char *gv_file=NULL,*gv_rom=NULL; int gv_db=-1;
     int as_op=0; const char *as_file=NULL,*as_rom=NULL; int as_mode_n=-1;
+    int rot_op=0; const char *rot_file=NULL,*rot_rom=NULL; int rot_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -228,6 +230,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--aspect-get")&&i+2<argc){ as_op=1; as_file=argv[++i]; as_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--aspect-set")&&i+3<argc){ as_op=2; as_file=argv[++i]; as_rom=argv[++i]; as_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--aspect-clear")&&i+2<argc){ as_op=3; as_file=argv[++i]; as_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rotate-get")&&i+2<argc){ rot_op=1; rot_file=argv[++i]; rot_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rotate-set")&&i+3<argc){ rot_op=2; rot_file=argv[++i]; rot_rom=argv[++i]; rot_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rotate-clear")&&i+2<argc){ rot_op=3; rot_file=argv[++i]; rot_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -602,6 +607,18 @@ int main(int argc,char**argv){
         }
         int mode=as_op==3?-1:as_mode_n;
         if(aspect_set(as_file,as_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rot_op){
+        if(rot_op==1){
+            int m=rotate_lookup(rot_file,rot_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rot_op==3?-1:rot_mode_n;
+        if(rotate_set(rot_file,rot_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }

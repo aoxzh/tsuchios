@@ -211,4 +211,21 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'aspect_ratio_index' "$T/args" && { echo "FAIL: bad aspect applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game aspect_ratio_index is 0, 1, 5, or 22"
+
+# Per-game rotation. 0–3 are quarter turns. 4 is not.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-rotate.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-rotate.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_rotation 1' "$CARD/tsuchi-play.log" || { echo "FAIL: rotate not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_rotation = "1"' /tmp/tsuchi-rotate.cfg || { echo "FAIL: rotate cfg"; cat /tmp/tsuchi-rotate.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-rotate.cfg' "$T/args" || { echo "FAIL: rotate not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-rotate.txt"
+rm -f /tmp/tsuchi-rotate.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_rotation = "3"' /tmp/tsuchi-rotate.cfg || { echo "FAIL: 270 rotate"; cat /tmp/tsuchi-rotate.cfg; exit 1; }
+printf '%s\t%s\n' 4 "$ROM" > "$T/cfg/game-rotate.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_rotation' "$T/args" && { echo "FAIL: bad rotate applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_rotation is 0, 1, 2, or 3"
 echo "PASS test-play-args"
