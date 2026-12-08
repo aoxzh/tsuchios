@@ -96,6 +96,7 @@ osctl ui state
 | 采样率 | 这一页没有这一行。`osctl arate set "<ROM 路径>" 44100|48000` 把 RetroArch 的 `audio_out_rate` 记在 `game-arate.txt`。下次启动由 `play.sh` 传进去。不改延迟、音量、静音和音频同步。`GET /api/arate?rom=` 读同一份文件。这不会画在游戏上。 |
 | 交换链 | 这一页没有这一行。`osctl chain set "<ROM 路径>" 2|3` 把 RetroArch 的 `video_max_swapchain_images` 记在 `game-chain.txt`。2 延迟更低，3 更顺。下次启动由 `play.sh` 传进去。不改垂直同步和硬同步。`GET /api/chain?rom=` 读同一份文件。这不会画在游戏上。 |
 | 存档槽递增 | 这一页没有这一行。`osctl sindex set "<ROM 路径>" 0|1` 把 RetroArch 的 `savestate_auto_index` 记在 `game-sindex.txt`。0 停在当前槽，1 每次存档后进下一槽。不改自动存档和启动续玩，不删存档。`GET /api/sindex?rom=` 读同一份文件。 |
+| 时序容差 | 这一页没有这一行。`osctl skew set "<ROM 路径>" 0|2|5|10` 把 RetroArch 的 `audio_max_timing_skew` 记在 `game-skew.txt`。0 是 0.00，2 是 0.02，5 是 0.05，10 是 0.10。不改延迟、采样率和音频同步。`GET /api/skew?rom=` 读同一份文件。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

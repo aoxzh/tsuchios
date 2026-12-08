@@ -731,6 +731,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",ibody,inb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/skew")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char wp[512];
+        int wk=config?snprintf(wp,sizeof(wp),"%s/game-skew.txt",config):-1;
+        if(wk<=0||wk>=(int)sizeof(wp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int wm=skew_lookup(wp,romq);
+        char wbody[80];
+        int wnb=wm<0?snprintf(wbody,sizeof(wbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(wbody,sizeof(wbody),"{\"ok\":true,\"mode\":%d}\n",wm);
+        if(wnb<0||wnb>=(int)sizeof(wbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",wbody,wnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

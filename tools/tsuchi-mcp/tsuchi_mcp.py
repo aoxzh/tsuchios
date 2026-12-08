@@ -460,6 +460,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("sindex", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_skew", "Per-game RetroArch audio_max_timing_skew. action=get|set|clear. "
+     "mode is hundredths: 0 is 0.00, 2 is 0.02, 5 is 0.05, 10 is 0.10. Other numbers are rejected. "
+     "Stored in game-skew.txt and passed on the next launch. This does not change latency, sample rate, or audio sync "
+     "and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("skew", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

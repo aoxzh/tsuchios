@@ -487,4 +487,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'savestate_auto_index' "$T/args" && { echo "FAIL: bad sindex applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game savestate_auto_index is 0 or 1"
+
+# Per-game timing skew. 5 is 0.05. 10 is 0.10. 1 is not. Latency and rate are left alone.
+printf '%s\t%s\n' 5 "$ROM" > "$T/cfg/game-skew.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-skew.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_max_timing_skew 5' "$CARD/tsuchi-play.log" || { echo "FAIL: skew not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_max_timing_skew = "0.05"' /tmp/tsuchi-skew.cfg || { echo "FAIL: skew cfg"; cat /tmp/tsuchi-skew.cfg; exit 1; }
+grep -q 'audio_latency\|audio_out_rate\|audio_sync' /tmp/tsuchi-skew.cfg && { echo "FAIL: skew changed other audio"; cat /tmp/tsuchi-skew.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-skew.cfg' "$T/args" || { echo "FAIL: skew not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 10 "$ROM" > "$T/cfg/game-skew.txt"
+rm -f /tmp/tsuchi-skew.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_max_timing_skew = "0.10"' /tmp/tsuchi-skew.cfg || { echo "FAIL: 0.10 skew"; cat /tmp/tsuchi-skew.cfg; exit 1; }
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-skew.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_max_timing_skew' "$T/args" && { echo "FAIL: bad skew applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_max_timing_skew is 0, 2, 5, or 10"
 echo "PASS test-play-args"

@@ -634,6 +634,31 @@ if [ -f "$_sif" ]; then
     esac
 fi
 
+# Per-game audio timing skew, "0|2|5|10<TAB>rom", in hundredths.
+# 0 is 0.00, 2 is 0.02, 5 is 0.05, 10 is 0.10.
+# This does not change latency, sample rate, or audio sync.
+SKEW_CFG=
+_skf="${TSUCHI_CONFIG:-/data/tsuchi}/game-skew.txt"
+if [ -f "$_skf" ]; then
+    _tab=$(printf '\t')
+    _sk=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _sk=$_m; break; }
+    done < "$_skf"
+    _sks=
+    case "$_sk" in
+        0) _sks=0.00 ;;
+        2) _sks=0.02 ;;
+        5) _sks=0.05 ;;
+        10) _sks=0.10 ;;
+    esac
+    if [ -n "$_sks" ]; then
+        echo "play: audio_max_timing_skew $_sk" >> "$LOG" 2>/dev/null
+        SKEW_CFG=/tmp/tsuchi-skew.cfg
+        printf 'audio_max_timing_skew = "%s"\n' "$_sks" > "$SKEW_CFG"
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -774,6 +799,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$ARATE_CFG" ] && _app=${_app:+$_app|}$ARATE_CFG
         [ -n "$CHAIN_CFG" ] && _app=${_app:+$_app|}$CHAIN_CFG
         [ -n "$SINDEX_CFG" ] && _app=${_app:+$_app|}$SINDEX_CFG
+        [ -n "$SKEW_CFG" ] && _app=${_app:+$_app|}$SKEW_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

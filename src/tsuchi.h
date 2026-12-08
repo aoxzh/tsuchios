@@ -462,6 +462,9 @@ int chain_set(const char *path, const char *rom, int mode);
 /* game-sindex.txt: 0 stay on slot, 1 advance after save. -1 if unset. */
 int sindex_lookup(const char *path, const char *rom);
 int sindex_set(const char *path, const char *rom, int mode);
+/* game-skew.txt: hundredths 0, 2, 5, or 10. -1 if unset. */
+int skew_lookup(const char *path, const char *rom);
+int skew_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);
