@@ -57,6 +57,8 @@ RPG制作大师	RPG Maker
 栏目	Sections
 随机	Random
 随机：%s	Random: %s
+字母 %s	Letter %s
+没有其他字母	No other letter
 设置	Settings
 主题	Theme
 图标	Icons

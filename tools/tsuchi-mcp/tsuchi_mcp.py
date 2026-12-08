@@ -296,7 +296,7 @@ TOOLS = [
     ("tsuchi_ui_state", "Launcher state as JSON: current page, selection, settings, theme, volume, "
      "brightness, Wi-Fi, battery.", {}, [], lambda a: text(osctl("ui", "state"))),
     ("tsuchi_press", "Press buttons in order, e.g. 'down down a'. Keys: up down left right a b x y "
-     "l r start select mode volup voldown esc.", {"keys": S}, ["keys"], press),
+     "l r l2 r2 start select mode volup voldown esc. On the game list, l2/r2 jump to the previous/next letter (pinyin for Chinese titles).", {"keys": S}, ["keys"], press),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
      "installed ai gameinfo themes scrape quickmenu saveshare.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
     ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all). "

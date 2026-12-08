@@ -143,7 +143,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
-    K_VOLUP, K_VOLDOWN, K_ESC
+    K_VOLUP, K_VOLDOWN, K_ESC,
+    K_L2, K_R2   /* triggers: letter jump on the game list. L1/R1 stay on the rail */
 };
 
 /* A colour theme. Two are built in (石墨, 深蓝); more come from
@@ -338,6 +339,14 @@ void settings_save(App *a);
 void fav_load(App *a);
 void fav_save(App *a);
 void build_list(App *a);
+/* Name order and letter jump. alpha_fold drops () [] labels, case-folds
+ * ASCII and turns CJK into pinyin. alpha_search_keys is that fold plus one
+ * English alias, which is what the search index stores. */
+void alpha_fold(const char *title, char *out, int cap);
+char alpha_bucket(const char *title);
+int  alpha_cmp(const char *a, const char *b);
+int  alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx);
+void alpha_search_keys(const char *title, char *full, int fcap, char *ini, int icap);
 void history_load(App *a);
 void playtime_text(App*a,int gi,char*out,int n);
 void playtime_close(App*a);   /* end the session the last launch opened */

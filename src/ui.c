@@ -277,10 +277,14 @@ static void draw_cover_panel(App*a,Pal p,Game*g){
         if(nl>1) draw_text(a,PANEL_X,ty+40,30,p.text,l2);
         ty+=nl*40+16;
     }
-    int w1=text_width(a,18,s->name), wdot=text_width(a,18,"  \xC2\xB7  ");
-    draw_text(a,PANEL_X,ty,18,p.accent,s->name);
-    draw_text(a,PANEL_X+w1,ty,18,p.dim,"  \xC2\xB7  ");
-    draw_text(a,PANEL_X+w1+wdot,ty,18,p.dim,cnt);
+    char let[2]; let[0]=alpha_bucket(tt); let[1]=0;
+    int w1=text_width(a,18,s->name), wdot=text_width(a,18,"  \xC2\xB7  "), wl=text_width(a,18,let);
+    int x=PANEL_X;
+    draw_text(a,x,ty,18,p.accent,s->name); x+=w1;
+    draw_text(a,x,ty,18,p.dim,"  \xC2\xB7  "); x+=wdot;
+    draw_text(a,x,ty,18,p.accent,let); x+=wl;
+    draw_text(a,x,ty,18,p.dim,"  \xC2\xB7  "); x+=wdot;
+    draw_text(a,x,ty,18,p.dim,cnt);
     int bx=PANEL_X;
     if(favorited){ draw_text(a,bx,ty+30,17,p.accent,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F  "); }
     if(a->set.fav_filter){ draw_text(a,bx,ty+30,17,p.accent2,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F  "); }
@@ -341,9 +345,9 @@ static void draw_stage(App*a,Pal p,double now){
 }
 static int hint_w(App*a,const char*key,const char*label){ int bw=text_width(a,15,key)+14; if(bw<30)bw=30; return bw+7+text_width(a,16,label); }
 void ui_hints(App*a,Pal p,double now){
-    (void)now; const char*keys[]={"A","B","X","Y","L/R","SELECT","START"};
-    const char*labels[]={"开始","返回","选项","搜索","栏目","随机","设置"};
-    enum { NH=7, MAXW=696 };
+    (void)now; const char*keys[]={"A","B","X","Y","L/R","L2/R2","SELECT","START"};
+    const char*labels[]={"开始","返回","选项","搜索","栏目","A-Z","随机","设置"};
+    enum { NH=8, MAXW=696 };
     /* Fit the bar: shrink the gaps, then leave out "B back" (the least
      * needed hint) when a language's labels are too long for 720 px. */
     int skip=-1, gap=16, total=0;
@@ -645,15 +649,20 @@ void ui_state_write(App*a){
     if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist&&a->list[a->list_pos]<a->ngames)
         game=ui_disp_title(&a->games[a->list[a->list_pos]]);
     char g[160]; json_escape(game,g,sizeof(g));
+    char letter[2]="";
+    if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist){
+        int gi=a->list[a->list_pos];
+        if(gi>=0&&gi<a->ngames) letter[0]=alpha_bucket(ui_disp_title(&a->games[gi]));
+    }
     fprintf(f,"{\"pid\":%d,\"screen\":\"%s\",\"apps\":%d,\"app\":%d,"
               "\"tile\":%d,\"ai_page\":%d,\"settings_row\":%d,"
-              "\"system\":\"%s\",\"pos\":%d,\"game\":\"%s\","
+              "\"system\":\"%s\",\"pos\":%d,\"game\":\"%s\",\"letter\":\"%s\","
               "\"wifi\":\"%s\",\"ip\":\"%s\",\"battery\":%d,\"volume\":%d,"
               "\"brightness\":%d,\"bt\":%d,\"ssh\":%d,"
               "\"theme\":%d,\"lang\":%d,\"sort\":%d,\"contrast\":%d,\"motion\":%d}\n",
             (int)getpid(),screen_name(a->screen),a->app_count,a->app_sel,
             a->apps_sel,a->ai_page,a->settings_row,
-            sys,a->list_pos,g,a->wifi_ssid,a->wifi_ip,a->battery,a->set.volume,
+            sys,a->list_pos,g,letter,a->wifi_ssid,a->wifi_ip,a->battery,a->set.volume,
             (a->set.brightness-20)*100/235,a->bt_powered,a->ssh_on,
             a->set.theme,a->set.lang,a->set.sort,a->set.high_contrast,a->set.reduce_motion);
     fclose(f); rename(tmp,TS_STATE);
@@ -2167,6 +2176,24 @@ static void ui_rail_step(App*a,int dir){
     if(slot>=cb&&slot<cb+a->ncoll){ ui_select_collection(a,slot-cb); return; }
     ui_select_system(a,slot-(cb+a->ncoll));
 }
+/* L2/R2: previous / next letter group. Name sort (alpha_cmp) keeps each
+ * letter contiguous, including CJK via pinyin. Other sorts still move to the
+ * next different letter in that list's order. */
+static char list_bucket_at(int i, void *ctx){
+    App *a=ctx;
+    if(!a->list||i<0||i>=a->nlist) return '#';
+    int gi=a->list[i];
+    if(gi<0||gi>=a->ngames) return '#';
+    return alpha_bucket(ui_disp_title(&a->games[gi]));
+}
+static void ui_letter_jump(App*a,int dir){
+    if(!a->list||a->nlist<=0){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    int np=alpha_seek(a->nlist,a->list_pos,dir,list_bucket_at,a);
+    if(np==a->list_pos){ ui_show_toast(a,"没有其他字母"); return; }
+    ui_move(a,np-a->list_pos);
+    char lab[2]; lab[0]=list_bucket_at(a->list_pos,a); lab[1]=0;
+    ui_show_toast(a,"字母 %s",lab);
+}
 /* SELECT: jump to a random game in the current list (muOS "shuffle").
  * The systems grid it used to open is still on the apps page and L/R. */
 static void ui_random(App*a){
@@ -2826,7 +2853,7 @@ void ui_key(App*a,int key,int down){
     if(down==1){
         if(key==K_A) sfx(a,"confirm");
         else if(key==K_B) sfx(a,"back");
-        else if(key==K_UP||key==K_DOWN||key==K_LEFT||key==K_RIGHT||key==K_L||key==K_R) sfx(a,"nav");
+        else if(key==K_UP||key==K_DOWN||key==K_LEFT||key==K_RIGHT||key==K_L||key==K_R||key==K_L2||key==K_R2) sfx(a,"nav");
     }
     if(down==0){
         if(a->held_key==key)a->held_key=0;
@@ -3064,6 +3091,8 @@ void ui_key(App*a,int key,int down){
     else if(key==K_Y){ if(down==1){ a->screen=SCR_SEARCH; a->search_len=0; a->search_query[0]=0; a->nresults=0; a->search_focus=0; a->search_key=0; a->dirty=1; } }
     else if(key==K_L){ if(down==1)ui_rail_step(a,-1); }
     else if(key==K_R){ if(down==1)ui_rail_step(a,1); }
+    else if(key==K_L2){ if(down==1){ a->held_key=key; a->repeat_at=(uint64_t)(now_sec()*1000)+350; } ui_letter_jump(a,-1); }
+    else if(key==K_R2){ if(down==1){ a->held_key=key; a->repeat_at=(uint64_t)(now_sec()*1000)+350; } ui_letter_jump(a,1); }
     else if(key==K_START||key==K_MODE){ if(down==1){ a->screen=SCR_SETTINGS; a->settings_row=0; a->dirty=1; } }
     else if(key==K_SELECT){ if(down==1) ui_random(a); }
     else if(key==K_ESC){ if(down==1){ a->screen=SCR_SETTINGS; a->settings_row=0; a->dirty=1; } }

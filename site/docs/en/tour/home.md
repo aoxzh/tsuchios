@@ -1,0 +1,102 @@
+# Home and games
+
+This is the screen after boot. The top rail is the catalogue. The left column
+is the list. The right column is the selected game.
+
+```text
+┌────────────────────────────────────────────┐
+│  clock                              battery│
+│  [Recent] [Collection] [FC] [GBA] [PS] ... │
+│  ┌──────────────────┐  ┌─────────────────┐ │
+│  │  1942            │  │                 │ │
+│  │  Apple           │  │     cover       │ │
+│  │ > Axe            │  │                 │ │
+│  │  Banana          │  │ GBA · A · 3/80  │ │
+│  └──────────────────┘  └─────────────────┘ │
+│ A Play  Y Search  L/R Section  L2/R2 A-Z   │
+└────────────────────────────────────────────┘
+```
+
+The letter between the system and the count (`A` in the picture) is the group
+the highlighted game belongs to. `osctl ui state` reports it as `"letter"`.
+
+## The rail
+
+**L1** and **R1** move between sections. The order is:
+
+1. **最近** (Recent), if you have played anything.
+2. Your collections, up to eight.
+3. One icon per system that actually has ROMs.
+
+Recent is play history, newest first. It does not follow the name sort.
+
+## The list
+
+| Button | Action |
+|---|---|
+| Up / Down | One game. Hold to repeat. |
+| Left / Right | One page (10 rows). |
+| **L2 / R2** | Previous / next **letter**. Hold to repeat. |
+| A | Start the game. |
+| X | [Game options](#game-options): core, save slot, collection, favourite. |
+| Y | Search (pinyin, initials, English aliases). |
+| B | [Apps](apps.md). |
+| SELECT | Jump to a random *other* game in this list. |
+| START | [Settings](settings.md). |
+
+L2 used to do the same thing as L1. It is now the letter jump. L1/R1 still
+change section. If you had remapped L2 onto L1 in **Settings → 按键映射**, that
+remap still wins.
+
+### Letters
+
+Name sort is the default (**Settings → 排序 → 名称**). The list is grouped:
+
+- A–Z, case-insensitive. `(USA)`, `[!]`, and similar tags are ignored, so
+  `Zelda (USA)` is under **Z**.
+- Chinese titles use pinyin. `马里奥` sits with **M** (`ma`). `超级马里奥`
+  sits with **C** (`chao`).
+- Digits and symbols share **#**, after Z. `1942` is in that group.
+
+On **最近** and **玩得最久**, L2/R2 still move to the next row whose letter
+differs. Those lists are not alphabetical, so the jump is a skip, not a
+section.
+
+A toast shows the letter you landed on. If the whole list is one letter, the
+toast says there is no other letter.
+
+```sh
+osctl ui key r2
+osctl ui state
+```
+
+## Game options
+
+**X** opens them for the highlighted game.
+
+| Row | What it does |
+|---|---|
+| 开始游戏 | A launches. If a save slot is selected, that slot is the one loaded. |
+| 核心 | Left/right picks a core for this game only. Stored in `game-cores.txt`, which `play.sh` reads. |
+| 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. |
+| 合集 | Add or remove this ROM from your collections. |
+| 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |
+
+**Y** on this page opens game details: description, developer, and a local
+screenshot when a `gamelist.xml`, a sidecar `.txt`, or a picture under
+`media/screenshots` / `Imgs` exists. **L** there plays a video preview
+(`<video>` URL or `media/videos/<name>.mp4`) through mpv or ffplay, if one of
+those players is installed.
+
+## Search
+
+**Y** opens an on-screen keyboard. Matching uses the title, pinyin initials,
+full pinyin, and a built-in English alias table (`魂斗罗` also matches
+`contra`). Results update as you type. **A** on a result starts it. **B**
+returns to the list.
+
+## Empty library
+
+If no `Roms/` folder is mounted, the home screen says so and lists the paths
+it looked in. A missing library does not crash the launcher. Create
+`Roms/<SYSTEM>/` and restart the launcher (`osctl frontend restart`) or reboot.

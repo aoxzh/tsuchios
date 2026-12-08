@@ -52,6 +52,7 @@ static int name_to_key(const char *s){
     if(!strcmp(s,"a"))return K_A; if(!strcmp(s,"b"))return K_B;
     if(!strcmp(s,"x"))return K_X; if(!strcmp(s,"y"))return K_Y;
     if(!strcmp(s,"l"))return K_L; if(!strcmp(s,"r"))return K_R;
+    if(!strcmp(s,"l2"))return K_L2; if(!strcmp(s,"r2"))return K_R2;
     if(!strcmp(s,"start"))return K_START; if(!strcmp(s,"select"))return K_SELECT;
     if(!strcmp(s,"mode"))return K_MODE; if(!strcmp(s,"volup"))return K_VOLUP;
     if(!strcmp(s,"voldown"))return K_VOLDOWN; if(!strcmp(s,"esc"))return K_ESC;
@@ -151,7 +152,8 @@ static int pad_button(int code){
 static int lb_key(int lb){
     switch(lb){
         case LB_A: return K_A; case LB_B: return K_B; case LB_X: return K_X; case LB_Y: return K_Y;
-        case LB_L1: case LB_L2: return K_L; case LB_R1: case LB_R2: return K_R;
+        case LB_L1: return K_L; case LB_R1: return K_R;
+        case LB_L2: return K_L2; case LB_R2: return K_R2;
         case LB_SELECT: return K_SELECT; case LB_START: return K_START;
         default: return 0;
     }

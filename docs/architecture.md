@@ -71,7 +71,7 @@ modules must not call UI code.
 | Entry | `main.c` | Argument parsing, asset/config discovery, process modes (`--powerd`, `--get/--set`, screenshot, tests). |
 | Composition | `ui.c` | Event loop, navigation, redraw policy, shared screen state. The composition root. |
 | UI pages | `ui_draw.c`, `ui_books.c`, `ui_ssh.c`, `ui_bt.c`, `ui_net.c`, `ui_ai.c`, `ui_info.c` | Shared drawing vocabulary and self-contained pages extracted from `ui.c`; `ui_internal.h` is the subsystem-private contract. |
-| Domain | `data.c`, `metadata.c`, `scraper.c`, `themepack.c`, `collections.c`, `quickmenu.c`, `saveshare.c`, `video.c` | ROM library, offline/online metadata, themes, collections, RetroArch control, LAN save sharing, video playback. Headless and host-testable. |
+| Domain | `data.c`, `alpha.c`, `metadata.c`, `scraper.c`, `themepack.c`, `collections.c`, `quickmenu.c`, `saveshare.c`, `video.c` | ROM library, pinyin letter-jump keys, offline/online metadata, themes, collections, RetroArch control, LAN save sharing, video playback. Headless and host-testable. |
 | Platform | `disp.c`, `gfx.c`, `input.c`, `hw.c`, `power.c`, `sfx.c`, `wifi.c`, `bt.c`, `sysconf.c` | Framebuffer and scaling, drawing/text, evdev, hardware knobs, power daemon, audio, Wi-Fi, Bluetooth, settings file. |
 | Shared | `util.c`, `screens.c` | Small string/path/file helpers; the single page-name registry used by state JSON, FIFO and `osctl`. |
 

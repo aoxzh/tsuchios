@@ -35,6 +35,7 @@
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |
+| 游戏列表按字母跳 | ? | ✅ | ✅ L2 上一字母、R2 下一字母；名称排序按拼音分组。L1/R1 仍是切栏目。以前 L2 和 L1 做同一件事 | 自己做 |
 | 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
 | 手动设置日期时间 | ? | ✅ | ✅ | BusyBox `date` + `hwclock` |
 | HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机） | muOS `hdmi.sh` 的 dispdbg 切换 |

@@ -1,12 +1,10 @@
 #define _GNU_SOURCE
 #include "tsuchi.h"
-#include "pinyin_tbl.h"
 #include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <ctype.h>
 #include <stdint.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -576,66 +574,6 @@ static int build_index(App*a){
 }
 
 /* ------------------------------------------------------------------- search */
-static void norm_ascii(const char *s,char *out,int cap){
-    int o=0;
-    for(const char*p=s;*p&&o<cap-1;p++){
-        char c=*p;
-        if(c>='A'&&c<='Z') c=(char)(c+32);
-        if((c>='a'&&c<='z')||(c>='0'&&c<='9')) out[o++]=c;
-    }
-    out[o]=0;
-}
-static const char *syllable_of(unsigned int cp){
-    if(cp<0x4E00u||cp>0x9FFFu) return NULL;
-    unsigned short s=py_syllable[cp-0x4E00u];
-    if(!s||s>PY_SYL_COUNT) return NULL;
-    return py_syllables[s-1];
-}
-static int utf8_char(const unsigned char **sp){
-    const unsigned char *s=*sp; int c=*s++;
-    if(c<0x80){ *sp=s; return c; }
-    if((c&0xE0)==0xC0){ if(!*s){*sp=s;return '?';} c=((c&0x1F)<<6)|(*s++&0x3F); *sp=s; return c; }
-    if((c&0xF0)==0xE0){ if(!s[0]||!s[1]){*sp=s;return '?';} c=((c&0x0F)<<12)|((s[0]&0x3F)<<6)|(s[1]&0x3F); s+=2; *sp=s; return c; }
-    if((c&0xF8)==0xF0){ if(!s[0]||!s[1]||!s[2]){*sp=s;return '?';} c=((c&0x07)<<18)|((s[0]&0x3F)<<12)|((s[1]&0x3F)<<6)|(s[2]&0x3F); s+=3; *sp=s; return c; }
-    *sp=s; return '?';
-}
-/* Strip hack labels [..] (..) 【..】 for the initials. */
-static void strip_labels(const char *s,char *out,int cap){
-    int o=0;
-    for(const char*p=s;*p&&o<cap-1;){
-        if(*p=='['){ const char*e=strchr(p,']'); p=e?e+1:p+1; continue; }
-        if(*p=='('){ const char*e=strchr(p,')'); p=e?e+1:p+1; continue; }
-        if((unsigned char)p[0]==0xE3&&(unsigned char)p[1]==0x80&&(unsigned char)p[2]==0x90){ p+=3; continue; }
-        if((unsigned char)p[0]==0xE3&&(unsigned char)p[1]==0x80&&(unsigned char)p[2]==0x91){ p+=3; continue; }
-        out[o++]=*p++;
-    }
-    out[o]=0;
-}
-static void pinyin_of(const char *title,char *full,int fcap,char *ini,int icap){
-    char base[256]; strip_labels(title,base,sizeof(base));
-    if(!base[0]) snprintf(base,sizeof(base),"%s",title);
-    int fo=0, io=0, cjk=0;
-    const unsigned char *p=(const unsigned char*)base;
-    while(*p){
-        int cp=utf8_char(&p);
-        const char *syl=syllable_of((unsigned)cp);
-        if(syl){
-            int l=(int)strlen(syl);
-            if(fo+l<fcap){ memcpy(full+fo,syl,l); fo+=l; }
-            if(io<icap-1) ini[io++]=(char)syl[0];
-            cjk=1;
-        } else if(cp<128){
-            char c=(char)tolower(cp);
-            if((c>='a'&&c<='z')||(c>='0'&&c<='9')){
-                if(fo<fcap-1) full[fo++]=c;
-                if(io<icap-1) ini[io++]=c;
-            }
-        }
-    }
-    full[fo]=0; ini[io]=0;
-    if(!cjk&&io>0){ /* pure ASCII titles match as a whole word */ }
-    if(!ini[0]&&fo>0){ snprintf(ini,(size_t)icap,"%s",full); }
-}
 void search_build(App*a){
     if(a->spy||a->ngames<=0) return;
     size_t n=(size_t)a->ngames;
@@ -646,31 +584,8 @@ void search_build(App*a){
     a->sini=(char(*)[48])(buf+n*96);
     a->search_count=(int)n;
     for(int i=0;i<a->ngames;i++){
-        char full[96],ini[48];
-        pinyin_of(a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title,full,sizeof(full),ini,sizeof(ini));
-        for(int k=0;k<PY_ALIAS_COUNT;k++){
-            if(strstr(a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title,py_aliases[k].zh)){
-                char en[48]; norm_ascii(py_aliases[k].en,en,sizeof(en));
-                if(en[0]){
-                    char merged[96];
-                    snprintf(merged,sizeof(merged),"%s%s",en,full);
-                    snprintf(full,sizeof(full),"%s",merged);
-                    char ai[24]={0}; int ao=0;
-                    for(const char*q=py_aliases[k].en;*q&&ao<23;){
-                        while(*q&&!isalnum((unsigned char)*q))q++;
-                        if(!*q)break;
-                        ai[ao++]=(char)tolower((unsigned char)*q);
-                        while(*q&&isalnum((unsigned char)*q))q++;
-                    }
-                    char merged2[48];
-                    snprintf(merged2,sizeof(merged2),"%s%s",ini,ai);
-                    snprintf(ini,sizeof(ini),"%s",merged2);
-                }
-                break;
-            }
-        }
-        snprintf(a->spy[i],96,"%s",full);
-        snprintf(a->sini[i],48,"%s",ini);
+        const char *title=a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title;
+        alpha_search_keys(title, a->spy[i], 96, a->sini[i], 48);
     }
     fprintf(stderr,"search index: %d games\n",a->ngames);
 }
@@ -973,9 +888,20 @@ void history_push(App*a,int gi){
     fclose(f); rename(tmp,path);
 }
 
-/* Sort keys for a system's list. Within a system games[] is already in
- * name order, so the game index is the tie-break and SORT_NAME is a no-op. */
+/* Name order follows the display title (alpha_cmp: pinyin, case-fold,
+ * labels stripped) so letter groups are contiguous. Recent / most-played
+ * keep their own keys and break ties by game index. */
 static App *sort_app; static int *sort_rank;
+static const char *sort_title(App *a, int gi){
+    if(gi<0||gi>=a->ngames) return "";
+    return a->games[gi].title_clean[0]?a->games[gi].title_clean:a->games[gi].title;
+}
+static int cmp_name(const void *x, const void *y){
+    int i=*(const int*)x, j=*(const int*)y; App *a=sort_app;
+    int c=alpha_cmp(sort_title(a,i), sort_title(a,j));
+    if(c) return c;
+    return i<j?-1:1;
+}
 static int cmp_sorted(const void*x,const void*y){
     int i=*(const int*)x, j=*(const int*)y; App*a=sort_app;
     if(a->set.sort==SORT_RECENT){
@@ -990,11 +916,13 @@ static int cmp_sorted(const void*x,const void*y){
     return i<j?-1:i>j;
 }
 static void sort_list(App*a,int*l,int n){
-    if(a->set.sort==SORT_NAME||n<2) return;
+    if(n<2) return;
+    sort_app=a;
+    if(a->set.sort==SORT_NAME){ qsort(l,(size_t)n,sizeof(int),cmp_name); return; }
     sort_rank=malloc(sizeof(int)*(size_t)(a->ngames?a->ngames:1)); if(!sort_rank) return;
     for(int i=0;i<a->ngames;i++) sort_rank[i]=HISTORY_MAX;
     for(int k=0;k<a->nrecent;k++) if(a->recent[k]>=0&&a->recent[k]<a->ngames) sort_rank[a->recent[k]]=k;
-    sort_app=a; qsort(l,(size_t)n,sizeof(int),cmp_sorted);
+    qsort(l,(size_t)n,sizeof(int),cmp_sorted);
     free(sort_rank); sort_rank=NULL;
 }
 

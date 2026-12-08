@@ -658,7 +658,7 @@ doctor                       health check and evidence; run this first (JSON)
 logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
-ui key <k> [k...]            up down left right a b x y l r start select mode volup voldown esc
+ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
 ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page

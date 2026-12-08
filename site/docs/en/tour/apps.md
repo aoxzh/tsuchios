@@ -1,0 +1,58 @@
+# Apps
+
+**B** on the game list opens the app grid. Twelve tiles, then an **AI 控制**
+banner. The banner is the door to the [agent guide](agent.md) on the device
+itself.
+
+| Tile | Opens |
+|---|---|
+| 游戏 | [Home](home.md) |
+| 最近 | Game switcher: four recent games per page. **A** continues the auto save, **X** starts fresh. |
+| 搜索 | Search |
+| 收藏 | Favourites-only filter on the game list |
+| 机种 | All systems, six columns. **A** selects one and returns home. |
+| 存档 | [Save sharing](saves.md) |
+| 截图 | Saves the current frame to the card |
+| 详情 | Game details for the selected game |
+| 应用 | The scrolling app list (below) |
+| 设置 | [Settings](settings.md) |
+| 系统 | [System](network.md): network, Bluetooth, brightness, volume, clock, storage, about, SSH, reboot, power off |
+| 电源 | [Power menu](power.md) |
+
+**Y** on this grid opens search. **START** opens settings. **B** returns to
+the game list. The d-pad moves. Down from the bottom row lands on the AI banner.
+
+## The app list
+
+**应用** is a second page: built-in tools, then stock apps when their binaries
+exist under `/mnt/system/stock` or `/mnt/vendor`, then any folder you added
+with a `launch.sh`.
+
+Built-ins:
+
+| Entry | What it does |
+|---|---|
+| SSH 服务 | [SSH page](network.md): on/off, change password |
+| AI 控制 | The on-device agent introduction |
+| 在线刮削 | Optional metadata scrape for the current game. Needs `scraper.conf`. |
+| 阅读 | TXT bookshelf |
+| 存档共享 | [Save sharing](saves.md) |
+| 游戏切换 | The recent-game switcher |
+| 设置向导 | Language, network, time, library |
+| 截图 | Screenshot |
+| 模拟器核心 | Counts libretro cores on TF1. It does not download any. |
+| 重启前端 | Restarts the launcher (`exit` so init brings it back) |
+
+Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,
+file manager, wiliwili) appear only when the file is on the card. An icon
+for an app you cannot start is worse than no icon.
+
+Drop a folder with `launch.sh` in any of:
+
+- `/mnt/system/apps`
+- `/mnt/sdcard/apps`
+- `/mnt/sdcard/Roms/APPS`
+- `/mnt/system/Roms/APPS`
+- `/mnt/sdcard/APPS`
+
+`osctl apps` prints the same folders. `osctl ui open "<name>"` runs one.
