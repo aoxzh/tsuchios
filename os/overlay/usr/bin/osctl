@@ -357,6 +357,10 @@ cmd_amute() {
 		*) usage "amute get <rom> | amute set <rom> <0|1> | amute clear <rom>" ;;
 	esac
 }
+cmd_zones() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --zones
+}
 cmd_vsmooth() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-smooth.txt
@@ -970,6 +974,7 @@ amute clear <rom>            drop the per-game audio mute setting
 vsmooth get <rom>            per-game RetroArch video_smooth: 0 sharp, 1 bilinear, or none
 vsmooth set <rom> <0|1>      remember that for the next launch of this ROM
 vsmooth clear <rom>          drop the per-game bilinear filter setting
+zones                        22 time zones: index<TAB>id<TAB>label<TAB>1 if current
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1030,6 +1035,7 @@ case "$cmd" in
 	iscale) cmd_iscale "$@" ;;
 	amute) cmd_amute "$@" ;;
 	vsmooth) cmd_vsmooth "$@" ;;
+	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;
 	dupes) cmd_dupes "$@" ;;

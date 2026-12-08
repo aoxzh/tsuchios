@@ -11,6 +11,7 @@ $CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/webdash_test" \
     "$R/src/playlist.c" "$R/src/scale.c" "$R/src/iscale.c" "$R/src/amute.c" "$R/src/vsmooth.c" "$R/src/clockfmt.c" \
     "$R/src/sysconf.c" "$R/src/bios.c" "$R/src/sidecar.c" "$R/src/added.c" \
     "$R/src/overrides.c" "$R/src/batlow.c" "$R/src/patches.c" "$R/src/uisound.c" \
-    "$R/src/dispname.c" "$R/src/shots.c" "$R/src/counts.c" "$R/src/launchask.c" "$R/src/cheats.c"
+    "$R/src/dispname.c" "$R/src/shots.c" "$R/src/counts.c" "$R/src/launchask.c" \
+    "$R/src/cheats.c" "$R/src/zones.c"
 "$T/webdash_test" "$T"
 echo "PASS test-webdash"

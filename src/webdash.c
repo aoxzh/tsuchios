@@ -483,6 +483,27 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",vbody,vnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
+        int cur=zone_picked();
+        int n=zone_count();
+        char *js=malloc(8192);
+        if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
+        int o=snprintf(js,8192,"{\"ok\":true,\"current\":%d,\"rows\":[",cur);
+        for(int i=0;i<n&&o<7400;i++){
+            char eid[80], elb[80];
+            json_esc(zone_id(i),eid,sizeof(eid));
+            json_esc(zone_label(i),elb,sizeof(elb));
+            int w=snprintf(js+o,(size_t)(8192-o),
+                "%s{\"index\":%d,\"id\":\"%s\",\"label\":\"%s\",\"current\":%s}",
+                i?",":"",i,eid,elb,i==cur?"true":"false");
+            if(w<0||o+w>=8192) break;
+            o+=w;
+        }
+        if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
+        respond(fd,200,"application/json",js,o);
+        free(js);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/bios")){
         char rows[16][96];
         int trunc=0;

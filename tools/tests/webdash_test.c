@@ -154,6 +154,7 @@ int main(int argc,char **argv){
     snprintf(path,sizeof(path),"%s/readme.txt",shotsd);
     f=fopen(path,"w"); fputs("no",f); fclose(f);
     setenv("TSUCHI_SHOTS",shotsd,1);
+    setenv("TSUCHI_TZ","Asia/Tokyo",1);
 
     int port=18766;
     pid_t srv=fork();
@@ -170,6 +171,10 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"ui_sound\":false")!=NULL);
     CHECK(strstr(out,"\"show_file\":true")!=NULL);
     CHECK(strstr(out,"\"confirm_launch\":true")!=NULL);
+    CHECK(http(port,"GET","/api/zones",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"id\":\"Asia/Tokyo\"")!=NULL);
+    CHECK(strstr(out,"\"current\":3")!=NULL);
+    CHECK(strstr(out,"东京")!=NULL);
     CHECK(http(port,"GET","/",out,sizeof(out))>0);
     CHECK(strstr(out,"No password")!=NULL);
     CHECK(strstr(out,"/api/task/")!=NULL);

@@ -328,6 +328,9 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("vsmooth", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
+     "and 1 if that zone is current. Does not change the time zone.",
+     {}, [], lambda a: text(osctl("zones"))),
     ("tsuchi_hide", "Hide or show one ROM in the game list. action=list|add|remove. "
      "Paths live in hidden.txt. The folder browser can still open a hidden ROM. list takes no rom.",
      {"action": dict(S, enum=["list", "add", "remove"]), "rom": S},

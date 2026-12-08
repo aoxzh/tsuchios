@@ -404,6 +404,12 @@ int amute_set(const char *path, const char *rom, int mode);
 /* game-smooth.txt: 0 sharp pixels, 1 video_smooth. -1 if unset. */
 int vsmooth_lookup(const char *path, const char *rom);
 int vsmooth_set(const char *path, const char *rom, int mode);
+/* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
+int zone_count(void);
+const char *zone_id(int i);
+const char *zone_label(int i);
+int zone_index(const char *id);
+int zone_picked(void);
 /* hidden.txt: one ROM path per line. The home list skips these. */
 int hidden_has(const char *path, const char *rom);
 int hidden_set(const char *path, const char *rom, int hide);

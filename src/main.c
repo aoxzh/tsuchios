@@ -52,6 +52,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --iscale-get FILE ROM | --iscale-set FILE ROM 0|1 | --iscale-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --amute-get FILE ROM | --amute-set FILE ROM 0|1 | --amute-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --vsmooth-get FILE ROM | --vsmooth-set FILE ROM 0|1 | --vsmooth-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --zones            the 22 time zones, and which one is current\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -120,6 +121,7 @@ int main(int argc,char**argv){
     int sc_op=0; const char *sc_file=NULL,*sc_rom=NULL; int sc_mode_n=-1;
     int mu_op=0; const char *mu_file=NULL,*mu_rom=NULL; int mu_mode_n=-1;
     int sm_op=0; const char *sm_file=NULL,*sm_rom=NULL; int sm_mode_n=-1;
+    int zones_mode=0;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -205,6 +207,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--vsmooth-get")&&i+2<argc){ sm_op=1; sm_file=argv[++i]; sm_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--vsmooth-set")&&i+3<argc){ sm_op=2; sm_file=argv[++i]; sm_rom=argv[++i]; sm_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--vsmooth-clear")&&i+2<argc){ sm_op=3; sm_file=argv[++i]; sm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--zones")) zones_mode=1;
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -518,6 +521,16 @@ int main(int argc,char**argv){
         int mode=sm_op==3?-1:sm_mode_n;
         if(vsmooth_set(sm_file,sm_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(zones_mode){
+        int cur=hw_zone_current();
+        int n=zone_count();
+        for(int i=0;i<n;i++){
+            const char *id=zone_id(i);
+            const char *lb=zone_label(i);
+            printf("%d\t%s\t%s\t%d\n",i,id?id:"",lb?lb:"",i==cur);
+        }
         return 0;
     }
     if(themes_mode){
