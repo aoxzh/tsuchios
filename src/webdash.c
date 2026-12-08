@@ -679,6 +679,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",kbody,knb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/hsync")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char hp[512];
+        int hk=config?snprintf(hp,sizeof(hp),"%s/game-hsync.txt",config):-1;
+        if(hk<=0||hk>=(int)sizeof(hp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int hm=hsync_lookup(hp,romq);
+        char hbody[96];
+        int hnb=hm<0?snprintf(hbody,sizeof(hbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(hbody,sizeof(hbody),"{\"ok\":true,\"mode\":%d}\n",hm);
+        if(hnb<0||hnb>=(int)sizeof(hbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",hbody,hnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

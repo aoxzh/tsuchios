@@ -413,4 +413,24 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'fastforward_frameskip' "$T/args" && { echo "FAIL: bad ffskip applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game fastforward_frameskip is 0 or 1"
+
+# Per-game hard sync. 2 is on with 2 frames. 0 is off with no frame count. 4 is not.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-hsync.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-hsync.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_hard_sync 2' "$CARD/tsuchi-play.log" || { echo "FAIL: hsync not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_hard_sync = "true"' /tmp/tsuchi-hsync.cfg || { echo "FAIL: hsync on"; cat /tmp/tsuchi-hsync.cfg; exit 1; }
+grep -q 'video_hard_sync_frames = "2"' /tmp/tsuchi-hsync.cfg || { echo "FAIL: hsync frames"; cat /tmp/tsuchi-hsync.cfg; exit 1; }
+grep -q 'video_vsync' /tmp/tsuchi-hsync.cfg && { echo "FAIL: hsync changed vsync"; cat /tmp/tsuchi-hsync.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-hsync.cfg' "$T/args" || { echo "FAIL: hsync not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-hsync.txt"
+rm -f /tmp/tsuchi-hsync.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_hard_sync = "false"' /tmp/tsuchi-hsync.cfg || { echo "FAIL: hsync off"; cat /tmp/tsuchi-hsync.cfg; exit 1; }
+grep -q 'video_hard_sync_frames' /tmp/tsuchi-hsync.cfg && { echo "FAIL: frames while off"; cat /tmp/tsuchi-hsync.cfg; exit 1; }
+printf '%s\t%s\n' 4 "$ROM" > "$T/cfg/game-hsync.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_hard_sync' "$T/args" && { echo "FAIL: bad hsync applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_hard_sync is 0 or 1-3"
 echo "PASS test-play-args"

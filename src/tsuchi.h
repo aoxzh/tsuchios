@@ -450,6 +450,9 @@ int rstep_set(const char *path, const char *rom, int mode);
 /* game-ffskip.txt: 0 fastforward_frameskip off, 1 on. -1 if unset. */
 int ffskip_lookup(const char *path, const char *rom);
 int ffskip_set(const char *path, const char *rom, int mode);
+/* game-hsync.txt: 0 hard sync off, 1–3 frames. -1 if unset. */
+int hsync_lookup(const char *path, const char *rom);
+int hsync_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

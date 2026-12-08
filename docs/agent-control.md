@@ -84,6 +84,7 @@
 | `osctl bfi get\|set\|clear` | 单款游戏黑帧插入。0 关，1 在两帧之间插一帧黑。存在 `game-bfi.txt`。不改垂直同步和音频同步，不是画面上的叠加 | 数字或 none |
 | `osctl rstep get\|set\|clear` | 单款游戏回溯步长，1、2、4、6 或 8 帧。存在 `game-rstep.txt`。不改回溯开关，不是画面上的叠加 | 数字或 none |
 | `osctl ffskip get\|set\|clear` | 单款游戏快进跳帧。0 不跳，1 快进时跳帧。存在 `game-ffskip.txt`。不改快进倍数，不是画面上的叠加 | 数字或 none |
+| `osctl hsync get\|set\|clear` | 单款游戏硬同步。0 关，1–3 是同步几帧。存在 `game-hsync.txt`。不改垂直同步，不是画面上的叠加 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

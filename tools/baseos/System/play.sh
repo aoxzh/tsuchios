@@ -549,6 +549,30 @@ if [ -f "$_fkf" ]; then
     esac
 fi
 
+# Per-game hard sync, "0|1|2|3<TAB>rom".
+# 0 turns video_hard_sync off. 1–3 also sets video_hard_sync_frames.
+# This does not change video_vsync. Not an on-screen overlay.
+HSYNC_CFG=
+_hsf="${TSUCHI_CONFIG:-/data/tsuchi}/game-hsync.txt"
+if [ -f "$_hsf" ]; then
+    _tab=$(printf '\t')
+    _hs=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _hs=$_m; break; }
+    done < "$_hsf"
+    case "$_hs" in
+        0|1|2|3)
+            echo "play: video_hard_sync $_hs" >> "$LOG" 2>/dev/null
+            HSYNC_CFG=/tmp/tsuchi-hsync.cfg
+            if [ "$_hs" = 0 ]; then
+                printf 'video_hard_sync = "false"\n' > "$HSYNC_CFG"
+            else
+                printf 'video_hard_sync = "true"\nvideo_hard_sync_frames = "%s"\n' "$_hs" > "$HSYNC_CFG"
+            fi
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -685,6 +709,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$BFI_CFG" ] && _app=${_app:+$_app|}$BFI_CFG
         [ -n "$RSTEP_CFG" ] && _app=${_app:+$_app|}$RSTEP_CFG
         [ -n "$FFSKIP_CFG" ] && _app=${_app:+$_app|}$FFSKIP_CFG
+        [ -n "$HSYNC_CFG" ] && _app=${_app:+$_app|}$HSYNC_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
