@@ -418,6 +418,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("bfi", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_rstep", "Per-game RetroArch rewind_granularity in frames. action=get|set|clear. "
+     "mode is 1, 2, 4, 6, or 8. Other numbers are rejected. "
+     "Stored in game-rstep.txt and passed on the next launch. This does not turn rewind on or off "
+     "and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("rstep", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

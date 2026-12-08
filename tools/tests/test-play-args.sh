@@ -377,4 +377,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_black_frame_insertion' "$T/args" && { echo "FAIL: bad bfi applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game black frame insertion is 0 or 1"
+
+# Per-game rewind step. 2 and 8 are passed. 3 is not. Rewind enable is left alone.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-rstep.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-rstep.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: rewind_granularity 2' "$CARD/tsuchi-play.log" || { echo "FAIL: rstep not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'rewind_granularity = "2"' /tmp/tsuchi-rstep.cfg || { echo "FAIL: rstep cfg"; cat /tmp/tsuchi-rstep.cfg; exit 1; }
+grep -q 'rewind_enable' /tmp/tsuchi-rstep.cfg && { echo "FAIL: rstep changed rewind"; cat /tmp/tsuchi-rstep.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-rstep.cfg' "$T/args" || { echo "FAIL: rstep not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 8 "$ROM" > "$T/cfg/game-rstep.txt"
+rm -f /tmp/tsuchi-rstep.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'rewind_granularity = "8"' /tmp/tsuchi-rstep.cfg || { echo "FAIL: 8 rstep"; cat /tmp/tsuchi-rstep.cfg; exit 1; }
+printf '%s\t%s\n' 3 "$ROM" > "$T/cfg/game-rstep.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'rewind_granularity' "$T/args" && { echo "FAIL: bad rstep applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game rewind_granularity is 1, 2, 4, 6, or 8"
 echo "PASS test-play-args"

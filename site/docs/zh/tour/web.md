@@ -68,6 +68,8 @@ osctl web off
 
 `GET /api/bfi?rom=` 读取单款游戏的黑帧插入（`mode` 为 0 关、1 开或 null）。它不改垂直同步和音频同步，也不在画面上画东西。没有 `rom` 会被拒绝。
 
+`GET /api/rstep?rom=` 读取单款游戏的回溯步长（`mode` 为 1、2、4、6、8 帧或 null）。它不改回溯开关，也不在画面上画东西。没有 `rom` 会被拒绝。
+
 `GET /api/zones` 按设置页的顺序列出 22 个时区。`current` 是 `TSUCHI_TZ` 或 `/data/timezone` 的序号；对不上时是 -1。它不改时区。
 
 `GET /api/bios` 列出需要 BIOS 的机种。每行有 `id` 和 `status`（`ok` 或 `missing`）。NDS 还会写出缺的 `file`。它不下载 BIOS，也不启动游戏。

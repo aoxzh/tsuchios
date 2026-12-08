@@ -508,6 +508,26 @@ if [ -f "$_bff" ]; then
     esac
 fi
 
+# Per-game rewind step, "1|2|4|6|8<TAB>rom", in frames.
+# This does not turn rewind on or off.
+# A missing line leaves RetroArch's own rewind_granularity.
+RSTEP_CFG=
+_rsf="${TSUCHI_CONFIG:-/data/tsuchi}/game-rstep.txt"
+if [ -f "$_rsf" ]; then
+    _tab=$(printf '\t')
+    _rs=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _rs=$_m; break; }
+    done < "$_rsf"
+    case "$_rs" in
+        1|2|4|6|8)
+            echo "play: rewind_granularity $_rs" >> "$LOG" 2>/dev/null
+            RSTEP_CFG=/tmp/tsuchi-rstep.cfg
+            printf 'rewind_granularity = "%s"\n' "$_rs" > "$RSTEP_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -642,6 +662,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$VSYNC_CFG" ] && _app=${_app:+$_app|}$VSYNC_CFG
         [ -n "$AUDSYNC_CFG" ] && _app=${_app:+$_app|}$AUDSYNC_CFG
         [ -n "$BFI_CFG" ] && _app=${_app:+$_app|}$BFI_CFG
+        [ -n "$RSTEP_CFG" ] && _app=${_app:+$_app|}$RSTEP_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

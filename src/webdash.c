@@ -653,6 +653,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",bbody,bnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/rstep")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char sp[512];
+        int sk=config?snprintf(sp,sizeof(sp),"%s/game-rstep.txt",config):-1;
+        if(sk<=0||sk>=(int)sizeof(sp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int sm=rstep_lookup(sp,romq);
+        char sbody[80];
+        int snb=sm<0?snprintf(sbody,sizeof(sbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(sbody,sizeof(sbody),"{\"ok\":true,\"mode\":%d}\n",sm);
+        if(snb<0||snb>=(int)sizeof(sbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",sbody,snb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();
