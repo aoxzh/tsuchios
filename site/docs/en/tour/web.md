@@ -41,8 +41,12 @@ Anything else is refused.
 ## Library
 
 `/library` lists folders under the ROM roots (`/mnt/sdcard/Roms` and
-`/mnt/mmc/Roms`, or `TSUCHI_ROMS`). Open a system, then a subfolder. Files are
-names only. The page does not download ROMs and does not start games.
+`/mnt/mmc/Roms`, or `TSUCHI_ROMS`). Open a system, then a subfolder. A box at
+the top filters the current folder by name (not case-sensitive). Game files
+are marked **game**. Anything else is marked **not a game**. Neither is a
+link: the page does not download ROMs and does not start games.
 
 `GET /api/library` and `GET /api/library?path=GBA` return the same list as
-JSON. A path that contains `..` is rejected.
+JSON. Add `q=zelda` to keep only names that contain that text. Each file is
+`{"name","rom"}`. A path that contains `..` is rejected. `q` is only a name
+filter; it is not a path.

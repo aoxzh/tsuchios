@@ -14,6 +14,32 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+static const char *ROM_EXT[] = {
+    ".zip",".7z",".rar",".nes",".smc",".sfc",".fig",".swc",".md",".gen",".smd",".bin",
+    ".gba",".gbc",".gb",".psx",".cue",".chd",".pbp",".iso",".img",".nds",".n64",".z64",
+    ".v64",".pce",".sgx",".sms",".gg",".ws",".wsc",".ngp",".ngc",".col",".a26",".a52",
+    ".a78",".atr",".xex",".d64",".t64",".prg",".crt",".dsk",".adf",".adz",".ipf",".st",
+    ".stx",".msa",".dim",".m3u",".sh",".dge",".pak",".p8",".scummvm",".exe",".bat",
+    ".lua",".32x",".vb",".lnx",".lyx",".tap",".cas",".mgw",".wav",".min",".eep",
+};
+#define NROM_EXT ((int)(sizeof(ROM_EXT)/sizeof(ROM_EXT[0])))
+
+static int ext_is(const char *name, const char *ext){
+    size_t n=strlen(name), e=strlen(ext);
+    if(n<=e) return 0;
+    return strcasecmp(name+n-e, ext)==0;
+}
+int rom_name_ok(const char *name){
+    if(!name||!name[0]) return 0;
+    const char *base=name;
+    for(const char *p=name;*p;p++) if(*p=='/') base=p+1;
+    if(!base[0]) return 0;
+    const char *dot=strrchr(base,'.');
+    if(!dot||dot[1]==0) return 0;
+    for(int i=0;i<NROM_EXT;i++) if(ext_is(base,ROM_EXT[i])) return 1;
+    return 0;
+}
+
 static char rootbuf[4][256];
 
 static int rel_ok(const char *rel){

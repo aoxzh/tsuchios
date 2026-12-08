@@ -59,6 +59,8 @@ int main(int argc,char **argv){
     snprintf(path,sizeof(path),"%s/GBA",roms); mkdir(path,0755);
     snprintf(path,sizeof(path),"%s/GBA/Zelda.gba",roms);
     f=fopen(path,"w"); fputs("rom\n",f); fclose(f);
+    snprintf(path,sizeof(path),"%s/GBA/notes.txt",roms);
+    f=fopen(path,"w"); fputs("readme\n",f); fclose(f);
     setenv("TSUCHI_ROMS",roms,1);
 
     char st[4096];
@@ -91,10 +93,24 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"GBA\"")!=NULL);
     CHECK(http(port,"GET","/api/library?path=GBA",out,sizeof(out))>0);
     CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"\"rom\":true")!=NULL);
+    CHECK(strstr(out,"notes.txt")!=NULL);
+    CHECK(strstr(out,"\"rom\":false")!=NULL);
+    CHECK(http(port,"GET","/api/library?path=GBA&q=zelda",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"notes.txt")==NULL);
+    CHECK(http(port,"GET","/api/library?path=GBA&q=notes",out,sizeof(out))>0);
+    CHECK(strstr(out,"notes.txt")!=NULL);
+    CHECK(strstr(out,"Zelda.gba")==NULL);
     CHECK(http(port,"GET","/api/library?path=GBA/..",out,sizeof(out))>0);
     CHECK(strstr(out,"400")!=NULL);
     CHECK(http(port,"GET","/library?path=GBA",out,sizeof(out))>0);
     CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"does not start games")!=NULL);
+    CHECK(strstr(out,"not a game")!=NULL);
+    CHECK(http(port,"GET","/library?path=GBA&q=zelda",out,sizeof(out))>0);
+    CHECK(strstr(out,"Zelda.gba")!=NULL);
+    CHECK(strstr(out,"notes.txt")==NULL);
     snprintf(path,sizeof(path),"%s/history.txt",cfg);
     CHECK(access(path,F_OK)==0);
 

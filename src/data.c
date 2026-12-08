@@ -80,16 +80,6 @@ static const SysDef SYS_TABLE[] = {
 };
 #define NSYS_DEF ((int)(sizeof(SYS_TABLE)/sizeof(SYS_TABLE[0])))
 
-static const char *ROM_EXT[] = {
-    ".zip",".7z",".rar",".nes",".smc",".sfc",".fig",".swc",".md",".gen",".smd",".bin",
-    ".gba",".gbc",".gb",".psx",".cue",".chd",".pbp",".iso",".img",".nds",".n64",".z64",
-    ".v64",".pce",".sgx",".sms",".gg",".ws",".wsc",".ngp",".ngc",".col",".a26",".a52",
-    ".a78",".atr",".xex",".d64",".t64",".prg",".crt",".dsk",".adf",".adz",".ipf",".st",
-    ".stx",".msa",".dim",".m3u",".sh",".dge",".pak",".p8",".scummvm",".exe",".bat",
-    ".lua",".32x",".vb",".lnx",".lyx",".tap",".cas",".mgw",".wav",".min",".eep",
-};
-#define NROM_EXT ((int)(sizeof(ROM_EXT)/sizeof(ROM_EXT[0])))
-
 static const char *SKIP_SYS[] = { "APPS", "System Volume Information", NULL };
 
 /* ------------------------------------------------------------------ helpers */
@@ -98,13 +88,7 @@ static int has_ext(const char *name, const char *ext){
     if(n<=e) return 0;
     return strcasecmp(name+n-e, ext)==0;
 }
-static int is_rom(const char *name){
-    const char *dot=strrchr(name,'.');
-    if(!dot||dot[1]==0) return 0;
-    for(int i=0;i<NROM_EXT;i++) if(has_ext(name,ROM_EXT[i])) return 1;
-    return 0;
-}
-int rom_name_ok(const char *name){ return name&&is_rom(path_basename(name)); }
+static int is_rom(const char *name){ return rom_name_ok(name); }
 static int ascii_digit(char c){ return c>='0'&&c<='9'; }
 static int ascii_alpha(char c){ return (c>='A'&&c<='Z')||(c>='a'&&c<='z'); }
 static void clean_display_title(const char *src,char *dst,int cap){

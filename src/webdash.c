@@ -235,7 +235,23 @@ static const char *query_val(const char *target,const char *key,char *out,int ca
     if(out&&cap>0) out[0]=0;
     return out;
 }
-static int library_json(const char *rel,char **body){
+static int fold_eq(char a,char b){
+    if(a>='A'&&a<='Z') a=(char)(a-'A'+'a');
+    if(b>='A'&&b<='Z') b=(char)(b-'A'+'a');
+    return a==b;
+}
+/* Empty filter matches everything. Otherwise a case-insensitive substring. */
+static int name_hit(const char *name,const char *q){
+    if(!q||!q[0]) return 1;
+    if(!name) return 0;
+    for(const char *s=name;*s;s++){
+        const char *a=s,*b=q;
+        while(*a&&*b&&fold_eq(*a,*b)){ a++; b++; }
+        if(!*b) return 1;
+    }
+    return 0;
+}
+static int library_json(const char *rel,const char *q,char **body){
     const char *roots[4];
     int nr=browse_roots(roots,4);
     BrowseEnt *ent=calloc(400,sizeof(BrowseEnt));
@@ -245,20 +261,25 @@ static int library_json(const char *rel,char **body){
     if(n<0){ free(ent); return -1; }
     char *js=malloc(96*1024);
     if(!js){ free(ent); return -1; }
-    char pesc[400]; json_esc(rel?rel:"",pesc,sizeof(pesc));
-    int o=snprintf(js,96*1024,"{\"ok\":true,\"path\":\"%s\",\"truncated\":%s,\"dirs\":[",
-                   pesc,trunc?"true":"false");
+    char pesc[400], qesc[160];
+    json_esc(rel?rel:"",pesc,sizeof(pesc));
+    json_esc(q?q:"",qesc,sizeof(qesc));
+    int o=snprintf(js,96*1024,
+        "{\"ok\":true,\"path\":\"%s\",\"q\":\"%s\",\"truncated\":%s,\"dirs\":[",
+        pesc,qesc,trunc?"true":"false");
     int first=1;
-    for(int i=0;i<n&&o<90*1024;i++) if(ent[i].is_dir){
+    for(int i=0;i<n&&o<90*1024;i++) if(ent[i].is_dir&&name_hit(ent[i].name,q)){
         char e[240]; json_esc(ent[i].name,e,sizeof(e));
         o+=snprintf(js+o,96*1024-(size_t)o,"%s\"%s\"",first?"":",",e);
         first=0;
     }
     o+=snprintf(js+o,96*1024-(size_t)o,"],\"files\":[");
     first=1;
-    for(int i=0;i<n&&o<90*1024;i++) if(!ent[i].is_dir){
+    for(int i=0;i<n&&o<90*1024;i++) if(!ent[i].is_dir&&name_hit(ent[i].name,q)){
         char e[240]; json_esc(ent[i].name,e,sizeof(e));
-        o+=snprintf(js+o,96*1024-(size_t)o,"%s\"%s\"",first?"":",",e);
+        int rom=rom_name_ok(ent[i].name);
+        o+=snprintf(js+o,96*1024-(size_t)o,"%s{\"name\":\"%s\",\"rom\":%s}",
+                    first?"":",",e,rom?"true":"false");
         first=0;
     }
     o+=snprintf(js+o,96*1024-(size_t)o,"]}");
@@ -266,7 +287,7 @@ static int library_json(const char *rel,char **body){
     *body=js;
     return o;
 }
-static void library_page(int fd,const char *rel){
+static void library_page(int fd,const char *rel,const char *q){
     const char *roots[4];
     int nr=browse_roots(roots,4);
     BrowseEnt *ent=calloc(400,sizeof(BrowseEnt));
@@ -276,15 +297,23 @@ static void library_page(int fd,const char *rel){
     if(n<0){ free(ent); respond(fd,400,"text/plain","bad path\n",9); return; }
     char *html=malloc(128*1024);
     if(!html){ free(ent); respond(fd,500,"text/plain","oom\n",4); return; }
-    char pesc[400]; htmlesc(rel&&*rel?rel:"Roms",pesc,sizeof(pesc));
+    char pesc[400], qesc[160], pathv[400];
+    htmlesc(rel&&*rel?rel:"Roms",pesc,sizeof(pesc));
+    htmlesc(q?q:"",qesc,sizeof(qesc));
+    htmlesc(rel?rel:"",pathv,sizeof(pathv));
     /* notr: fixed bilingual page, not a launcher string. */
     int o=snprintf(html,128*1024,
         "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
         "<title>TsuchiOS library</title>"
         "<style>body{background:#16171c;color:#eee;font:16px system-ui,sans-serif;padding:24px;max-width:720px;margin:auto}"
-        "a{color:#e0a070}li{margin:6px 0}small{color:#999}</style>"
+        "a{color:#e0a070}li{margin:6px 0}small{color:#999}input{margin:4px 4px 4px 0;padding:6px}</style>"
         "<p><a href=\"/\">Status / 状态</a></p>" /* notr */
-        "<h2>%s</h2><ul>",pesc);
+        "<p><small>Read only. This page does not start games. 只读，不能从这里启动。</small></p>" /* notr */
+        "<form action=\"/library\" method=\"get\">"
+        "<input type=hidden name=path value=\"%s\">"
+        "<input name=q value=\"%s\" placeholder=\"filter\">"
+        "<button>Filter</button></form>" /* notr */
+        "<h2>%s</h2><ul>",pathv,qesc,pesc);
     if(rel&&*rel){
         char parent[240]; snprintf(parent,sizeof(parent),"%s",rel);
         char *sl=strrchr(parent,'/');
@@ -301,6 +330,7 @@ static void library_page(int fd,const char *rel){
                     parent[0]?"?path=":"",enc);
     }
     for(int i=0;i<n&&o<120*1024;i++){
+        if(!name_hit(ent[i].name,q)) continue;
         char e[240]; htmlesc(ent[i].name,e,sizeof(e));
         if(ent[i].is_dir){
             char next[360];
@@ -314,8 +344,10 @@ static void library_page(int fd,const char *rel){
             }
             enc[ei]=0;
             o+=snprintf(html+o,128*1024-(size_t)o,"<li><a href=\"/library?path=%s\">%s/</a></li>",enc,e);
+        } else if(rom_name_ok(ent[i].name)){
+            o+=snprintf(html+o,128*1024-(size_t)o,"<li>%s <small>game</small></li>",e); /* notr */
         } else {
-            o+=snprintf(html+o,128*1024-(size_t)o,"<li>%s</li>",e);
+            o+=snprintf(html+o,128*1024-(size_t)o,"<li>%s <small>not a game</small></li>",e); /* notr */
         }
     }
     if(trunc) o+=snprintf(html+o,128*1024-(size_t)o,"<li><small>truncated</small></li>");
@@ -338,15 +370,16 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,400,"text/plain","bad request\n",12); return;
     }
     char rel[240]; query_val(target,"path",rel,sizeof(rel));
-    char *q=strchr(target,'?'); if(q) *q=0;
+    char filt[64]; query_val(target,"q",filt,sizeof(filt));
+    char *qq=strchr(target,'?'); if(qq) *qq=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/library")){
-        library_page(fd,rel); return;
+        library_page(fd,rel,filt); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/library")){
-        char *body=NULL; int len=library_json(rel,&body);
+        char *body=NULL; int len=library_json(rel,filt,&body);
         if(len<0){ respond(fd,400,"text/plain","bad path\n",9); return; }
         respond(fd,200,"application/json",body,len);
         free(body); return;

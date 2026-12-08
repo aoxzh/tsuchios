@@ -82,6 +82,10 @@ int main(int argc,char **argv){
     CHECK(browse_system_id(roots,2,full,id,sizeof(id))==0);
     CHECK(!strcmp(id,"FC"));
     CHECK(browse_system_id(roots,2,"/tmp/not-a-rom.gba",id,sizeof(id))!=0);
+    CHECK(rom_name_ok("Zelda.gba")==1);
+    CHECK(rom_name_ok("GBA/disc/d1.gba")==1);
+    CHECK(rom_name_ok("notes.txt")==0);
+    CHECK(rom_name_ok("")==0);
 
     ngot=0;
     CHECK(dir_walk(root,0,keep_gba,take,NULL)==0); /* Roms root has no rom files */

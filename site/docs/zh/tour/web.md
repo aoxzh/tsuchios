@@ -30,6 +30,6 @@ osctl web off
 
 ## 游戏库
 
-`/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。文件只显示名字。这一页不下载 ROM，也不启动游戏。
+`/library` 列出 ROM 根目录（`/mnt/sdcard/Roms` 和 `/mnt/mmc/Roms`，或 `TSUCHI_ROMS`）下面的文件夹。点进机种，再进子文件夹。页顶的框按名字过滤当前这一层（不区分大小写）。游戏文件标 **game**，其他文件标 **not a game**。两种都不是链接：这一页不下载 ROM，也不启动游戏。
 
-`GET /api/library` 和 `GET /api/library?path=GBA` 是同一份 JSON。路径里有 `..` 会被拒绝。
+`GET /api/library` 和 `GET /api/library?path=GBA` 是同一份 JSON。加上 `q=zelda` 就只留下名字里含这段字的条目。每个文件是 `{"name","rom"}`。路径里有 `..` 会被拒绝。`q` 只是名字过滤，不是路径。
