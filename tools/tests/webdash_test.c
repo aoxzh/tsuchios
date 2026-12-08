@@ -40,7 +40,7 @@ static int http(int port,const char *method,const char *path,char *out,int cap){
 
 int main(int argc,char **argv){
     if(argc<2){ fprintf(stderr,"usage: %s <dir>\n",argv[0]); return 2; }
-    char cfg[512], state[512], path[768];
+    char cfg[400], state[400], path[768], cache[768], roms[400];
     snprintf(cfg,sizeof(cfg),"%s/cfg",argv[1]);
     snprintf(state,sizeof(state),"%s/state",argv[1]);
     if(mkdir(cfg,0755)&&access(cfg,F_OK)!=0){ perror(cfg); return 2; }
@@ -52,10 +52,8 @@ int main(int argc,char **argv){
     f=fopen(path,"w"); fputs("/rom/a.nes\n/rom/b.gba\n",f); fclose(f);
     snprintf(path,sizeof(path),"%s/collections.txt",cfg);
     f=fopen(path,"w"); fputs("[通勤]\n/rom/a.nes\n",f); fclose(f);
-    char cache[512];
     snprintf(cache,sizeof(cache),"%s/index.cache",cfg);
     f=fopen(cache,"w"); fputs("x\n",f); fclose(f);
-    char roms[512];
     snprintf(roms,sizeof(roms),"%s/Roms",argv[1]);
     mkdir(roms,0755);
     snprintf(path,sizeof(path),"%s/GBA",roms); mkdir(path,0755);
