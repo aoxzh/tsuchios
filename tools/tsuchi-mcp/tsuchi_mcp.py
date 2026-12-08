@@ -340,6 +340,13 @@ TOOLS = [
      {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "mode": {"type": "integer"}},
      ["action", "rom"],
      lambda a: text(osctl("ffwd", a["action"], a["rom"], *([str(a["mode"])] if a["action"] == "set" else [])))),
+    ("tsuchi_gvol", "Per-game RetroArch audio_volume in dB. action=get|set|clear. "
+     "db is an integer from -12 to 12. 0 is stored and is different from no row. "
+     "Values outside that range are rejected. Stored in game-vol.txt and passed on the next launch. "
+     "This does not change the launcher volume and does not draw over the game.",
+     {"action": dict(S, enum=["get", "set", "clear"]), "rom": S, "db": {"type": "integer"}},
+     ["action", "rom"],
+     lambda a: text(osctl("gvol", a["action"], a["rom"], *([str(a["db"])] if a["action"] == "set" else [])))),
     ("tsuchi_zones", "List the 22 time zones in settings order. Each line is index, id, Chinese label, "
      "and 1 if that zone is current. Does not change the time zone.",
      {}, [], lambda a: text(osctl("zones"))),

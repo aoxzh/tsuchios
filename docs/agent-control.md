@@ -71,6 +71,7 @@
 | `osctl vsmooth get\|set\|clear` | 单款游戏双线性过滤。0 锐利，1 开 `video_smooth`。存在 `game-smooth.txt`。不是画面上的叠加 | 数字或 none |
 | `osctl rewind get\|set\|clear` | 单款游戏回溯。0 关，1 开 `rewind_enable`。存在 `game-rewind.txt`。不是画面上的叠加 | 数字或 none |
 | `osctl ffwd get\|set\|clear` | 单款游戏快进上限。0 不限，2–5 是几倍。存在 `game-ffwd.txt`。按住快进时才用这个上限，开局不会自动加速。不是画面上的叠加 | 数字或 none |
+| `osctl gvol get\|set\|clear` | 单款游戏音量偏移，单位分贝，-12 到 12。0 也会记下。存在 `game-vol.txt`。不改启动器音量，不是画面上的叠加 | 数字或 none |
 | `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
 | `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
 | `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |

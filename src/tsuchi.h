@@ -410,6 +410,10 @@ int rewind_set(const char *path, const char *rom, int mode);
 /* game-ffwd.txt: 0 unlimited, 2–5 times. -1 if unset. Not an overlay. */
 int ffwd_lookup(const char *path, const char *rom);
 int ffwd_set(const char *path, const char *rom, int mode);
+/* game-vol.txt: dB -12..12. 0 means found and returns 0. Missing returns -1. */
+int gvol_lookup(const char *path, const char *rom, int *db);
+int gvol_set(const char *path, const char *rom, int db);
+int gvol_clear(const char *path, const char *rom);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

@@ -509,6 +509,20 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",fbody,fnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/gvol")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char gp[512];
+        int gk=config?snprintf(gp,sizeof(gp),"%s/game-vol.txt",config):-1;
+        if(gk<=0||gk>=(int)sizeof(gp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int db=0;
+        int have=gvol_lookup(gp,romq,&db)==0;
+        char gbody[80];
+        int gnb=have?snprintf(gbody,sizeof(gbody),"{\"ok\":true,\"db\":%d}\n",db)
+                    :snprintf(gbody,sizeof(gbody),"{\"ok\":true,\"db\":null}\n");
+        if(gnb<0||gnb>=(int)sizeof(gbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",gbody,gnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

@@ -272,6 +272,25 @@ if [ -f "$_fff" ]; then
     esac
 fi
 
+# Per-game volume offset in dB, "-12..12<TAB>rom". 0 is a stored offset.
+# Missing line leaves RetroArch's own audio_volume. Not the launcher volume.
+GVOL_CFG=
+_gvf="${TSUCHI_CONFIG:-/data/tsuchi}/game-vol.txt"
+if [ -f "$_gvf" ]; then
+    _tab=$(printf '\t')
+    _gv=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _gv=$_m; break; }
+    done < "$_gvf"
+    case "$_gv" in
+        -[1-9]|-1[0-2]|[0-9]|1[0-2])
+            echo "play: audio_volume $_gv" >> "$LOG" 2>/dev/null
+            GVOL_CFG=/tmp/tsuchi-gvol.cfg
+            printf 'audio_volume = "%s.0"\n' "$_gv" > "$GVOL_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -395,6 +414,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$VSMOOTH_CFG" ] && _app=${_app:+$_app|}$VSMOOTH_CFG
         [ -n "$REWIND_CFG" ] && _app=${_app:+$_app|}$REWIND_CFG
         [ -n "$FFWD_CFG" ] && _app=${_app:+$_app|}$FFWD_CFG
+        [ -n "$GVOL_CFG" ] && _app=${_app:+$_app|}$GVOL_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

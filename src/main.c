@@ -55,6 +55,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --zones            the 22 time zones, and which one is current\n",p);
     fprintf(stderr,"       %s --rewind-get FILE ROM | --rewind-set FILE ROM 0|1 | --rewind-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --ffwd-get FILE ROM | --ffwd-set FILE ROM 0|2|3|4|5 | --ffwd-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --gvol-get FILE ROM | --gvol-set FILE ROM -12..12 | --gvol-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -126,6 +127,7 @@ int main(int argc,char**argv){
     int zones_mode=0;
     int rw_op=0; const char *rw_file=NULL,*rw_rom=NULL; int rw_mode_n=-1;
     int ff_op=0; const char *ff_file=NULL,*ff_rom=NULL; int ff_mode_n=-1;
+    int gv_op=0; const char *gv_file=NULL,*gv_rom=NULL; int gv_db=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -218,6 +220,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--ffwd-get")&&i+2<argc){ ff_op=1; ff_file=argv[++i]; ff_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--ffwd-set")&&i+3<argc){ ff_op=2; ff_file=argv[++i]; ff_rom=argv[++i]; ff_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--ffwd-clear")&&i+2<argc){ ff_op=3; ff_file=argv[++i]; ff_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gvol-get")&&i+2<argc){ gv_op=1; gv_file=argv[++i]; gv_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gvol-set")&&i+3<argc){ gv_op=2; gv_file=argv[++i]; gv_rom=argv[++i]; gv_db=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--gvol-clear")&&i+2<argc){ gv_op=3; gv_file=argv[++i]; gv_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -565,6 +570,22 @@ int main(int argc,char**argv){
         int mode=ff_op==3?-1:ff_mode_n;
         if(ffwd_set(ff_file,ff_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(gv_op){
+        if(gv_op==1){
+            int db=0;
+            if(gvol_lookup(gv_file,gv_rom,&db)!=0){ printf("none\n"); return 1; }
+            printf("%d\n",db);
+            return 0;
+        }
+        if(gv_op==3){
+            if(gvol_clear(gv_file,gv_rom)!=0) return 1;
+            printf("cleared\n");
+            return 0;
+        }
+        if(gvol_set(gv_file,gv_rom,gv_db)!=0) return 1;
+        printf("ok\n");
         return 0;
     }
     if(themes_mode){

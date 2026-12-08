@@ -177,4 +177,21 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'fastforward_ratio' "$T/args" && { echo "FAIL: bad ffwd applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game fastforward_ratio is 0 or 2-5"
+
+# Per-game volume offset. 0 is stored. 13 and -0 are ignored.
+printf '%s\t%s\n' -6 "$ROM" > "$T/cfg/game-vol.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-gvol.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: audio_volume -6' "$CARD/tsuchi-play.log" || { echo "FAIL: gvol not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'audio_volume = "-6.0"' /tmp/tsuchi-gvol.cfg || { echo "FAIL: gvol cfg"; cat /tmp/tsuchi-gvol.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-gvol.cfg' "$T/args" || { echo "FAIL: gvol not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-vol.txt"
+rm -f /tmp/tsuchi-gvol.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_volume = "0.0"' /tmp/tsuchi-gvol.cfg || { echo "FAIL: zero gvol"; cat /tmp/tsuchi-gvol.cfg; exit 1; }
+printf '%s\t%s\n' 13 "$ROM" > "$T/cfg/game-vol.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'audio_volume' "$T/args" && { echo "FAIL: bad gvol applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game audio_volume is -12..12"
 echo "PASS test-play-args"

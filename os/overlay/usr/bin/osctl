@@ -424,6 +424,27 @@ cmd_ffwd() {
 		*) usage "ffwd get <rom> | ffwd set <rom> <0|2|3|4|5> | ffwd clear <rom>" ;;
 	esac
 }
+cmd_gvol() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-vol.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "gvol get <rom>"
+			"$bin" --gvol-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "gvol set <rom> <-12..12>"
+			case "$3" in -[1-9]|-1[0-2]|[0-9]|1[0-2]) ;; *) usage "gvol set <rom> <-12..12>" ;; esac
+			"$bin" --gvol-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "gvol clear <rom>"
+			"$bin" --gvol-clear "$f" "$2"
+			;;
+		*) usage "gvol get <rom> | gvol set <rom> <-12..12> | gvol clear <rom>" ;;
+	esac
+}
 cmd_gov() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	f=/data/tsuchi/game-gov.txt
@@ -603,7 +624,7 @@ cmd_syscard() {
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
 	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -1023,6 +1044,9 @@ rewind clear <rom>           drop the per-game rewind setting
 ffwd get <rom>               per-game fast-forward cap: 0 unlimited, 2–5 times, or none
 ffwd set <rom> <0|2|3|4|5>   remember that cap for the next launch of this ROM
 ffwd clear <rom>             drop the per-game fast-forward cap
+gvol get <rom>               per-game RetroArch audio_volume in dB, or none
+gvol set <rom> <-12..12>     remember that offset; 0 is stored, it is not the launcher volume
+gvol clear <rom>             drop the per-game volume offset
 hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
@@ -1085,6 +1109,7 @@ case "$cmd" in
 	vsmooth) cmd_vsmooth "$@" ;;
 	rewind) cmd_rewind "$@" ;;
 	ffwd) cmd_ffwd "$@" ;;
+	gvol) cmd_gvol "$@" ;;
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;
