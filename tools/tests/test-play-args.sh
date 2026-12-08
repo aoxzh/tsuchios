@@ -528,4 +528,23 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'autosave_interval' "$T/args" && { echo "FAIL: bad sram applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game autosave_interval is 0, 10, 30, 60, or 300"
+
+# Per-game swap interval. 1, 2, 3, and 4 pass. 0 does not.
+# Vertical sync, hard sync, and swapchain count stay out of this cfg.
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-vswap.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-vswap.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: video_swap_interval 2' "$CARD/tsuchi-play.log" || { echo "FAIL: vswap not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'video_swap_interval = "2"' /tmp/tsuchi-vswap.cfg || { echo "FAIL: vswap cfg"; cat /tmp/tsuchi-vswap.cfg; exit 1; }
+grep -q 'video_vsync\|video_hard_sync\|video_max_swapchain_images' /tmp/tsuchi-vswap.cfg && { echo "FAIL: vswap changed other video"; cat /tmp/tsuchi-vswap.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-vswap.cfg' "$T/args" || { echo "FAIL: vswap not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 4 "$ROM" > "$T/cfg/game-vswap.txt"
+rm -f /tmp/tsuchi-vswap.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_swap_interval = "4"' /tmp/tsuchi-vswap.cfg || { echo "FAIL: interval 4"; cat /tmp/tsuchi-vswap.cfg; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-vswap.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'video_swap_interval' "$T/args" && { echo "FAIL: bad vswap applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game video_swap_interval is 1, 2, 3, or 4"
 echo "PASS test-play-args"

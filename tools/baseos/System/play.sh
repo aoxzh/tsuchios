@@ -679,6 +679,26 @@ if [ -f "$_srf" ]; then
     esac
 fi
 
+# Per-game swap interval, "1|2|3|4<TAB>rom".
+# 1 swaps every refresh. 2, 3, and 4 wait that many refreshes.
+# This does not change vertical sync, hard sync, or the swapchain count.
+VSWAP_CFG=
+_swf="${TSUCHI_CONFIG:-/data/tsuchi}/game-vswap.txt"
+if [ -f "$_swf" ]; then
+    _tab=$(printf '\t')
+    _sw=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _sw=$_m; break; }
+    done < "$_swf"
+    case "$_sw" in
+        1|2|3|4)
+            echo "play: video_swap_interval $_sw" >> "$LOG" 2>/dev/null
+            VSWAP_CFG=/tmp/tsuchi-vswap.cfg
+            printf 'video_swap_interval = "%s"\n' "$_sw" > "$VSWAP_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -821,6 +841,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$SINDEX_CFG" ] && _app=${_app:+$_app|}$SINDEX_CFG
         [ -n "$SKEW_CFG" ] && _app=${_app:+$_app|}$SKEW_CFG
         [ -n "$SRAM_CFG" ] && _app=${_app:+$_app|}$SRAM_CFG
+        [ -n "$VSWAP_CFG" ] && _app=${_app:+$_app|}$VSWAP_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

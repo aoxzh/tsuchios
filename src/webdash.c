@@ -757,6 +757,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",xbody,xnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/vswap")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char jp[512];
+        int jk=config?snprintf(jp,sizeof(jp),"%s/game-vswap.txt",config):-1;
+        if(jk<=0||jk>=(int)sizeof(jp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int jm=vswap_lookup(jp,romq);
+        char jbody[80];
+        int jnb=jm<0?snprintf(jbody,sizeof(jbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(jbody,sizeof(jbody),"{\"ok\":true,\"mode\":%d}\n",jm);
+        if(jnb<0||jnb>=(int)sizeof(jbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",jbody,jnb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();
