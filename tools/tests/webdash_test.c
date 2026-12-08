@@ -150,6 +150,10 @@ int main(int argc,char **argv){
     f=fopen(path,"w");
     fputs("2\t/rom/Zelda.gba\n3\t/rom/other.gba\n",f);
     fclose(f);
+    snprintf(path,sizeof(path),"%s/game-sindex.txt",cfg);
+    f=fopen(path,"w");
+    fputs("1\t/rom/Zelda.gba\n0\t/rom/other.gba\n",f);
+    fclose(f);
     snprintf(path,sizeof(path),"%s/system.conf",cfg);
     f=fopen(path,"w");
     fputs("hour12=1\nlow_bat=10\nui_sound=0\nshow_file=1\nconfirm_launch=1\n",f);
@@ -425,6 +429,13 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/api/chain?rom=/rom/other.gba",out,sizeof(out))>0);
     CHECK(strstr(out,"\"mode\":3")!=NULL);
     CHECK(http(port,"GET","/api/chain?rom=/rom/missing.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":null")!=NULL);
+    CHECK(http(port,"GET","/api/sindex?rom=/rom/Zelda.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":1")!=NULL);
+    CHECK(strstr(out,"\"mode\":0")==NULL);
+    CHECK(http(port,"GET","/api/sindex?rom=/rom/other.gba",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":0")!=NULL);
+    CHECK(http(port,"GET","/api/sindex?rom=/rom/missing.gba",out,sizeof(out))>0);
     CHECK(strstr(out,"\"mode\":null")!=NULL);
     CHECK(http(port,"GET","/api/bios",out,sizeof(out))>0);
     CHECK(strstr(out,"\"id\":\"PS\"")!=NULL);

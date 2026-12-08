@@ -613,6 +613,27 @@ if [ -f "$_cnf" ]; then
     esac
 fi
 
+# Per-game save-slot advance, "0|1<TAB>rom".
+# 0 stays on the current slot. 1 advances after each save.
+# This does not change auto save or auto load and does not delete saves.
+SINDEX_CFG=
+_sif="${TSUCHI_CONFIG:-/data/tsuchi}/game-sindex.txt"
+if [ -f "$_sif" ]; then
+    _tab=$(printf '\t')
+    _si=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _si=$_m; break; }
+    done < "$_sif"
+    case "$_si" in
+        0|1)
+            echo "play: savestate_auto_index $_si" >> "$LOG" 2>/dev/null
+            SINDEX_CFG=/tmp/tsuchi-sindex.cfg
+            if [ "$_si" = 1 ]; then _iv=true; else _iv=false; fi
+            printf 'savestate_auto_index = "%s"\n' "$_iv" > "$SINDEX_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -752,6 +773,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$HSYNC_CFG" ] && _app=${_app:+$_app|}$HSYNC_CFG
         [ -n "$ARATE_CFG" ] && _app=${_app:+$_app|}$ARATE_CFG
         [ -n "$CHAIN_CFG" ] && _app=${_app:+$_app|}$CHAIN_CFG
+        [ -n "$SINDEX_CFG" ] && _app=${_app:+$_app|}$SINDEX_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

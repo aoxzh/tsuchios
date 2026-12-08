@@ -459,6 +459,9 @@ int arate_set(const char *path, const char *rom, int mode);
 /* game-chain.txt: video_max_swapchain_images 2 or 3. -1 if unset. */
 int chain_lookup(const char *path, const char *rom);
 int chain_set(const char *path, const char *rom, int mode);
+/* game-sindex.txt: 0 stay on slot, 1 advance after save. -1 if unset. */
+int sindex_lookup(const char *path, const char *rom);
+int sindex_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);

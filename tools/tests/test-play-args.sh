@@ -469,4 +469,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'video_max_swapchain_images' "$T/args" && { echo "FAIL: bad chain applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game swapchain images are 2 or 3"
+
+# Per-game slot advance. 1 moves on. 0 stays. 2 is not. Auto save and load are left alone.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-sindex.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-sindex.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: savestate_auto_index 1' "$CARD/tsuchi-play.log" || { echo "FAIL: sindex not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'savestate_auto_index = "true"' /tmp/tsuchi-sindex.cfg || { echo "FAIL: sindex on"; cat /tmp/tsuchi-sindex.cfg; exit 1; }
+grep -q 'savestate_auto_save\|savestate_auto_load' /tmp/tsuchi-sindex.cfg && { echo "FAIL: sindex changed auto save"; cat /tmp/tsuchi-sindex.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-sindex.cfg' "$T/args" || { echo "FAIL: sindex not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-sindex.txt"
+rm -f /tmp/tsuchi-sindex.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'savestate_auto_index = "false"' /tmp/tsuchi-sindex.cfg || { echo "FAIL: sindex off"; cat /tmp/tsuchi-sindex.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-sindex.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'savestate_auto_index' "$T/args" && { echo "FAIL: bad sindex applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game savestate_auto_index is 0 or 1"
 echo "PASS test-play-args"

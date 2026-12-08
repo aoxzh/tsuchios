@@ -71,6 +71,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --hsync-get FILE ROM | --hsync-set FILE ROM 0|1|2|3 | --hsync-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --arate-get FILE ROM | --arate-set FILE ROM 44100|48000 | --arate-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --chain-get FILE ROM | --chain-set FILE ROM 2|3 | --chain-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --sindex-get FILE ROM | --sindex-set FILE ROM 0|1 | --sindex-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
@@ -158,6 +159,7 @@ int main(int argc,char**argv){
     int hs_op=0; const char *hs_file=NULL,*hs_rom=NULL; int hs_mode_n=-1;
     int rt_op=0; const char *rt_file=NULL,*rt_rom=NULL; int rt_mode_n=-1;
     int cn_op=0; const char *cn_file=NULL,*cn_rom=NULL; int cn_mode_n=-1;
+    int si_op=0; const char *si_file=NULL,*si_rom=NULL; int si_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
@@ -298,6 +300,9 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--chain-get")&&i+2<argc){ cn_op=1; cn_file=argv[++i]; cn_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--chain-set")&&i+3<argc){ cn_op=2; cn_file=argv[++i]; cn_rom=argv[++i]; cn_mode_n=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--chain-clear")&&i+2<argc){ cn_op=3; cn_file=argv[++i]; cn_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sindex-get")&&i+2<argc){ si_op=1; si_file=argv[++i]; si_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sindex-set")&&i+3<argc){ si_op=2; si_file=argv[++i]; si_rom=argv[++i]; si_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--sindex-clear")&&i+2<argc){ si_op=3; si_file=argv[++i]; si_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
@@ -840,6 +845,18 @@ int main(int argc,char**argv){
         }
         int mode=cn_op==3?-1:cn_mode_n;
         if(chain_set(cn_file,cn_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(si_op){
+        if(si_op==1){
+            int m=sindex_lookup(si_file,si_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=si_op==3?-1:si_mode_n;
+        if(sindex_set(si_file,si_rom,mode)!=0) return 1;
         printf("%s\n",mode<0?"cleared":"ok");
         return 0;
     }

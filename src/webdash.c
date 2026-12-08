@@ -718,6 +718,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",nbody,nnb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/sindex")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char ip[512];
+        int ik=config?snprintf(ip,sizeof(ip),"%s/game-sindex.txt",config):-1;
+        if(ik<=0||ik>=(int)sizeof(ip)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int im=sindex_lookup(ip,romq);
+        char ibody[80];
+        int inb=im<0?snprintf(ibody,sizeof(ibody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(ibody,sizeof(ibody),"{\"ok\":true,\"mode\":%d}\n",im);
+        if(inb<0||inb>=(int)sizeof(ibody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",ibody,inb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();
