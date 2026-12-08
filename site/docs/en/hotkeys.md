@@ -13,7 +13,7 @@ MENU combinations without taking the pad away from the game.
 | Up / Down | Move one row |
 | Left / Right | Move one page |
 | L1 / R1 | Previous / next section (Recent, collections, systems) |
-| L2 / R2 | Previous / next letter. See [Home and games](tour/home.md). |
+| L2 / R2 | Previous / next letter. `osctl ui letter M` jumps to one letter. See [Home and games](tour/home.md). |
 | A | Play |
 | B | Apps |
 | X | Game options |

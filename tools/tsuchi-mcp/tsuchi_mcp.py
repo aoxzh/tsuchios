@@ -297,6 +297,8 @@ TOOLS = [
      "brightness, Wi-Fi, battery.", {}, [], lambda a: text(osctl("ui", "state"))),
     ("tsuchi_press", "Press buttons in order, e.g. 'down down a'. Keys: up down left right a b x y "
      "l r l2 r2 start select mode volup voldown esc. On the game list, l2/r2 jump to the previous/next letter (pinyin for Chinese titles).", {"keys": S}, ["keys"], press),
+    ("tsuchi_letter", "Jump the current game list to one letter, A-Z or #. Chinese titles use the pinyin of the visible title. Opens the game list first if another page is showing. Does not start a game.",
+     {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
      "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
     ("tsuchi_find_games", "List ROMs on the cards whose path contains the text (empty = all). "

@@ -109,6 +109,15 @@ int alpha_cmp(const char *a, const char *b){
     return strcmp(fa, fb);
 }
 
+int alpha_find(int n, char letter, char (*bucket_at)(int index, void *ctx), void *ctx){
+    if(n<=0||!bucket_at) return -1;
+    char want=letter;
+    if(want>='a'&&want<='z') want=(char)(want-'a'+'A');
+    if(!((want>='A'&&want<='Z')||want=='#')) return -1;
+    for(int i=0;i<n;i++) if(bucket_at(i, ctx)==want) return i;
+    return -1;
+}
+
 int alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx){
     if(n<=0||!bucket_at) return 0;
     if(pos<0) pos=0;

@@ -171,7 +171,7 @@ cmd_ui() {
 			done
 			cat "$STATE" 2>/dev/null || echo '{}'
 			;;
-		key|screen|launch|open)
+		key|screen|launch|open|letter)
 			[ -n "${1:-}" ] || usage "ui $sub <value>"
 			need_launcher
 			audit ui "$sub" "$*"
@@ -183,7 +183,7 @@ cmd_ui() {
 			now=$(wait_ack "$before") || die "the launcher did not acknowledge the command"
 			printf '{"ok":true,"ack":%s}\n' "$now"
 			;;
-		*) usage "ui state|key <k>...|screen <page>|launch <text>|open <app>" ;;
+		*) usage "ui state|key <k>...|screen <page>|letter <A-Z|#>|launch <text>|open <app>" ;;
 	esac
 }
 
@@ -714,6 +714,7 @@ cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
 ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck
+ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
 ai                           capability manifest for agents (JSON)

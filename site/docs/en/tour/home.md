@@ -65,8 +65,14 @@ section.
 A toast shows the letter you landed on. If the whole list is one letter, the
 toast says there is no other letter.
 
+`osctl ui letter M` jumps straight to that group (A–Z, or `#` for digits and
+symbols). If that letter is not in the current list, the selection stays and
+the toast says so. The command opens the game list first when another page
+is showing. It does not start a game.
+
 ```sh
 osctl ui key r2
+osctl ui letter M
 osctl ui state
 ```
 

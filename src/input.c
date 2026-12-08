@@ -83,6 +83,7 @@ static void fifo_process(App*a){
             goto next;
         }
         if(!strncmp(line,"shot=",5)){ ui_screenshot(a,line+5); goto next; }
+        if(!strncmp(line,"letter=",7)){ ui_letter_goto(a,line+7); goto next; }
         if(!strncmp(line,"launch=",7)){ ui_launch_query(a,line+7); goto next; }
         if(!strncmp(line,"open=",5)){ ui_open_app(a,line+5); goto next; }
         if(!strcmp(line,"state")){ ui_state_write(a); goto next; }

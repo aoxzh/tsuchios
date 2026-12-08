@@ -65,6 +65,14 @@ int main(void){
     CHECK(seek(grouped, 5, 4, 1) == 0);  /* Z wraps to # */
     CHECK(seek(grouped, 5, 0, -1) == 4); /* # wraps to Z */
     CHECK(seek(grouped, 5, 1, 0) == 1);
+    CHECK(alpha_find(5, 'B', bucket_at, (void *)grouped) == 3);
+    CHECK(alpha_find(5, 'b', bucket_at, (void *)grouped) == 3);
+    CHECK(alpha_find(5, 'A', bucket_at, (void *)grouped) == 1);
+    CHECK(alpha_find(5, '#', bucket_at, (void *)grouped) == 0);
+    CHECK(alpha_find(5, 'Z', bucket_at, (void *)grouped) == 4);
+    CHECK(alpha_find(5, 'Q', bucket_at, (void *)grouped) == -1);
+    CHECK(alpha_find(5, '1', bucket_at, (void *)grouped) == -1);
+    CHECK(alpha_find(0, 'A', bucket_at, (void *)grouped) == -1);
 
     const char *only[]={"Metroid", "Mario"};
     CHECK(seek(only, 2, 0, 1) == 0);

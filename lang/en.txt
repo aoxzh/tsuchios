@@ -59,6 +59,7 @@ RPG制作大师	RPG Maker
 随机：%s	Random: %s
 字母 %s	Letter %s
 没有其他字母	No other letter
+没有这个字母	No games under that letter
 维护	Maintenance
 检查、清缓存、重新扫描	Check, clear caches, rescan
 不删除游戏和存档	Does not delete games or saves

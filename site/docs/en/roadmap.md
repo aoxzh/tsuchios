@@ -15,7 +15,7 @@ trying to replace those with a slower, more portable stack.
 
 ## In this tree
 
-- Letter jump on the game list: **L2 / R2**, grouped by pinyin when you sort by name.
+- Letter jump on the game list: **L2 / R2**, or `osctl ui letter M`, grouped by pinyin when you sort by name.
 - Recent, favourites, eight collections, three sort orders, play time.
 - Per-game core and save-slot preview.
 - Themes (colours, background, icon pack, font, sounds) and a theme manager for folders, zips, and a catalog URL you configure.

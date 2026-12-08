@@ -2369,6 +2369,16 @@ static void ui_letter_jump(App*a,int dir){
     char lab[2]; lab[0]=list_bucket_at(a->list_pos,a); lab[1]=0;
     ui_show_toast(a,"字母 %s",lab);
 }
+void ui_letter_goto(App*a,const char *spec){
+    if(!a||!spec||!spec[0]) return;
+    if(a->screen!=SCR_HOME) ui_open_screen(a,SCR_HOME);
+    if(!a->list||a->nlist<=0){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    int np=alpha_find(a->nlist,spec[0],list_bucket_at,a);
+    if(np<0){ ui_show_toast(a,"没有这个字母"); return; }
+    if(np!=a->list_pos) ui_move(a,np-a->list_pos);
+    char lab[2]; lab[0]=list_bucket_at(a->list_pos,a); lab[1]=0;
+    ui_show_toast(a,"字母 %s",lab);
+}
 /* SELECT: jump to a random game in the current list (muOS "shuffle").
  * The systems grid it used to open is still on the apps page and L/R. */
 static void ui_random(App*a){

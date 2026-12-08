@@ -346,6 +346,7 @@ void build_list(App *a);
 void alpha_fold(const char *title, char *out, int cap);
 char alpha_bucket(const char *title);
 int  alpha_cmp(const char *a, const char *b);
+int  alpha_find(int n, char letter, char (*bucket_at)(int index, void *ctx), void *ctx);
 int  alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx);
 void alpha_search_keys(const char *title, char *full, int fcap, char *ini, int icap);
 /* Maintenance tasks (tasks.c). Lines are fixed Chinese source strings; the
@@ -449,6 +450,7 @@ void wifi_read_ssid(App *a);
 /* ui.c */
 void ui_init(App *a);
 void ui_open_screen(App *a, int screen);
+void ui_letter_goto(App *a, const char *spec);
 void ui_render(App *a);
 void ui_tick(App *a);
 void ui_key(App *a, int key, int down);
