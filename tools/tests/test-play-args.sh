@@ -395,4 +395,22 @@ rm -f "$T/args" "$CARD/tsuchi-play.log"
 TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
 grep -q 'rewind_granularity' "$T/args" && { echo "FAIL: bad rstep applied"; cat "$T/args"; exit 1; }
 echo "ok: per-game rewind_granularity is 1, 2, 4, 6, or 8"
+
+# Per-game fast-forward frame skip. 1 skips. 0 does not. 2 is not. The cap is left alone.
+printf '%s\t%s\n' 1 "$ROM" > "$T/cfg/game-ffskip.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log" /tmp/tsuchi-ffskip.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'play: fastforward_frameskip 1' "$CARD/tsuchi-play.log" || { echo "FAIL: ffskip not logged"; cat "$CARD/tsuchi-play.log"; exit 1; }
+grep -q 'fastforward_frameskip = "true"' /tmp/tsuchi-ffskip.cfg || { echo "FAIL: ffskip on"; cat /tmp/tsuchi-ffskip.cfg; exit 1; }
+grep -q 'fastforward_ratio' /tmp/tsuchi-ffskip.cfg && { echo "FAIL: ffskip changed the cap"; cat /tmp/tsuchi-ffskip.cfg; exit 1; }
+grep -q -- '--appendconfig=.*tsuchi-ffskip.cfg' "$T/args" || { echo "FAIL: ffskip not passed"; cat "$T/args"; exit 1; }
+printf '%s\t%s\n' 0 "$ROM" > "$T/cfg/game-ffskip.txt"
+rm -f /tmp/tsuchi-ffskip.cfg
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'fastforward_frameskip = "false"' /tmp/tsuchi-ffskip.cfg || { echo "FAIL: ffskip off"; cat /tmp/tsuchi-ffskip.cfg; exit 1; }
+printf '%s\t%s\n' 2 "$ROM" > "$T/cfg/game-ffskip.txt"
+rm -f "$T/args" "$CARD/tsuchi-play.log"
+TSUCHI_CONFIG=$T/cfg sh "$CARD/System/play.sh" FC fceumm_libretro.so "$ROM" >/dev/null 2>&1 || true
+grep -q 'fastforward_frameskip' "$T/args" && { echo "FAIL: bad ffskip applied"; cat "$T/args"; exit 1; }
+echo "ok: per-game fastforward_frameskip is 0 or 1"
 echo "PASS test-play-args"

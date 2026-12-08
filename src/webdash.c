@@ -666,6 +666,19 @@ static void handle(int fd,const char *config,const char *state){
         respond(fd,200,"application/json",sbody,snb);
         return;
     }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/ffskip")){
+        if(!romq[0]){ respond(fd,400,"text/plain","bad rom\n",8); return; }
+        char kp[512];
+        int kk=config?snprintf(kp,sizeof(kp),"%s/game-ffskip.txt",config):-1;
+        if(kk<=0||kk>=(int)sizeof(kp)){ respond(fd,500,"text/plain","no config\n",10); return; }
+        int km=ffskip_lookup(kp,romq);
+        char kbody[80];
+        int knb=km<0?snprintf(kbody,sizeof(kbody),"{\"ok\":true,\"mode\":null}\n")
+                    :snprintf(kbody,sizeof(kbody),"{\"ok\":true,\"mode\":%d}\n",km);
+        if(knb<0||knb>=(int)sizeof(kbody)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",kbody,knb);
+        return;
+    }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/zones")){
         int cur=zone_picked();
         int n=zone_count();

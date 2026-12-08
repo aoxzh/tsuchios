@@ -81,6 +81,8 @@ not on this page. Use `osctl` for those.
 
 `GET /api/rstep?rom=` reads the per-game rewind step (`mode` 1, 2, 4, 6, 8 frames, or null). It does not turn rewind on or off and does not draw over the game. A missing `rom` is rejected.
 
+`GET /api/ffskip?rom=` reads the per-game fast-forward frame skip (`mode` 0 keep every frame, 1 skip, or null). It does not change the fast-forward cap and does not draw over the game. A missing `rom` is rejected.
+
 `GET /api/zones` lists the 22 time zones in settings order. `current` is the index of `TSUCHI_TZ` or `/data/timezone`, or -1 when neither names a listed zone. It does not change the zone.
 
 `GET /api/bios` lists the systems that need a BIOS. Each row has `id` and `status` (`ok` or `missing`). NDS also names the missing `file`. It does not download a BIOS and it does not start a game.

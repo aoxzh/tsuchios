@@ -54,6 +54,7 @@
 | 单游戏音频同步 | ? | ? | ✅ `osctl audsync set <rom> 0|1` 写 `game-audsync.txt`。0 关闭 RetroArch `audio_sync`，1 打开。其他数字不接受。不改音频延迟和垂直同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏黑帧插入 | ? | ? | ✅ `osctl bfi set <rom> 0|1` 写 `game-bfi.txt`。0 关闭 RetroArch `video_black_frame_insertion`，1 在两帧之间插一帧黑。其他数字不接受。不改垂直同步和音频同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | 单游戏回溯步长 | ? | ? | ✅ `osctl rstep set <rom> 1|2|4|6|8` 写 `game-rstep.txt`。单位是帧，对应 RetroArch `rewind_granularity`。其他数字不接受。不改回溯开关，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏快进跳帧 | ? | ? | ✅ `osctl ffskip set <rom> 0|1` 写 `game-ffskip.txt`。0 关闭 RetroArch `fastforward_frameskip`，1 快进时跳帧。其他数字不接受。不改快进倍数，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |

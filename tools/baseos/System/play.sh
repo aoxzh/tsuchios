@@ -528,6 +528,27 @@ if [ -f "$_rsf" ]; then
     esac
 fi
 
+# Per-game fast-forward frame skip, "0|1<TAB>rom".
+# 0 keeps every frame. 1 skips frames while fast-forward is held.
+# This does not change the fast-forward cap. Not an on-screen overlay.
+FFSKIP_CFG=
+_fkf="${TSUCHI_CONFIG:-/data/tsuchi}/game-ffskip.txt"
+if [ -f "$_fkf" ]; then
+    _tab=$(printf '\t')
+    _fk=
+    while IFS="$_tab" read -r _m _r; do
+        [ "$_r" = "$ROM" ] && { _fk=$_m; break; }
+    done < "$_fkf"
+    case "$_fk" in
+        0|1)
+            echo "play: fastforward_frameskip $_fk" >> "$LOG" 2>/dev/null
+            FFSKIP_CFG=/tmp/tsuchi-ffskip.cfg
+            if [ "$_fk" = 1 ]; then _fv=true; else _fv=false; fi
+            printf 'fastforward_frameskip = "%s"\n' "$_fv" > "$FFSKIP_CFG"
+            ;;
+    esac
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -663,6 +684,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$AUDSYNC_CFG" ] && _app=${_app:+$_app|}$AUDSYNC_CFG
         [ -n "$BFI_CFG" ] && _app=${_app:+$_app|}$BFI_CFG
         [ -n "$RSTEP_CFG" ] && _app=${_app:+$_app|}$RSTEP_CFG
+        [ -n "$FFSKIP_CFG" ] && _app=${_app:+$_app|}$FFSKIP_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

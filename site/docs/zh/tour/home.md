@@ -91,6 +91,7 @@ osctl ui state
 | 音频同步 | 这一页没有这一行。`osctl audsync set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_sync` 记在 `game-audsync.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。不改音频延迟和垂直同步。`GET /api/audsync?rom=` 读同一份文件。这不会画在游戏上。 |
 | 黑帧插入 | 这一页没有这一行。`osctl bfi set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_black_frame_insertion` 记在 `game-bfi.txt`。0 是关闭，1 是在两帧之间插一帧黑。下次启动由 `play.sh` 传进去。不改垂直同步和音频同步。`GET /api/bfi?rom=` 读同一份文件。这不会画在游戏上。 |
 | 回溯步长 | 这一页没有这一行。`osctl rstep set "<ROM 路径>" 1|2|4|6|8` 把 RetroArch 的 `rewind_granularity` 记在 `game-rstep.txt`，单位是帧。下次启动由 `play.sh` 传进去。不改回溯开关。`GET /api/rstep?rom=` 读同一份文件。这不会画在游戏上。 |
+| 快进跳帧 | 这一页没有这一行。`osctl ffskip set "<ROM 路径>" 0|1` 把 RetroArch 的 `fastforward_frameskip` 记在 `game-ffskip.txt`。0 是不跳帧，1 是快进时跳帧。下次启动由 `play.sh` 传进去。不改快进倍数。`GET /api/ffskip?rom=` 读同一份文件。这不会画在游戏上。 |
 | 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
 | 合集 | 把这个 ROM 加入或移出合集。 |
 | 收藏 | 标星。设置里可以只显示收藏。 |

@@ -447,6 +447,9 @@ int bfi_set(const char *path, const char *rom, int mode);
 /* game-rstep.txt: rewind_granularity 1, 2, 4, 6, or 8. -1 if unset. */
 int rstep_lookup(const char *path, const char *rom);
 int rstep_set(const char *path, const char *rom, int mode);
+/* game-ffskip.txt: 0 fastforward_frameskip off, 1 on. -1 if unset. */
+int ffskip_lookup(const char *path, const char *rom);
+int ffskip_set(const char *path, const char *rom, int mode);
 /* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
 int zone_count(void);
 const char *zone_id(int i);
