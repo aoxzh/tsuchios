@@ -12,7 +12,7 @@ It is built for two kinds of use at once:
   is the first command. The same controls exist as buttons and as
   `osctl ui key`.
 
-By [@aoxzh](https://x.com/aoxzh). Current release: **0.4.0**.
+By [@aoxzh](https://x.com/aoxzh). Current release: **0.5.0**.
 
 ## Download
 

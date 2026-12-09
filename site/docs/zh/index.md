@@ -9,7 +9,7 @@ TsuchiOS 是给全志 H700 掌机用的一个小系统，在 **RG CubeXX**（720
 - **Agent 通过 SSH 用。** 设备自己带说明书。第一条命令是 `osctl doctor`。
   按键能做的事，`osctl ui key` 也能做。
 
-作者 [@aoxzh](https://x.com/aoxzh)。当前版本：**0.4.0**。
+作者 [@aoxzh](https://x.com/aoxzh)。当前版本：**0.5.0**。
 
 ## 下载
 

@@ -17,7 +17,7 @@ TsuchiOS 是一套完整的掌机系统：基于 Anbernic H700 内核的 BusyBox
 
 ## 下载
 
-当前版本：**0.4.0**。从 [Releases](../../releases/latest) 下载最新版。每个版本包含：
+当前版本：**0.5.0**。从 [Releases](../../releases/latest) 下载最新版。每个版本包含：
 
 | 文件 | 用途 |
 |---|---|
@@ -343,6 +343,7 @@ python -m mkdocs serve -f site/mkdocs.yml
 - [架构地图与单一事实来源规则](docs/architecture.md)
 - [游戏内菜单与 HUD 叠加层](docs/ingame.md)
 - [实机验证清单](docs/hardware-validation.md)
+- [0.5.0 发布说明](docs/release-0.5.0.md)
 - [0.4.0 发布说明](docs/release-0.4.0.md)
 - [Agent 控制设计](docs/agent-control.md)
 - [设备上打印的 agent 手册](os/overlay/usr/share/os/AGENTS.md)

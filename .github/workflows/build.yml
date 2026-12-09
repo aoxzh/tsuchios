@@ -99,6 +99,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/**/*
-          body_path: docs/release-0.4.0.md
+          body_path: docs/release-0.5.0.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
