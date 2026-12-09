@@ -50,6 +50,23 @@ static const Key keys[SC_COUNT] = {
     {"auto_resume",0},
     /* accessibility: render all text 15% larger (layout stays put) */
     {"large_text",0},
+    /* 1 = also index ROMs in subfolders of each system (depth 2). Off keeps
+     * the fast one-level scan. Takes effect on the next library scan. */
+    {"scan_nested",0},
+    /* 0 = 24-hour clock in the launcher, 1 = 12-hour with AM/PM.
+     * The game screen is unchanged. */
+    {"hour12",0},
+    /* Tint the launcher battery icon at or below this percent. 0 is off.
+     * The game screen is unchanged. */
+    {"low_bat",15},
+    /* 1 plays launcher nav/confirm/back/error clicks. 0 is quiet.
+     * Game audio is unchanged. */
+    {"ui_sound",1},
+    /* 0 shows the cleaned title. 1 shows the file stem. */
+    {"show_file",0},
+    /* 1 asks before a game starts from the UI. 0 starts immediately.
+     * osctl launch skips the question. */
+    {"confirm_launch",0},
 };
 
 static int vals[SC_COUNT];

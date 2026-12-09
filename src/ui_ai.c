@@ -111,7 +111,8 @@ void ui_draw_setup(App*a){
     if(a->wifi) snprintf(v[1],sizeof(v[1]),"%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"));
     else snprintf(v[1],sizeof(v[1]),"%s",tr("未连接"));
     time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
-    snprintf(v[2],sizeof(v[2]),"%02d:%02d",tm.tm_hour,tm.tm_min);
+    v[2][0]=0;
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),v[2],(int)sizeof(v[2]));
     snprintf(v[3],sizeof(v[3]),tr("%d 款 / %d 机种"),a->ngames,a->nsys);
     snprintf(v[4],sizeof(v[4]),"%s",tr("开始使用"));
     const char*labels[5]={tr("语言"),tr("Wi-Fi"),tr("时间"),tr("游戏库"),tr("完成")};

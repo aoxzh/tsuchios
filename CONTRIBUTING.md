@@ -21,7 +21,11 @@ the `src/` launcher, the `os/` BaseOS-derived image/build tree, the card-side
 ```sh
 python tools/tests/test-repo-hygiene.py
 python tools/tests/run_all.py --quick
+python -m pip install -r site/requirements.txt && python -m mkdocs build --strict -f site/mkdocs.yml
 ```
+
+The last command builds the user guide. GitHub Actions does the same on pull
+requests and publishes the site from `main`.
 
 `--quick` runs the host suite and skips the Docker/rootfs integration tests.
 Tests that need a built launcher, qemu or Docker skip themselves rather than

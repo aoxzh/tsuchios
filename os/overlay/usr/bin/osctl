@@ -171,7 +171,7 @@ cmd_ui() {
 			done
 			cat "$STATE" 2>/dev/null || echo '{}'
 			;;
-		key|screen|launch|open)
+		key|screen|launch|open|letter)
 			[ -n "${1:-}" ] || usage "ui $sub <value>"
 			need_launcher
 			audit ui "$sub" "$*"
@@ -183,10 +183,20 @@ cmd_ui() {
 			now=$(wait_ack "$before") || die "the launcher did not acknowledge the command"
 			printf '{"ok":true,"ack":%s}\n' "$now"
 			;;
-		*) usage "ui state|key <k>...|screen <page>|launch <text>|open <app>" ;;
+		*) usage "ui state|key <k>...|screen <page>|letter <A-Z|#>|launch <text>|open <app>" ;;
 	esac
 }
 
+cmd_counts() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --counts
+}
+cmd_shots() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	dir=${TSUCHI_SHOTS:-/mnt/sdcard/tsuchi/screenshots}
+	case "$dir" in *..*) die "bad screenshot directory" ;; esac
+	"$bin" --shots "$dir"
+}
 cmd_shot() {
 	dir=/mnt/sdcard/screenshots
 	[ -w /mnt/sdcard ] || dir=/tmp
@@ -217,20 +227,860 @@ cmd_shot() {
 		"$(js "$p")" "$(jnum "$w")" "$(jnum "$h")" "$(jnum "$bpp")" "$(jnum "$stride")"
 }
 
+cmd_geometry() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	w=${1:-1280}
+	h=${2:-720}
+	case "$w$h" in *[!0-9]*) usage "geometry [width height]" ;; esac
+	"$bin" --geometry "$w" "$h"
+}
+cmd_tracks() {
+	[ -n "${1:-}" ] || usage "tracks <playlist>"
+	case "$1" in *..*) die "bad playlist path" ;; esac
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --tracks "$1"
+}
+cmd_cheats() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --cheats
+}
+cmd_patches() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --patches
+}
+cmd_overrides() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --overrides /data/tsuchi/game-cores.txt
+}
+cmd_added() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --added
+}
+cmd_sidecar() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --sidecar
+}
+cmd_bios() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --bios
+}
+cmd_missing() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --missing
+}
+cmd_dupes() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --dupes
+}
+cmd_saves() {
+	[ -n "${1:-}" ] || usage "saves <rom>"
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	dir=${TSUCHI_SAVES:-/mnt/sdcard/Saves}
+	"$bin" --saves "$dir" "$1"
+}
+cmd_hide() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/hidden.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-list}" in
+		list) "$bin" --hide-list "$f" ;;
+		add|remove)
+			[ -n "${2:-}" ] || usage "hide $1 <rom>"
+			if [ "$1" = add ]; then "$bin" --hide-add "$f" "$2"; else "$bin" --hide-remove "$f" "$2"; fi
+			rc=$?
+			if [ "$rc" -eq 0 ] && launcher_up; then send hidden-reload; fi
+			exit "$rc"
+			;;
+		*) usage "hide list | hide add <rom> | hide remove <rom>" ;;
+	esac
+}
+cmd_vthread() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-thread.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vthread get <rom>"
+			"$bin" --vthread-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vthread set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "vthread set <rom> <0|1>" ;; esac
+			"$bin" --vthread-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vthread clear <rom>"
+			"$bin" --vthread-clear "$f" "$2"
+			;;
+		*) usage "vthread get <rom> | vthread set <rom> <0|1> | vthread clear <rom>" ;;
+	esac
+}
+cmd_iscale() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-scale.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "iscale get <rom>"
+			"$bin" --iscale-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "iscale set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "iscale set <rom> <0|1>" ;; esac
+			"$bin" --iscale-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "iscale clear <rom>"
+			"$bin" --iscale-clear "$f" "$2"
+			;;
+		*) usage "iscale get <rom> | iscale set <rom> <0|1> | iscale clear <rom>" ;;
+	esac
+}
+cmd_amute() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-mute.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "amute get <rom>"
+			"$bin" --amute-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "amute set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "amute set <rom> <0|1>" ;; esac
+			"$bin" --amute-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "amute clear <rom>"
+			"$bin" --amute-clear "$f" "$2"
+			;;
+		*) usage "amute get <rom> | amute set <rom> <0|1> | amute clear <rom>" ;;
+	esac
+}
+cmd_zones() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	"$bin" --zones
+}
+cmd_vsmooth() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-smooth.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vsmooth get <rom>"
+			"$bin" --vsmooth-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vsmooth set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "vsmooth set <rom> <0|1>" ;; esac
+			"$bin" --vsmooth-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vsmooth clear <rom>"
+			"$bin" --vsmooth-clear "$f" "$2"
+			;;
+		*) usage "vsmooth get <rom> | vsmooth set <rom> <0|1> | vsmooth clear <rom>" ;;
+	esac
+}
+cmd_rewind() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-rewind.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "rewind get <rom>"
+			"$bin" --rewind-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "rewind set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "rewind set <rom> <0|1>" ;; esac
+			"$bin" --rewind-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "rewind clear <rom>"
+			"$bin" --rewind-clear "$f" "$2"
+			;;
+		*) usage "rewind get <rom> | rewind set <rom> <0|1> | rewind clear <rom>" ;;
+	esac
+}
+cmd_ffwd() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ffwd.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ffwd get <rom>"
+			"$bin" --ffwd-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ffwd set <rom> <0|2|3|4|5>"
+			case "$3" in 0|2|3|4|5) ;; *) usage "ffwd set <rom> <0|2|3|4|5>" ;; esac
+			"$bin" --ffwd-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ffwd clear <rom>"
+			"$bin" --ffwd-clear "$f" "$2"
+			;;
+		*) usage "ffwd get <rom> | ffwd set <rom> <0|2|3|4|5> | ffwd clear <rom>" ;;
+	esac
+}
+cmd_gvol() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-vol.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "gvol get <rom>"
+			"$bin" --gvol-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "gvol set <rom> <-12..12>"
+			case "$3" in -[1-9]|-1[0-2]|[0-9]|1[0-2]) ;; *) usage "gvol set <rom> <-12..12>" ;; esac
+			"$bin" --gvol-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "gvol clear <rom>"
+			"$bin" --gvol-clear "$f" "$2"
+			;;
+		*) usage "gvol get <rom> | gvol set <rom> <-12..12> | gvol clear <rom>" ;;
+	esac
+}
+cmd_aspect() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-aspect.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "aspect get <rom>"
+			"$bin" --aspect-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "aspect set <rom> <0|1|5|22>"
+			case "$3" in 0|1|5|22) ;; *) usage "aspect set <rom> <0|1|5|22>" ;; esac
+			"$bin" --aspect-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "aspect clear <rom>"
+			"$bin" --aspect-clear "$f" "$2"
+			;;
+		*) usage "aspect get <rom> | aspect set <rom> <0|1|5|22> | aspect clear <rom>" ;;
+	esac
+}
+cmd_rotate() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-rotate.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "rotate get <rom>"
+			"$bin" --rotate-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "rotate set <rom> <0|1|2|3>"
+			case "$3" in 0|1|2|3) ;; *) usage "rotate set <rom> <0|1|2|3>" ;; esac
+			"$bin" --rotate-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "rotate clear <rom>"
+			"$bin" --rotate-clear "$f" "$2"
+			;;
+		*) usage "rotate get <rom> | rotate set <rom> <0|1|2|3> | rotate clear <rom>" ;;
+	esac
+}
+cmd_ahead() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ahead.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ahead get <rom>"
+			"$bin" --ahead-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ahead set <rom> <0|1|2|3|4>"
+			case "$3" in 0|1|2|3|4) ;; *) usage "ahead set <rom> <0|1|2|3|4>" ;; esac
+			"$bin" --ahead-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ahead clear <rom>"
+			"$bin" --ahead-clear "$f" "$2"
+			;;
+		*) usage "ahead get <rom> | ahead set <rom> <0|1|2|3|4> | ahead clear <rom>" ;;
+	esac
+}
+cmd_fdelay() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-delay.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "fdelay get <rom>"
+			"$bin" --fdelay-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "fdelay set <rom> <0..8>"
+			case "$3" in 0|1|2|3|4|5|6|7|8) ;; *) usage "fdelay set <rom> <0..8>" ;; esac
+			"$bin" --fdelay-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "fdelay clear <rom>"
+			"$bin" --fdelay-clear "$f" "$2"
+			;;
+		*) usage "fdelay get <rom> | fdelay set <rom> <0..8> | fdelay clear <rom>" ;;
+	esac
+}
+cmd_asave() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-asave.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "asave get <rom>"
+			"$bin" --asave-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "asave set <rom> <0|1|2|3>"
+			case "$3" in 0|1|2|3) ;; *) usage "asave set <rom> <0|1|2|3>" ;; esac
+			"$bin" --asave-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "asave clear <rom>"
+			"$bin" --asave-clear "$f" "$2"
+			;;
+		*) usage "asave get <rom> | asave set <rom> <0|1|2|3> | asave clear <rom>" ;;
+	esac
+}
+cmd_crop() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-crop.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "crop get <rom>"
+			"$bin" --crop-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "crop set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "crop set <rom> <0|1>" ;; esac
+			"$bin" --crop-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "crop clear <rom>"
+			"$bin" --crop-clear "$f" "$2"
+			;;
+		*) usage "crop get <rom> | crop set <rom> <0|1> | crop clear <rom>" ;;
+	esac
+}
+cmd_latency() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-latency.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "latency get <rom>"
+			"$bin" --latency-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "latency set <rom> <32|64|96|128>"
+			case "$3" in 32|64|96|128) ;; *) usage "latency set <rom> <32|64|96|128>" ;; esac
+			"$bin" --latency-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "latency clear <rom>"
+			"$bin" --latency-clear "$f" "$2"
+			;;
+		*) usage "latency get <rom> | latency set <rom> <32|64|96|128> | latency clear <rom>" ;;
+	esac
+}
+cmd_vsync() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-vsync.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vsync get <rom>"
+			"$bin" --vsync-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vsync set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "vsync set <rom> <0|1>" ;; esac
+			"$bin" --vsync-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vsync clear <rom>"
+			"$bin" --vsync-clear "$f" "$2"
+			;;
+		*) usage "vsync get <rom> | vsync set <rom> <0|1> | vsync clear <rom>" ;;
+	esac
+}
+cmd_audsync() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-audsync.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "audsync get <rom>"
+			"$bin" --audsync-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "audsync set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "audsync set <rom> <0|1>" ;; esac
+			"$bin" --audsync-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "audsync clear <rom>"
+			"$bin" --audsync-clear "$f" "$2"
+			;;
+		*) usage "audsync get <rom> | audsync set <rom> <0|1> | audsync clear <rom>" ;;
+	esac
+}
+cmd_bfi() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-bfi.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "bfi get <rom>"
+			"$bin" --bfi-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "bfi set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "bfi set <rom> <0|1>" ;; esac
+			"$bin" --bfi-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "bfi clear <rom>"
+			"$bin" --bfi-clear "$f" "$2"
+			;;
+		*) usage "bfi get <rom> | bfi set <rom> <0|1> | bfi clear <rom>" ;;
+	esac
+}
+cmd_rstep() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-rstep.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "rstep get <rom>"
+			"$bin" --rstep-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "rstep set <rom> <1|2|4|6|8>"
+			case "$3" in 1|2|4|6|8) ;; *) usage "rstep set <rom> <1|2|4|6|8>" ;; esac
+			"$bin" --rstep-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "rstep clear <rom>"
+			"$bin" --rstep-clear "$f" "$2"
+			;;
+		*) usage "rstep get <rom> | rstep set <rom> <1|2|4|6|8> | rstep clear <rom>" ;;
+	esac
+}
+cmd_ffskip() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ffskip.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ffskip get <rom>"
+			"$bin" --ffskip-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ffskip set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "ffskip set <rom> <0|1>" ;; esac
+			"$bin" --ffskip-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ffskip clear <rom>"
+			"$bin" --ffskip-clear "$f" "$2"
+			;;
+		*) usage "ffskip get <rom> | ffskip set <rom> <0|1> | ffskip clear <rom>" ;;
+	esac
+}
+cmd_hsync() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-hsync.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "hsync get <rom>"
+			"$bin" --hsync-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "hsync set <rom> <0|1|2|3>"
+			case "$3" in 0|1|2|3) ;; *) usage "hsync set <rom> <0|1|2|3>" ;; esac
+			"$bin" --hsync-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "hsync clear <rom>"
+			"$bin" --hsync-clear "$f" "$2"
+			;;
+		*) usage "hsync get <rom> | hsync set <rom> <0|1|2|3> | hsync clear <rom>" ;;
+	esac
+}
+cmd_arate() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-arate.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "arate get <rom>"
+			"$bin" --arate-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "arate set <rom> <44100|48000>"
+			case "$3" in 44100|48000) ;; *) usage "arate set <rom> <44100|48000>" ;; esac
+			"$bin" --arate-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "arate clear <rom>"
+			"$bin" --arate-clear "$f" "$2"
+			;;
+		*) usage "arate get <rom> | arate set <rom> <44100|48000> | arate clear <rom>" ;;
+	esac
+}
+cmd_chain() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-chain.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "chain get <rom>"
+			"$bin" --chain-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "chain set <rom> <2|3>"
+			case "$3" in 2|3) ;; *) usage "chain set <rom> <2|3>" ;; esac
+			"$bin" --chain-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "chain clear <rom>"
+			"$bin" --chain-clear "$f" "$2"
+			;;
+		*) usage "chain get <rom> | chain set <rom> <2|3> | chain clear <rom>" ;;
+	esac
+}
+cmd_sindex() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-sindex.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "sindex get <rom>"
+			"$bin" --sindex-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "sindex set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "sindex set <rom> <0|1>" ;; esac
+			"$bin" --sindex-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "sindex clear <rom>"
+			"$bin" --sindex-clear "$f" "$2"
+			;;
+		*) usage "sindex get <rom> | sindex set <rom> <0|1> | sindex clear <rom>" ;;
+	esac
+}
+cmd_skew() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-skew.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "skew get <rom>"
+			"$bin" --skew-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "skew set <rom> <0|2|5|10>"
+			case "$3" in 0|2|5|10) ;; *) usage "skew set <rom> <0|2|5|10>" ;; esac
+			"$bin" --skew-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "skew clear <rom>"
+			"$bin" --skew-clear "$f" "$2"
+			;;
+		*) usage "skew get <rom> | skew set <rom> <0|2|5|10> | skew clear <rom>" ;;
+	esac
+}
+cmd_sram() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-sram.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "sram get <rom>"
+			"$bin" --sram-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "sram set <rom> <0|10|30|60|300>"
+			case "$3" in 0|10|30|60|300) ;; *) usage "sram set <rom> <0|10|30|60|300>" ;; esac
+			"$bin" --sram-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "sram clear <rom>"
+			"$bin" --sram-clear "$f" "$2"
+			;;
+		*) usage "sram get <rom> | sram set <rom> <0|10|30|60|300> | sram clear <rom>" ;;
+	esac
+}
+cmd_vswap() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-vswap.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "vswap get <rom>"
+			"$bin" --vswap-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "vswap set <rom> <1|2|3|4>"
+			case "$3" in 1|2|3|4) ;; *) usage "vswap set <rom> <1|2|3|4>" ;; esac
+			"$bin" --vswap-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "vswap clear <rom>"
+			"$bin" --vswap-clear "$f" "$2"
+			;;
+		*) usage "vswap get <rom> | vswap set <rom> <1|2|3|4> | vswap clear <rom>" ;;
+	esac
+}
+cmd_ipoll() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-ipoll.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "ipoll get <rom>"
+			"$bin" --ipoll-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "ipoll set <rom> <0|1|2>"
+			case "$3" in 0|1|2) ;; *) usage "ipoll set <rom> <0|1|2>" ;; esac
+			"$bin" --ipoll-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "ipoll clear <rom>"
+			"$bin" --ipoll-clear "$f" "$2"
+			;;
+		*) usage "ipoll get <rom> | ipoll set <rom> <0|1|2> | ipoll clear <rom>" ;;
+	esac
+}
+cmd_rbuf() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-rbuf.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "rbuf get <rom>"
+			"$bin" --rbuf-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "rbuf set <rom> <10|20|50|100>"
+			case "$3" in 10|20|50|100) ;; *) usage "rbuf set <rom> <10|20|50|100>" ;; esac
+			"$bin" --rbuf-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "rbuf clear <rom>"
+			"$bin" --rbuf-clear "$f" "$2"
+			;;
+		*) usage "rbuf get <rom> | rbuf set <rom> <10|20|50|100> | rbuf clear <rom>" ;;
+	esac
+}
+cmd_resamp() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-resamp.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "resamp get <rom>"
+			"$bin" --resamp-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "resamp set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "resamp set <rom> <0|1>" ;; esac
+			"$bin" --resamp-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "resamp clear <rom>"
+			"$bin" --resamp-clear "$f" "$2"
+			;;
+		*) usage "resamp get <rom> | resamp set <rom> <0|1> | resamp clear <rom>" ;;
+	esac
+}
+cmd_mlat() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-mlat.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "mlat get <rom>"
+			"$bin" --mlat-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "mlat set <rom> <1|2|3>"
+			case "$3" in 1|2|3) ;; *) usage "mlat set <rom> <1|2|3>" ;; esac
+			"$bin" --mlat-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "mlat clear <rom>"
+			"$bin" --mlat-clear "$f" "$2"
+			;;
+		*) usage "mlat get <rom> | mlat set <rom> <1|2|3> | mlat clear <rom>" ;;
+	esac
+}
+cmd_tper() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-tper.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "tper get <rom>"
+			"$bin" --tper-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "tper set <rom> <2|4|6|8|10>"
+			case "$3" in 2|4|6|8|10) ;; *) usage "tper set <rom> <2|4|6|8|10>" ;; esac
+			"$bin" --tper-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "tper clear <rom>"
+			"$bin" --tper-clear "$f" "$2"
+			;;
+		*) usage "tper get <rom> | tper set <rom> <2|4|6|8|10> | tper clear <rom>" ;;
+	esac
+}
+cmd_rctl() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-rctl.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "rctl get <rom>"
+			"$bin" --rctl-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "rctl set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "rctl set <rom> <0|1>" ;; esac
+			"$bin" --rctl-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "rctl clear <rom>"
+			"$bin" --rctl-clear "$f" "$2"
+			;;
+		*) usage "rctl get <rom> | rctl set <rom> <0|1> | rctl clear <rom>" ;;
+	esac
+}
+cmd_fdauto() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-fdauto.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "fdauto get <rom>"
+			"$bin" --fdauto-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "fdauto set <rom> <0|1>"
+			case "$3" in 0|1) ;; *) usage "fdauto set <rom> <0|1>" ;; esac
+			"$bin" --fdauto-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "fdauto clear <rom>"
+			"$bin" --fdauto-clear "$f" "$2"
+			;;
+		*) usage "fdauto get <rom> | fdauto set <rom> <0|1> | fdauto clear <rom>" ;;
+	esac
+}
+cmd_tmode() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-tmode.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "tmode get <rom>"
+			"$bin" --tmode-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "tmode set <rom> <0|1|2>"
+			case "$3" in 0|1|2) ;; *) usage "tmode set <rom> <0|1|2>" ;; esac
+			"$bin" --tmode-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "tmode clear <rom>"
+			"$bin" --tmode-clear "$f" "$2"
+			;;
+		*) usage "tmode get <rom> | tmode set <rom> <0|1|2> | tmode clear <rom>" ;;
+	esac
+}
+cmd_gov() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	f=/data/tsuchi/game-gov.txt
+	mkdir -p /data/tsuchi 2>/dev/null || true
+	case "${1:-}" in
+		get)
+			[ -n "${2:-}" ] || usage "gov get <rom>"
+			"$bin" --gov-get "$f" "$2"
+			;;
+		set)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "gov set <rom> <0|1|2>"
+			case "$3" in 0|1|2) ;; *) usage "gov set <rom> <0|1|2>" ;; esac
+			"$bin" --gov-set "$f" "$2" "$3"
+			;;
+		clear)
+			[ -n "${2:-}" ] || usage "gov clear <rom>"
+			"$bin" --gov-clear "$f" "$2"
+			;;
+		*) usage "gov get <rom> | gov set <rom> <0|1|2> | gov clear <rom>" ;;
+	esac
+}
+cmd_fav() {
+	f=/data/tsuchi/fav.txt
+	[ -f "$f" ] || return 0
+	cat "$f"
+}
+cmd_themes() {
+	bin=$(launcher_bin) || bin=
+	if [ -n "$bin" ]; then
+		if [ -n "${1:-}" ]; then "$bin" --themes "$1"; else "$bin" --themes; fi
+		return
+	fi
+	printf '%s\n' "0	builtin	石墨	Graphite	#e2574c"
+	printf '%s\n' "1	builtin	深蓝	Navy	#5aa9ea"
+}
+cmd_activity() {
+	bin=$(launcher_bin) || bin=
+	if [ -n "$bin" ]; then
+		"$bin" --activity
+		return
+	fi
+	f=/data/tsuchi/playtime.txt
+	[ -f "$f" ] || return 0
+	sort -t "$(printf '\t')" -k1,1nr -k2,2nr "$f"
+}
 cmd_games() {
 	q=${1:-}
-	for root in /mnt/sdcard/Roms /mnt/system/Roms; do
-		[ -d "$root" ] || continue
-		for sysdir in "$root"/*/; do
-			[ -d "$sysdir" ] || continue
-			sys=${sysdir%/}; sys=${sys##*/}
-			for f in "$sysdir"*; do
-				[ -f "$f" ] || continue
-				case "${f##*/}" in .*|*.txt|*.png|*.jpg) continue ;; esac
-				printf '%s\t%s\n' "$sys" "$f"
+	bin=$(launcher_bin) || bin=
+	{
+		if [ -n "$bin" ]; then
+			"$bin" --games
+		else
+			# Same roots as the launcher. Two subfolders, skipping media dirs.
+			for root in /mnt/sdcard/Roms /mnt/mmc/Roms; do
+				[ -d "$root" ] || continue
+				for sysdir in "$root"/*/; do
+					[ -d "$sysdir" ] || continue
+					sys=${sysdir%/}; sys=${sys##*/}
+					case "$sys" in .*|APPS|"System Volume Information") continue ;; esac
+					find "$sysdir" -maxdepth 3 -type f 2>/dev/null | while IFS= read -r f; do
+						base=${f##*/}
+						case "$base" in .*|*.txt|*.png|*.jpg|*.jpeg|*.xml|*.gif) continue ;; esac
+						case "$f" in */Imgs/*|*/imgs/*|*/media/*|*/saves/*) continue ;; esac
+						printf '%s\t%s\n' "$sys" "$f"
+					done
+				done
 			done
-		done
-	done | { if [ -n "$q" ]; then grep -iF -- "$q"; else cat; fi; }
+		fi
+	} | { if [ -n "$q" ]; then grep -iF -- "$q"; else cat; fi; }
 }
 
 wpa() { wpa_cli -p "$WPA_SOCK" -i wlan0 "$@" 2>/dev/null; }
@@ -340,8 +1190,8 @@ cmd_syscard() {
 # to / and restore refuses anything outside these roots.
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
 backup_list() {
-	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/ssh data/os/ssh.off data/os/adb.off; do
+	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
+		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-ipoll.txt data/tsuchi/game-rbuf.txt data/tsuchi/game-resamp.txt data/tsuchi/game-mlat.txt data/tsuchi/game-tper.txt data/tsuchi/game-rctl.txt data/tsuchi/game-fdauto.txt data/tsuchi/game-tmode.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
 		[ -e "/$f" ] && printf '%s\n' "$f"
 	done
 	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
@@ -489,6 +1339,66 @@ cmd_settings() {
 		printf '{"ok":true,"key":%s,"value":%s}\n' "$(js "$key")" "$(jnum "$val")"
 		;;
 	*) usage "settings [get [key]] | settings set <key> <value>" ;;
+	esac
+}
+
+cmd_web() {
+	# TS_WEB_PID in src/paths.h. Same path.
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	pidf=/tmp/tsuchi.web.pid
+	act=${1:-status}
+	case "$act" in
+	status)
+		pid=0
+		[ -r "$pidf" ] && pid=$(head -n1 "$pidf" 2>/dev/null)
+		run=false
+		[ -n "$pid" ] && [ "$pid" -gt 0 ] 2>/dev/null && kill -0 "$pid" 2>/dev/null && run=true
+		ip=$(wlan_ip)
+		port=8765
+		printf '{"running":%s,"pid":%s,"port":%s,"url":%s}\n' \
+			"$run" "$(jnum "$pid")" "$port" "$(js "http://${ip:-<ip>}:$port/")"
+		;;
+	on)
+		port=${2:-8765}
+		case "$port" in ''|*[!0-9]*) usage "web on [port]" ;; esac
+		audit web on "$port"
+		mkdir -p /data/tsuchi
+		setsid "$bin" --webdash /data/tsuchi /tmp/tsuchi.state "$port" 0 \
+			>/tmp/tsuchi.web.log 2>&1 &
+		n=0
+		while [ ! -s "$pidf" ] && [ "$n" -lt 30 ]; do sleep 0.1 2>/dev/null || sleep 1; n=$((n + 1)); done
+		[ -s "$pidf" ] || die "web status did not start (see /tmp/tsuchi.web.log)"
+		cmd_web status
+		;;
+	off)
+		audit web off
+		if [ -r "$pidf" ]; then
+			pid=$(head -n1 "$pidf" 2>/dev/null)
+			[ -n "$pid" ] && kill "$pid" 2>/dev/null || :
+			rm -f "$pidf"
+		fi
+		echo "web status stopped"
+		;;
+	*) usage "web status|on [port]|off" ;;
+	esac
+}
+
+cmd_task() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	case "${1:-list}" in
+	list) exec "$bin" --task list ;;
+	run)
+		[ $# -ge 2 ] || usage "task run <id>"
+		audit task run "$2"
+		if [ "$2" = clear-history ]; then
+			"$bin" --task clear-history
+			rc=$?
+			if launcher_up; then send history-clear; fi
+			exit "$rc"
+		fi
+		exec "$bin" --task "$2"
+		;;
+	*) usage "task list | task run <id>" ;;
 	esac
 }
 
@@ -658,8 +1568,9 @@ doctor                       health check and evidence; run this first (JSON)
 logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
-ui key <k> [k...]            up down left right a b x y l r start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store
+ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck
+ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
 ai                           capability manifest for agents (JSON)
@@ -672,7 +1583,132 @@ game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (R
 save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
-games [text]                 list ROMs: system<TAB>path
+shots                        saved screenshots, newest first: seconds<TAB>name. No image bytes
+counts                       ROM files per system folder: name<TAB>count. Does not start a game
+games [text]                 list ROMs two folders deep: system<TAB>path (skips APPS, Imgs, media, saves)
+activity                     play time, longest first: seconds<TAB>launches<TAB>rom
+themes                       theme index<TAB>id<TAB>name<TAB>english<TAB>accent. Index matches settings set theme
+fav                          favourite ROM paths, one per line (fav.txt; does not change them)
+gov get <rom>                per-game CPU mode 0 power-save, 1 balanced, 2 performance, or none
+gov set <rom> <0|1|2>        remember that mode for the next launch of this ROM
+gov clear <rom>              drop the per-game CPU mode
+vthread get <rom>            per-game RetroArch video_threaded: 0 off, 1 on, or none
+vthread set <rom> <0|1>      remember that for the next launch of this ROM
+vthread clear <rom>          drop the per-game video thread setting
+iscale get <rom>             per-game integer scaling: 0 off, 1 on, or none
+iscale set <rom> <0|1>       remember RetroArch video_scale_integer for the next launch
+iscale clear <rom>           drop the per-game integer scaling setting
+amute get <rom>              per-game RetroArch audio_mute: 0 sound on, 1 muted, or none
+amute set <rom> <0|1>        remember that for the next launch of this ROM
+amute clear <rom>            drop the per-game audio mute setting
+vsmooth get <rom>            per-game RetroArch video_smooth: 0 sharp, 1 bilinear, or none
+vsmooth set <rom> <0|1>      remember that for the next launch of this ROM
+vsmooth clear <rom>          drop the per-game bilinear filter setting
+zones                        22 time zones: index<TAB>id<TAB>label<TAB>1 if current
+rewind get <rom>             per-game RetroArch rewind_enable: 0 off, 1 on, or none
+rewind set <rom> <0|1>       remember that for the next launch of this ROM
+rewind clear <rom>           drop the per-game rewind setting
+ffwd get <rom>               per-game fast-forward cap: 0 unlimited, 2–5 times, or none
+ffwd set <rom> <0|2|3|4|5>   remember that cap for the next launch of this ROM
+ffwd clear <rom>             drop the per-game fast-forward cap
+gvol get <rom>               per-game RetroArch audio_volume in dB, or none
+gvol set <rom> <-12..12>     remember that offset; 0 is stored, it is not the launcher volume
+gvol clear <rom>             drop the per-game volume offset
+aspect get <rom>             per-game aspect_ratio_index: 0=4:3, 1=16:9, 5=1:1, 22=core, or none
+aspect set <rom> <0|1|5|22>  remember that ratio for the next launch of this ROM
+aspect clear <rom>           drop the per-game aspect ratio
+rotate get <rom>             per-game video_rotation: 0 none, 1 90, 2 180, 3 270, or none
+rotate set <rom> <0|1|2|3>   remember that quarter-turn for the next launch of this ROM
+rotate clear <rom>           drop the per-game rotation
+ahead get <rom>              per-game run-ahead: 0 off, 1–4 frames, or none
+ahead set <rom> <0|1|2|3|4>  remember that for the next launch; does not start a second core
+ahead clear <rom>            drop the per-game run-ahead setting
+fdelay get <rom>             per-game video_frame_delay in ms, 0–8, or none
+fdelay set <rom> <0..8>      remember that delay; 0 is stored and does not change run-ahead
+fdelay clear <rom>           drop the per-game frame delay
+asave get <rom>              per-game auto save/load: 0 off, 1 save, 2 load, 3 both, or none
+asave set <rom> <0|1|2|3>    override the global toggles for this ROM; does not delete saves
+asave clear <rom>            drop the per-game auto save/load override
+crop get <rom>               per-game overscan: 0 full frame, 1 crop edges, or none
+crop set <rom> <0|1>         remember that for the next launch; does not change aspect
+crop clear <rom>             drop the per-game overscan crop
+latency get <rom>            per-game audio_latency in ms: 32, 64, 96, 128, or none
+latency set <rom> <32|64|96|128>  remember that buffer; does not change volume or mute
+latency clear <rom>          drop the per-game audio latency
+vsync get <rom>              per-game video_vsync: 0 off, 1 on, or none
+vsync set <rom> <0|1>        remember that for the next launch; does not change crop or latency
+vsync clear <rom>            drop the per-game vertical sync setting
+audsync get <rom>            per-game audio_sync: 0 off, 1 on, or none
+audsync set <rom> <0|1>      remember that for the next launch; does not change latency or vsync
+audsync clear <rom>          drop the per-game audio sync setting
+bfi get <rom>                per-game black frame insertion: 0 off, 1 on, or none
+bfi set <rom> <0|1>          remember that for the next launch; does not change vsync or audio sync
+bfi clear <rom>              drop the per-game black frame setting
+rstep get <rom>              per-game rewind step in frames: 1, 2, 4, 6, 8, or none
+rstep set <rom> <1|2|4|6|8>  remember that granularity; does not turn rewind on or off
+rstep clear <rom>            drop the per-game rewind step
+ffskip get <rom>             per-game fast-forward frame skip: 0 off, 1 on, or none
+ffskip set <rom> <0|1>       remember that; does not change the fast-forward cap
+ffskip clear <rom>           drop the per-game fast-forward frame skip
+hsync get <rom>              per-game hard sync: 0 off, 1–3 frames, or none
+hsync set <rom> <0|1|2|3>    remember that; does not change vertical sync
+hsync clear <rom>            drop the per-game hard sync setting
+arate get <rom>              per-game audio_out_rate: 44100, 48000, or none
+arate set <rom> <44100|48000>  remember that sample rate; does not change latency or mute
+arate clear <rom>            drop the per-game output rate
+chain get <rom>              per-game swapchain images: 2, 3, or none
+chain set <rom> <2|3>        remember that count; does not change vertical sync or hard sync
+chain clear <rom>            drop the per-game swapchain count
+sindex get <rom>             per-game save-slot advance: 0 stay, 1 next slot, or none
+sindex set <rom> <0|1>       remember that; does not change auto save or auto load
+sindex clear <rom>           drop the per-game slot-advance setting
+skew get <rom>               per-game timing skew hundredths: 0, 2, 5, 10, or none
+skew set <rom> <0|2|5|10>    remember that; 5 is 0.05. Does not change latency or sample rate
+skew clear <rom>             drop the per-game timing skew
+sram get <rom>               per-game SRAM flush interval: 0, 10, 30, 60, 300 seconds, or none
+sram set <rom> <0|10|30|60|300>  remember that; 0 disables the timer. Does not change save states
+sram clear <rom>             drop the per-game SRAM interval
+vswap get <rom>              per-game swap interval: 1, 2, 3, 4, or none
+vswap set <rom> <1|2|3|4>    remember that; 1 swaps every refresh. Does not change vsync or swapchain
+vswap clear <rom>            drop the per-game swap interval
+ipoll get <rom>              per-game input poll: 0 early, 1 normal, 2 late, or none
+ipoll set <rom> <0|1|2>      remember that; 0 is early. Does not change frame delay or run-ahead
+ipoll clear <rom>            drop the per-game input poll
+rbuf get <rom>               per-game rewind buffer: 10, 20, 50, 100 MB, or none
+rbuf set <rom> <10|20|50|100>  remember that size; does not turn rewind on or off
+rbuf clear <rom>             drop the per-game rewind buffer
+resamp get <rom>             per-game resampler: 0 sinc, 1 nearest, or none
+resamp set <rom> <0|1>       remember that; 1 is nearest. Does not change latency or sample rate
+resamp clear <rom>           drop the per-game resampler
+mlat get <rom>               per-game max frame latency: 1, 2, 3, or none
+mlat set <rom> <1|2|3>       remember that; 1 is the shortest queue. Does not change vsync or frame delay
+mlat clear <rom>             drop the per-game max frame latency
+tper get <rom>               per-game turbo period: 2, 4, 6, 8, 10 frames, or none
+tper set <rom> <2|4|6|8|10>  remember that; does not change turbo mode or bind a button
+tper clear <rom>             drop the per-game turbo period
+rctl get <rom>               per-game dynamic rate control: 0 off, 1 on, or none
+rctl set <rom> <0|1>         remember that; does not change sync, latency, or sample rate
+rctl clear <rom>             drop the per-game rate control
+fdauto get <rom>             per-game automatic frame delay: 0 off, 1 on, or none
+fdauto set <rom> <0|1>       remember that; does not change the manual frame delay
+fdauto clear <rom>           drop the per-game automatic frame delay
+tmode get <rom>              per-game turbo mode: 0 classic, 1 single button, 2 toggle, or none
+tmode set <rom> <0|1|2>      remember that; does not change the turbo period or bind a button
+tmode clear <rom>            drop the per-game turbo mode
+hide list                    ROM paths left out of the game list (hidden.txt)
+hide add <rom>               hide that ROM from the game list; the folder browser can still open it
+hide remove <rom>            show that ROM in the game list again
+saves <rom>                  list RetroArch save slots for that ROM: slot, bytes, thumbnail 0/1
+dupes                        ROM files whose folded titles match: key<TAB>path
+missing                      playlist rows whose file is not in the same folder: playlist<TAB>name
+bios                         systems that need a BIOS: id<TAB>ok or id<TAB>missing[<TAB>file]
+sidecar                      ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack
+added                        ROMs by file mtime, newest first: seconds<TAB>path. Not play history
+overrides                    per-game cores: core<TAB>rom. Skips a name or path that contains ..
+patches                      ROMs with a same-name .ips or .bps beside them. Does not apply the patch
+cheats                       ROMs with a same-name .cht beside them. Does not read or enable the file
+tracks <playlist>            names inside one .m3u, .cue, or .gdi: 1 or 0, then the name. Does not delete
+geometry [W H]               letterbox for a framebuffer, default 1280 720. Does not switch HDMI
 wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
@@ -681,6 +1717,8 @@ backup [--saves] [file|-]    settings, favourites, history, play time, SSH keys 
 restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
 reboot | poweroff
 agents                       the operating manual for AI agents
+task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, rescan (no ROM/save delete; clear-history drops play history only)
+web status|on [port]|off    LAN status page (default port 8765, no password)
 help [--json]                this table'
 
 cmd_help() {
@@ -705,8 +1743,61 @@ case "$cmd" in
 	logs|log) cmd_logs "$@" ;;
 	cards) cards_json; echo ;;
 	ui) cmd_ui "$@" ;;
+	shots) cmd_shots "$@" ;;
+	counts) cmd_counts "$@" ;;
 	shot|screenshot) cmd_shot "$@" ;;
 	games) cmd_games "$@" ;;
+	activity) cmd_activity "$@" ;;
+	themes) cmd_themes "$@" ;;
+	fav) cmd_fav "$@" ;;
+	gov) cmd_gov "$@" ;;
+	vthread) cmd_vthread "$@" ;;
+	iscale) cmd_iscale "$@" ;;
+	amute) cmd_amute "$@" ;;
+	vsmooth) cmd_vsmooth "$@" ;;
+	rewind) cmd_rewind "$@" ;;
+	ffwd) cmd_ffwd "$@" ;;
+	gvol) cmd_gvol "$@" ;;
+	aspect) cmd_aspect "$@" ;;
+	rotate) cmd_rotate "$@" ;;
+	ahead) cmd_ahead "$@" ;;
+	fdelay) cmd_fdelay "$@" ;;
+	asave) cmd_asave "$@" ;;
+	crop) cmd_crop "$@" ;;
+	latency) cmd_latency "$@" ;;
+	vsync) cmd_vsync "$@" ;;
+	audsync) cmd_audsync "$@" ;;
+	bfi) cmd_bfi "$@" ;;
+	rstep) cmd_rstep "$@" ;;
+	ffskip) cmd_ffskip "$@" ;;
+	hsync) cmd_hsync "$@" ;;
+	arate) cmd_arate "$@" ;;
+	chain) cmd_chain "$@" ;;
+	sindex) cmd_sindex "$@" ;;
+	skew) cmd_skew "$@" ;;
+	sram) cmd_sram "$@" ;;
+	vswap) cmd_vswap "$@" ;;
+	ipoll) cmd_ipoll "$@" ;;
+	rbuf) cmd_rbuf "$@" ;;
+	resamp) cmd_resamp "$@" ;;
+	mlat) cmd_mlat "$@" ;;
+	tper) cmd_tper "$@" ;;
+	rctl) cmd_rctl "$@" ;;
+	fdauto) cmd_fdauto "$@" ;;
+	tmode) cmd_tmode "$@" ;;
+	zones) cmd_zones "$@" ;;
+	hide) cmd_hide "$@" ;;
+	saves) cmd_saves "$@" ;;
+	dupes) cmd_dupes "$@" ;;
+	missing) cmd_missing "$@" ;;
+	bios) cmd_bios "$@" ;;
+	sidecar) cmd_sidecar "$@" ;;
+	added) cmd_added "$@" ;;
+	overrides) cmd_overrides "$@" ;;
+	patches) cmd_patches "$@" ;;
+	cheats) cmd_cheats "$@" ;;
+	tracks) cmd_tracks "$@" ;;
+	geometry) cmd_geometry "$@" ;;
 	wifi) cmd_wifi "$@" ;;
 	ssh) cmd_ssh "$@" ;;
 	frontend) cmd_frontend "$@" ;;
@@ -717,6 +1808,8 @@ case "$cmd" in
 	update) cmd_update "$@" ;;
 	settings) cmd_settings "$@" ;;
 	collections|collection) cmd_collections "$@" ;;
+	task) cmd_task "$@" ;;
+	web) cmd_web "$@" ;;
 	power) cmd_power "$@" ;;
 	game|ingame) cmd_game "$@" ;;
 	save|saves) cmd_save "$@" ;;

@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include "stb_truetype.h"
 
 #define SCREEN_W 720
@@ -139,11 +140,13 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_KEYMAP = 16, SCR_HOTKEYS = 17, SCR_TIME = 18, SCR_POWER = 19, SCR_GAMEOPTS = 20,
                SCR_COLLPICK = 21, SCR_AI = 22, SCR_SETUP = 23, SCR_SWITCHER = 24, SCR_GAMEINFO = 25,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
-               SCR_COUNT = 30 } Screen;
+               SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32,
+               SCR_COUNT = 33 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
-    K_VOLUP, K_VOLDOWN, K_ESC
+    K_VOLUP, K_VOLDOWN, K_ESC,
+    K_L2, K_R2   /* triggers: letter jump on the game list. L1/R1 stay on the rail */
 };
 
 /* A colour theme. Two are built in (石墨, 深蓝); more come from
@@ -183,6 +186,7 @@ typedef struct App {
     /* Play time per game (<config>/playtime.txt), indexed like games[]. */
     uint32_t *play_secs; uint16_t *play_count;
     uint8_t *fav; int fav_count;
+    uint8_t *hide;
     Settings set;
     Theme themes[MAX_THEMES]; int nthemes;
     char assets[256], config[256];
@@ -221,6 +225,10 @@ typedef struct App {
     int settings_row;
     int grid_page, grid_sel;
     int confirm_action, confirm_sel;
+    int confirm_kind;           /* 1 = confirm_gi, 2 = confirm_rom */
+    int confirm_gi;
+    int confirm_skip;           /* agent launch skips the question once */
+    char confirm_rom[256];
     Screen confirm_back;
     int apps_sel, system_sel, net_sel, net_count;
     double apps_anim;
@@ -338,6 +346,206 @@ void settings_save(App *a);
 void fav_load(App *a);
 void fav_save(App *a);
 void build_list(App *a);
+/* Name order and letter jump. alpha_fold drops () [] labels, case-folds
+ * ASCII and turns CJK into pinyin. alpha_search_keys is that fold plus one
+ * English alias, which is what the search index stores. */
+void alpha_fold(const char *title, char *out, int cap);
+char alpha_bucket(const char *title);
+int  alpha_cmp(const char *a, const char *b);
+int  alpha_find(int n, char letter, char (*bucket_at)(int index, void *ctx), void *ctx);
+int  alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx);
+void alpha_search_keys(const char *title, char *full, int fcap, char *ini, int icap);
+/* Maintenance tasks (tasks.c). Lines are fixed Chinese source strings; the
+ * UI translates them. Nothing in this module deletes ROMs or saves. */
+#define TASK_LINE 80
+int task_count(void);
+const char *task_id(int i);
+const char *task_title(int i);
+const char *task_blurb(int i);
+int task_wants_restart(const char *id);
+int task_run(const char *id, const char *config, char lines[][TASK_LINE], int max_lines, int *nlines);
+/* Folder listing under the ROM roots. rel is "" or "SYS/subdir" with no "..". */
+typedef struct { char name[160]; int is_dir; } BrowseEnt;
+int browse_roots(const char **out, int max);
+int browse_list(const char **roots, int nroots, const char *rel, BrowseEnt *out, int max, int *truncated);
+int browse_resolve(const char **roots, int nroots, const char *rel, const char *name, char *out, int cap);
+/* First directory under a ROM root: ".../Roms/GBA/disc/a.gba" -> "GBA". */
+int browse_system_id(const char **roots, int nroots, const char *full, char *out, int cap);
+/* depth 0 = files in dir only. Each extra level enters subfolders.
+ * Imgs, media and saves are not entered. */
+int dir_walk(const char *dir, int depth,
+             int (*keep)(const char *name, void *ctx),
+             void (*onfile)(const char *path, void *ctx), void *ctx);
+int rom_name_ok(const char *name);
+/* system<TAB>path for ROM files. depth 0 is the system folder only; 2 also
+ * includes two subfolder levels. Imgs, media, saves, and APPS are skipped. */
+int games_list(const char **roots, int nroots, int depth, FILE *out);
+/* playtime.txt: longest sessions first, at most 8. Missing file returns 0. */
+typedef struct { unsigned secs; unsigned launches; char rom[180]; } ActivityRow;
+int activity_top(const char *path, ActivityRow *out, int max);
+/* Theme files in dir, after the two built-in themes. Same order as the launcher. */
+typedef struct { char id[80]; char name[64]; char name_en[64]; char accent[8]; } ThemeInfo;
+int theme_list(const char *dir, ThemeInfo *out, int max);
+/* fav.txt: one ROM path per line. A missing file reads as empty. */
+int fav_paths_write(const char *path, const char *const *roms, int n);
+int fav_paths_read(const char *path, char rows[][180], int max);
+/* game-gov.txt: 0 power-save, 1 balanced, 2 performance. -1 if unset. */
+int gov_lookup(const char *path, const char *rom);
+int gov_set(const char *path, const char *rom, int mode);
+/* game-thread.txt: 0 one thread, 1 video_threaded. -1 if unset. */
+int vthread_lookup(const char *path, const char *rom);
+int vthread_set(const char *path, const char *rom, int mode);
+/* game-scale.txt: 0 stretch, 1 video_scale_integer. -1 if unset. */
+int iscale_lookup(const char *path, const char *rom);
+int iscale_set(const char *path, const char *rom, int mode);
+/* game-mute.txt: 0 sound on, 1 audio_mute. -1 if unset. */
+int amute_lookup(const char *path, const char *rom);
+int amute_set(const char *path, const char *rom, int mode);
+/* game-smooth.txt: 0 sharp pixels, 1 video_smooth. -1 if unset. */
+int vsmooth_lookup(const char *path, const char *rom);
+int vsmooth_set(const char *path, const char *rom, int mode);
+/* game-rewind.txt: 0 off, 1 rewind_enable. -1 if unset. Not an overlay. */
+int rewind_lookup(const char *path, const char *rom);
+int rewind_set(const char *path, const char *rom, int mode);
+/* game-ffwd.txt: 0 unlimited, 2–5 times. -1 if unset. Not an overlay. */
+int ffwd_lookup(const char *path, const char *rom);
+int ffwd_set(const char *path, const char *rom, int mode);
+/* game-vol.txt: dB -12..12. 0 means found and returns 0. Missing returns -1. */
+int gvol_lookup(const char *path, const char *rom, int *db);
+int gvol_set(const char *path, const char *rom, int db);
+int gvol_clear(const char *path, const char *rom);
+/* game-aspect.txt: RetroArch aspect_ratio_index 0, 1, 5, or 22. -1 if unset. */
+int aspect_lookup(const char *path, const char *rom);
+int aspect_set(const char *path, const char *rom, int mode);
+/* game-rotate.txt: video_rotation 0–3 quarter turns. -1 if unset. */
+int rotate_lookup(const char *path, const char *rom);
+int rotate_set(const char *path, const char *rom, int mode);
+/* game-ahead.txt: 0 off, 1–4 run_ahead_frames. -1 if unset. No second instance. */
+int ahead_lookup(const char *path, const char *rom);
+int ahead_set(const char *path, const char *rom, int mode);
+/* game-delay.txt: video_frame_delay 0–8 ms. 0 is stored. -1 if unset. */
+int fdelay_lookup(const char *path, const char *rom);
+int fdelay_set(const char *path, const char *rom, int mode);
+/* game-asave.txt: 0 neither, 1 save, 2 load, 3 both. -1 if unset. */
+int asave_lookup(const char *path, const char *rom);
+int asave_set(const char *path, const char *rom, int mode);
+/* game-crop.txt: 0 full frame, 1 crop overscan. -1 if unset. */
+int crop_lookup(const char *path, const char *rom);
+int crop_set(const char *path, const char *rom, int mode);
+/* game-latency.txt: audio_latency 32, 64, 96, or 128 ms. -1 if unset. */
+int latency_lookup(const char *path, const char *rom);
+int latency_set(const char *path, const char *rom, int mode);
+/* game-vsync.txt: 0 video_vsync off, 1 on. -1 if unset. */
+int vsync_lookup(const char *path, const char *rom);
+int vsync_set(const char *path, const char *rom, int mode);
+/* game-audsync.txt: 0 audio_sync off, 1 on. -1 if unset. */
+int audsync_lookup(const char *path, const char *rom);
+int audsync_set(const char *path, const char *rom, int mode);
+/* game-bfi.txt: 0 black frames off, 1 on. -1 if unset. */
+int bfi_lookup(const char *path, const char *rom);
+int bfi_set(const char *path, const char *rom, int mode);
+/* game-rstep.txt: rewind_granularity 1, 2, 4, 6, or 8. -1 if unset. */
+int rstep_lookup(const char *path, const char *rom);
+int rstep_set(const char *path, const char *rom, int mode);
+/* game-ffskip.txt: 0 fastforward_frameskip off, 1 on. -1 if unset. */
+int ffskip_lookup(const char *path, const char *rom);
+int ffskip_set(const char *path, const char *rom, int mode);
+/* game-hsync.txt: 0 hard sync off, 1–3 frames. -1 if unset. */
+int hsync_lookup(const char *path, const char *rom);
+int hsync_set(const char *path, const char *rom, int mode);
+/* game-arate.txt: audio_out_rate 44100 or 48000. -1 if unset. */
+int arate_lookup(const char *path, const char *rom);
+int arate_set(const char *path, const char *rom, int mode);
+/* game-chain.txt: video_max_swapchain_images 2 or 3. -1 if unset. */
+int chain_lookup(const char *path, const char *rom);
+int chain_set(const char *path, const char *rom, int mode);
+/* game-sindex.txt: 0 stay on slot, 1 advance after save. -1 if unset. */
+int sindex_lookup(const char *path, const char *rom);
+int sindex_set(const char *path, const char *rom, int mode);
+/* game-skew.txt: hundredths 0, 2, 5, or 10. -1 if unset. */
+int skew_lookup(const char *path, const char *rom);
+int skew_set(const char *path, const char *rom, int mode);
+/* game-sram.txt: seconds 0, 10, 30, 60, or 300. -1 if unset. */
+int sram_lookup(const char *path, const char *rom);
+int sram_set(const char *path, const char *rom, int mode);
+/* game-vswap.txt: swap interval 1, 2, 3, or 4. -1 if unset. */
+int vswap_lookup(const char *path, const char *rom);
+int vswap_set(const char *path, const char *rom, int mode);
+/* game-ipoll.txt: 0 early, 1 normal, 2 late. -1 if unset. */
+int ipoll_lookup(const char *path, const char *rom);
+int ipoll_set(const char *path, const char *rom, int mode);
+/* game-rbuf.txt: rewind buffer megabytes 10, 20, 50, or 100. -1 if unset. */
+int rbuf_lookup(const char *path, const char *rom);
+int rbuf_set(const char *path, const char *rom, int mode);
+/* game-resamp.txt: 0 sinc, 1 nearest. -1 if unset. */
+int resamp_lookup(const char *path, const char *rom);
+int resamp_set(const char *path, const char *rom, int mode);
+/* game-mlat.txt: max frame latency 1, 2, or 3. -1 if unset. */
+int mlat_lookup(const char *path, const char *rom);
+int mlat_set(const char *path, const char *rom, int mode);
+/* game-tper.txt: turbo period 2, 4, 6, 8, or 10 frames. -1 if unset. */
+int tper_lookup(const char *path, const char *rom);
+int tper_set(const char *path, const char *rom, int mode);
+/* game-rctl.txt: 0 rate control off, 1 on. -1 if unset. */
+int rctl_lookup(const char *path, const char *rom);
+int rctl_set(const char *path, const char *rom, int mode);
+/* game-fdauto.txt: 0 automatic frame delay off, 1 on. -1 if unset. */
+int fdauto_lookup(const char *path, const char *rom);
+int fdauto_set(const char *path, const char *rom, int mode);
+/* game-tmode.txt: 0 classic, 1 single button, 2 toggle. -1 if unset. */
+int tmode_lookup(const char *path, const char *rom);
+int tmode_set(const char *path, const char *rom, int mode);
+/* zones.c — the 22 settings time zones, index 0 is Beijing / Shanghai. */
+int zone_count(void);
+const char *zone_id(int i);
+const char *zone_label(int i);
+int zone_index(const char *id);
+int zone_picked(void);
+/* hidden.txt: one ROM path per line. The home list skips these. */
+int hidden_has(const char *path, const char *rom);
+int hidden_set(const char *path, const char *rom, int hide);
+int hidden_read(const char *path, char rows[][180], int max);
+void hidden_load(App *a);
+/* Save states next to RetroArch: slot 0 is .state, 10 is .state.auto. */
+typedef struct { int slot; long long bytes; int png; } SaveSlot;
+int saves_for_stem(const char *dir, const char *stem, SaveSlot *out, int max);
+int saves_for_rom(const char *dir, const char *rom, SaveSlot *out, int max);
+const char *saves_dir(void);
+/* Folded-title collisions under the ROM roots. Each line is key<TAB>path. */
+int dupe_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* Missing files named by .m3u, .cue, or .gdi in the same folder. */
+int playlist_missing(const char *path, char missing[][80], int max);
+/* Every basename a playlist names. Lines are 1 or 0, then the name.
+ * 1 means a non-empty file is in the same folder. A path containing ".." is rejected. */
+int playlist_tracks(const char *path, char lines[][96], int max, int *trunc);
+int playlist_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* ROMs with no Imgs/<stem>.png beside them. Does not open covers.pack.
+ * A root containing ".." is rejected. */
+int sidecar_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* ROM files by mtime, newest first. Each line is mtime<TAB>path.
+ * This is file time, not play history. A root containing ".." is rejected. */
+int added_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* game-cores.txt lines that are a plain core name and a path without "..". */
+int core_overrides(const char *path, char lines[][240], int max, int *trunc);
+/* Same-stem .ips or .bps beside a ROM. Lines are kind<TAB>path. The patch is not read or applied. */
+int patch_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* Same-stem .cht beside a ROM. The file is not read and cheats are not enabled. */
+int cheat_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
+/* BIOS the game-options page warns about. 0 = not needed, 1 = present, 2 = missing.
+ * bios_report lines are id<TAB>ok or id<TAB>missing[<TAB>file]. A dir with ".." is rejected. */
+const char *bios_folder(void);
+int bios_status(const char *dir, const char *id);
+int bios_report(const char *dir, char rows[][96], int max, int *trunc);
+/* PortMaster userspace files. root is "/" on device, a temp dir in tests. */
+int pm_need_count(void);
+const char *pm_need_path(int i);
+int pm_need_ok(const char *root, int i);
+int pm_ready(const char *root);
+int game_find_rom(App *a, const char *rom);
+/* LAN status page. No authentication. POST is limited to check, clear-scan
+ * and clear-catalog. seconds<=0 runs until the process is killed. */
+int webdash_status(const char *config, const char *state_path, char *out, int cap);
+int webdash_serve(const char *config, const char *state_path, int port, int seconds);
 void history_load(App *a);
 void playtime_text(App*a,int gi,char*out,int n);
 void playtime_close(App*a);   /* end the session the last launch opened */
@@ -407,11 +615,15 @@ void wifi_read_ssid(App *a);
 /* ui.c */
 void ui_init(App *a);
 void ui_open_screen(App *a, int screen);
+void ui_letter_goto(App *a, const char *spec);
+void ui_history_clear(App *a);
+void ui_hidden_reload(App *a);
 void ui_render(App *a);
 void ui_tick(App *a);
 void ui_key(App *a, int key, int down);
 void ui_launch(App *a);
 void ui_launch_game(App *a, int game_index);
+void ui_launch_path(App *a, const char *rompath);
 void ui_search_set(App *a, const char *q);
 int ui_animating(App *a);
 void ui_show_toast(App *a, const char *fmt, ...);
@@ -447,6 +659,12 @@ enum {
     SC_SLEEP_MODE,
     SC_AUTO_SAVE, SC_AUTO_RESUME,
     SC_LARGE_TEXT,
+    SC_SCAN_NESTED,
+    SC_HOUR12,          /* 0 = 24-hour launcher clock, 1 = 12-hour with AM/PM */
+    SC_LOW_BAT,         /* status-bar tint at or below this percent; 0 off */
+    SC_UI_SOUND,        /* 1 = launcher click sounds, 0 = quiet. Not game audio */
+    SC_SHOW_FILE,       /* 1 = list the file stem, 0 = cleaned title */
+    SC_CONFIRM_LAUNCH,  /* 1 = ask before starting a game from the UI */
     SC_COUNT
 };
 void sysconf_load(const char *config);
@@ -456,6 +674,23 @@ void sysconf_set(int key, int value);
 int  sysconf_key(const char *name);
 const char *sysconf_name(int key);
 long sysconf_stamp(const char *config);
+
+/* batlow.c — launcher battery tint. Not an in-game overlay. */
+int battery_low_at(int level, int threshold);
+/* uisound.c — launcher clicks only. 1 is on. */
+int ui_sound_on(int setting);
+/* dispname.c — cleaned title or the file stem. */
+const char *disp_name(const char *clean, const char *raw, int show_file);
+/* launchask.c — 1 asks before a UI launch. */
+int launch_needs_confirm(int setting);
+/* shots.c — names and mtimes in one screenshot folder. No image bytes. */
+int shot_list(const char *dir, char lines[][240], int max, int *trunc);
+const char *shots_folder(void);
+/* counts.c — ROM files per system folder. Lines are name<TAB>count. */
+int rom_counts(const char **roots, int nroots, char lines[][96], int max, int *trunc);
+
+/* clockfmt.c — launcher clock text. Not an in-game overlay. */
+int clock_format(int hour, int min, int hour12, char *out, int cap);
 
 /* hw.c — hardware behind the settings */
 enum { LB_A, LB_B, LB_X, LB_Y, LB_L1, LB_R1, LB_L2, LB_R2, LB_SELECT, LB_START, LB_COUNT };

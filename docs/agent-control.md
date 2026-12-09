@@ -60,7 +60,65 @@
 | `osctl save status\|on [port]\|off\|peer <host[:port]>\|pc <host[:port]>\|send <host[:port]> <文件>` | 局域网存档共享：HTTP 8787，只共享存档扩展名；peer=游戏机，pc=电脑接收端 | JSON / 文本 |
 | `osctl apps` / `osctl cores` | 列应用目录 / 模拟器核心 | 文本 |
 | `osctl shot [文件]` | 截屏。启动器在跑：BMP；否则直接抓 fb0 原始数据 | 文件路径 |
-| `osctl games [关键字]` | 列出/搜索游戏卡上的 ROM | 每行一个，`系统<TAB>路径` |
+| `osctl games [关键字]` | 列出/搜索 ROM，含机种目录下两层子文件夹。跳过 APPS、Imgs、media、saves | 每行一个，`系统<TAB>路径` |
+| `osctl activity` | 读 `playtime.txt`，玩得最久的在前。不改文件 | `秒<TAB>次数<TAB>路径` |
+| `osctl themes` | 按启动器顺序列出主题（内置、txt、文件夹）。不改当前主题 | `序号<TAB>id<TAB>名字<TAB>英文<TAB>强调色` |
+| `osctl fav` | 列出收藏的 ROM 路径（`fav.txt`）。不增删收藏 | 每行一个路径 |
+| `osctl gov get\|set\|clear` | 单款游戏的 CPU 模式，0 省电、1 均衡、2 性能。存在 `game-gov.txt` | 数字或 none |
+| `osctl vthread get\|set\|clear` | 单款游戏的 RetroArch `video_threaded`，0 关、1 开。存在 `game-thread.txt`。不是画面上的电量或时钟 | 数字或 none |
+| `osctl iscale get\|set\|clear` | 单款游戏的整数缩放，0 拉伸、1 开 `video_scale_integer`。存在 `game-scale.txt`。不是画面上的电量或时钟 | 数字或 none |
+| `osctl amute get\|set\|clear` | 单款游戏静音。0 有声，1 开 `audio_mute`。存在 `game-mute.txt`。不是画面上的叠加 | 数字或 none |
+| `osctl vsmooth get\|set\|clear` | 单款游戏双线性过滤。0 锐利，1 开 `video_smooth`。存在 `game-smooth.txt`。不是画面上的叠加 | 数字或 none |
+| `osctl rewind get\|set\|clear` | 单款游戏回溯。0 关，1 开 `rewind_enable`。存在 `game-rewind.txt`。不是画面上的叠加 | 数字或 none |
+| `osctl ffwd get\|set\|clear` | 单款游戏快进上限。0 不限，2–5 是几倍。存在 `game-ffwd.txt`。按住快进时才用这个上限，开局不会自动加速。不是画面上的叠加 | 数字或 none |
+| `osctl gvol get\|set\|clear` | 单款游戏音量偏移，单位分贝，-12 到 12。0 也会记下。存在 `game-vol.txt`。不改启动器音量，不是画面上的叠加 | 数字或 none |
+| `osctl aspect get\|set\|clear` | 单款游戏画面比例。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例。存在 `game-aspect.txt`。不改整数缩放，不是画面上的叠加 | 数字或 none |
+| `osctl rotate get\|set\|clear` | 单款游戏画面旋转。0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度。存在 `game-rotate.txt`。不改画面比例，不是画面上的叠加 | 数字或 none |
+| `osctl ahead get\|set\|clear` | 单款游戏提前运行。0 关闭，1–4 是提前几帧。存在 `game-ahead.txt`。不开启第二核心实例，不是画面上的叠加 | 数字或 none |
+| `osctl fdelay get\|set\|clear` | 单款游戏帧延迟，0–8 毫秒。0 也会记下。存在 `game-delay.txt`。不改提前运行，不是画面上的叠加 | 数字或 none |
+| `osctl asave get\|set\|clear` | 单款游戏自动存档和启动续玩。0 都关，1 只存，2 只读，3 都开。存在 `game-asave.txt`。盖过全局开关。不删存档 | 数字或 none |
+| `osctl crop get\|set\|clear` | 单款游戏过扫描。0 保留整幅画面，1 裁掉边缘。存在 `game-crop.txt`。不改画面比例，不是画面上的叠加 | 数字或 none |
+| `osctl latency get\|set\|clear` | 单款游戏音频延迟，32、64、96 或 128 毫秒。存在 `game-latency.txt`。不改音量和静音，不是画面上的叠加 | 数字或 none |
+| `osctl vsync get\|set\|clear` | 单款游戏垂直同步。0 关，1 开。存在 `game-vsync.txt`。不改过扫描和音频延迟，不是画面上的叠加 | 数字或 none |
+| `osctl audsync get\|set\|clear` | 单款游戏音频同步。0 关，1 开。存在 `game-audsync.txt`。不改音频延迟和垂直同步，不是画面上的叠加 | 数字或 none |
+| `osctl bfi get\|set\|clear` | 单款游戏黑帧插入。0 关，1 在两帧之间插一帧黑。存在 `game-bfi.txt`。不改垂直同步和音频同步，不是画面上的叠加 | 数字或 none |
+| `osctl rstep get\|set\|clear` | 单款游戏回溯步长，1、2、4、6 或 8 帧。存在 `game-rstep.txt`。不改回溯开关，不是画面上的叠加 | 数字或 none |
+| `osctl ffskip get\|set\|clear` | 单款游戏快进跳帧。0 不跳，1 快进时跳帧。存在 `game-ffskip.txt`。不改快进倍数，不是画面上的叠加 | 数字或 none |
+| `osctl hsync get\|set\|clear` | 单款游戏硬同步。0 关，1–3 是同步几帧。存在 `game-hsync.txt`。不改垂直同步，不是画面上的叠加 | 数字或 none |
+| `osctl arate get\|set\|clear` | 单款游戏采样率，44100 或 48000。存在 `game-arate.txt`。不改延迟、音量、静音和音频同步，不是画面上的叠加 | 数字或 none |
+| `osctl chain get\|set\|clear` | 单款游戏交换链张数，2 或 3。存在 `game-chain.txt`。不改垂直同步和硬同步，不是画面上的叠加 | 数字或 none |
+| `osctl sindex get\|set\|clear` | 单款游戏存档槽递增。0 停在当前槽，1 每次存档后进下一槽。存在 `game-sindex.txt`。不改自动存档和启动续玩，不删存档 | 数字或 none |
+| `osctl skew get\|set\|clear` | 单款游戏时序容差，百分数 0、2、5、10，对应 0.00、0.02、0.05、0.10。存在 `game-skew.txt`。不改延迟、采样率和音频同步 | 数字或 none |
+| `osctl sram get\|set\|clear` | 单款游戏记忆体自动保存间隔，秒：0、10、30、60、300。0 也会记下。存在 `game-sram.txt`。不改即时存档，不删存档 | 数字或 none |
+| `osctl vswap get\|set\|clear` | 单款游戏交换间隔，1、2、3、4。1 每次刷新换一帧。存在 `game-vswap.txt`。不改垂直同步、硬同步和交换链 | 数字或 none |
+| `osctl ipoll get\|set\|clear` | 单款游戏输入轮询。0 提前，1 正常，2 延后。存在 `game-ipoll.txt`。不改帧延迟、提前运行和硬同步 | 数字或 none |
+| `osctl rbuf get\|set\|clear` | 单款游戏回溯缓冲，兆字节：10、20、50、100。存在 `game-rbuf.txt`。不改回溯开关和步长 | 数字或 none |
+| `osctl resamp get\|set\|clear` | 单款游戏重采样。0 是 sinc，1 是 nearest。存在 `game-resamp.txt`。不改延迟、采样率、音频同步、音量和静音 | 数字或 none |
+| `osctl mlat get\|set\|clear` | 单款游戏最大帧延迟，1、2、3。1 队列最短。存在 `game-mlat.txt`。不改垂直同步、硬同步、交换间隔、交换链和帧延迟 | 数字或 none |
+| `osctl tper get\|set\|clear` | 单款游戏连发间隔，帧：2、4、6、8、10。存在 `game-tper.txt`。不改连发模式，不绑定连发键 | 数字或 none |
+| `osctl rctl get\|set\|clear` | 单款游戏动态码率。0 关，1 开。存在 `game-rctl.txt`。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音 | 数字或 none |
+| `osctl fdauto get\|set\|clear` | 单款游戏自动帧延迟。0 关，1 开。存在 `game-fdauto.txt`。不改手动帧延迟、最大帧延迟、提前运行和硬同步 | 数字或 none |
+| `osctl tmode get\|set\|clear` | 单款游戏连发模式。0 按住，1 单键，2 切换。存在 `game-tmode.txt`。不改连发间隔，不绑定连发键 | 数字或 none |
+| `osctl zones` | 设置页的 22 个时区。不改当前时区 | `序号<TAB>时区<TAB>中文<TAB>是否当前` |
+| `osctl settings set hour12 0\|1` | 启动器时钟。0 是 24 小时，1 是 AM/PM。局域网状态页的 `clock` 用同一套。不在游戏画面上画时钟 | 数字 |
+| `osctl settings set low_bat N` | 启动器电量图标变红的百分比。0 关掉，默认 15，高于 50 按 50。不在游戏画面上画 | 数字 |
+| `osctl settings set ui_sound 0\|1` | 启动器按键音。1 开，0 安静。不改游戏声音 | 数字 |
+| `osctl settings set show_file 0\|1` | 列表用文件名还是清洗后的标题。1 是文件名。搜索仍用清洗后的标题 | 数字 |
+| `osctl settings set confirm_launch 0\|1` | 从界面启动前先问。1 先问，默认按钮是取消。`osctl launch` 直接启动 | 数字 |
+| `osctl shots` | 启动器截图目录里的 png/jpg/bmp，新的在前。不返回图片内容 | `秒<TAB>文件名` |
+| `osctl counts` | 每个机种文件夹里的 ROM 数量。同名目录加在一起。不启动 | `名字<TAB>数量` |
+| `osctl bios` | 需要 BIOS 的机种。`ok` 或 `missing`，NDS 会带上缺的文件名。不下载，不阻止启动 | `机种<TAB>状态` |
+| `osctl sidecar` | 旁边没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack` | 路径 |
+| `osctl added` | 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | `秒<TAB>路径` |
+| `osctl overrides` | 单游戏核心。`核心<TAB>ROM`。名字不合法或路径含 `..` 的行丢掉。不启动 | 文本 |
+| `osctl patches` | ROM 旁边同名的 `.ips` / `.bps`。不读内容，不应用，不启动 | `ips或bps<TAB>路径` |
+| `osctl cheats` | ROM 旁边同名的 `.cht`。不读内容，不启用，不启动 | 路径 |
+| `osctl tracks <列表>` | 播放列表里的每一项。1 表示同目录里有这个文件。不删除 | `1或0<TAB>名字` |
+| `osctl hide list\|add\|remove` | 从游戏列表拿掉或放回一款 ROM。目录浏览仍可打开。存在 `hidden.txt` | 每行一个路径 |
+| `osctl saves <rom>` | 列出这款的 RetroArch 存档槽。0 是 `.state`，10 是自动存档 | `槽<TAB>字节<TAB>有无缩略图` |
+| `osctl dupes` | 列出折成同一个名字的 ROM（大小写、括号标记、拼音）。不删文件 | `名字<TAB>路径` |
+| `osctl missing` | 播放列表点名、但同目录里没有的文件。不删文件 | `列表<TAB>文件名` |
+| `osctl geometry [宽 高]` | 计算某种分辨率下界面居中方块。默认 1280 720。不切换 HDMI | JSON |
 | `osctl wifi status\|connect <SSID> <密码>` | Wi-Fi 状态 / 连接 | JSON |
 | `osctl ssh status\|on\|off\|add-key <公钥>` | SSH 开关和公钥 | 文本 |
 | `osctl frontend restart\|stop\|start` | 重启/停止启动器（init 会自动拉起） | — |

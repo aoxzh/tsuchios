@@ -28,18 +28,70 @@
 | 自动熄屏 / 自动休眠 | ? | ✅（`idle.display` / `idle.sleep`） | ✅ 1–30 分钟 / 3–60 分钟 | muOS `muxpower` |
 | 休眠 N 小时后自动关机 | ✗ | ✅（RTC 闹钟） | ✅ 1–48 小时 | muOS `suspend.sh` 的 `wakealarm` |
 | 亮度 / 音量 | ✅ | ✅ | ✅（游戏中 MENU+音量 调亮度、音量键调音量） | 原厂热键表 |
+| 界面音效 | ? | ✅ | ✅ 设置 → 显示与声音 → 界面音效，或 `osctl settings set ui_sound 0\|1`。1 播放启动器按键音，0 安静。不改游戏声音。`GET /api/status` 带 `ui_sound` | 自己做 |
+| 显示文件名 | ? | ✅ | ✅ 设置 → 外观 → 显示文件名，或 `osctl settings set show_file 0\|1`。1 显示文件名，0 显示清洗后的标题。搜索仍用清洗后的标题。`GET /api/status` 带 `show_file` | 自己做 |
+| 启动前确认 | ? | ✅ | ✅ 设置 → 游戏 → 启动前确认，或 `osctl settings set confirm_launch 0\|1`。1 时列表、搜索、目录和游戏选项会先问。默认关，默认按钮是取消。`osctl launch` 直接启动。`GET /api/status` 带 `confirm_launch` | 自己做 |
+| 截图列表 | ? | ✅ | ✅ `osctl shots` 和 `GET /api/shots` 列出 `/mnt/sdcard/tsuchi/screenshots` 里的 png/jpg/bmp，新的在前。不返回图片内容。`osctl shot` 仍是截一张图 | 自己做 |
+| 机种数量 | ? | ✅ | ✅ `osctl counts` 和 `GET /api/counts` 按机种文件夹汇总 ROM 数量，同名目录加在一起。不启动游戏 | 自己做 |
 | 色温 | ? | ✅（-255…255） | ✅ | muOS `screen/colour` 路径 |
 | RGB 灯 | ✅（CubeXX 有灯） | ✅ | ✅ 关 / 跟随主题 / 6 种颜色 + 亮度 | muOS `murgb.c` 串口协议 |
 | 震动反馈 | ? | ✅ | ✅（休眠、电源菜单时） | muOS `board/rumble` 路径 |
-| CPU 性能模式 | ✅（自动 / 高性能，RG Cube 资料） | ✅（多档 governor） | ✅ 省电 / 均衡 / 性能 | muOS `governor.sh` |
+| CPU 性能模式 | ✅（自动 / 高性能，RG Cube 资料） | ✅（多档 governor） | ✅ 省电 / 均衡 / 性能。单款游戏可用 `osctl gov set` 覆盖，写在 `game-gov.txt`，`play.sh` 启动时应用 | muOS `governor.sh` |
+| 单游戏整数缩放 | ? | ? | ✅ `osctl iscale set <rom> 0|1` 写 `game-scale.txt`。下次启动追加 RetroArch `video_scale_integer`。没有记录就沿用 RetroArch 自己的设置。不在画面上画电量或时钟 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏静音 | ? | ? | ✅ `osctl amute set <rom> 0|1` 写 `game-mute.txt`。1 是静音。下次启动追加 RetroArch `audio_mute`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏平滑 | ? | ? | ✅ `osctl vsmooth set <rom> 0|1` 写 `game-smooth.txt`。0 是锐利像素，1 是 RetroArch `video_smooth`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏回溯 | ? | ? | ✅ `osctl rewind set <rom> 0|1` 写 `game-rewind.txt`。0 关闭，1 是 RetroArch `rewind_enable`。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏快进 | ? | ? | ✅ `osctl ffwd set <rom> 0|2|3|4|5` 写 `game-ffwd.txt`。0 是不限速，2–5 是 RetroArch `fastforward_ratio` 的倍数。1 不接受。按住快进时才用这个上限，开局不会自动加速。没有记录就沿用 RetroArch 自己的设置。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏音量 | ? | ? | ✅ `osctl gvol set <rom> <-12..12>` 写 `game-vol.txt`。单位是分贝，下次启动追加 RetroArch `audio_volume`。0 也会记下，和没有记录不同。超出 -12..12 不接受。不改启动器音量，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏画面比例 | ? | ? | ✅ `osctl aspect set <rom> 0|1|5|22` 写 `game-aspect.txt`。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例，对应 RetroArch `aspect_ratio_index`。其他数字不接受。不改整数缩放，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏旋转 | ? | ? | ✅ `osctl rotate set <rom> 0|1|2|3` 写 `game-rotate.txt`。0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度，对应 RetroArch `video_rotation`。其他数字不接受。不改画面比例，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏提前运行 | ? | ? | ✅ `osctl ahead set <rom> 0|1|2|3|4` 写 `game-ahead.txt`。0 关闭 RetroArch `run_ahead_enabled`，1–4 打开并设置 `run_ahead_frames`。不写第二核心实例。其他数字不接受。不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏帧延迟 | ? | ? | ✅ `osctl fdelay set <rom> 0..8` 写 `game-delay.txt`。单位是毫秒，对应 RetroArch `video_frame_delay`。0 也会记下。9 及以上不接受。不改提前运行，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏自动存档 | ? | ? | ✅ `osctl asave set <rom> 0|1|2|3` 写 `game-asave.txt`。0 关闭自动存档和启动续玩，1 只存，2 只读，3 都开。下次启动盖过设置里的全局开关。没有记录就沿用全局。不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏过扫描 | ? | ? | ✅ `osctl crop set <rom> 0|1` 写 `game-crop.txt`。0 保留整幅画面，1 是 RetroArch `video_crop_overscan`。其他数字不接受。不改画面比例，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏音频延迟 | ? | ? | ✅ `osctl latency set <rom> 32|64|96|128` 写 `game-latency.txt`。单位是毫秒，对应 RetroArch `audio_latency`。其他数字不接受。不改音量和静音，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏垂直同步 | ? | ? | ✅ `osctl vsync set <rom> 0|1` 写 `game-vsync.txt`。0 关闭 RetroArch `video_vsync`，1 打开。其他数字不接受。不改过扫描和音频延迟，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏音频同步 | ? | ? | ✅ `osctl audsync set <rom> 0|1` 写 `game-audsync.txt`。0 关闭 RetroArch `audio_sync`，1 打开。其他数字不接受。不改音频延迟和垂直同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏黑帧插入 | ? | ? | ✅ `osctl bfi set <rom> 0|1` 写 `game-bfi.txt`。0 关闭 RetroArch `video_black_frame_insertion`，1 在两帧之间插一帧黑。其他数字不接受。不改垂直同步和音频同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏回溯步长 | ? | ? | ✅ `osctl rstep set <rom> 1|2|4|6|8` 写 `game-rstep.txt`。单位是帧，对应 RetroArch `rewind_granularity`。其他数字不接受。不改回溯开关，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏快进跳帧 | ? | ? | ✅ `osctl ffskip set <rom> 0|1` 写 `game-ffskip.txt`。0 关闭 RetroArch `fastforward_frameskip`，1 快进时跳帧。其他数字不接受。不改快进倍数，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏硬同步 | ? | ? | ✅ `osctl hsync set <rom> 0|1|2|3` 写 `game-hsync.txt`。0 关闭 RetroArch `video_hard_sync`，1–3 打开并设置 `video_hard_sync_frames`。其他数字不接受。不改垂直同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏采样率 | ? | ? | ✅ `osctl arate set <rom> 44100|48000` 写 `game-arate.txt`。对应 RetroArch `audio_out_rate`。其他数字不接受。不改延迟、音量、静音和音频同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏交换链 | ? | ? | ✅ `osctl chain set <rom> 2|3` 写 `game-chain.txt`。对应 RetroArch `video_max_swapchain_images`。2 延迟更低，3 更顺。其他数字不接受。不改垂直同步和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏存档槽递增 | ? | ? | ✅ `osctl sindex set <rom> 0|1` 写 `game-sindex.txt`。0 停在当前槽，1 是 RetroArch `savestate_auto_index`。其他数字不接受。不改自动存档和启动续玩，不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏时序容差 | ? | ? | ✅ `osctl skew set <rom> 0|2|5|10` 写 `game-skew.txt`。百分数对应 RetroArch `audio_max_timing_skew`：0 是 0.00，2 是 0.02，5 是 0.05，10 是 0.10。其他数字不接受。不改延迟、采样率和音频同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏记忆间隔 | ? | ? | ✅ `osctl sram set <rom> 0|10|30|60|300` 写 `game-sram.txt`。单位是秒，对应 RetroArch `autosave_interval`。0 也会记下，表示不按定时器写入卡带记忆。其他数字不接受。不改即时存档的自动存、启动续玩和槽位递增，不删存档，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏交换间隔 | ? | ? | ✅ `osctl vswap set <rom> 1|2|3|4` 写 `game-vswap.txt`。对应 RetroArch `video_swap_interval`。1 每次刷新换一帧，2、3、4 隔那么多次。其他数字不接受。不改垂直同步、硬同步和交换链张数，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏输入轮询 | ? | ? | ✅ `osctl ipoll set <rom> 0|1|2` 写 `game-ipoll.txt`。0 提前，1 正常，2 延后，对应 RetroArch `input_poll_type_behavior`。其他数字不接受。不改帧延迟、提前运行和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏回溯缓冲 | ? | ? | ✅ `osctl rbuf set <rom> 10|20|50|100` 写 `game-rbuf.txt`。单位是兆字节，对应 RetroArch `rewind_buffer_size`。其他数字不接受。不改回溯开关和回溯步长，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏重采样 | ? | ? | ✅ `osctl resamp set <rom> 0|1` 写 `game-resamp.txt`。0 是 sinc，1 是 nearest，对应 RetroArch `audio_resampler`。其他数字不接受。不改延迟、采样率、音频同步、音量和静音，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏最大帧延迟 | ? | ? | ✅ `osctl mlat set <rom> 1|2|3` 写 `game-mlat.txt`。对应 RetroArch `video_max_frame_latency`。1 队列最短，3 等更久。其他数字不接受。不改垂直同步、硬同步、交换间隔、交换链和帧延迟，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏连发间隔 | ? | ? | ✅ `osctl tper set <rom> 2|4|6|8|10` 写 `game-tper.txt`。单位是帧，对应 RetroArch `input_turbo_period`。其他数字不接受。不改连发模式，不绑定连发键，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏动态码率 | ? | ? | ✅ `osctl rctl set <rom> 0|1` 写 `game-rctl.txt`。0 关闭，1 打开 RetroArch `audio_rate_control`。其他数字不接受。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏自动帧延迟 | ? | ? | ✅ `osctl fdauto set <rom> 0|1` 写 `game-fdauto.txt`。0 关闭，1 打开 RetroArch `video_frame_delay_auto`。其他数字不接受。不改手动帧延迟、最大帧延迟、提前运行和硬同步，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
+| 单游戏连发模式 | ? | ? | ✅ `osctl tmode set <rom> 0|1|2` 写 `game-tmode.txt`。0 按住，1 单键，2 切换，对应 RetroArch `input_turbo_mode`。其他数字不接受。不改连发间隔，不绑定连发键，不在画面上画 | 和 `video_threaded` 同一条追加配置 |
 | A/B 对调、X/Y 对调 | ? | ✅ | ✅ 界面和游戏同时生效 | muOS `swap_abxy.sh` 的思路 |
 | 按键映射 | ✗ | ✅ | ✅ 10 个键任意对应 | 写进 RetroArch override |
 | 游戏热键自定义 | ✗（固定表） | ✅ | ✅ 7 项，默认值 = 原厂热键表 | 原厂表 + muOS 设备配置 |
-| 时区 | ? | ✅ | ✅ 22 个常用时区 | BaseOS `timedatectl` |
+| 游戏列表按字母跳 | ? | ✅ | ✅ L2 上一字母、R2 下一字母；名称排序按拼音分组。L1/R1 仍是切栏目。以前 L2 和 L1 做同一件事 | 自己做 |
+| 维护任务 | ? | ✅ Task Toolkit | ✅ 应用 → 维护：检查配置、清扫描缓存、清主题目录缓存、剩余空间（只报告）、清除游玩记录（界面先确认；网页不能做）、重新扫描。不删 ROM/存档 | 自己做 |
+| 局域网状态页 | ? | ✅ Web Services | ✅ `osctl web on` / 应用 → 网页状态，端口 8765，无密码。状态、最近记录、合集名、`/library` 文件夹列表（可按名字过滤，游戏文件标 game）。以及三项维护。不能从网页启动游戏、重启或删存档 | 自己做 |
+| 按文件夹浏览 | ? | ✅ | ✅ 应用 → 目录可启动子文件夹里的 ROM。`osctl games` 列出下面两层。设置 → 扫描子目录（默认关，`scan_nested`）让游戏列表也收录下面两层，下次启动生效 | 自己做 |
+| BIOS 检查 | ? | ✅ | ✅ 游戏选项对当前机种标红。`osctl bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS。缺文件标 missing。不下载 BIOS，不阻止启动 | 自己做 |
+| 旁边封面 | ? | ✅ | ✅ `osctl sidecar` 和 `GET /api/sidecar` 列出没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，不下载图片 | 自己做 |
+| 最近加入 | ? | ? | ✅ `osctl added` 和 `GET /api/added` 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | 自己做 |
+| 单游戏核心 | ? | ✅ | ✅ 游戏选项写入 `game-cores.txt`。`osctl overrides` 和 `GET /api/overrides` 只列出合法行。不启动游戏 | 自己做 |
+| 软补丁 | ? | ✅ | ✅ `osctl patches` 和 `GET /api/patches` 列出旁边同名的 `.ips` / `.bps`。不读内容，不应用，不启动 | 自己做 |
+| 作弊文件 | ? | ✅ | ✅ `osctl cheats` 和 `GET /api/cheats` 列出旁边同名的 `.cht`。不读内容，不启用，不启动 | 自己做 |
+| 播放列表内容 | ? | ✅ | ✅ `osctl tracks <列表>` 和 `GET /api/tracks?path=` 列出 `.m3u` / `.cue` / `.gdi` 里的每一项，并标出同目录里有没有这个文件。不删除。`..` 会被拒绝 | 自己做 |
+| PortMaster 检查页 | ? | ✅ | ◐ 应用 → PortMaster 检查 bash、python3、SDL2 在不在。不安装、不启动。画面仍要上机 | 自己做 |
+| 时区 | ? | ✅ | ✅ 22 个常用时区。`osctl zones` 和 `GET /api/zones` 按设置页的同一顺序列出编号、时区名和中文。`TSUCHI_TZ` 或 `/data/timezone` 标出当前项。不改时区 | BaseOS `timedatectl` |
+| 12 小时制 | ? | ✅ | ✅ 设置 → 系统 → 12 小时制，或 `osctl settings set hour12 1`。启动器顶栏、系统页和 `GET /api/status` 的 `clock` 用 AM/PM。默认仍是 24 小时。不在游戏画面上画时钟 | 自己做 |
 | 手动设置日期时间 | ? | ✅ | ✅ | BusyBox `date` + `hwclock` |
-| HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机） | muOS `hdmi.sh` 的 dispdbg 切换 |
+| HDMI 输出 | ✅（有 Mini-HDMI 口） | ✅ | ◐ 插线自动切 720p（实验性，未上机）。`osctl geometry W H` 和 `GET /api/geometry` 只计算居中方块，不切换输出 | muOS `hdmi.sh` 的 dispdbg 切换 |
 | USB 模式 | ? | ✅ | ✅ ADB / 仅充电；U 盘模式一键重启进入 | BaseOS `usb-storage-mode` |
 | 电量百分比 | ? | ✅ | ✅ 可关 | — |
+| 低电量变色 | ? | ✅ | ✅ 设置 → 外观 → 低电量变色，或 `osctl settings set low_bat N`。0 关掉，默认 15，最高按 50 算。只改启动器状态栏。`GET /api/status` 带 `low_bat` 和 `battery_low`。不在游戏画面上画 | 自己做 |
 | 恢复出厂设置 | ? | ✅ | ✅ 保留游戏、存档、收藏、游玩记录 | — |
 | 开机动画 | ✅（原厂 logo） | ✅（可换） | ✅ 新 logo + 1.5 秒开机动画，可关 | 自己做 |
 | PortMaster | ◐（老版本支持原厂系统） | ✅ | ◐ 已接入，离线测试通过，未上机（见下） | PortMaster 官方 `pm_launch.txt` 钩子 + muOS 的 `mod_muOS.txt` / `control.txt` 写法 |

@@ -1,12 +1,10 @@
 #define _GNU_SOURCE
 #include "tsuchi.h"
-#include "pinyin_tbl.h"
 #include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
-#include <ctype.h>
 #include <stdint.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -82,16 +80,6 @@ static const SysDef SYS_TABLE[] = {
 };
 #define NSYS_DEF ((int)(sizeof(SYS_TABLE)/sizeof(SYS_TABLE[0])))
 
-static const char *ROM_EXT[] = {
-    ".zip",".7z",".rar",".nes",".smc",".sfc",".fig",".swc",".md",".gen",".smd",".bin",
-    ".gba",".gbc",".gb",".psx",".cue",".chd",".pbp",".iso",".img",".nds",".n64",".z64",
-    ".v64",".pce",".sgx",".sms",".gg",".ws",".wsc",".ngp",".ngc",".col",".a26",".a52",
-    ".a78",".atr",".xex",".d64",".t64",".prg",".crt",".dsk",".adf",".adz",".ipf",".st",
-    ".stx",".msa",".dim",".m3u",".sh",".dge",".pak",".p8",".scummvm",".exe",".bat",
-    ".lua",".32x",".vb",".lnx",".lyx",".tap",".cas",".mgw",".wav",".min",".eep",
-};
-#define NROM_EXT ((int)(sizeof(ROM_EXT)/sizeof(ROM_EXT[0])))
-
 static const char *SKIP_SYS[] = { "APPS", "System Volume Information", NULL };
 
 /* ------------------------------------------------------------------ helpers */
@@ -100,12 +88,7 @@ static int has_ext(const char *name, const char *ext){
     if(n<=e) return 0;
     return strcasecmp(name+n-e, ext)==0;
 }
-static int is_rom(const char *name){
-    const char *dot=strrchr(name,'.');
-    if(!dot||dot[1]==0) return 0;
-    for(int i=0;i<NROM_EXT;i++) if(has_ext(name,ROM_EXT[i])) return 1;
-    return 0;
-}
+static int is_rom(const char *name){ return rom_name_ok(name); }
 static int ascii_digit(char c){ return c>='0'&&c<='9'; }
 static int ascii_alpha(char c){ return (c>='A'&&c<='Z')||(c>='a'&&c<='z'); }
 static void clean_display_title(const char *src,char *dst,int cap){
@@ -333,6 +316,12 @@ static void hide_playlist_members(RawSys *r){
     free(refs);
 }
 
+static int keep_rom_name(const char *name,void *ctx){ (void)ctx; return is_rom(name); }
+static void on_rom_file(const char *path,void *ctx){
+    RawSys *r=ctx;
+    if(!r||r->n>=2048) return;
+    r->files[r->n++]=strdup(path);
+}
 static void scan_dir(const char *root, const char *sys, int only_missing, unsigned char ridx){
     if(only_missing && raw_find(sys)) return;
     char dir[320]; snprintf(dir,sizeof(dir),"%s/%s",root,sys);
@@ -340,6 +329,12 @@ static void scan_dir(const char *root, const char *sys, int only_missing, unsign
     DIR *d=opendir(dir); if(!d) return;
     RawSys *r=raw_find(sys); if(!r) r=raw_add(sys);
     if(r){ r->root=ridx; r->mt=mt; }
+    if(r && sysconf_get(SC_SCAN_NESTED)){
+        closedir(d);
+        dir_walk(dir,2,keep_rom_name,on_rom_file,r);
+        hide_playlist_members(r);
+        return;
+    }
     struct dirent *e;
     while(r && (e=readdir(d))){
         if(e->d_name[0]=='.') continue;
@@ -407,8 +402,11 @@ static int index_cache_load(App*a){
     FILE*f=fopen(path,"rb"); if(!f) return -1;
     char magic[4]; unsigned int ver=0,rm[2]={0,0},nr=0;
     if(fread(magic,1,4,f)!=4||memcmp(magic,"EMBI",4)){ fclose(f); return -1; }
-    if(fread(&ver,4,1,f)!=1||ver!=3){ fclose(f); return -1; }
+    if(fread(&ver,4,1,f)!=1||ver!=4){ fclose(f); return -1; }
     if(fread(rm,4,2,f)!=2){ fclose(f); return -1; }
+    unsigned int nest=0;
+    if(fread(&nest,4,1,f)!=1){ fclose(f); return -1; }
+    if(nest!=(sysconf_get(SC_SCAN_NESTED)?1u:0u)){ fclose(f); return -1; }
     for(int i=0;i<2;i++) if(path_mtime(ROOTS[i])!=rm[i]){ fclose(f); return -1; }
     if(fread(&nr,4,1,f)!=1||nr>MAX_SYSTEMS){ fclose(f); return -1; }
     for(unsigned i=0;i<nr;i++){
@@ -450,8 +448,9 @@ static int index_cache_load(App*a){
 static void index_cache_save(App*a,unsigned int rm0,unsigned int rm1){
     char path[512],tmp[520]; cache_file(a,path,sizeof(path)); snprintf(tmp,sizeof(tmp),"%s.tmp",path);
     FILE*f=fopen(tmp,"wb"); if(!f) return;
-    unsigned int ver=3,nr=(unsigned int)nraw,rm[2]={rm0,rm1};
-    fwrite("EMBI",1,4,f); fwrite(&ver,4,1,f); fwrite(rm,4,2,f); fwrite(&nr,4,1,f);
+    unsigned int ver=4,nr=(unsigned int)nraw,rm[2]={rm0,rm1};
+    unsigned int nest=sysconf_get(SC_SCAN_NESTED)?1u:0u;
+    fwrite("EMBI",1,4,f); fwrite(&ver,4,1,f); fwrite(rm,4,2,f); fwrite(&nest,4,1,f); fwrite(&nr,4,1,f);
     for(int i=0;i<nraw;i++){
         char id[24]={0}; snprintf(id,sizeof(id),"%s",raw[i].id);
         unsigned int mt=raw[i].mt,cnt=(unsigned int)raw[i].n;
@@ -576,66 +575,6 @@ static int build_index(App*a){
 }
 
 /* ------------------------------------------------------------------- search */
-static void norm_ascii(const char *s,char *out,int cap){
-    int o=0;
-    for(const char*p=s;*p&&o<cap-1;p++){
-        char c=*p;
-        if(c>='A'&&c<='Z') c=(char)(c+32);
-        if((c>='a'&&c<='z')||(c>='0'&&c<='9')) out[o++]=c;
-    }
-    out[o]=0;
-}
-static const char *syllable_of(unsigned int cp){
-    if(cp<0x4E00u||cp>0x9FFFu) return NULL;
-    unsigned short s=py_syllable[cp-0x4E00u];
-    if(!s||s>PY_SYL_COUNT) return NULL;
-    return py_syllables[s-1];
-}
-static int utf8_char(const unsigned char **sp){
-    const unsigned char *s=*sp; int c=*s++;
-    if(c<0x80){ *sp=s; return c; }
-    if((c&0xE0)==0xC0){ if(!*s){*sp=s;return '?';} c=((c&0x1F)<<6)|(*s++&0x3F); *sp=s; return c; }
-    if((c&0xF0)==0xE0){ if(!s[0]||!s[1]){*sp=s;return '?';} c=((c&0x0F)<<12)|((s[0]&0x3F)<<6)|(s[1]&0x3F); s+=2; *sp=s; return c; }
-    if((c&0xF8)==0xF0){ if(!s[0]||!s[1]||!s[2]){*sp=s;return '?';} c=((c&0x07)<<18)|((s[0]&0x3F)<<12)|((s[1]&0x3F)<<6)|(s[2]&0x3F); s+=3; *sp=s; return c; }
-    *sp=s; return '?';
-}
-/* Strip hack labels [..] (..) 【..】 for the initials. */
-static void strip_labels(const char *s,char *out,int cap){
-    int o=0;
-    for(const char*p=s;*p&&o<cap-1;){
-        if(*p=='['){ const char*e=strchr(p,']'); p=e?e+1:p+1; continue; }
-        if(*p=='('){ const char*e=strchr(p,')'); p=e?e+1:p+1; continue; }
-        if((unsigned char)p[0]==0xE3&&(unsigned char)p[1]==0x80&&(unsigned char)p[2]==0x90){ p+=3; continue; }
-        if((unsigned char)p[0]==0xE3&&(unsigned char)p[1]==0x80&&(unsigned char)p[2]==0x91){ p+=3; continue; }
-        out[o++]=*p++;
-    }
-    out[o]=0;
-}
-static void pinyin_of(const char *title,char *full,int fcap,char *ini,int icap){
-    char base[256]; strip_labels(title,base,sizeof(base));
-    if(!base[0]) snprintf(base,sizeof(base),"%s",title);
-    int fo=0, io=0, cjk=0;
-    const unsigned char *p=(const unsigned char*)base;
-    while(*p){
-        int cp=utf8_char(&p);
-        const char *syl=syllable_of((unsigned)cp);
-        if(syl){
-            int l=(int)strlen(syl);
-            if(fo+l<fcap){ memcpy(full+fo,syl,l); fo+=l; }
-            if(io<icap-1) ini[io++]=(char)syl[0];
-            cjk=1;
-        } else if(cp<128){
-            char c=(char)tolower(cp);
-            if((c>='a'&&c<='z')||(c>='0'&&c<='9')){
-                if(fo<fcap-1) full[fo++]=c;
-                if(io<icap-1) ini[io++]=c;
-            }
-        }
-    }
-    full[fo]=0; ini[io]=0;
-    if(!cjk&&io>0){ /* pure ASCII titles match as a whole word */ }
-    if(!ini[0]&&fo>0){ snprintf(ini,(size_t)icap,"%s",full); }
-}
 void search_build(App*a){
     if(a->spy||a->ngames<=0) return;
     size_t n=(size_t)a->ngames;
@@ -646,31 +585,8 @@ void search_build(App*a){
     a->sini=(char(*)[48])(buf+n*96);
     a->search_count=(int)n;
     for(int i=0;i<a->ngames;i++){
-        char full[96],ini[48];
-        pinyin_of(a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title,full,sizeof(full),ini,sizeof(ini));
-        for(int k=0;k<PY_ALIAS_COUNT;k++){
-            if(strstr(a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title,py_aliases[k].zh)){
-                char en[48]; norm_ascii(py_aliases[k].en,en,sizeof(en));
-                if(en[0]){
-                    char merged[96];
-                    snprintf(merged,sizeof(merged),"%s%s",en,full);
-                    snprintf(full,sizeof(full),"%s",merged);
-                    char ai[24]={0}; int ao=0;
-                    for(const char*q=py_aliases[k].en;*q&&ao<23;){
-                        while(*q&&!isalnum((unsigned char)*q))q++;
-                        if(!*q)break;
-                        ai[ao++]=(char)tolower((unsigned char)*q);
-                        while(*q&&isalnum((unsigned char)*q))q++;
-                    }
-                    char merged2[48];
-                    snprintf(merged2,sizeof(merged2),"%s%s",ini,ai);
-                    snprintf(ini,sizeof(ini),"%s",merged2);
-                }
-                break;
-            }
-        }
-        snprintf(a->spy[i],96,"%s",full);
-        snprintf(a->sini[i],48,"%s",ini);
+        const char *title=a->games[i].title_clean[0]?a->games[i].title_clean:a->games[i].title;
+        alpha_search_keys(title, a->spy[i], 96, a->sini[i], 48);
     }
     fprintf(stderr,"search index: %d games\n",a->ngames);
 }
@@ -720,6 +636,7 @@ int data_load(App*a){
     cores_load();
     covers_load(a);
     double t1=now_sec();
+    sysconf_load(a->config);   /* scan_nested is read while the library is built */
     /* A missing library is never fatal. A frontend that exits here is
      * restarted by the OS and exits again, forever, with a black screen: the
      * one-card setup (no Roms folder on any card) did exactly that. Wait
@@ -773,6 +690,7 @@ int data_load(App*a){
     if(theme(a)->font[0]) font_apply(a,theme(a)->font);   /* theme TTF, else assets/font.ttf */
     history_load(a);            /* history + play time feed the sort orders */
     collection_load(a);         /* named lists of ROM paths */
+    hidden_load(a);             /* path list; the home list skips these */
     if(a->set.last_system<0||a->set.last_system>=a->nsys)a->set.last_system=0;
     a->sys_index=a->set.last_system;
     build_list(a);
@@ -833,20 +751,39 @@ void settings_save(App*a){
     int vals[11]={a->set.theme,a->set.volume,a->set.brightness,a->set.fav_filter,a->set.last_system,a->set.last_game,a->set.icon_pack,a->set.sort,a->set.lang,a->set.reduce_motion,a->set.high_contrast};
     fwrite(vals,sizeof(vals),1,f); fclose(f); rename(tmp,path);
 }
+void fav_save(App*a);
+static void fav_export(App*a);
 void fav_load(App*a){
     a->fav=calloc((size_t)a->ngames,1); a->fav_count=0; if(!a->fav)return;
-    char path[512]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); FILE*f=fopen(path,"rb"); if(!f)return;
+    char path[512]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); FILE*f=fopen(path,"rb"); if(!f){ fav_export(a); return; }
     char magic[4]; uint32_t v=0,cnt=0;
     if(fread(magic,1,4,f)==4 && !memcmp(magic,"EMBF",4) && fread(&v,4,1,f)==1 && v==1 && fread(&cnt,4,1,f)==1 && cnt==(uint32_t)a->ngames){
         size_t bytes=((size_t)a->ngames+7)/8; if(fread(a->fav,1,bytes,f)!=bytes){ memset(a->fav,0,bytes); }
     }
     fclose(f);
     for(int i=0;i<a->ngames;i++) if(a->fav[i])a->fav_count++;
+    fav_export(a);
 }
 void fav_save(App*a){
     char path[512],tmp[520]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); snprintf(tmp,sizeof(tmp),"%s.tmp",path);
     FILE*f=fopen(tmp,"wb"); if(!f)return; fwrite("EMBF",1,4,f); uint32_t v=1,cnt=a->ngames; fwrite(&v,4,1,f); fwrite(&cnt,4,1,f);
     size_t bytes=((size_t)a->ngames+7)/8; fwrite(a->fav,1,bytes,f); fclose(f); rename(tmp,path);
+    fav_export(a);
+}
+static void fav_export(App*a){
+    if(!a||!a->config[0]) return;
+    const char **list=NULL;
+    int n=0;
+    if(a->fav&&a->fav_count>0){
+        list=calloc((size_t)a->fav_count,sizeof(char*));
+        if(!list) return;
+        for(int i=0;i<a->ngames&&n<a->fav_count;i++)
+            if(a->fav[i]&&a->games[i].rom[0]) list[n++]=a->games[i].rom;
+    }
+    char path[512];
+    int k=snprintf(path,sizeof(path),"%s/fav.txt",a->config);
+    if(k>0&&k<(int)sizeof(path)) fav_paths_write(path,list,n);
+    free(list);
 }
 /* ------------------------------------------------------------------ history
  * One ROM path per line, newest first. Paths, not indices: the library is
@@ -871,6 +808,7 @@ static int game_by_rom(App*a,const char*rom){
     while(rom_hash[k]>=0){ if(!strcmp(a->games[rom_hash[k]].rom,rom)) return rom_hash[k]; k=(k+1)&(unsigned)(rom_hash_n-1); }
     return -1;
 }
+int game_find_rom(App *a, const char *rom){ return a&&rom?game_by_rom(a,rom):-1; }
 static void playtime_load(App*a);
 void history_load(App*a){
     a->nrecent=0;
@@ -973,9 +911,20 @@ void history_push(App*a,int gi){
     fclose(f); rename(tmp,path);
 }
 
-/* Sort keys for a system's list. Within a system games[] is already in
- * name order, so the game index is the tie-break and SORT_NAME is a no-op. */
+/* Name order follows the display title (alpha_cmp: pinyin, case-fold,
+ * labels stripped) so letter groups are contiguous. Recent / most-played
+ * keep their own keys and break ties by game index. */
 static App *sort_app; static int *sort_rank;
+static const char *sort_title(App *a, int gi){
+    if(gi<0||gi>=a->ngames) return "";
+    return disp_name(a->games[gi].title_clean, a->games[gi].title, sysconf_get(SC_SHOW_FILE));
+}
+static int cmp_name(const void *x, const void *y){
+    int i=*(const int*)x, j=*(const int*)y; App *a=sort_app;
+    int c=alpha_cmp(sort_title(a,i), sort_title(a,j));
+    if(c) return c;
+    return i<j?-1:1;
+}
 static int cmp_sorted(const void*x,const void*y){
     int i=*(const int*)x, j=*(const int*)y; App*a=sort_app;
     if(a->set.sort==SORT_RECENT){
@@ -990,21 +939,50 @@ static int cmp_sorted(const void*x,const void*y){
     return i<j?-1:i>j;
 }
 static void sort_list(App*a,int*l,int n){
-    if(a->set.sort==SORT_NAME||n<2) return;
+    if(n<2) return;
+    sort_app=a;
+    if(a->set.sort==SORT_NAME){ qsort(l,(size_t)n,sizeof(int),cmp_name); return; }
     sort_rank=malloc(sizeof(int)*(size_t)(a->ngames?a->ngames:1)); if(!sort_rank) return;
     for(int i=0;i<a->ngames;i++) sort_rank[i]=HISTORY_MAX;
     for(int k=0;k<a->nrecent;k++) if(a->recent[k]>=0&&a->recent[k]<a->ngames) sort_rank[a->recent[k]]=k;
-    sort_app=a; qsort(l,(size_t)n,sizeof(int),cmp_sorted);
+    qsort(l,(size_t)n,sizeof(int),cmp_sorted);
     free(sort_rank); sort_rank=NULL;
 }
 
+void hidden_load(App*a){
+    if(!a) return;
+    if(a->ngames>0){
+        if(!a->hide) a->hide=calloc((size_t)a->ngames,1);
+        else memset(a->hide,0,(size_t)a->ngames);
+    }
+    if(!a->config[0]) return;
+    char path[512];
+    int k=snprintf(path,sizeof(path),"%s/hidden.txt",a->config);
+    if(k<=0||k>=(int)sizeof(path)) return;
+    FILE *f=fopen(path,"r");
+    if(!f) return;
+    char line[300];
+    while(fgets(line,sizeof(line),f)){
+        line[strcspn(line,"\r\n")]=0;
+        if(!line[0]||line[0]=='#') continue;
+        int gi=game_by_rom(a,line);
+        if(gi>=0&&a->hide) a->hide[gi]=1;
+    }
+    fclose(f);
+}
 void build_list(App*a){
     free(a->list); a->list=NULL; a->nlist=0;
     if(a->recent_mode && a->nrecent>0){
         int *tmp=malloc(sizeof(int)*(size_t)a->nrecent); if(!tmp) return;
-        memcpy(tmp,a->recent,sizeof(int)*(size_t)a->nrecent);
-        a->list=tmp; a->nlist=a->nrecent;
-        if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=a->nlist)a->list_pos=a->nlist-1;
+        int n=0;
+        for(int i=0;i<a->nrecent;i++){
+            int gi=a->recent[i];
+            if(gi<0||gi>=a->ngames) continue;
+            if(a->hide&&a->hide[gi]) continue;
+            tmp[n++]=gi;
+        }
+        a->list=tmp; a->nlist=n;
+        if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=a->nlist)a->list_pos=a->nlist?a->nlist-1:0;
         return;
     }
     a->recent_mode=0;
@@ -1015,6 +993,7 @@ void build_list(App*a){
         for(int i=0;i<cnt;i++){
             int gi=game_by_rom(a,a->coll_paths[first+i]);
             if(gi<0)continue;
+            if(a->hide&&a->hide[gi])continue;
             if(a->set.fav_filter&&!a->fav[gi])continue;
             tmp[n++]=gi;
         }
@@ -1028,7 +1007,7 @@ void build_list(App*a){
     int sys=a->sys_index; if(sys<0||sys>=a->nsys)sys=0;
     int first=a->systems[sys].first, cnt=a->systems[sys].count;
     int *tmp=malloc((size_t)(cnt?cnt:1)*sizeof(int)); if(!tmp)return; int n=0;
-    for(int i=0;i<cnt;i++){ int gi=first+i; if(gi<0||gi>=a->ngames)continue; if(a->set.fav_filter && !a->fav[gi])continue; tmp[n++]=gi; }
+    for(int i=0;i<cnt;i++){ int gi=first+i; if(gi<0||gi>=a->ngames)continue; if(a->hide&&a->hide[gi])continue; if(a->set.fav_filter && !a->fav[gi])continue; tmp[n++]=gi; }
     sort_list(a,tmp,n);
     a->list=tmp; a->nlist=n;
     if(a->list_pos<0)a->list_pos=0; if(a->list_pos>=n)a->list_pos=n?n-1:0;

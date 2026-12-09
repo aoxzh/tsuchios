@@ -44,6 +44,59 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --bench N | --cards N | --search-debug --query TEXT\n",p);
     fprintf(stderr,"       %s --keytest | --keylog [seconds] | --wifitest | --fifo-test [seconds]\n",p);
     fprintf(stderr,"       %s --collection-list | --collection-add NAME | --collection-toggle NAME ROM | --collection-remove NAME ROM\n",p);
+    fprintf(stderr,"       %s --games     list ROMs under the ROM roots, two subfolders deep\n",p);
+    fprintf(stderr,"       %s --activity [playtime.txt]   longest sessions: seconds, launches, rom\n",p);
+    fprintf(stderr,"       %s --themes [dir]   theme index, id, name, English name, accent\n",p);
+    fprintf(stderr,"       %s --gov-get FILE ROM | --gov-set FILE ROM 0|1|2 | --gov-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --vthread-get FILE ROM | --vthread-set FILE ROM 0|1 | --vthread-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --iscale-get FILE ROM | --iscale-set FILE ROM 0|1 | --iscale-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --amute-get FILE ROM | --amute-set FILE ROM 0|1 | --amute-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --vsmooth-get FILE ROM | --vsmooth-set FILE ROM 0|1 | --vsmooth-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --zones            the 22 time zones, and which one is current\n",p);
+    fprintf(stderr,"       %s --rewind-get FILE ROM | --rewind-set FILE ROM 0|1 | --rewind-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --ffwd-get FILE ROM | --ffwd-set FILE ROM 0|2|3|4|5 | --ffwd-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --gvol-get FILE ROM | --gvol-set FILE ROM -12..12 | --gvol-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --aspect-get FILE ROM | --aspect-set FILE ROM 0|1|5|22 | --aspect-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --rotate-get FILE ROM | --rotate-set FILE ROM 0|1|2|3 | --rotate-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --ahead-get FILE ROM | --ahead-set FILE ROM 0|1|2|3|4 | --ahead-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --fdelay-get FILE ROM | --fdelay-set FILE ROM 0..8 | --fdelay-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --asave-get FILE ROM | --asave-set FILE ROM 0|1|2|3 | --asave-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --crop-get FILE ROM | --crop-set FILE ROM 0|1 | --crop-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --latency-get FILE ROM | --latency-set FILE ROM 32|64|96|128 | --latency-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --vsync-get FILE ROM | --vsync-set FILE ROM 0|1 | --vsync-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --audsync-get FILE ROM | --audsync-set FILE ROM 0|1 | --audsync-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --bfi-get FILE ROM | --bfi-set FILE ROM 0|1 | --bfi-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --rstep-get FILE ROM | --rstep-set FILE ROM 1|2|4|6|8 | --rstep-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --ffskip-get FILE ROM | --ffskip-set FILE ROM 0|1 | --ffskip-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --hsync-get FILE ROM | --hsync-set FILE ROM 0|1|2|3 | --hsync-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --arate-get FILE ROM | --arate-set FILE ROM 44100|48000 | --arate-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --chain-get FILE ROM | --chain-set FILE ROM 2|3 | --chain-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --sindex-get FILE ROM | --sindex-set FILE ROM 0|1 | --sindex-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --skew-get FILE ROM | --skew-set FILE ROM 0|2|5|10 | --skew-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --sram-get FILE ROM | --sram-set FILE ROM 0|10|30|60|300 | --sram-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --vswap-get FILE ROM | --vswap-set FILE ROM 1|2|3|4 | --vswap-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --ipoll-get FILE ROM | --ipoll-set FILE ROM 0|1|2 | --ipoll-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --rbuf-get FILE ROM | --rbuf-set FILE ROM 10|20|50|100 | --rbuf-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --resamp-get FILE ROM | --resamp-set FILE ROM 0|1 | --resamp-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --mlat-get FILE ROM | --mlat-set FILE ROM 1|2|3 | --mlat-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --tper-get FILE ROM | --tper-set FILE ROM 2|4|6|8|10 | --tper-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --rctl-get FILE ROM | --rctl-set FILE ROM 0|1 | --rctl-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --fdauto-get FILE ROM | --fdauto-set FILE ROM 0|1 | --fdauto-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --tmode-get FILE ROM | --tmode-set FILE ROM 0|1|2 | --tmode-clear FILE ROM\n",p);
+    fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
+    fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
+    fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
+    fprintf(stderr,"       %s --missing          playlist entries whose files are not in the same folder\n",p);
+    fprintf(stderr,"       %s --geometry W H     letterbox square for a framebuffer; does not switch HDMI\n",p);
+    fprintf(stderr,"       %s --bios             BIOS files the game-options page warns about\n",p);
+    fprintf(stderr,"       %s --sidecar          ROMs with no Imgs/<stem>.png beside them\n",p);
+    fprintf(stderr,"       %s --added            ROMs by file time, newest first\n",p);
+    fprintf(stderr,"       %s --overrides FILE   per-game cores from game-cores.txt\n",p);
+    fprintf(stderr,"       %s --patches          .ips/.bps beside a ROM; does not apply them\n",p);
+    fprintf(stderr,"       %s --cheats           .cht beside a ROM; does not read or enable it\n",p);
+    fprintf(stderr,"       %s --tracks FILE      names inside one m3u, cue, or gdi\n",p);
+    fprintf(stderr,"       %s --shots DIR        screenshot names, newest first; no image bytes\n",p);
+    fprintf(stderr,"       %s --counts           ROM files per system folder\n",p);
 }
 static int dir_ok(const char *p){ struct stat st; return p&&*p&&stat(p,&st)==0&&S_ISDIR(st.st_mode); }
 /* The launcher has to find its assets on several possible layouts: the stock
@@ -89,6 +142,61 @@ int main(int argc,char**argv){
     const char *ss_dir=NULL,*ss_in=NULL,*ss_host=NULL,*ss_file=NULL;
     int ss_port=0,ss_seconds=0;
     int coll_list=0,coll_toggle=0,coll_remove=0; const char *coll_name_arg=NULL,*coll_rom_arg=NULL;
+    int task_mode=0; const char *task_arg=NULL;
+    int games_mode=0;
+    int activity_mode=0; const char *activity_path=NULL;
+    int themes_mode=0; const char *themes_dir=NULL;
+    int gov_op=0; const char *gov_file=NULL,*gov_rom=NULL; int gov_mode_n=-1;
+    int vt_op=0; const char *vt_file=NULL,*vt_rom=NULL; int vt_mode_n=-1;
+    int sc_op=0; const char *sc_file=NULL,*sc_rom=NULL; int sc_mode_n=-1;
+    int mu_op=0; const char *mu_file=NULL,*mu_rom=NULL; int mu_mode_n=-1;
+    int sm_op=0; const char *sm_file=NULL,*sm_rom=NULL; int sm_mode_n=-1;
+    int zones_mode=0;
+    int rw_op=0; const char *rw_file=NULL,*rw_rom=NULL; int rw_mode_n=-1;
+    int ff_op=0; const char *ff_file=NULL,*ff_rom=NULL; int ff_mode_n=-1;
+    int gv_op=0; const char *gv_file=NULL,*gv_rom=NULL; int gv_db=-1;
+    int as_op=0; const char *as_file=NULL,*as_rom=NULL; int as_mode_n=-1;
+    int rot_op=0; const char *rot_file=NULL,*rot_rom=NULL; int rot_mode_n=-1;
+    int ah_op=0; const char *ah_file=NULL,*ah_rom=NULL; int ah_mode_n=-1;
+    int dl_op=0; const char *dl_file=NULL,*dl_rom=NULL; int dl_mode_n=-1;
+    int av_op=0; const char *av_file=NULL,*av_rom=NULL; int av_mode_n=-1;
+    int cr_op=0; const char *cr_file=NULL,*cr_rom=NULL; int cr_mode_n=-1;
+    int ly_op=0; const char *ly_file=NULL,*ly_rom=NULL; int ly_mode_n=-1;
+    int vy_op=0; const char *vy_file=NULL,*vy_rom=NULL; int vy_mode_n=-1;
+    int au_op=0; const char *au_file=NULL,*au_rom=NULL; int au_mode_n=-1;
+    int bf_op=0; const char *bf_file=NULL,*bf_rom=NULL; int bf_mode_n=-1;
+    int rs_op=0; const char *rs_file=NULL,*rs_rom=NULL; int rs_mode_n=-1;
+    int fk_op=0; const char *fk_file=NULL,*fk_rom=NULL; int fk_mode_n=-1;
+    int hs_op=0; const char *hs_file=NULL,*hs_rom=NULL; int hs_mode_n=-1;
+    int rt_op=0; const char *rt_file=NULL,*rt_rom=NULL; int rt_mode_n=-1;
+    int cn_op=0; const char *cn_file=NULL,*cn_rom=NULL; int cn_mode_n=-1;
+    int si_op=0; const char *si_file=NULL,*si_rom=NULL; int si_mode_n=-1;
+    int sk_op=0; const char *sk_file=NULL,*sk_rom=NULL; int sk_mode_n=-1;
+    int sr_op=0; const char *sr_file=NULL,*sr_rom=NULL; int sr_mode_n=-1;
+    int sw_op=0; const char *sw_file=NULL,*sw_rom=NULL; int sw_mode_n=-1;
+    int pl_op=0; const char *pl_file=NULL,*pl_rom=NULL; int pl_mode_n=-1;
+    int rb_op=0; const char *rb_file=NULL,*rb_rom=NULL; int rb_mode_n=-1;
+    int rm_op=0; const char *rm_file=NULL,*rm_rom=NULL; int rm_mode_n=-1;
+    int ml_op=0; const char *ml_file=NULL,*ml_rom=NULL; int ml_mode_n=-1;
+    int tp_op=0; const char *tp_file=NULL,*tp_rom=NULL; int tp_mode_n=-1;
+    int rc_op=0; const char *rc_file=NULL,*rc_rom=NULL; int rc_mode_n=-1;
+    int fa_op=0; const char *fa_file=NULL,*fa_rom=NULL; int fa_mode_n=-1;
+    int tm_op=0; const char *tm_file=NULL,*tm_rom=NULL; int tm_mode_n=-1;
+    int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
+    int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
+    int dupes_mode=0;
+    int missing_mode=0;
+    int geom_mode=0, geom_w=0, geom_h=0;
+    int bios_mode=0;
+    int side_mode=0;
+    int added_mode=0;
+    int ov_mode=0; const char *ov_file=NULL;
+    int patch_mode=0;
+    int cheat_mode=0;
+    int tracks_mode=0; const char *tracks_file=NULL;
+    int shots_mode=0; const char *shots_dir_arg=NULL;
+    int counts_mode=0;
+    int web_mode=0, web_port=8765, web_seconds=0; const char *web_state=NULL;
     for(int i=1;i<argc;i++){
         /* multi-call: the power daemon is this binary too (launch_frontend.sh) */
         /* agents / scripts: tsuchi [--config DIR] --get | --set key=value ...
@@ -134,6 +242,138 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--collection-add")&&i+1<argc)coll_name_arg=argv[++i];
         else if(!strcmp(argv[i],"--collection-toggle")&&i+2<argc){ coll_toggle=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
         else if(!strcmp(argv[i],"--collection-remove")&&i+2<argc){ coll_remove=1; coll_name_arg=argv[++i]; coll_rom_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--task")&&i+1<argc){ task_mode=1; task_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--games")) games_mode=1;
+        else if(!strcmp(argv[i],"--activity")){
+            activity_mode=1;
+            if(i+1<argc&&argv[i+1][0]!='-') activity_path=argv[++i];
+        }
+        else if(!strcmp(argv[i],"--themes")){
+            themes_mode=1;
+            if(i+1<argc&&argv[i+1][0]!='-') themes_dir=argv[++i];
+        }
+        else if(!strcmp(argv[i],"--gov-get")&&i+2<argc){ gov_op=1; gov_file=argv[++i]; gov_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gov-set")&&i+3<argc){ gov_op=2; gov_file=argv[++i]; gov_rom=argv[++i]; gov_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--gov-clear")&&i+2<argc){ gov_op=3; gov_file=argv[++i]; gov_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vthread-get")&&i+2<argc){ vt_op=1; vt_file=argv[++i]; vt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vthread-set")&&i+3<argc){ vt_op=2; vt_file=argv[++i]; vt_rom=argv[++i]; vt_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--vthread-clear")&&i+2<argc){ vt_op=3; vt_file=argv[++i]; vt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--iscale-get")&&i+2<argc){ sc_op=1; sc_file=argv[++i]; sc_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--iscale-set")&&i+3<argc){ sc_op=2; sc_file=argv[++i]; sc_rom=argv[++i]; sc_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--iscale-clear")&&i+2<argc){ sc_op=3; sc_file=argv[++i]; sc_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--amute-get")&&i+2<argc){ mu_op=1; mu_file=argv[++i]; mu_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--amute-set")&&i+3<argc){ mu_op=2; mu_file=argv[++i]; mu_rom=argv[++i]; mu_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--amute-clear")&&i+2<argc){ mu_op=3; mu_file=argv[++i]; mu_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsmooth-get")&&i+2<argc){ sm_op=1; sm_file=argv[++i]; sm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsmooth-set")&&i+3<argc){ sm_op=2; sm_file=argv[++i]; sm_rom=argv[++i]; sm_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--vsmooth-clear")&&i+2<argc){ sm_op=3; sm_file=argv[++i]; sm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--zones")) zones_mode=1;
+        else if(!strcmp(argv[i],"--rewind-get")&&i+2<argc){ rw_op=1; rw_file=argv[++i]; rw_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rewind-set")&&i+3<argc){ rw_op=2; rw_file=argv[++i]; rw_rom=argv[++i]; rw_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rewind-clear")&&i+2<argc){ rw_op=3; rw_file=argv[++i]; rw_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffwd-get")&&i+2<argc){ ff_op=1; ff_file=argv[++i]; ff_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffwd-set")&&i+3<argc){ ff_op=2; ff_file=argv[++i]; ff_rom=argv[++i]; ff_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ffwd-clear")&&i+2<argc){ ff_op=3; ff_file=argv[++i]; ff_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gvol-get")&&i+2<argc){ gv_op=1; gv_file=argv[++i]; gv_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--gvol-set")&&i+3<argc){ gv_op=2; gv_file=argv[++i]; gv_rom=argv[++i]; gv_db=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--gvol-clear")&&i+2<argc){ gv_op=3; gv_file=argv[++i]; gv_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--aspect-get")&&i+2<argc){ as_op=1; as_file=argv[++i]; as_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--aspect-set")&&i+3<argc){ as_op=2; as_file=argv[++i]; as_rom=argv[++i]; as_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--aspect-clear")&&i+2<argc){ as_op=3; as_file=argv[++i]; as_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rotate-get")&&i+2<argc){ rot_op=1; rot_file=argv[++i]; rot_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rotate-set")&&i+3<argc){ rot_op=2; rot_file=argv[++i]; rot_rom=argv[++i]; rot_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rotate-clear")&&i+2<argc){ rot_op=3; rot_file=argv[++i]; rot_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ahead-get")&&i+2<argc){ ah_op=1; ah_file=argv[++i]; ah_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ahead-set")&&i+3<argc){ ah_op=2; ah_file=argv[++i]; ah_rom=argv[++i]; ah_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ahead-clear")&&i+2<argc){ ah_op=3; ah_file=argv[++i]; ah_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--fdelay-get")&&i+2<argc){ dl_op=1; dl_file=argv[++i]; dl_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--fdelay-set")&&i+3<argc){ dl_op=2; dl_file=argv[++i]; dl_rom=argv[++i]; dl_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--fdelay-clear")&&i+2<argc){ dl_op=3; dl_file=argv[++i]; dl_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--asave-get")&&i+2<argc){ av_op=1; av_file=argv[++i]; av_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--asave-set")&&i+3<argc){ av_op=2; av_file=argv[++i]; av_rom=argv[++i]; av_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--asave-clear")&&i+2<argc){ av_op=3; av_file=argv[++i]; av_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--crop-get")&&i+2<argc){ cr_op=1; cr_file=argv[++i]; cr_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--crop-set")&&i+3<argc){ cr_op=2; cr_file=argv[++i]; cr_rom=argv[++i]; cr_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--crop-clear")&&i+2<argc){ cr_op=3; cr_file=argv[++i]; cr_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--latency-get")&&i+2<argc){ ly_op=1; ly_file=argv[++i]; ly_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--latency-set")&&i+3<argc){ ly_op=2; ly_file=argv[++i]; ly_rom=argv[++i]; ly_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--latency-clear")&&i+2<argc){ ly_op=3; ly_file=argv[++i]; ly_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsync-get")&&i+2<argc){ vy_op=1; vy_file=argv[++i]; vy_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vsync-set")&&i+3<argc){ vy_op=2; vy_file=argv[++i]; vy_rom=argv[++i]; vy_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--vsync-clear")&&i+2<argc){ vy_op=3; vy_file=argv[++i]; vy_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--audsync-get")&&i+2<argc){ au_op=1; au_file=argv[++i]; au_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--audsync-set")&&i+3<argc){ au_op=2; au_file=argv[++i]; au_rom=argv[++i]; au_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--audsync-clear")&&i+2<argc){ au_op=3; au_file=argv[++i]; au_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--bfi-get")&&i+2<argc){ bf_op=1; bf_file=argv[++i]; bf_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--bfi-set")&&i+3<argc){ bf_op=2; bf_file=argv[++i]; bf_rom=argv[++i]; bf_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--bfi-clear")&&i+2<argc){ bf_op=3; bf_file=argv[++i]; bf_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rstep-get")&&i+2<argc){ rs_op=1; rs_file=argv[++i]; rs_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rstep-set")&&i+3<argc){ rs_op=2; rs_file=argv[++i]; rs_rom=argv[++i]; rs_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rstep-clear")&&i+2<argc){ rs_op=3; rs_file=argv[++i]; rs_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffskip-get")&&i+2<argc){ fk_op=1; fk_file=argv[++i]; fk_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ffskip-set")&&i+3<argc){ fk_op=2; fk_file=argv[++i]; fk_rom=argv[++i]; fk_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ffskip-clear")&&i+2<argc){ fk_op=3; fk_file=argv[++i]; fk_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hsync-get")&&i+2<argc){ hs_op=1; hs_file=argv[++i]; hs_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hsync-set")&&i+3<argc){ hs_op=2; hs_file=argv[++i]; hs_rom=argv[++i]; hs_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--hsync-clear")&&i+2<argc){ hs_op=3; hs_file=argv[++i]; hs_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--arate-get")&&i+2<argc){ rt_op=1; rt_file=argv[++i]; rt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--arate-set")&&i+3<argc){ rt_op=2; rt_file=argv[++i]; rt_rom=argv[++i]; rt_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--arate-clear")&&i+2<argc){ rt_op=3; rt_file=argv[++i]; rt_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--chain-get")&&i+2<argc){ cn_op=1; cn_file=argv[++i]; cn_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--chain-set")&&i+3<argc){ cn_op=2; cn_file=argv[++i]; cn_rom=argv[++i]; cn_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--chain-clear")&&i+2<argc){ cn_op=3; cn_file=argv[++i]; cn_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sindex-get")&&i+2<argc){ si_op=1; si_file=argv[++i]; si_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sindex-set")&&i+3<argc){ si_op=2; si_file=argv[++i]; si_rom=argv[++i]; si_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--sindex-clear")&&i+2<argc){ si_op=3; si_file=argv[++i]; si_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--skew-get")&&i+2<argc){ sk_op=1; sk_file=argv[++i]; sk_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--skew-set")&&i+3<argc){ sk_op=2; sk_file=argv[++i]; sk_rom=argv[++i]; sk_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--skew-clear")&&i+2<argc){ sk_op=3; sk_file=argv[++i]; sk_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sram-get")&&i+2<argc){ sr_op=1; sr_file=argv[++i]; sr_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--sram-set")&&i+3<argc){ sr_op=2; sr_file=argv[++i]; sr_rom=argv[++i]; sr_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--sram-clear")&&i+2<argc){ sr_op=3; sr_file=argv[++i]; sr_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vswap-get")&&i+2<argc){ sw_op=1; sw_file=argv[++i]; sw_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--vswap-set")&&i+3<argc){ sw_op=2; sw_file=argv[++i]; sw_rom=argv[++i]; sw_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--vswap-clear")&&i+2<argc){ sw_op=3; sw_file=argv[++i]; sw_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ipoll-get")&&i+2<argc){ pl_op=1; pl_file=argv[++i]; pl_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--ipoll-set")&&i+3<argc){ pl_op=2; pl_file=argv[++i]; pl_rom=argv[++i]; pl_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--ipoll-clear")&&i+2<argc){ pl_op=3; pl_file=argv[++i]; pl_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rbuf-get")&&i+2<argc){ rb_op=1; rb_file=argv[++i]; rb_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rbuf-set")&&i+3<argc){ rb_op=2; rb_file=argv[++i]; rb_rom=argv[++i]; rb_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rbuf-clear")&&i+2<argc){ rb_op=3; rb_file=argv[++i]; rb_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--resamp-get")&&i+2<argc){ rm_op=1; rm_file=argv[++i]; rm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--resamp-set")&&i+3<argc){ rm_op=2; rm_file=argv[++i]; rm_rom=argv[++i]; rm_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--resamp-clear")&&i+2<argc){ rm_op=3; rm_file=argv[++i]; rm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--mlat-get")&&i+2<argc){ ml_op=1; ml_file=argv[++i]; ml_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--mlat-set")&&i+3<argc){ ml_op=2; ml_file=argv[++i]; ml_rom=argv[++i]; ml_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--mlat-clear")&&i+2<argc){ ml_op=3; ml_file=argv[++i]; ml_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--tper-get")&&i+2<argc){ tp_op=1; tp_file=argv[++i]; tp_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--tper-set")&&i+3<argc){ tp_op=2; tp_file=argv[++i]; tp_rom=argv[++i]; tp_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--tper-clear")&&i+2<argc){ tp_op=3; tp_file=argv[++i]; tp_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rctl-get")&&i+2<argc){ rc_op=1; rc_file=argv[++i]; rc_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--rctl-set")&&i+3<argc){ rc_op=2; rc_file=argv[++i]; rc_rom=argv[++i]; rc_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--rctl-clear")&&i+2<argc){ rc_op=3; rc_file=argv[++i]; rc_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--fdauto-get")&&i+2<argc){ fa_op=1; fa_file=argv[++i]; fa_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--fdauto-set")&&i+3<argc){ fa_op=2; fa_file=argv[++i]; fa_rom=argv[++i]; fa_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--fdauto-clear")&&i+2<argc){ fa_op=3; fa_file=argv[++i]; fa_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--tmode-get")&&i+2<argc){ tm_op=1; tm_file=argv[++i]; tm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--tmode-set")&&i+3<argc){ tm_op=2; tm_file=argv[++i]; tm_rom=argv[++i]; tm_mode_n=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--tmode-clear")&&i+2<argc){ tm_op=3; tm_file=argv[++i]; tm_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-list")&&i+1<argc){ hide_op=1; hide_file=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--saves")&&i+2<argc){ saves_mode=1; saves_path=argv[++i]; saves_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
+        else if(!strcmp(argv[i],"--missing")) missing_mode=1;
+        else if(!strcmp(argv[i],"--geometry")&&i+2<argc){ geom_mode=1; geom_w=atoi(argv[++i]); geom_h=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--bios")) bios_mode=1;
+        else if(!strcmp(argv[i],"--sidecar")) side_mode=1;
+        else if(!strcmp(argv[i],"--added")) added_mode=1;
+        else if(!strcmp(argv[i],"--overrides")&&i+1<argc){ ov_mode=1; ov_file=argv[++i]; }
+        else if(!strcmp(argv[i],"--patches")) patch_mode=1;
+        else if(!strcmp(argv[i],"--cheats")) cheat_mode=1;
+        else if(!strcmp(argv[i],"--tracks")&&i+1<argc){ tracks_mode=1; tracks_file=argv[++i]; }
+        else if(!strcmp(argv[i],"--shots")&&i+1<argc){ shots_mode=1; shots_dir_arg=argv[++i]; }
+        else if(!strcmp(argv[i],"--counts")) counts_mode=1;
         else if(!strcmp(argv[i],"--seconds")&&i+1<argc)seconds=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--stride")&&i+1<argc)shot_stride=atoi(argv[++i]);
         else if(!strcmp(argv[i],"--ion"))shot_ion=1;
@@ -152,6 +392,10 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--savesend")&&i+3<argc){
             ss_host=argv[++i]; ss_port=atoi(argv[++i]); ss_file=argv[++i];
         }
+        else if(!strcmp(argv[i],"--webdash")&&i+3<argc){
+            web_mode=1; config=argv[++i]; web_state=argv[++i]; web_port=atoi(argv[++i]);
+            if(i+1<argc&&argv[i+1][0]!='-') web_seconds=atoi(argv[++i]);
+        }
         else if(!strcmp(argv[i],"--assets")&&i+1<argc)assets=argv[++i];
         else if(!strcmp(argv[i],"--intro-frames")&&i+1<argc)intro_out=argv[++i];
         else if(!strcmp(argv[i],"--config")&&i+1<argc)config=argv[++i];
@@ -160,6 +404,10 @@ int main(int argc,char**argv){
     snprintf(a->assets,sizeof(a->assets),"%s",assets);
     snprintf(a->config,sizeof(a->config),"%s",config);
     mkdir(a->config,0755);
+    if(web_mode){
+        if(web_port<=0||web_port>65535){ fprintf(stderr,"webdash: bad port\n"); return 2; }
+        return webdash_serve(a->config, web_state&&*web_state?web_state:TS_STATE, web_port, web_seconds);
+    }
     if(ra_cmd){
         if(!strcmp(ra_cmd,"status")){
             const char *ig=getenv("TSUCHI_INGAME"); if(!ig||!*ig) ig=TS_INGAME;
@@ -224,6 +472,625 @@ int main(int argc,char**argv){
         }
         printf("%s\n",a->coll_name[idx]);
         return 0;
+    }
+    if(gov_op){
+        if(gov_op==1){
+            int m=gov_lookup(gov_file,gov_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=gov_op==3?-1:gov_mode_n;
+        if(gov_set(gov_file,gov_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(dupes_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=dupe_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"dupes: truncated\n");
+        return 0;
+    }
+    if(missing_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=playlist_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"missing: truncated\n");
+        return 0;
+    }
+    if(geom_mode){
+        if(geom_w<1||geom_h<1||geom_w>8192||geom_h>8192) return 1;
+        int dw=0,dh=0,ox=0,oy=0;
+        disp_scale_geometry(geom_w,geom_h,&dw,&dh,&ox,&oy);
+        printf("{\"w\":%d,\"h\":%d,\"draw_w\":%d,\"draw_h\":%d,\"ox\":%d,\"oy\":%d}\n",geom_w,geom_h,dw,dh,ox,oy);
+        return 0;
+    }
+    if(bios_mode){
+        char rows[16][96];
+        int trunc=0;
+        int n=bios_report(bios_folder(),rows,16,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",rows[i]);
+        if(trunc) fprintf(stderr,"bios: truncated\n");
+        return 0;
+    }
+    if(side_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=sidecar_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"sidecar: truncated\n");
+        return 0;
+    }
+    if(added_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=added_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"added: truncated\n");
+        return 0;
+    }
+    if(ov_mode){
+        char lines[40][240];
+        int trunc=0;
+        int n=core_overrides(ov_file,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"overrides: truncated\n");
+        return 0;
+    }
+    if(patch_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=patch_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"patches: truncated\n");
+        return 0;
+    }
+    if(cheat_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][240];
+        int trunc=0;
+        int n=cheat_scan(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"cheats: truncated\n");
+        return 0;
+    }
+    if(tracks_mode){
+        char lines[32][96];
+        int trunc=0;
+        int n=playlist_tracks(tracks_file,lines,32,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"tracks: truncated\n");
+        return 0;
+    }
+    if(shots_mode){
+        char lines[40][240];
+        int trunc=0;
+        int n=shot_list(shots_dir_arg,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"shots: truncated\n");
+        return 0;
+    }
+    if(counts_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        char lines[40][96];
+        int trunc=0;
+        int n=rom_counts(roots,nr,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"counts: truncated\n");
+        return 0;
+    }
+    if(saves_mode){
+        SaveSlot slots[16];
+        int n=saves_for_rom(saves_path,saves_rom,slots,16);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++)
+            printf("%d\t%lld\t%d\n",slots[i].slot,slots[i].bytes,slots[i].png);
+        return 0;
+    }
+    if(hide_op){
+        if(hide_op==1){
+            char rows[64][180];
+            int n=hidden_read(hide_file,rows,64);
+            if(n<0) return 1;
+            for(int i=0;i<n;i++) printf("%s\n",rows[i]);
+            return 0;
+        }
+        if(hidden_set(hide_file,hide_rom,hide_op==2)!=0) return 1;
+        printf("%s\n",hide_op==2?"hidden":"shown");
+        return 0;
+    }
+    if(vt_op){
+        if(vt_op==1){
+            int m=vthread_lookup(vt_file,vt_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=vt_op==3?-1:vt_mode_n;
+        if(vthread_set(vt_file,vt_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sc_op){
+        if(sc_op==1){
+            int m=iscale_lookup(sc_file,sc_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sc_op==3?-1:sc_mode_n;
+        if(iscale_set(sc_file,sc_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(mu_op){
+        if(mu_op==1){
+            int m=amute_lookup(mu_file,mu_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=mu_op==3?-1:mu_mode_n;
+        if(amute_set(mu_file,mu_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sm_op){
+        if(sm_op==1){
+            int m=vsmooth_lookup(sm_file,sm_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sm_op==3?-1:sm_mode_n;
+        if(vsmooth_set(sm_file,sm_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(zones_mode){
+        int cur=hw_zone_current();
+        int n=zone_count();
+        for(int i=0;i<n;i++){
+            const char *id=zone_id(i);
+            const char *lb=zone_label(i);
+            printf("%d\t%s\t%s\t%d\n",i,id?id:"",lb?lb:"",i==cur);
+        }
+        return 0;
+    }
+    if(rw_op){
+        if(rw_op==1){
+            int m=rewind_lookup(rw_file,rw_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rw_op==3?-1:rw_mode_n;
+        if(rewind_set(rw_file,rw_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(ff_op){
+        if(ff_op==1){
+            int m=ffwd_lookup(ff_file,ff_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=ff_op==3?-1:ff_mode_n;
+        if(ffwd_set(ff_file,ff_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(gv_op){
+        if(gv_op==1){
+            int db=0;
+            if(gvol_lookup(gv_file,gv_rom,&db)!=0){ printf("none\n"); return 1; }
+            printf("%d\n",db);
+            return 0;
+        }
+        if(gv_op==3){
+            if(gvol_clear(gv_file,gv_rom)!=0) return 1;
+            printf("cleared\n");
+            return 0;
+        }
+        if(gvol_set(gv_file,gv_rom,gv_db)!=0) return 1;
+        printf("ok\n");
+        return 0;
+    }
+    if(as_op){
+        if(as_op==1){
+            int m=aspect_lookup(as_file,as_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=as_op==3?-1:as_mode_n;
+        if(aspect_set(as_file,as_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rot_op){
+        if(rot_op==1){
+            int m=rotate_lookup(rot_file,rot_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rot_op==3?-1:rot_mode_n;
+        if(rotate_set(rot_file,rot_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(ah_op){
+        if(ah_op==1){
+            int m=ahead_lookup(ah_file,ah_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=ah_op==3?-1:ah_mode_n;
+        if(ahead_set(ah_file,ah_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(dl_op){
+        if(dl_op==1){
+            int m=fdelay_lookup(dl_file,dl_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=dl_op==3?-1:dl_mode_n;
+        if(fdelay_set(dl_file,dl_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(av_op){
+        if(av_op==1){
+            int m=asave_lookup(av_file,av_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=av_op==3?-1:av_mode_n;
+        if(asave_set(av_file,av_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(cr_op){
+        if(cr_op==1){
+            int m=crop_lookup(cr_file,cr_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=cr_op==3?-1:cr_mode_n;
+        if(crop_set(cr_file,cr_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(ly_op){
+        if(ly_op==1){
+            int m=latency_lookup(ly_file,ly_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=ly_op==3?-1:ly_mode_n;
+        if(latency_set(ly_file,ly_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(vy_op){
+        if(vy_op==1){
+            int m=vsync_lookup(vy_file,vy_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=vy_op==3?-1:vy_mode_n;
+        if(vsync_set(vy_file,vy_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(au_op){
+        if(au_op==1){
+            int m=audsync_lookup(au_file,au_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=au_op==3?-1:au_mode_n;
+        if(audsync_set(au_file,au_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(bf_op){
+        if(bf_op==1){
+            int m=bfi_lookup(bf_file,bf_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=bf_op==3?-1:bf_mode_n;
+        if(bfi_set(bf_file,bf_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rs_op){
+        if(rs_op==1){
+            int m=rstep_lookup(rs_file,rs_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rs_op==3?-1:rs_mode_n;
+        if(rstep_set(rs_file,rs_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(fk_op){
+        if(fk_op==1){
+            int m=ffskip_lookup(fk_file,fk_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=fk_op==3?-1:fk_mode_n;
+        if(ffskip_set(fk_file,fk_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(hs_op){
+        if(hs_op==1){
+            int m=hsync_lookup(hs_file,hs_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=hs_op==3?-1:hs_mode_n;
+        if(hsync_set(hs_file,hs_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rt_op){
+        if(rt_op==1){
+            int m=arate_lookup(rt_file,rt_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rt_op==3?-1:rt_mode_n;
+        if(arate_set(rt_file,rt_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(cn_op){
+        if(cn_op==1){
+            int m=chain_lookup(cn_file,cn_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=cn_op==3?-1:cn_mode_n;
+        if(chain_set(cn_file,cn_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(si_op){
+        if(si_op==1){
+            int m=sindex_lookup(si_file,si_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=si_op==3?-1:si_mode_n;
+        if(sindex_set(si_file,si_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sk_op){
+        if(sk_op==1){
+            int m=skew_lookup(sk_file,sk_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sk_op==3?-1:sk_mode_n;
+        if(skew_set(sk_file,sk_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sr_op){
+        if(sr_op==1){
+            int m=sram_lookup(sr_file,sr_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sr_op==3?-1:sr_mode_n;
+        if(sram_set(sr_file,sr_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(sw_op){
+        if(sw_op==1){
+            int m=vswap_lookup(sw_file,sw_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=sw_op==3?-1:sw_mode_n;
+        if(vswap_set(sw_file,sw_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(pl_op){
+        if(pl_op==1){
+            int m=ipoll_lookup(pl_file,pl_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=pl_op==3?-1:pl_mode_n;
+        if(ipoll_set(pl_file,pl_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rb_op){
+        if(rb_op==1){
+            int m=rbuf_lookup(rb_file,rb_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rb_op==3?-1:rb_mode_n;
+        if(rbuf_set(rb_file,rb_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rm_op){
+        if(rm_op==1){
+            int m=resamp_lookup(rm_file,rm_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rm_op==3?-1:rm_mode_n;
+        if(resamp_set(rm_file,rm_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(ml_op){
+        if(ml_op==1){
+            int m=mlat_lookup(ml_file,ml_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=ml_op==3?-1:ml_mode_n;
+        if(mlat_set(ml_file,ml_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(tp_op){
+        if(tp_op==1){
+            int m=tper_lookup(tp_file,tp_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=tp_op==3?-1:tp_mode_n;
+        if(tper_set(tp_file,tp_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(rc_op){
+        if(rc_op==1){
+            int m=rctl_lookup(rc_file,rc_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=rc_op==3?-1:rc_mode_n;
+        if(rctl_set(rc_file,rc_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(fa_op){
+        if(fa_op==1){
+            int m=fdauto_lookup(fa_file,fa_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=fa_op==3?-1:fa_mode_n;
+        if(fdauto_set(fa_file,fa_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(tm_op){
+        if(tm_op==1){
+            int m=tmode_lookup(tm_file,tm_rom);
+            if(m<0){ printf("none\n"); return 1; }
+            printf("%d\n",m);
+            return 0;
+        }
+        int mode=tm_op==3?-1:tm_mode_n;
+        if(tmode_set(tm_file,tm_rom,mode)!=0) return 1;
+        printf("%s\n",mode<0?"cleared":"ok");
+        return 0;
+    }
+    if(themes_mode){
+        char path[512];
+        const char *dir=themes_dir;
+        if(!dir){
+            int k=snprintf(path,sizeof(path),"%s/themes",assets);
+            if(k<=0||k>=(int)sizeof(path)) return 1;
+            dir=path;
+        }
+        ThemeInfo rows[40];
+        int n=theme_list(dir,rows,40);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++)
+            printf("%d\t%s\t%s\t%s\t%s\n",i,rows[i].id,rows[i].name,rows[i].name_en,rows[i].accent);
+        return 0;
+    }
+    if(activity_mode){
+        char path[512];
+        if(!activity_path){
+            int k=snprintf(path,sizeof(path),"%s/playtime.txt",config);
+            if(k<=0||k>=(int)sizeof(path)) return 1;
+            activity_path=path;
+        }
+        ActivityRow rows[8];
+        int n=activity_top(activity_path,rows,8);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%u\t%u\t%s\n",rows[i].secs,rows[i].launches,rows[i].rom);
+        return 0;
+    }
+    if(games_mode){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        games_list(roots,nr,2,stdout);
+        return 0;
+    }
+    if(task_mode){
+        if(task_arg&&!strcmp(task_arg,"list")){
+            for(int i=0;i<task_count();i++) printf("%s\t%s\n",task_id(i),task_title(i));
+            return 0;
+        }
+        char lines[8][TASK_LINE]; int n=0;
+        int rc=task_run(task_arg,config,lines,8,&n);
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(rc==2){ fprintf(stderr,"unknown task: %s\n",task_arg?task_arg:""); return 2; }
+        return rc==0?0:1;
     }
     if(keylog){ input_keylog(keylog_sec>0?keylog_sec:15); return 0; }
     sysconf_load(a->config);

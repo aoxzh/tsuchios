@@ -32,7 +32,9 @@ void ui_scrollbar(App*a,int y,int h,int shown,int total,int sel){
     fill_round(c,700,ty,4,th,2,p.accent);
 }
 
-const char *ui_disp_title(Game*g){ return g->title_clean[0]?g->title_clean:g->title; }
+const char *ui_disp_title(Game*g){
+    return disp_name(g->title_clean, g->title, sysconf_get(SC_SHOW_FILE));
+}
 
 void ui_header(App*a,Pal p){
     Canvas*c=&a->canvas; time_t t=time(NULL); struct tm tm; localtime_r(&t,&tm);
@@ -43,7 +45,8 @@ void ui_header(App*a,Pal p){
      * the same 2 px rounded stroke as the line icons (the old PNG was a 1 px
      * hairline and sat on its own baseline). */
     enum { SB_CY=33, SB_L=28, SB_R=692, SB_GAP=10, SB_TXT=14 };
-    char buf[64]; snprintf(buf,sizeof(buf),"%02d:%02d",tm.tm_hour,tm.tm_min);
+    char buf[64]="";
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),buf,sizeof(buf));
     int base=SB_CY+text_cap(a,22)/2;
     draw_text_base(a,SB_L,base,22,p.text,buf);
     int x=SB_L+text_width(a,22,buf)+12;
@@ -65,7 +68,7 @@ void ui_header(App*a,Pal p){
         fill_round(c,bx+bw+1,SB_CY-2,2,5,1,p.text);
         int lv=a->battery<0?0:a->battery>100?100:a->battery;
         int fw=(bw-8)*lv/100; if(lv>0&&fw<2)fw=2;
-        px_t bc=lv<=15?rgb(235,80,70):p.text;
+        px_t bc=battery_low_at(a->battery,sysconf_get(SC_LOW_BAT))?rgb(235,80,70):p.text;
         if(fw>0) fill_round(c,bx+4,by+4,fw,bh-8,1,bc);
         r=bx-SB_GAP;
     }

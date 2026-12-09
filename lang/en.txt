@@ -57,6 +57,75 @@ RPG制作大师	RPG Maker
 栏目	Sections
 随机	Random
 随机：%s	Random: %s
+字母 %s	Letter %s
+没有其他字母	No other letter
+没有这个字母	No games under that letter
+维护	Maintenance
+检查、清缓存、重新扫描	Check, clear caches, rescan
+不删除游戏和存档	Does not delete games or saves
+检查配置	Check config
+确认配置目录可写，并列出缓存	Check that config is writable and list caches
+清除扫描缓存	Clear scan cache
+删除游戏库扫描缓存	Delete the library scan cache
+清除主题缓存	Clear theme cache
+删除已下载的主题目录	Delete the downloaded theme catalog
+重新扫描	Rescan library
+清除游玩记录	Clear play history
+先确认，再删除最近记录和时长	Ask first, then delete recent list and play time
+清除游玩记录？	Clear play history?
+删除最近记录和游戏时长，保留游戏、存档、收藏	Deletes the recent list and play time. Keeps games, saves, and favourites
+正在清除游玩记录	Clearing play history
+已删除游玩记录	Play history deleted
+已更新隐藏列表	Hidden list updated
+游玩记录本来就没有	Play history was already absent
+剩余空间	Free space
+查看剩余空间和缓存大小	Show free space and cache sizes
+可用空间	Free space
+无法读取剩余空间	Could not read free space
+扫描缓存	Scan cache
+主题缓存	Theme cache
+游玩记录	Play history
+清除扫描缓存并重启启动器	Clear the scan cache and restart the launcher
+进度	Progress
+还没有运行	Nothing run yet
+配置目录不可写	Config directory is not writable
+配置目录可写	Config directory is writable
+有扫描缓存	Scan cache present
+没有扫描缓存	No scan cache
+有设置文件	Settings file present
+没有设置文件	No settings file
+有游玩记录	Play history present
+没有游玩记录	No play history
+正在清除扫描缓存	Clearing the scan cache
+已删除扫描缓存	Scan cache deleted
+扫描缓存本来就没有	Scan cache was already absent
+正在清除主题目录缓存	Clearing the theme catalog
+已删除主题目录缓存	Theme catalog deleted
+主题目录缓存本来就没有	Theme catalog was already absent
+将重启启动器	Restarting the launcher
+A 执行   ↑↓ 选择   B 返回	A Run   ↑↓ Move   B Back
+网页状态	Web status
+局域网状态页 · 8765	LAN status page · 8765
+网页状态已关闭	Web status off
+网页状态已开启	Web status on
+网页状态启动失败	Web status failed to start
+目录	Folder
+按文件夹浏览 ROM	Browse ROMs by folder
+文件夹	Folder
+文件夹是空的	This folder is empty
+只显示前 300 项	Showing the first 300
+A 打开   ↑↓ 选择   B 返回	A Open   ↑↓ Move   B Back
+打不开	Cannot open
+不是游戏文件	Not a game file
+扫描子目录	Scan subfolders
+下次启动后重新扫描	Rescan on next launch
+运行时检查	Runtime check
+只检查文件，不安装、不启动	Checks files only. Does not install or start anything
+已找到	Found
+未找到	Missing
+三项运行时都在。屏幕上能不能画出窗口还要上机看。	All three runtime files are present. Whether a window appears still needs the real screen.
+还缺文件。这一页不会去安装。	A file is missing. This page will not install it.
+B 返回	B Back
 设置	Settings
 主题	Theme
 图标	Icons
@@ -233,6 +302,12 @@ A 输入/启动   B 返回   X 退格   Y 清空   START 切换	A Type/Play   B 
 外观	Appearance
 开机动画	Boot animation
 电量百分比	Battery percentage
+低电量变色	Low battery tint
+界面音效	UI sounds
+显示文件名	Show file name
+启动前确认	Confirm before launch
+启动这款游戏？	Start this game?
+确认后才会开始	It starts after you confirm
 显示与声音	Display & sound
 色温	Color temperature
 灯光	Lights
@@ -249,6 +324,7 @@ X/Y 键对调	Swap X/Y
 游戏热键	Game hotkeys
 震动反馈	Vibration
 时区	Time zone
+12 小时制	12-hour clock
 日期与时间	Date & time
 HDMI 输出	HDMI output
 USB 功能	USB mode

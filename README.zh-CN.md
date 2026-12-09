@@ -39,7 +39,7 @@ TsuchiOS 是一套完整的掌机系统：基于 Anbernic H700 内核的 BusyBox
   EmulationStation `gamelist.xml`，封面来自 `covers.pack` 或 ROM 旁的
   `Imgs/<名字>.png`。
 - **找得到东西。** 中英双语、拼音首字母/全拼搜索、英文别名、收藏、命名合集、
-  最近游玩、游戏时长，以及按名称/最近/时长排序。
+  最近游玩、游戏时长、按名称/最近/时长排序，以及 L2/R2 字母跳转（中文按拼音分组）。
 - **可以改成自己的。** 多套配色、图标包、115% 大字、高对比、减少动画，以及
   支持文件夹/zip 导入的主题管理器。
 - **玩游戏。** 按机种默认滤镜和遮罩、按游戏覆盖核心、带预览的即时存档、
@@ -323,6 +323,22 @@ app 树存在时的 PSP/NDS/OpenBOR 启动。验证用的 RG CubeXX 原厂树只
 RetroArch。
 
 ## 文档
+
+用户向导（安装、每个界面、热键），中文和 English：
+
+**<https://aoxzh.github.io/tsuchios/>**
+
+在仓库根目录本地预览：
+
+```sh
+python -m pip install -r site/requirements.txt
+python -m mkdocs serve -f site/mkdocs.yml
+```
+
+`.github/workflows/docs.yml` 在每个 pull request 上构建站点，并在 `main`
+上用 GitHub Pages 发布。仓库的 Pages 来源要选 **GitHub Actions**
+（Settings → Pages）。设备手册（`os/overlay/usr/share/os/AGENTS.md`，
+也就是 `osctl agents` 打印的那份）被包含进 Agent 页，没有第二份拷贝。
 
 - [架构地图与单一事实来源规则](docs/architecture.md)
 - [游戏内菜单与 HUD 叠加层](docs/ingame.md)

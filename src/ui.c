@@ -25,6 +25,14 @@
 /* Accessibility: "reduce motion" turns every carousel/fade/slide off. It is
  * read from settings.bin at ui_init and when the setting is toggled. */
 static int motion_off;
+static void tasks_open(App*a);
+static void draw_tasks(App*a);
+static void tasks_key(App*a,int key);
+static void browse_open(App*a);
+static void draw_browse(App*a);
+static void browse_key(App*a,int key);
+static void pm_open(App*a);
+static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
     if(!an->active)return (float)an->to;
@@ -107,6 +115,9 @@ void ui_open_screen(App*a,int sc){
     case SCR_SCRAPE: ui_scrape(a); break;
     case SCR_QUICKMENU: ui_quickmenu(a); break;
     case SCR_SAVESHARE: ui_saveshare(a); break;
+    case SCR_TASKS: tasks_open(a); break;
+    case SCR_BROWSE: browse_open(a); break;
+    case SCR_PM: pm_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -277,10 +288,14 @@ static void draw_cover_panel(App*a,Pal p,Game*g){
         if(nl>1) draw_text(a,PANEL_X,ty+40,30,p.text,l2);
         ty+=nl*40+16;
     }
-    int w1=text_width(a,18,s->name), wdot=text_width(a,18,"  \xC2\xB7  ");
-    draw_text(a,PANEL_X,ty,18,p.accent,s->name);
-    draw_text(a,PANEL_X+w1,ty,18,p.dim,"  \xC2\xB7  ");
-    draw_text(a,PANEL_X+w1+wdot,ty,18,p.dim,cnt);
+    char let[2]; let[0]=alpha_bucket(tt); let[1]=0;
+    int w1=text_width(a,18,s->name), wdot=text_width(a,18,"  \xC2\xB7  "), wl=text_width(a,18,let);
+    int x=PANEL_X;
+    draw_text(a,x,ty,18,p.accent,s->name); x+=w1;
+    draw_text(a,x,ty,18,p.dim,"  \xC2\xB7  "); x+=wdot;
+    draw_text(a,x,ty,18,p.accent,let); x+=wl;
+    draw_text(a,x,ty,18,p.dim,"  \xC2\xB7  "); x+=wdot;
+    draw_text(a,x,ty,18,p.dim,cnt);
     int bx=PANEL_X;
     if(favorited){ draw_text(a,bx,ty+30,17,p.accent,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F  "); }
     if(a->set.fav_filter){ draw_text(a,bx,ty+30,17,p.accent2,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F  "); }
@@ -341,9 +356,9 @@ static void draw_stage(App*a,Pal p,double now){
 }
 static int hint_w(App*a,const char*key,const char*label){ int bw=text_width(a,15,key)+14; if(bw<30)bw=30; return bw+7+text_width(a,16,label); }
 void ui_hints(App*a,Pal p,double now){
-    (void)now; const char*keys[]={"A","B","X","Y","L/R","SELECT","START"};
-    const char*labels[]={"开始","返回","选项","搜索","栏目","随机","设置"};
-    enum { NH=7, MAXW=696 };
+    (void)now; const char*keys[]={"A","B","X","Y","L/R","L2/R2","SELECT","START"};
+    const char*labels[]={"开始","返回","选项","搜索","栏目","A-Z","随机","设置"};
+    enum { NH=8, MAXW=696 };
     /* Fit the bar: shrink the gaps, then leave out "B back" (the least
      * needed hint) when a language's labels are too long for 720 px. */
     int skip=-1, gap=16, total=0;
@@ -420,6 +435,9 @@ static void set_sort(App*a,int mode){
     settings_save(a); a->dirty=1;
 }
 static void draw_settings(App*a);
+static void tasks_open(App*a);
+static void draw_tasks(App*a);
+static void tasks_key(App*a,int key);
 static void draw_keymap(App*a);
 static void draw_hotkeys(App*a);
 static void draw_time(App*a);
@@ -430,6 +448,7 @@ static void hotkeys_key(App*a,int key);
 static void time_key(App*a,int key);
 static void power_key(App*a,int key);
 static void factory_reset(App*a);
+static void open_confirm(App*a,int action,Screen back);
 static int set_row_y(int row);
 static int set_row_of(int id);
 static void draw_grid(App*a){
@@ -457,6 +476,8 @@ static void draw_confirm(App*a){
     if(a->confirm_action==1)msg="回到原厂启动器？"; else if(a->confirm_action==2)msg="确定重启设备？";
     else if(a->confirm_action==4){ msg="恢复出厂设置？"; sub="清除设置、Wi-Fi 和按键，保留游戏、存档、收藏"; }
     else if(a->confirm_action==5){ msg="进入 U 盘模式？"; sub="重启后用数据线连电脑；弹出后重启回到系统"; }
+    else if(a->confirm_action==6){ msg="清除游玩记录？"; sub="删除最近记录和游戏时长，保留游戏、存档、收藏"; }
+    else if(a->confirm_action==7){ msg="启动这款游戏？"; sub="确认后才会开始"; }
     else msg="确定关机？";
     draw_text_center(a,360,284,24,p.text,msg);
     draw_text_center(a,360,326,16,p.dim,sub);
@@ -512,6 +533,10 @@ static void apps_scan(App*a){
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","保存当前画面到卡","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
+    app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
+    app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
+    app_add(a,"目录","按文件夹浏览 ROM","@browse","sm_files.png");
+    app_add(a,"PortMaster","运行时检查","@pm","sm_game.png");
     app_add(a,"重启前端","重新加载 tsuchi","@reload","sm_power.png");
     /* Stock apps, each only when its program is on the card: the runtime that
      * make_runtime.sh extracts may hold RetroArch alone, and an entry that
@@ -600,6 +625,30 @@ static void run_cmd_inline(App*a,const char*cmd){
     if(disp_init(a)) fprintf(stderr,"app: display re-init failed\n");
     sfx_init(a); a->dirty=1;
 }
+static int task_sel, task_nlog;
+static char task_log[8][TASK_LINE];
+static void tasks_open(App*a){ task_sel=0; task_nlog=0; a->screen=SCR_TASKS; a->dirty=1; }
+static int web_pid(void){
+    FILE *f=fopen(TS_WEB_PID,"r"); int pid=0;
+    if(f){ if(fscanf(f,"%d",&pid)!=1) pid=0; fclose(f); }
+    if(pid>0&&kill(pid,0)==0) return pid;
+    return 0;
+}
+static void web_toggle(App*a){
+    int pid=web_pid();
+    if(pid>0){ kill(pid,SIGTERM); unlink(TS_WEB_PID); ui_show_toast(a,"网页状态已关闭"); return; }
+    char bin[256]; ssize_t n=readlink("/proc/self/exe",bin,sizeof(bin)-1);
+    if(n<=0){ ui_show_toast(a,"网页状态启动失败"); return; }
+    bin[n]=0;
+    pid_t c=fork();
+    if(c<0){ ui_show_toast(a,"网页状态启动失败"); return; }
+    if(c==0){
+        setsid();
+        execl(bin,"tsuchi","--webdash",a->config,TS_STATE,"8765","0",(char*)NULL);
+        _exit(127);
+    }
+    ui_show_toast(a,"网页状态已开启");
+}
 static void app_run(App*a,int i){
     if(i<0||i>=a->app_count)return;
     const char*run=a->app_run[i];
@@ -618,6 +667,10 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@books")){ ui_books_scan(a); a->screen=SCR_BOOKS; a->dirty=1; return; }
     if(!strcmp(run,"@saveshare")){ ui_saveshare(a); return; }
     if(!strcmp(run,"@setup")){ a->setup_sel=0; a->screen=SCR_SETUP; a->dirty=1; return; }
+    if(!strcmp(run,"@tasks")){ tasks_open(a); return; }
+    if(!strcmp(run,"@web")){ web_toggle(a); return; }
+    if(!strcmp(run,"@browse")){ browse_open(a); return; }
+    if(!strcmp(run,"@pm")){ pm_open(a); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -645,15 +698,20 @@ void ui_state_write(App*a){
     if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist&&a->list[a->list_pos]<a->ngames)
         game=ui_disp_title(&a->games[a->list[a->list_pos]]);
     char g[160]; json_escape(game,g,sizeof(g));
+    char letter[2]="";
+    if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist){
+        int gi=a->list[a->list_pos];
+        if(gi>=0&&gi<a->ngames) letter[0]=alpha_bucket(ui_disp_title(&a->games[gi]));
+    }
     fprintf(f,"{\"pid\":%d,\"screen\":\"%s\",\"apps\":%d,\"app\":%d,"
               "\"tile\":%d,\"ai_page\":%d,\"settings_row\":%d,"
-              "\"system\":\"%s\",\"pos\":%d,\"game\":\"%s\","
+              "\"system\":\"%s\",\"pos\":%d,\"game\":\"%s\",\"letter\":\"%s\","
               "\"wifi\":\"%s\",\"ip\":\"%s\",\"battery\":%d,\"volume\":%d,"
               "\"brightness\":%d,\"bt\":%d,\"ssh\":%d,"
               "\"theme\":%d,\"lang\":%d,\"sort\":%d,\"contrast\":%d,\"motion\":%d}\n",
             (int)getpid(),screen_name(a->screen),a->app_count,a->app_sel,
             a->apps_sel,a->ai_page,a->settings_row,
-            sys,a->list_pos,g,a->wifi_ssid,a->wifi_ip,a->battery,a->set.volume,
+            sys,a->list_pos,g,letter,a->wifi_ssid,a->wifi_ip,a->battery,a->set.volume,
             (a->set.brightness-20)*100/235,a->bt_powered,a->ssh_on,
             a->set.theme,a->set.lang,a->set.sort,a->set.high_contrast,a->set.reduce_motion);
     fclose(f); rename(tmp,TS_STATE);
@@ -673,7 +731,7 @@ int ui_launch_query(App*a,const char*q){
     for(int i=0;i<a->ngames;i++){
         const char*t=ui_disp_title(&a->games[i]);
         if(strcasestr(t,q)||strcasestr(a->games[i].title,q)||strcasestr(a->games[i].rom,q)){
-            ui_launch_game(a,i); return i;
+            a->confirm_skip=1; ui_launch_game(a,i); return i;
         }
     }
     ui_show_toast(a,tr("没有找到: %s"),q);
@@ -829,7 +887,8 @@ static void draw_system(App*a){
     snprintf(value[1],80,"%s",(a->bt_powered||a->bt_state)?"开启":"关闭");
     snprintf(value[2],80,"%d%%",(a->set.brightness-20)*100/235);
     snprintf(value[3],80,"%d%%",a->set.volume);
-    time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm); snprintf(value[4],80,"%02d:%02d",tm.tm_hour,tm.tm_min);
+    time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),value[4],80);
     snprintf(value[5],80,tr("SD 剩余 %.1f GB"),ui_free_gb("/mnt/sdcard"));
     snprintf(value[6],80,"查看");
     snprintf(value[7],80,"%s",a->ssh_on?"已开启":"已关闭");
@@ -957,13 +1016,11 @@ static void opt_thumb_load(App*a){
 }
 static void opt_slot_scan(App*a){
     a->nopt_slots=0; a->opt_slot_sel=0;
-    /* the auto state (quick save) first, then normal slots 0..9 */
-    char ap[900]; state_path(a,10,ap,sizeof(ap)); struct stat ast;
-    if(stat(ap,&ast)==0&&S_ISREG(ast.st_mode)) a->opt_slots[a->nopt_slots++]=10;
-    for(int s=0;s<10;s++){
-        char p[900]; state_path(a,s,p,sizeof(p)); struct stat st;
-        if(stat(p,&st)==0&&S_ISREG(st.st_mode))a->opt_slots[a->nopt_slots++]=s;
-    }
+    if(a->opt_game<0||a->opt_game>=a->ngames){ opt_thumb_load(a); return; }
+    SaveSlot found[16];
+    int n=saves_for_rom(save_dir(),a->games[a->opt_game].rom,found,16);
+    if(n<0) n=0;
+    for(int i=0;i<n&&a->nopt_slots<10;i++) a->opt_slots[a->nopt_slots++]=found[i].slot;
     opt_thumb_load(a);
 }
 static void opt_slot_step(App*a,int dir){
@@ -1006,35 +1063,10 @@ static void opt_entry_write(App*a,int slot){
  * some titles work without. Checks the stock system directory plus the usual
  * user BIOS folders; TSUCHI_BIOS overrides for tests. */
 static const char *bios_dir(void){
-    const char*e=getenv("TSUCHI_BIOS"); if(e&&*e)return e;
-    static const char*c[]={"/mnt/system/stock/deep/retro/system","/mnt/sdcard/Bios",
-                           "/mnt/sdcard/bios","/data/retroarch/system",NULL};
-    for(int i=0;c[i];i++) if(access(c[i],R_OK)==0)return c[i];
-    return NULL;
-}
-static int bios_has(const char*dir,const char*name){
-    char p[900]; snprintf(p,sizeof(p),"%s/%s",dir,name);
-    return access(p,R_OK)==0;
+    return bios_folder();
 }
 static int bios_check(const char*id){
-    static const char*ps[]={"scph5500.bin","scph5501.bin","scph5502.bin","scph1001.bin",NULL};
-    static const char*pce[]={"syscard3.pce","syscard2.pce","syscard1.pce",NULL};
-    static const char*scd[]={"bios_CD_U.bin","bios_CD_E.bin","bios_CD_J.bin",NULL};
-    static const char*sat[]={"sega_101.bin","mpr-17933.bin",NULL};
-    static const char*three[]={"panafz10.bin","panafz1.bin",NULL};
-    static const char*pcfx[]={"pcfx.rom",NULL};
-    static const char*neocd[]={"neocd.bin","neocd.zip",NULL};
-    static const char*nds[]={"bios7.bin","bios9.bin","firmware.bin",NULL};
-    const char**any=NULL; const char**all=NULL;
-    if(!strcmp(id,"PS"))any=ps; else if(!strcmp(id,"PCECD"))any=pce;
-    else if(!strcmp(id,"SEGACD"))any=scd; else if(!strcmp(id,"SATURN"))any=sat;
-    else if(!strcmp(id,"3DO"))any=three; else if(!strcmp(id,"PCFX"))any=pcfx;
-    else if(!strcmp(id,"NEOCD"))any=neocd; else if(!strcmp(id,"NDS"))all=nds;
-    if(!any&&!all)return 0;
-    const char*d=bios_dir(); if(!d)return 2;
-    if(any){ for(int i=0;any[i];i++) if(bios_has(d,any[i]))return 1; return 2; }
-    for(int i=0;all[i];i++) if(!bios_has(d,all[i]))return 2;
-    return 1;
+    return bios_status(bios_dir(),id);
 }
 void ui_game_options(App*a){
     if(!a->list||a->nlist<=0)return;
@@ -2068,6 +2100,160 @@ static void draw_backdrop(App*a){
     Canvas*c=&a->canvas;
     for(int y=0;y<SCREEN_H;y++) memcpy(c->p+(size_t)y*c->stride,a->bg+(size_t)y*SCREEN_W,SCREEN_W*sizeof(px_t));
 }
+static void draw_tasks(App*a){
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    ui_page_header(a,p,"维护","不删除游戏和存档");
+    int n=task_count(); if(n<1) n=0;
+    if(task_sel<0) task_sel=0; if(n>0&&task_sel>=n) task_sel=n-1;
+    int compact=n>4;
+    int rh=compact?54:70, y0=compact?108:132;
+    for(int i=0;i<n;i++){
+        int y=y0+i*rh, h=rh-6, sel=(i==task_sel);
+        if(sel) ui_sel_row(a,28,y,664,h);
+        else fill_round(c,28,y,664,h,12,rgb(32,33,40));
+        draw_text(a,48,y+4,compact?18:22,sel?p.text:p.dim,task_title(i));
+        draw_text(a,48,y+(compact?24:38),compact?13:15,p.dim,task_blurb(i));
+    }
+    int logy=y0+n*rh+6;
+    draw_text(a,40,logy,16,p.accent,"进度");
+    if(task_nlog<=0) draw_text(a,40,logy+28,16,p.dim,"还没有运行");
+    for(int i=0;i<task_nlog&&i<8;i++)
+        draw_text(a,40,logy+28+i*22,16,p.text,task_log[i]);
+    draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
+}
+static void tasks_key(App*a,int key){
+    int n=task_count(); if(n<1) n=1;
+    if(key==K_UP){ task_sel=(task_sel+n-1)%n; a->dirty=1; }
+    else if(key==K_DOWN){ task_sel=(task_sel+1)%n; a->dirty=1; }
+    else if(key==K_B){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    } else if(key==K_A){
+        const char *id=task_id(task_sel);
+        if(id&&!strcmp(id,"clear-history")){ open_confirm(a,6,SCR_TASKS); return; }
+        char lines[8][TASK_LINE]; int nl=0;
+        int rc=task_run(id,a->config,lines,8,&nl);
+        task_nlog=nl<8?nl:8;
+        for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
+        a->dirty=1;
+        if(rc==0&&task_wants_restart(id)){
+            settings_save(a); fav_save(a);
+            exit(0);
+        }
+        (void)rc;
+    }
+}
+void ui_history_clear(App*a){
+    if(!a) return;
+    char lines[8][TASK_LINE]; int nl=0;
+    task_run("clear-history",a->config,lines,8,&nl);
+    task_nlog=nl<8?nl:8;
+    for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
+    a->nrecent=0;
+    if(a->ngames>0&&a->play_secs) memset(a->play_secs,0,sizeof(uint32_t)*(size_t)a->ngames);
+    if(a->ngames>0&&a->play_count) memset(a->play_count,0,sizeof(uint16_t)*(size_t)a->ngames);
+    if(a->recent_mode){ build_list(a); a->list_pos=0; list_sync(a); }
+    ui_show_toast(a,"已删除游玩记录");
+    a->dirty=1;
+}
+void ui_hidden_reload(App*a){
+    if(!a) return;
+    hidden_load(a);
+    build_list(a);
+    if(a->list_pos<0) a->list_pos=0;
+    if(a->nlist>0&&a->list_pos>=a->nlist) a->list_pos=a->nlist-1;
+    if(a->nlist<=0) a->list_pos=0;
+    list_sync(a);
+    ui_show_toast(a,"已更新隐藏列表");
+    a->dirty=1;
+}
+static char browse_rel[240];
+static int browse_sel, browse_n, browse_trunc, browse_nroots;
+static BrowseEnt browse_ent[300];
+static const char *browse_rootp[4];
+static void browse_reload(void){
+    browse_nroots=browse_roots(browse_rootp,4);
+    int trunc=0;
+    int n=browse_list(browse_rootp,browse_nroots,browse_rel,browse_ent,300,&trunc);
+    if(n<0){ browse_rel[0]=0; n=browse_list(browse_rootp,browse_nroots,"",browse_ent,300,&trunc); }
+    browse_n=n<0?0:n; browse_trunc=trunc;
+    if(browse_sel<0) browse_sel=0;
+    if(browse_n>0&&browse_sel>=browse_n) browse_sel=browse_n-1;
+    if(browse_n<=0) browse_sel=0;
+}
+static void browse_open(App*a){
+    browse_rel[0]=0; browse_sel=0; browse_reload();
+    a->screen=SCR_BROWSE; a->dirty=1;
+}
+static void browse_up(App*a){
+    if(!browse_rel[0]){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1; return;
+    }
+    char *sl=strrchr(browse_rel,'/');
+    if(sl) *sl=0; else browse_rel[0]=0;
+    browse_sel=0; browse_reload(); a->dirty=1;
+}
+static void draw_browse(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"目录",browse_rel[0]?browse_rel:"Roms");
+    if(browse_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"文件夹是空的");
+    } else {
+        int top=browse_sel-2; if(top<0) top=0;
+        if(top>browse_n-10) top=browse_n-10; if(top<0) top=0;
+        for(int i=top;i<browse_n&&i<top+10;i++){
+            int y=150+(i-top)*46, sel=i==browse_sel;
+            if(sel) ui_sel_row(a,28,y,664,40);
+            draw_text(a,48,y+8,20,sel?p.text:p.dim,browse_ent[i].name);
+            if(browse_ent[i].is_dir) draw_text_right(a,670,y+10,16,p.accent,"文件夹");
+        }
+    }
+    if(browse_trunc) draw_text(a,40,630,15,p.dim,"只显示前 300 项");
+    draw_text_center(a,360,676,16,p.dim,"A 打开   ↑↓ 选择   B 返回");
+}
+static void browse_key(App*a,int key){
+    if(key==K_UP){ if(browse_sel>0) browse_sel--; a->dirty=1; }
+    else if(key==K_DOWN){ if(browse_sel+1<browse_n) browse_sel++; a->dirty=1; }
+    else if(key==K_LEFT){ browse_sel-=10; if(browse_sel<0) browse_sel=0; a->dirty=1; }
+    else if(key==K_RIGHT){ browse_sel+=10; if(browse_n>0&&browse_sel>=browse_n) browse_sel=browse_n-1; a->dirty=1; }
+    else if(key==K_B) browse_up(a);
+    else if(key==K_A&&browse_n>0){
+        BrowseEnt *e=&browse_ent[browse_sel];
+        if(e->is_dir){
+            char next[240];
+            int k=browse_rel[0]?snprintf(next,sizeof(next),"%s/%s",browse_rel,e->name)
+                               :snprintf(next,sizeof(next),"%s",e->name);
+            if(k<=0||k>=(int)sizeof(next)) return;
+            snprintf(browse_rel,sizeof(browse_rel),"%s",next);
+            browse_sel=0; browse_reload(); a->dirty=1;
+        } else {
+            char full[512];
+            if(browse_resolve(browse_rootp,browse_nroots,browse_rel,e->name,full,sizeof(full))!=0){
+                ui_show_toast(a,"打不开"); return;
+            }
+            int gi=game_find_rom(a,full);
+            if(gi>=0) ui_launch_game(a,gi);
+            else ui_launch_path(a,full);
+        }
+    }
+}
+static void pm_open(App*a){ a->screen=SCR_PM; a->dirty=1; }
+static void draw_pm(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"PortMaster","只检查文件，不安装、不启动");
+    int ready=pm_ready("/");
+    for(int i=0;i<pm_need_count()&&i<4;i++){
+        int y=170+i*70, ok=pm_need_ok("/",i);
+        fill_round(&a->canvas,28,y,664,60,12,rgb(32,33,40));
+        draw_text(a,48,y+8,18,p.text,pm_need_path(i));
+        draw_text(a,48,y+32,16,ok?p.accent:p.dim,ok?"已找到":"未找到");
+    }
+    draw_text(a,40,480,18,p.text,ready?
+        "三项运行时都在。屏幕上能不能画出窗口还要上机看。":
+        "还缺文件。这一页不会去安装。");
+    draw_text_center(a,360,676,16,p.dim,"B 返回");
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2125,6 +2311,9 @@ void ui_render(App*a){
         else if(a->screen==SCR_THEMES){ draw_themes(a); }
         else if(a->screen==SCR_QUICKMENU){ draw_quickmenu(a); }
         else if(a->screen==SCR_SAVESHARE){ draw_saveshare(a); }
+        else if(a->screen==SCR_TASKS){ draw_tasks(a); }
+        else if(a->screen==SCR_BROWSE){ draw_browse(a); }
+        else if(a->screen==SCR_PM){ draw_pm(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -2166,6 +2355,34 @@ static void ui_rail_step(App*a,int dir){
     int cb=rail_coll_base(a);
     if(slot>=cb&&slot<cb+a->ncoll){ ui_select_collection(a,slot-cb); return; }
     ui_select_system(a,slot-(cb+a->ncoll));
+}
+/* L2/R2: previous / next letter group. Name sort (alpha_cmp) keeps each
+ * letter contiguous, including CJK via pinyin. Other sorts still move to the
+ * next different letter in that list's order. */
+static char list_bucket_at(int i, void *ctx){
+    App *a=ctx;
+    if(!a->list||i<0||i>=a->nlist) return '#';
+    int gi=a->list[i];
+    if(gi<0||gi>=a->ngames) return '#';
+    return alpha_bucket(ui_disp_title(&a->games[gi]));
+}
+static void ui_letter_jump(App*a,int dir){
+    if(!a->list||a->nlist<=0){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    int np=alpha_seek(a->nlist,a->list_pos,dir,list_bucket_at,a);
+    if(np==a->list_pos){ ui_show_toast(a,"没有其他字母"); return; }
+    ui_move(a,np-a->list_pos);
+    char lab[2]; lab[0]=list_bucket_at(a->list_pos,a); lab[1]=0;
+    ui_show_toast(a,"字母 %s",lab);
+}
+void ui_letter_goto(App*a,const char *spec){
+    if(!a||!spec||!spec[0]) return;
+    if(a->screen!=SCR_HOME) ui_open_screen(a,SCR_HOME);
+    if(!a->list||a->nlist<=0){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    int np=alpha_find(a->nlist,spec[0],list_bucket_at,a);
+    if(np<0){ ui_show_toast(a,"没有这个字母"); return; }
+    if(np!=a->list_pos) ui_move(a,np-a->list_pos);
+    char lab[2]; lab[0]=list_bucket_at(a->list_pos,a); lab[1]=0;
+    ui_show_toast(a,"字母 %s",lab);
 }
 /* SELECT: jump to a random game in the current list (muOS "shuffle").
  * The systems grid it used to open is still on the apps page and L/R. */
@@ -2228,13 +2445,13 @@ void ui_set_motion(App*a,int on){
  * selectable rows only. Values that are not the launcher's own (settings.bin)
  * live in system.conf so the power daemon and the OS scripts see them. */
 enum {
-    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT,
-    ST_BRIGHT, ST_VOLUME, ST_CTEMP, ST_LED, ST_LEDB,
+    ST_THEME, ST_THEMES, ST_ICONS, ST_SORT, ST_SHOWFILE, ST_LANG, ST_FAV, ST_INTRO, ST_BATPCT, ST_LOWBAT,
+    ST_BRIGHT, ST_VOLUME, ST_UISOUND, ST_CTEMP, ST_LED, ST_LEDB,
     ST_SCREENOFF, ST_SLEEP, ST_SLEEPMODE, ST_OFFAFTER, ST_PSHORT, ST_CPU,
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
-    ST_TZ, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
+    ST_TZ, ST_HOUR12, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
     ST_MOTION, ST_CONTRAST,
-    ST_AUTOSAVE, ST_AUTORESUME,
+    ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST, ST_CONFIRM_LAUNCH,
     ST_LARGETEXT,
     ST_SCRAPER,
     ST_SAVESHARE,
@@ -2243,13 +2460,13 @@ enum {
 typedef struct { int id; const char *label; } SetRow;
 static const SetRow SET_TABLE[]={
     {ST_HEAD,"外观"},
-    {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_LANG,"语言"},
-    {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},
+    {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_SHOWFILE,"显示文件名"},{ST_LANG,"语言"},
+    {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
-    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCRAPER,"在线刮削"},
+    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
-    {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
+    {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_UISOUND,"界面音效"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
     {ST_HEAD,"无障碍"},
     {ST_MOTION,"减少动画"},{ST_CONTRAST,"高对比度"},{ST_LARGETEXT,"大字模式"},
     {ST_HEAD,"电源"},
@@ -2258,7 +2475,7 @@ static const SetRow SET_TABLE[]={
     {ST_HEAD,"控制"},
     {ST_ABSWAP,"A/B 键对调"},{ST_XYSWAP,"X/Y 键对调"},{ST_KEYMAP,"按键映射"},{ST_HOTKEYS,"游戏热键"},{ST_RUMBLE,"震动反馈"},
     {ST_HEAD,"系统"},
-    {ST_TZ,"时区"},{ST_TIME,"日期与时间"},{ST_HDMI,"HDMI 输出"},{ST_USB,"USB 功能"},
+    {ST_TZ,"时区"},{ST_HOUR12,"12 小时制"},{ST_TIME,"日期与时间"},{ST_HDMI,"HDMI 输出"},{ST_USB,"USB 功能"},
     {ST_USBDISK,"U 盘模式"},{ST_RESET,"恢复出厂设置"},{ST_STOCK,"回到原厂启动器"},
     {ST_REBOOT,"重启设备"},{ST_OFF,"关机"},
 };
@@ -2268,6 +2485,7 @@ static const SetRow SET_TABLE[]={
 #define SET_ITEM_H 54
 #define SET_HEAD_H 44
 static const int SCREENOFF_OPTS[]={0,1,2,3,5,10,15,30};
+static const int LOWBAT_OPTS[]={0,5,10,15,20,25,30,40,50};
 static const int SLEEP_OPTS[]={0,3,5,10,15,30,60};
 static const int OFFAFTER_OPTS[]={0,1,2,6,12,24,48};
 #define NOPT(x) ((int)(sizeof(x)/sizeof(x[0])))
@@ -2394,8 +2612,16 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
         }
         break; }
     case ST_FAV: draw_toggle(a,p,300,y+2,a->set.fav_filter); break;
+    case ST_SHOWFILE: draw_toggle(a,p,300,y+2,sysconf_get(SC_SHOW_FILE)); break;
     case ST_INTRO: draw_toggle(a,p,300,y+2,sysconf_get(SC_INTRO)); break;
     case ST_BATPCT: draw_toggle(a,p,300,y+2,sysconf_get(SC_BATTERY_PCT)); break;
+    case ST_LOWBAT:{
+        int v=sysconf_get(SC_LOW_BAT);
+        if(v<=0) snprintf(b,sizeof(b),"%s",tr("永不"));
+        else snprintf(b,sizeof(b),"%d%%",v);
+        draw_value(a,p,y,sel,b,1);
+        break; }
+    case ST_HOUR12: draw_toggle(a,p,300,y+2,sysconf_get(SC_HOUR12)); break;
     case ST_ABSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_AB_SWAP)); break;
     case ST_XYSWAP: draw_toggle(a,p,300,y+2,sysconf_get(SC_XY_SWAP)); break;
     case ST_RUMBLE: draw_toggle(a,p,300,y+2,sysconf_get(SC_RUMBLE)); break;
@@ -2403,11 +2629,14 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_CONTRAST: draw_toggle(a,p,300,y+2,a->set.high_contrast); break;
     case ST_AUTOSAVE: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_SAVE)); break;
     case ST_AUTORESUME: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_RESUME)); break;
+    case ST_SCANNEST: draw_toggle(a,p,300,y+2,sysconf_get(SC_SCAN_NESTED)); break;
+    case ST_CONFIRM_LAUNCH: draw_toggle(a,p,300,y+2,launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))); break;
     case ST_LARGETEXT: draw_toggle(a,p,300,y+2,sysconf_get(SC_LARGE_TEXT)); break;
     case ST_SCRAPER: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_SAVESHARE: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_BRIGHT:{ int v=(a->set.brightness-20)*100/235; snprintf(b,sizeof(b),"%d%%",v<0?0:v); draw_slider(a,p,300,y+15,v,b); break; }
     case ST_VOLUME:{ snprintf(b,sizeof(b),"%d%%",a->set.volume); draw_slider(a,p,300,y+15,a->set.volume,b); break; }
+    case ST_UISOUND: draw_toggle(a,p,300,y+2,ui_sound_on(sysconf_get(SC_UI_SOUND))); break;
     case ST_LEDB:{ int v=sysconf_get(SC_LED_BRIGHT)*100/255; snprintf(b,sizeof(b),"%d%%",v); draw_slider(a,p,300,y+15,v,b); break; }
     case ST_CTEMP:{
         int v=sysconf_get(SC_COLOR_TEMP);
@@ -2493,12 +2722,23 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_THEMES: if(is_a){ ui_themes(a); return; } break;
     case ST_ICONS: a->set.icon_pack=(a->set.icon_pack+d+ICON_PACKS)%ICON_PACKS; icons_reset(a); settings_save(a); a->dirty=1; break;
     case ST_SORT: set_sort(a,(a->set.sort+d+SORT_MODES)%SORT_MODES); break;
+    case ST_SHOWFILE: sc_toggle(a,SC_SHOW_FILE); build_list(a); a->dirty=1; break;
     case ST_LANG: a->set.lang=!a->set.lang; lang_apply(a); settings_save(a); a->dirty=1; break;
     case ST_FAV: toggle_fav_filter(a); break;
     case ST_INTRO: sc_toggle(a,SC_INTRO); break;
     case ST_BATPCT: sc_toggle(a,SC_BATTERY_PCT); break;
+    case ST_LOWBAT: sc_step(a,SC_LOW_BAT,LOWBAT_OPTS,NOPT(LOWBAT_OPTS),is_a?1:d); break;
+    case ST_HOUR12: sc_toggle(a,SC_HOUR12); a->clock_min=-1; break;
     case ST_AUTOSAVE: sc_toggle(a,SC_AUTO_SAVE); hw_ra_override_write(a->config); break;
     case ST_AUTORESUME: sc_toggle(a,SC_AUTO_RESUME); hw_ra_override_write(a->config); break;
+    case ST_SCANNEST:{
+        sc_toggle(a,SC_SCAN_NESTED);
+        char cache[512];
+        int kn=snprintf(cache,sizeof(cache),"%s/index.cache",a->config);
+        if(kn>0&&kn<(int)sizeof(cache)) unlink(cache);
+        ui_show_toast(a,"下次启动后重新扫描");
+        break; }
+    case ST_CONFIRM_LAUNCH: sc_toggle(a,SC_CONFIRM_LAUNCH); break;
     case ST_LARGETEXT: sc_toggle(a,SC_LARGE_TEXT); text_scale_set(a, sysconf_get(SC_LARGE_TEXT)?115:100); a->dirty=1; break;
     case ST_SCRAPER: if(is_a){ ui_scrape(a); return; } break;
     case ST_SAVESHARE: if(is_a){ ui_saveshare(a); return; } break;
@@ -2506,6 +2746,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_CONTRAST: a->set.high_contrast=!a->set.high_contrast; settings_save(a); build_bg(a); a->dirty=1; break;
     case ST_BRIGHT: if(is_a)break; { int v=a->set.brightness+d*10; if(v<20)v=20; if(v>255)v=255; a->set.brightness=v; disp_brightness(a,v); settings_save(a); a->dirty=1; } break;
     case ST_VOLUME: if(is_a)break; a->set.volume+=d*5; if(a->set.volume<0)a->set.volume=0; if(a->set.volume>100)a->set.volume=100; set_volume(a); settings_save(a); a->dirty=1; break;
+    case ST_UISOUND: sc_toggle(a,SC_UI_SOUND); break;
     case ST_CTEMP: if(is_a){ sysconf_set(SC_COLOR_TEMP,0); } else { int v=sysconf_get(SC_COLOR_TEMP)+d*51; if(v<-255)v=-255; if(v>255)v=255; sysconf_set(SC_COLOR_TEMP,v); }
         sysconf_save(a->config); hw_color_temp_apply(sysconf_get(SC_COLOR_TEMP)); a->dirty=1; break;
     case ST_LED: if(!hw_led_present()){ ui_show_toast(a,"本机没有灯光"); break; } sc_cycle(a,SC_LED,HW_LED_MODES,d); led_refresh(a); break;
@@ -2762,12 +3003,45 @@ static void run_inline(App*a,int port,const char*portdir){
     /* POWER was held in the game: the daemon saved and quit it for us */
     if(access(TS_POWERMENU,F_OK)==0){ remove(TS_POWERMENU); ui_power_menu(a); }
 }
+static void launch_prepared(App*a,const char*rompath,System*s,int gi);
 void ui_launch_game(App*a,int gi){
-    if(gi<0||gi>=a->ngames){ ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(gi<0||gi>=a->ngames){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+        a->confirm_kind=1; a->confirm_gi=gi; a->confirm_rom[0]=0;
+        open_confirm(a,7,a->screen); return;
+    }
+    a->confirm_skip=0;
     Game*g=&a->games[gi];
-    a->qm_game=gi;   /* the quick menu resumes this session */
-    System*s=&a->systems[g->sys]; char rom[600],core[200],cmd[1024];
-    shell_quote(g->rom,rom,sizeof(rom)); shell_quote(s&&s->core[0]?s->core:"",core,sizeof(core));
+    System*s=(g->sys<(uint32_t)a->nsys)?&a->systems[g->sys]:NULL;
+    launch_prepared(a,g->rom,s,gi);
+}
+void ui_launch_path(App*a,const char*path){
+    if(!path||!path[0]){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
+    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+        size_t n=strlen(path);
+        if(n>=sizeof(a->confirm_rom)) n=sizeof(a->confirm_rom)-1;
+        memcpy(a->confirm_rom,path,n); a->confirm_rom[n]=0;
+        a->confirm_kind=2; a->confirm_gi=-1;
+        open_confirm(a,7,a->screen); return;
+    }
+    a->confirm_skip=0;
+    int gi=game_find_rom(a,path);
+    if(gi>=0){ ui_launch_game(a,gi); return; }
+    if(!rom_name_ok(path)){ ui_show_toast(a,"不是游戏文件"); return; }
+    char id[32];
+    const char *roots[4]; int nr=browse_roots(roots,4);
+    if(browse_system_id(roots,nr,path,id,sizeof(id))!=0){
+        ui_show_toast(a,"该机种暂不支持启动"); return;
+    }
+    System *s=NULL;
+    for(int i=0;i<a->nsys;i++) if(!strcasecmp(a->systems[i].id,id)){ s=&a->systems[i]; break; }
+    if(!s){ ui_show_toast(a,"该机种暂不支持启动"); return; }
+    launch_prepared(a,path,s,-1);
+}
+static void launch_prepared(App*a,const char*rompath,System*s,int gi){
+    a->qm_game=gi;
+    char rom[600],core[200],cmd[1024];
+    shell_quote(rompath,rom,sizeof(rom)); shell_quote(s&&s->core[0]?s->core:"",core,sizeof(core));
     int lt=s?s->ltype:0;
     /* Ports (PortMaster and friends) are bash scripts, not ROMs: they never go
      * through the emulator template. An old games.bin may still say 3. */
@@ -2811,8 +3085,8 @@ void ui_launch_game(App*a,int gi){
     settings_save(a); fav_save(a);
     if(getenv("TSUCHI_NO_EXIT")){ ui_show_toast(a,"已生成 /tmp/.next"); return; }
     if(getenv("TSUCHI_INLINE_LAUNCH")){
-        char pdir[600]; path_dirname(g->rom,pdir,sizeof(pdir));
-        run_inline(a,port,strchr(g->rom,'/')?pdir:NULL); return;
+        char pdir[600]; path_dirname(rompath,pdir,sizeof(pdir));
+        run_inline(a,port,strchr(rompath,'/')?pdir:NULL); return;
     }
     disp_shutdown(a);
     exit(0);
@@ -2826,7 +3100,7 @@ void ui_key(App*a,int key,int down){
     if(down==1){
         if(key==K_A) sfx(a,"confirm");
         else if(key==K_B) sfx(a,"back");
-        else if(key==K_UP||key==K_DOWN||key==K_LEFT||key==K_RIGHT||key==K_L||key==K_R) sfx(a,"nav");
+        else if(key==K_UP||key==K_DOWN||key==K_LEFT||key==K_RIGHT||key==K_L||key==K_R||key==K_L2||key==K_R2) sfx(a,"nav");
     }
     if(down==0){
         if(a->held_key==key)a->held_key=0;
@@ -3021,6 +3295,13 @@ void ui_key(App*a,int key,int down){
             else if(a->confirm_action==3){ disp_shutdown(a); sync(); system("poweroff"); }
             else if(a->confirm_action==4){ factory_reset(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==5){ FILE*f=fopen("/data/usb-storage-once","w"); if(f)fclose(f); settings_save(a); disp_shutdown(a); sync(); system("reboot"); }
+            else if(a->confirm_action==6){ ui_history_clear(a); a->screen=a->confirm_back; a->dirty=1; }
+            else if(a->confirm_action==7){
+                a->confirm_skip=1;
+                if(a->confirm_kind==1) ui_launch_game(a,a->confirm_gi);
+                else if(a->confirm_kind==2) ui_launch_path(a,a->confirm_rom);
+                else { a->confirm_skip=0; a->screen=a->confirm_back; a->dirty=1; }
+            }
         } }
         else if(key==K_B){ a->screen=a->confirm_back; a->dirty=1; }
         return;
@@ -3040,6 +3321,9 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_SCRAPE){ scrape_key(a,key); return; }
     if(a->screen==SCR_QUICKMENU){ qm_key(a,key); return; }
     if(a->screen==SCR_SAVESHARE){ share_key(a,key); return; }
+    if(a->screen==SCR_TASKS){ tasks_key(a,key); return; }
+    if(a->screen==SCR_BROWSE){ browse_key(a,key); return; }
+    if(a->screen==SCR_PM){ if(key==K_B){ if(a->app_count<=0) apps_scan(a); a->screen=SCR_INSTALLED; a->dirty=1; } return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;
@@ -3064,6 +3348,8 @@ void ui_key(App*a,int key,int down){
     else if(key==K_Y){ if(down==1){ a->screen=SCR_SEARCH; a->search_len=0; a->search_query[0]=0; a->nresults=0; a->search_focus=0; a->search_key=0; a->dirty=1; } }
     else if(key==K_L){ if(down==1)ui_rail_step(a,-1); }
     else if(key==K_R){ if(down==1)ui_rail_step(a,1); }
+    else if(key==K_L2){ if(down==1){ a->held_key=key; a->repeat_at=(uint64_t)(now_sec()*1000)+350; } ui_letter_jump(a,-1); }
+    else if(key==K_R2){ if(down==1){ a->held_key=key; a->repeat_at=(uint64_t)(now_sec()*1000)+350; } ui_letter_jump(a,1); }
     else if(key==K_START||key==K_MODE){ if(down==1){ a->screen=SCR_SETTINGS; a->settings_row=0; a->dirty=1; } }
     else if(key==K_SELECT){ if(down==1) ui_random(a); }
     else if(key==K_ESC){ if(down==1){ a->screen=SCR_SETTINGS; a->settings_row=0; a->dirty=1; } }

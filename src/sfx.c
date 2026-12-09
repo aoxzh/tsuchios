@@ -343,6 +343,7 @@ int sfx_init(App *a){
 }
 
 void sfx_play(App *a, const char *name){
+    if(!ui_sound_on(sysconf_get(SC_UI_SOUND))) return;
     if(!audio_ok && sfx_init(a)) return;
     int idx = -1;
     for(int i = 0; i < nclips; i++) if(!strcmp(clips[i].name, name)){ idx = i; break; }

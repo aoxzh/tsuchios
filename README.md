@@ -46,7 +46,8 @@ project.
   plus per-ROM `Imgs/<name>.png` for covers.
 - **Finding things.** Chinese/English UI, pinyin initials and full-pinyin
   search, English aliases, favourites, named collections, recently played,
-  play time, and name/recent/most-played sorting.
+  play time, name/recent/most-played sorting, and L2/R2 letter jump (Chinese
+  titles group by pinyin).
 - **Making it yours.** Colour themes, icon packs, 115% large text, high
   contrast, reduced motion, and a theme manager that imports a folder or zip.
 - **Playing.** Per-system shaders and bezels, per-game core overrides, save
@@ -211,7 +212,7 @@ file.
 
 ### MCP server
 
-`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 25 MCP tools over
+`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 27 MCP tools over
 SSH or ADB, including screenshots as PNG. It needs Python 3. `paramiko` is
 optional: with it, password or key auth works; without it the server uses the
 system `ssh`/`scp` in batch mode, which needs key login (`osctl ssh add-key`).
@@ -353,6 +354,23 @@ present. The RG CubeXX stock tree used for validation contained only
 RetroArch.
 
 ## Docs
+
+User guide (install, every screen, hotkeys), in English and 简体中文:
+
+**<https://aoxzh.github.io/tsuchios/>**
+
+Preview it from a checkout (repository root):
+
+```sh
+python -m pip install -r site/requirements.txt
+python -m mkdocs serve -f site/mkdocs.yml
+```
+
+`.github/workflows/docs.yml` builds the site on every pull request and
+publishes it from `main` with GitHub Pages. The Pages source has to be
+**GitHub Actions** (repository Settings → Pages). The device manual
+(`os/overlay/usr/share/os/AGENTS.md`, also `osctl agents`) is included into
+the Agent page, so that page is not a second copy.
 
 - [Architecture map and source-of-truth rules](docs/architecture.md)
 - [In-game menu and HUD overlay](docs/ingame.md)

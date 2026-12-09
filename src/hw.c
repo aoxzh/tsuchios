@@ -111,18 +111,9 @@ void hw_led_apply(int mode,int bright,px_t accent){
 void hw_led_off(void){ if(hw_led_present()){ led_send(0,0,0); write_str(LED_PWR,"0\n"); } }
 
 /* --------------------------------------------------------------- time */
-static const char *zones[]={
-    "Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Tokyo","Asia/Seoul",
-    "Asia/Singapore","Asia/Bangkok","Asia/Kolkata","Asia/Dubai","Europe/Moscow",
-    "Europe/Berlin","Europe/Paris","Europe/London","UTC","America/Sao_Paulo",
-    "America/New_York","America/Chicago","America/Denver","America/Los_Angeles",
-    "Pacific/Honolulu","Australia/Sydney","Pacific/Auckland",NULL};
-static const char *zone_cn[]={
-    "北京 / 上海","香港","台北","东京","首尔","新加坡","曼谷","印度","迪拜","莫斯科",
-    "柏林","巴黎","伦敦","UTC","圣保罗","纽约","芝加哥","丹佛","洛杉矶","檀香山","悉尼","奥克兰"};
-int hw_zone_count(void){ int n=0; while(zones[n])n++; return n; }
-const char *hw_zone_label(int i){ return i>=0&&i<hw_zone_count()?zone_cn[i]:"?"; }
-const char *hw_zone_id(int i){ return i>=0&&i<hw_zone_count()?zones[i]:"UTC"; }
+int hw_zone_count(void){ return zone_count(); }
+const char *hw_zone_label(int i){ const char *s=zone_label(i); return s?s:"?"; }
+const char *hw_zone_id(int i){ const char *s=zone_id(i); return s?s:"UTC"; }
 /* The settings row draws this every frame: look it up once, then remember
  * what we set. */
 static int zone_cache=-1;
@@ -135,7 +126,7 @@ int hw_zone_current(void){
     }
     if(!z[0]) snprintf(z,sizeof(z),"Asia/Shanghai");
     zone_cache=0;
-    for(int i=0;zones[i];i++) if(!strcmp(zones[i],z)){ zone_cache=i; break; }
+    for(int i=0;i<zone_count();i++) if(!strcmp(zone_id(i),z)){ zone_cache=i; break; }
     return zone_cache;
 }
 int hw_zone_set(int i){
