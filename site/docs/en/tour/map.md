@@ -37,6 +37,7 @@ page, because it needs a game, a password, or a confirmation.
 | [PortMaster check](portmaster.md) | Apps list → PortMaster | `pmcheck` |
 | Firmware check | Apps list → 固件检查, or **Y** on About | `bios` |
 | Newly added | Apps list → 最近加入 | `added` |
+| Screenshots | Apps list → 截图 | `shots` |
 | Store | Remote only; the theme manager replaced the old store page | `store` |
 | Confirm | Reboot, power off, factory reset, USB disk, stock launcher | — |
 | Password keyboard | Wi-Fi password, SSH password, new collection name | — |

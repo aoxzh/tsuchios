@@ -93,7 +93,7 @@ Sleep timing, what a short power press does, and the CPU governor. The
 | HDMI 输出 | Experimental. Plugging the Mini-HDMI switches to 720p and letterboxes the UI. Not validated on hardware. `osctl geometry 1280 720` only computes that centred 720 square (x=280). It does not switch the output. |
 | USB 功能 | ADB or charge-only. |
 | U 盘模式 | Reboot once with the card exported as USB storage. |
-| 恢复出厂设置 | Clears settings, Wi-Fi, and the button map. Keeps games, saves, favourites, and play history. |
+| 恢复出厂设置 | Clears settings, Wi-Fi, the button map, scraper config, save-share addresses, and every per-game `game-*.txt` file, including the core override. Also removes `/data/os/ssh.off` and `adb.off`. Keeps games, saves, favourites, collections, the hidden list, and play history. |
 | 回到原厂启动器 | Only if the stock `dmenu.bin` is installed. A normal TsuchiOS image does not have it, and the row stays hidden. |
 | 重启设备 | Confirm, then reboot. |
 | 关机 | Confirm, then power off. |

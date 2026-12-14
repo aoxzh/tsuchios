@@ -39,7 +39,7 @@ Built-ins:
 | 存档共享 | [Save sharing](saves.md) |
 | 游戏切换 | The recent-game switcher |
 | 设置向导 | Language, network, time, library |
-| 截图 | Screenshot |
+| 截图 | Saved pictures, newest first. **A** opens one. **X** captures the current frame. Nothing is deleted. The apps-grid tile still saves a picture immediately. `osctl shots` and `osctl ui screen shots` use the same folder. |
 | 模拟器核心 | Counts libretro cores on TF1. It does not download any. |
 | 维护 | Check the config directory, clear the ROM scan cache, clear the theme-catalog cache, report free space, clear play history after a confirm step, back up settings onto the games card, or clear the scan cache and restart the launcher. Each run lists its steps under **进度**. It does not delete ROMs or saves. Backup writes every regular file under `/data/tsuchi` (settings, Wi-Fi, collections, the button map) plus SSH keys, and skips logs and caches. It does not include saves; `osctl backup --saves` does. `osctl task list` / `osctl task run <id>` (`check`, `clear-scan`, `clear-catalog`, `space`, `clear-history`, `backup`, `rescan`). |
 | 网页状态 | Toggle the [LAN status page](web.md) on port 8765. No password. `/library` lists ROM folders, read-only. |

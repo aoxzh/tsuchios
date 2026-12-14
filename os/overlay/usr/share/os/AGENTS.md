@@ -86,7 +86,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | UI sounds | `osctl settings set ui_sound 0|1`. 1 plays launcher clicks. 0 is quiet. Game audio is unchanged |
 | File name | `osctl settings set show_file 0|1`. 0 keeps the cleaned title. 1 shows the file stem in the list. Search still uses the cleaned title |
 | Confirm launch | `osctl settings set confirm_launch 0|1`. 1 asks before a game starts from the list, search, folder browser, or game options. The highlighted button is Cancel. `osctl launch` still starts immediately |
-| Screenshot list | `osctl shots` lists png, jpg, and bmp files in `/mnt/sdcard/tsuchi/screenshots`, newest first. Each line is `seconds<TAB>name`. It does not return the image bytes. `osctl shot` still captures one picture |
+| Screenshot list | `osctl shots` lists png, jpg, and bmp files in `/mnt/sdcard/tsuchi/screenshots`, newest first. Each line is `seconds<TAB>name`. It does not return the image bytes. `osctl shot` still captures one picture. Apps → 截图 (`osctl ui screen shots`) opens the same names and can show one; **X** captures the current frame. The apps-grid tile still saves immediately |
 | ROM counts | `osctl counts` lists one line per system folder: `name<TAB>count`. The same name on two cards is added together. It does not start a game |
 | BIOS report | `osctl bios`, `osctl ui screen bios`, or Apps → 固件检查 (Y on the About page). A line is `id<TAB>ok` or `id<TAB>missing` and, for NDS, the missing file name. It does not download a BIOS and it does not block launch |
 | Newly added ROMs | `osctl added`, `osctl ui screen added`, or Apps → 最近加入. Files by mtime, newest first. Not play history. It does not delete a file |

@@ -34,7 +34,7 @@ These are the gaps worth doing next. Anything that needs a physical H700 to
 | Gap | Why it is still open |
 |---|---|
 | Wider maintenance | Apps → 维护 covers a config check, the scan cache, the theme catalog, a free-space report, a settings backup onto the games card, and a rescan. It does not repair a filesystem or offer the rest of muOS Task Toolkit. The LAN page cannot run the backup. |
-| A fuller web console | `/library` lists ROM folders, read-only, and only under `Roms/`. The current folder can be filtered by name. The page cannot start a game or change anything beyond the three maintenance tasks. |
+| A fuller web console | `/library` lists ROM folders, read-only, and only under `Roms/`. The current folder can be filtered by name. The page cannot start a game. It can run check, clear-scan, clear-catalog, and space, and it refuses backup, rescan, and clear-history. |
 | Live in-game HUD | Battery and clock cannot ride a static PNG. RetroArch owns the GL screen. `SHOW_MSG` covers volume and brightness only. |
 | PortMaster on a real panel | The image has the userspace pieces and an offline qemu test. The unknown is a 64-bit Mali window on `fb0`, plus `uinput`, audio, and the power-button quit path. Do not treat the offline test as a yes. |
 | Cheats, netplay, achievements in our UI | They exist inside RetroArch's menu. They are not launcher pages. |
