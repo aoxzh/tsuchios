@@ -45,6 +45,7 @@ Built-ins:
 | 网页状态 | Toggle the [LAN status page](web.md) on port 8765. No password. `/library` lists ROM folders, read-only. |
 | 目录 | [Folder browser](browse.md) under `Roms/`. |
 | PortMaster | [Runtime check](portmaster.md) for bash, Python, and SDL2. It does not install or start a port. |
+| 固件检查 | Which of PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS are missing a BIOS file. The About page opens the same list with **Y**. It does not download a BIOS and it does not block launch. `osctl bios` and `osctl ui screen bios` read the same report. |
 | 重启前端 | Restarts the launcher (`exit` so init brings it back) |
 
 Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,

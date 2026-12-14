@@ -77,7 +77,7 @@
 | 维护任务 | ? | ✅ Task Toolkit | ✅ 应用 → 维护：检查配置、清扫描缓存、清主题目录缓存、剩余空间（只报告）、清除游玩记录（界面先确认；网页不能做）、重新扫描。不删 ROM/存档 | 自己做 |
 | 局域网状态页 | ? | ✅ Web Services | ✅ `osctl web on` / 应用 → 网页状态，端口 8765，无密码。状态、最近记录、合集名、`/library` 文件夹列表（可按名字过滤，游戏文件标 game）。以及三项维护。不能从网页启动游戏、重启或删存档 | 自己做 |
 | 按文件夹浏览 | ? | ✅ | ✅ 应用 → 目录可启动子文件夹里的 ROM。`osctl games` 列出下面两层。设置 → 扫描子目录（默认关，`scan_nested`）让游戏列表也收录下面两层，下次启动生效 | 自己做 |
-| BIOS 检查 | ? | ✅ | ✅ 游戏选项对当前机种标红。`osctl bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS。缺文件标 missing。不下载 BIOS，不阻止启动 | 自己做 |
+| BIOS 检查 | ? | ✅ | ✅ 应用 → 固件检查，或关于页按 Y。游戏选项对当前机种标红。`osctl bios`、`osctl ui screen bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS。缺文件标 missing。不下载 BIOS，不阻止启动 | 自己做 |
 | 旁边封面 | ? | ✅ | ✅ `osctl sidecar` 和 `GET /api/sidecar` 列出没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，不下载图片 | 自己做 |
 | 最近加入 | ? | ? | ✅ `osctl added` 和 `GET /api/added` 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | 自己做 |
 | 单游戏核心 | ? | ✅ | ✅ 游戏选项写入 `game-cores.txt`。`osctl overrides` 和 `GET /api/overrides` 只列出合法行。不启动游戏 | 自己做 |
