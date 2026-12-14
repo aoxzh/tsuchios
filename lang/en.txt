@@ -665,6 +665,11 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 没有 BIOS 目录	No BIOS directory
 未找到 %s	Missing %s
 只显示前 12 行	Showing the first 12 rows
+最近加入	Newly added
+按文件时间，不是游玩记录	By file time, not play history
+按文件时间，新的在前。不是游玩记录	By file time, newest first. Not play history
+还没有游戏	No games yet
+只显示前 40 个	Showing the first 40
 备份设置	Back up settings
 写到游戏卡 Backup/，不含日志和存档	Write to the games card Backup/. Skips logs and saves
 找不到 osctl	osctl was not found

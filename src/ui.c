@@ -33,6 +33,7 @@ static void draw_browse(App*a);
 static void browse_key(App*a,int key);
 static void pm_open(App*a);
 static void bios_open(App*a, int back);
+static void added_open(App*a);
 static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
@@ -120,6 +121,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_BROWSE: browse_open(a); break;
     case SCR_PM: pm_open(a); break;
     case SCR_BIOS: bios_open(a, SCR_INSTALLED); break;
+    case SCR_ADDED: added_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -532,6 +534,7 @@ static void apps_scan(App*a){
     app_add(a,"阅读","TXT 书籍 · 书架","@books","sm_reader.png");
     app_add(a,"存档共享","局域网 · 发送/接收存档","@saveshare","sm_settings.png");
     app_add(a,"游戏切换","最近玩过 · 自动存档","@switcher","sm_game.png");
+    app_add(a,"最近加入","按文件时间，不是游玩记录","@added","sm_recent.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","保存当前画面到卡","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
@@ -675,6 +678,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@browse")){ browse_open(a); return; }
     if(!strcmp(run,"@pm")){ pm_open(a); return; }
     if(!strcmp(run,"@bios")){ bios_open(a, SCR_INSTALLED); return; }
+    if(!strcmp(run,"@added")){ added_open(a); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -2310,6 +2314,79 @@ static void draw_bios(App*a){
     if(n>shown||trunc) draw_text(a,40,y0+shown*40,15,p.dim,"只显示前 12 行");
     draw_text_center(a,360,676,16,p.dim,"B 返回");
 }
+static char added_path[40][200];
+static int added_n, added_sel, added_trunc;
+static void added_reload(void){
+    const char *roots[4];
+    int nr=browse_roots(roots,4);
+    char lines[40][240];
+    int trunc=0;
+    int n=added_scan(roots,nr,lines,40,&trunc);
+    if(n<0) n=0;
+    added_n=0;
+    added_trunc=trunc;
+    for(int i=0;i<n&&added_n<40;i++){
+        char *tab=strchr(lines[i],'\t');
+        if(!tab||!tab[1]) continue;
+        snprintf(added_path[added_n],sizeof(added_path[0]),"%s",tab+1);
+        added_n++;
+    }
+    if(added_sel<0) added_sel=0;
+    if(added_n>0&&added_sel>=added_n) added_sel=added_n-1;
+    if(added_n<=0) added_sel=0;
+}
+static void added_open(App*a){
+    added_sel=0;
+    added_reload();
+    a->screen=SCR_ADDED;
+    a->dirty=1;
+}
+static void added_parent(const char *path, char *out, int cap){
+    char dir[240];
+    path_dirname(path,dir,sizeof(dir));
+    const char *name=path_basename(dir);
+    if(!name||!name[0]||!strcmp(name,".")||!strcmp(name,"/")){ out[0]=0; return; }
+    snprintf(out,(size_t)cap,"%s",name);
+}
+static void draw_added(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"最近加入","按文件时间，新的在前。不是游玩记录");
+    if(added_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"还没有游戏");
+    } else {
+        int top=added_sel-4;
+        if(top<0) top=0;
+        if(top>added_n-9) top=added_n-9;
+        if(top<0) top=0;
+        for(int i=top;i<added_n&&i<top+9;i++){
+            int y=150+(i-top)*52, sel=i==added_sel;
+            if(sel) ui_sel_row(a,28,y,664,46);
+            char fit[160];
+            int gi=game_find_rom(a,added_path[i]);
+            const char *t=gi>=0?ui_disp_title(&a->games[gi]):path_basename(added_path[i]);
+            if(!t) t=added_path[i];
+            const char *s=ui_fit_text(a,20,t,500,fit,sizeof(fit));
+            draw_text(a,48,y+10,20,sel?p.text:p.dim,s);
+            char parent[48];
+            added_parent(added_path[i],parent,sizeof(parent));
+            if(parent[0]) draw_text_right(a,670,y+12,16,p.accent,parent);
+        }
+    }
+    if(added_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
+    draw_text_center(a,360,676,16,p.dim,"A 启动   ↑↓ 选择   B 返回");
+}
+static void added_key(App*a,int key){
+    if(key==K_UP){ if(added_sel>0) added_sel--; a->dirty=1; }
+    else if(key==K_DOWN){ if(added_sel+1<added_n) added_sel++; a->dirty=1; }
+    else if(key==K_LEFT){ added_sel-=9; if(added_sel<0) added_sel=0; a->dirty=1; }
+    else if(key==K_RIGHT){ added_sel+=9; if(added_n>0&&added_sel>=added_n) added_sel=added_n-1; a->dirty=1; }
+    else if(key==K_B){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    } else if(key==K_A&&added_n>0){
+        ui_launch_path(a,added_path[added_sel]);
+    }
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2371,6 +2448,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_BROWSE){ draw_browse(a); }
         else if(a->screen==SCR_PM){ draw_pm(a); }
         else if(a->screen==SCR_BIOS){ draw_bios(a); }
+        else if(a->screen==SCR_ADDED){ draw_added(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3390,6 +3468,7 @@ void ui_key(App*a,int key,int down){
         }
         return;
     }
+    if(a->screen==SCR_ADDED){ added_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;
