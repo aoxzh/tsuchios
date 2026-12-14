@@ -140,8 +140,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_KEYMAP = 16, SCR_HOTKEYS = 17, SCR_TIME = 18, SCR_POWER = 19, SCR_GAMEOPTS = 20,
                SCR_COLLPICK = 21, SCR_AI = 22, SCR_SETUP = 23, SCR_SWITCHER = 24, SCR_GAMEINFO = 25,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
-               SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32,
-               SCR_COUNT = 33 } Screen;
+               SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32, SCR_BIOS = 33,
+               SCR_COUNT = 34 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -246,7 +246,7 @@ typedef struct App {
     char bt_note[80];
     /* app list (built-ins + discovered launch.sh folders) and SSH page */
     int app_count, app_sel;
-    char app_name[24][40], app_sub[24][64], app_run[24][256], app_icon[24][32];
+    char app_name[32][40], app_sub[32][64], app_run[32][256], app_icon[32][32];
     int ssh_on, ssh_default, ssh_sel, pass_kind;   /* pass_kind: 0 wifi, 1 ssh */
     char toast[128]; double toast_until; double toast_start;
     Anim row_anim, rail_anim, hl_anim;

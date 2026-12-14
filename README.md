@@ -58,7 +58,8 @@ project.
   browser; no account, no cloud, no client software.
 - **System things.** Wi-Fi, Bluetooth (Just Works plus PIN / confirmation-code
   entry), SSH toggle and password change, battery/volume/brightness, standby
-  that keeps the network alive, USB storage and A/B updates.
+  that keeps the network alive, USB storage, A/B updates, and a settings
+  backup onto the games card (Apps → 维护, or `osctl backup`).
 - **Agent control.** `osctl` lives in the rootfs, not on the games card. It
   still answers when the launcher has crashed, a card is missing or the system
   card is read-only.

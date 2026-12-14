@@ -115,5 +115,5 @@ void ui_draw_info(App*a){
     }
     draw_activity(a,p);
     draw_text_center(a,360,630,16,p.accent,tr("作者 @aoxzh · 关注 x.com/aoxzh"));
-    draw_text_center(a,360,660,16,p.dim,tr("电脑上：ssh root@tsuchi.local osctl info"));
+    draw_text_center(a,360,660,16,p.dim,"Y 固件检查   B 返回");
 }

@@ -2,7 +2,9 @@
 #include "tsuchi.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int failures;
@@ -22,12 +24,14 @@ int main(int argc, char **argv){
     char lines[8][TASK_LINE];
     int n=0;
 
-    CHECK(task_count()==6);
+    CHECK(task_count()==7);
     CHECK(!strcmp(task_id(0),"check"));
     CHECK(!strcmp(task_id(3),"space"));
     CHECK(!strcmp(task_id(4),"clear-history"));
-    CHECK(!strcmp(task_id(5),"rescan"));
+    CHECK(!strcmp(task_id(5),"backup"));
+    CHECK(!strcmp(task_id(6),"rescan"));
     CHECK(task_wants_restart("rescan")==1);
+    CHECK(task_wants_restart("backup")==0);
     CHECK(task_wants_restart("clear-history")==0);
     CHECK(task_wants_restart("space")==0);
     CHECK(task_wants_restart("check")==0);
@@ -139,6 +143,40 @@ int main(int argc, char **argv){
     CHECK(!strcmp(lines[n-1],"游玩记录本来就没有"));
 
     CHECK(task_run("check", "/no/such/tsuchi-task-dir", lines, 8, &n)==1);
+
+    unsetenv("TSUCHI_OSCTL");
+    setenv("TSUCHI_OSCTL","/no/such/osctl",1);
+    n=0;
+    CHECK(task_run("backup", dir, lines, 8, &n)==1);
+    CHECK(!strcmp(lines[0],"找不到 osctl"));
+    setenv("TSUCHI_OSCTL","/tmp/osctl;rm",1);
+    n=0;
+    CHECK(task_run("backup", dir, lines, 8, &n)==1);
+    CHECK(!strcmp(lines[0],"找不到 osctl"));
+
+    char script[512];
+    snprintf(script,sizeof(script),"%s/fake-osctl", dir);
+    FILE *sf=fopen(script,"w");
+    CHECK(sf!=NULL);
+    fputs("#!/bin/sh\nprintf '%s\\n' '{\"file\":\"/mnt/sdcard/Backup/demo.tar.gz\",\"bytes\":4,\"items\":1}'\n", sf);
+    fclose(sf);
+    CHECK(chmod(script,0755)==0);
+    setenv("TSUCHI_OSCTL",script,1);
+    n=0;
+    CHECK(task_run("backup", dir, lines, 8, &n)==0);
+    CHECK(!strcmp(lines[0],"已写入"));
+    CHECK(!strcmp(lines[1],"/mnt/sdcard/Backup/demo.tar.gz"));
+
+    sf=fopen(script,"w");
+    CHECK(sf!=NULL);
+    fputs("#!/bin/sh\necho 'games card is not writable' >&2\nexit 1\n", sf);
+    fclose(sf);
+    CHECK(chmod(script,0755)==0);
+    n=0;
+    CHECK(task_run("backup", dir, lines, 8, &n)==1);
+    CHECK(!strcmp(lines[0],"备份失败"));
+    CHECK(strstr(lines[1],"not writable")!=NULL);
+    unsetenv("TSUCHI_OSCTL");
 
     if(failures){
         fprintf(stderr,"%d checks failed\n", failures);

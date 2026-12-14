@@ -32,12 +32,13 @@ Then open `http://tsuchi.local:8765/` from a browser on the LAN.
   theme catalog, and report free space. These are the same tasks as
   [维护](apps.md). They do not delete ROMs, saves, or history.
 
-`rescan` (which restarts the launcher), reboot, power off, and a shell are
-not on this page. Use `osctl` for those.
+`backup`, `rescan` (which restarts the launcher), reboot, power off, and a
+shell are not on this page. Use `osctl` for those. The backup task writes
+settings onto the games card.
 
 `GET /api/status` is the same information as JSON, plus `hour12`, `clock`, `low_bat`, `battery_low`, `ui_sound`, `show_file`, and `confirm_launch`. `clock` follows the launcher setting: 24-hour, or 12-hour with AM/PM. `low_bat` is the launcher battery tint percent. `battery_low` is true when the reading is at or below that percent. `ui_sound` is the launcher click switch. `show_file` is 1 when the list shows the file stem. `confirm_launch` is 1 when the UI asks before a game starts. None of these draw over a game. `POST /api/task/check`,
 `POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
-`POST /api/task/space` run a task. Anything else, including `rescan` and `clear-history`, is refused.
+`POST /api/task/space` run a task. Anything else, including `backup`, `rescan`, and `clear-history`, is refused.
 
 `GET /api/saves?stem=Zelda` lists save slots for that name under the saves directory. Slot 0 is `.state`, slot 10 is the auto save. A stem that contains `..` or a slash is rejected. The response does not include the save bytes.
 

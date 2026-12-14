@@ -2,10 +2,10 @@
  *
  *   GET  /                      HTML status
  *   GET  /api/status            JSON
- *   POST /api/task/<id>         check, clear-scan, or clear-catalog
+ *   POST /api/task/<id>         check, clear-scan, clear-catalog, or space
  *
- * rescan, reboot, and shell are not on this server. The page cannot delete
- * ROMs or saves; the task module is the only write.
+ * backup, rescan, reboot, and shell are not on this server. The page cannot
+ * delete ROMs or saves; the task module is the only write.
  */
 #define _GNU_SOURCE
 #include "tsuchi.h"

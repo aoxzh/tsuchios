@@ -260,7 +260,7 @@ A 配对/连接   X 断开   Y 扫描   START 开关   B 返回	A Pair   X Disco
 默认密码未修改 · X 修改	Default password not changed · X to change
 密码已修改	Password changed
 作者 @aoxzh · 关注 x.com/aoxzh	by @aoxzh · follow x.com/aoxzh
-电脑上：ssh root@tsuchi.local osctl info	From a computer: ssh root@tsuchi.local osctl info
+Y 固件检查   B 返回	Y Firmware   B Back
 SSH 密码	SSH password
 WiFi 密码	Wi-Fi password
 写入 TF1 的 baseos.conf	Saved to baseos.conf on card 1
@@ -659,3 +659,15 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 连接对方失败	Cannot connect to peer
 配对码连接失败，确认设备处于配对模式	Code pairing failed - check the device is in pairing mode
 高对比	High contrast
+固件检查	Firmware check
+缺了哪些 BIOS	Which BIOS files are missing
+只检查文件，不下载、不阻止启动	Checks files only. Does not download or block launch
+没有 BIOS 目录	No BIOS directory
+未找到 %s	Missing %s
+只显示前 12 行	Showing the first 12 rows
+备份设置	Back up settings
+写到游戏卡 Backup/，不含日志和存档	Write to the games card Backup/. Skips logs and saves
+找不到 osctl	osctl was not found
+备份没有启动	Backup did not start
+已写入	Wrote
+备份失败	Backup failed

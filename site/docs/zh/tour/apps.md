@@ -36,10 +36,11 @@
 | 设置向导 | 语言、网络、时间、游戏库 |
 | 截图 | 截图 |
 | 模拟器核心 | 数 TF1 上的 libretro 核心。它不下载核心。 |
-| 维护 | 检查配置目录、清除游戏库扫描缓存、清除主题目录缓存、查看剩余空间，或在确认后清除游玩记录和时长，或清缓存后重启启动器。每次运行把步骤列在 **进度** 下面。不删除 ROM 或存档。`osctl task list` / `osctl task run <id>`（`check`、`clear-scan`、`clear-catalog`、`space`、`clear-history`、`rescan`）。 |
+| 维护 | 检查配置目录、清除游戏库扫描缓存、清除主题目录缓存、查看剩余空间，或在确认后清除游玩记录和时长，或把设置备份到游戏卡，或清缓存后重启启动器。每次运行把步骤列在 **进度** 下面。不删除 ROM 或存档。备份包含 `/data/tsuchi` 里的普通文件（设置、Wi-Fi、合集、按键）和 SSH 密钥，跳过日志和缓存，不含存档。`osctl backup --saves` 才带存档。`osctl task list` / `osctl task run <id>`（`check`、`clear-scan`、`clear-catalog`、`space`、`clear-history`、`backup`、`rescan`）。 |
 | 网页状态 | 开关 [局域网状态页](web.md)，端口 8765，没有密码。`/library` 只读列出 ROM 文件夹。 |
 | 目录 | 在 `Roms/` 里[按文件夹浏览](browse.md)。 |
 | PortMaster | [运行时检查](portmaster.md)：bash、Python、SDL2。不安装，不启动。 |
+| 固件检查 | 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺了哪些 BIOS。关于页按 **Y** 打开同一页。不下载，不阻止启动。`osctl bios` 和 `osctl ui screen bios` 读的是同一份。 |
 | 重启前端 | 重启启动器 |
 
 原厂条目（RetroArch、PPSSPP、Drastic、OpenBOR、音乐、视频、电子书、PDF、文件管理、哔哩哔哩）只有文件在 `/mnt/system/stock` 或 `/mnt/vendor` 里才会出现。

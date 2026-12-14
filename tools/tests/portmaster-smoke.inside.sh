@@ -30,7 +30,7 @@ check "PortMaster.sh in the Ports list" test -f /mnt/sdcard/Roms/PORTS/PortMaste
 
 ## python --------------------------------------------------------------------
 check "python3 is 3.10" python3 -c 'import sys; assert sys.version_info[:2] == (3, 10)'
-check "stdlib native modules" python3 -c 'import ssl, sqlite3, ctypes, json, zipfile, lzma, bz2, zlib, decimal, hashlib, uuid, curses, select, socket, struct, subprocess, tarfile'
+check "stdlib native modules" python3 -c 'import ssl, sqlite3, ctypes, json, zipfile, lzma, bz2, zlib, decimal, hashlib, uuid, curses, select, socket, struct, subprocess, tarfile, xml.etree.ElementTree'
 check "CA bundle visible to ssl" python3 -c '
 import ssl, os
 p = ssl.get_default_verify_paths()

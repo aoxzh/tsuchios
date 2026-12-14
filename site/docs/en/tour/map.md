@@ -35,6 +35,7 @@ page, because it needs a game, a password, or a confirmation.
 | [Web status](web.md) | Apps list → 网页状态, or `osctl web on` | — |
 | [Folder browser](browse.md) | Apps list → 目录 | `browse` |
 | [PortMaster check](portmaster.md) | Apps list → PortMaster | `pmcheck` |
+| Firmware check | Apps list → 固件检查, or **Y** on About | `bios` |
 | Store | Remote only; the theme manager replaced the old store page | `store` |
 | Confirm | Reboot, power off, factory reset, USB disk, stock launcher | — |
 | Password keyboard | Wi-Fi password, SSH password, new collection name | — |

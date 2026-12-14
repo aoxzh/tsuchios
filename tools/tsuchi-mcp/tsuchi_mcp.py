@@ -300,7 +300,7 @@ TOOLS = [
     ("tsuchi_letter", "Jump the current game list to one letter, A-Z or #. Chinese titles use the pinyin of the visible title. Opens the game list first if another page is showing. Does not start a game.",
      {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
-     "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+     "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck bios.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
     ("tsuchi_gov", "Per-game CPU mode. action=get|set|clear. mode is 0 power-save, 1 balanced, "
      "2 performance. Stored in game-gov.txt and applied on the next launch when the kernel "
      "exports a governor. clear removes the override.",
@@ -644,8 +644,8 @@ TOOLS = [
      "screen and game off, Wi-Fi and SSH stay up, so you keep control. wake returns when awake.",
      {"action": dict(S, enum=["status", "sleep", "wake"])}, ["action"], power),
     ("tsuchi_task", "Maintenance tasks that do not delete ROMs or saves. action=list, or action=run "
-     "with id check, clear-scan, clear-catalog, space, clear-history, or rescan. space only reports free space and cache sizes. clear-history deletes the recent list and play time, not saves, and the on-device screen asks first. rescan only deletes the scan cache; "
-     "restart the launcher (tsuchi_frontend) to rebuild the library. The same list is Apps → 维护.",
+     "with id check, clear-scan, clear-catalog, space, clear-history, backup, or rescan. space only reports free space and cache sizes. clear-history deletes the recent list and play time, not saves, and the on-device screen asks first. backup writes settings to the games card and does not include saves. rescan only deletes the scan cache; "
+     "restart the launcher (tsuchi_frontend) to rebuild the library. The same list is Apps → 维护. The LAN page refuses backup.",
      {"action": dict(S, enum=["list", "run"]), "id": S},
      ["action"], lambda a: text(osctl("task", "list") if a["action"] == "list"
                                 else osctl("task", "run", a.get("id", "")))),

@@ -41,10 +41,11 @@ Built-ins:
 | 设置向导 | Language, network, time, library |
 | 截图 | Screenshot |
 | 模拟器核心 | Counts libretro cores on TF1. It does not download any. |
-| 维护 | Check the config directory, clear the ROM scan cache, clear the theme-catalog cache, report free space, clear play history after a confirm step, or clear the scan cache and restart the launcher. Each run lists its steps under **进度**. It does not delete ROMs or saves. `osctl task list` / `osctl task run <id>` (`check`, `clear-scan`, `clear-catalog`, `space`, `clear-history`, `rescan`). |
+| 维护 | Check the config directory, clear the ROM scan cache, clear the theme-catalog cache, report free space, clear play history after a confirm step, back up settings onto the games card, or clear the scan cache and restart the launcher. Each run lists its steps under **进度**. It does not delete ROMs or saves. Backup writes every regular file under `/data/tsuchi` (settings, Wi-Fi, collections, the button map) plus SSH keys, and skips logs and caches. It does not include saves; `osctl backup --saves` does. `osctl task list` / `osctl task run <id>` (`check`, `clear-scan`, `clear-catalog`, `space`, `clear-history`, `backup`, `rescan`). |
 | 网页状态 | Toggle the [LAN status page](web.md) on port 8765. No password. `/library` lists ROM folders, read-only. |
 | 目录 | [Folder browser](browse.md) under `Roms/`. |
 | PortMaster | [Runtime check](portmaster.md) for bash, Python, and SDL2. It does not install or start a port. |
+| 固件检查 | Which of PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS are missing a BIOS file. The About page opens the same list with **Y**. It does not download a BIOS and it does not block launch. `osctl bios` and `osctl ui screen bios` read the same report. |
 | 重启前端 | Restarts the launcher (`exit` so init brings it back) |
 
 Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,

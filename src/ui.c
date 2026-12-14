@@ -32,6 +32,7 @@ static void browse_open(App*a);
 static void draw_browse(App*a);
 static void browse_key(App*a,int key);
 static void pm_open(App*a);
+static void bios_open(App*a, int back);
 static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
@@ -118,6 +119,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_TASKS: tasks_open(a); break;
     case SCR_BROWSE: browse_open(a); break;
     case SCR_PM: pm_open(a); break;
+    case SCR_BIOS: bios_open(a, SCR_INSTALLED); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -513,7 +515,7 @@ static const Tile APP_TILES[12]={
 #define APP_TILE_N ((int)(sizeof(APP_TILES)/sizeof(APP_TILES[0])))
 /* ---------------- apps: built-ins + discovered launch.sh folders --------- */
 static void app_add(App*a,const char*name,const char*sub,const char*run,const char*icon){
-    if(a->app_count>=24)return;
+    if(a->app_count>=32)return;
     int i=a->app_count++;
     snprintf(a->app_name[i],40,"%s",name);
     snprintf(a->app_sub[i],64,"%s",sub);
@@ -537,6 +539,7 @@ static void apps_scan(App*a){
     app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
     app_add(a,"目录","按文件夹浏览 ROM","@browse","sm_files.png");
     app_add(a,"PortMaster","运行时检查","@pm","sm_game.png");
+    app_add(a,"固件检查","缺了哪些 BIOS","@bios","sm_info.png");
     app_add(a,"重启前端","重新加载 tsuchi","@reload","sm_power.png");
     /* Stock apps, each only when its program is on the card: the runtime that
      * make_runtime.sh extracts may hold RetroArch alone, and an entry that
@@ -671,6 +674,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@web")){ web_toggle(a); return; }
     if(!strcmp(run,"@browse")){ browse_open(a); return; }
     if(!strcmp(run,"@pm")){ pm_open(a); return; }
+    if(!strcmp(run,"@bios")){ bios_open(a, SCR_INSTALLED); return; }
     if(!strcmp(run,"@shot")){ app_shot(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -2115,9 +2119,12 @@ static void draw_tasks(App*a){
         draw_text(a,48,y+(compact?24:38),compact?13:15,p.dim,task_blurb(i));
     }
     int logy=y0+n*rh+6;
+    int logmax=(660-(logy+28))/22;
+    if(logmax>8) logmax=8;
+    if(logmax<2) logmax=2;
     draw_text(a,40,logy,16,p.accent,"进度");
     if(task_nlog<=0) draw_text(a,40,logy+28,16,p.dim,"还没有运行");
-    for(int i=0;i<task_nlog&&i<8;i++)
+    for(int i=0;i<task_nlog&&i<logmax;i++)
         draw_text(a,40,logy+28+i*22,16,p.text,task_log[i]);
     draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
 }
@@ -2254,6 +2261,55 @@ static void draw_pm(App*a){
         "还缺文件。这一页不会去安装。");
     draw_text_center(a,360,676,16,p.dim,"B 返回");
 }
+static int bios_back;
+static void bios_open(App*a, int back){
+    bios_back=back;
+    a->screen=SCR_BIOS;
+    a->dirty=1;
+}
+static void bios_split(const char *row, char *id, int idn, char *st, int stn, char *file, int filen){
+    id[0]=st[0]=file[0]=0;
+    if(!row) return;
+    const char *t1=strchr(row,'\t');
+    int n=t1?(int)(t1-row):(int)strlen(row);
+    if(n>=idn) n=idn-1;
+    memcpy(id,row,(size_t)n); id[n]=0;
+    if(!t1) return;
+    const char *t2=strchr(t1+1,'\t');
+    n=t2?(int)(t2-(t1+1)):(int)strlen(t1+1);
+    if(n>=stn) n=stn-1;
+    memcpy(st,t1+1,(size_t)n); st[n]=0;
+    if(!t2||!t2[1]) return;
+    snprintf(file,(size_t)filen,"%s",t2+1);
+}
+static void draw_bios(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"固件检查","只检查文件，不下载、不阻止启动");
+    const char *dir=bios_folder();
+    int y0=156;
+    if(!dir){
+        draw_text(a,40,150,16,p.dim,"没有 BIOS 目录");
+        y0=184;
+    }
+    char rows[16][96];
+    int trunc=0;
+    int n=bios_report(dir,rows,16,&trunc);
+    if(n<0) n=0;
+    int shown=n<12?n:12;
+    for(int i=0;i<shown;i++){
+        char id[24], st[16], file[48], right[72];
+        bios_split(rows[i],id,sizeof(id),st,sizeof(st),file,sizeof(file));
+        int y=y0+i*40, ok=!strcmp(st,"ok");
+        fill_round(&a->canvas,28,y,664,36,10,rgb(32,33,40));
+        draw_text(a,48,y+6,18,p.text,id);
+        if(ok) snprintf(right,sizeof(right),"已找到");
+        else if(file[0]) snprintf(right,sizeof(right),"未找到 %s",file);
+        else snprintf(right,sizeof(right),"未找到");
+        draw_text_right(a,670,y+8,16,ok?p.accent:p.dim,right);
+    }
+    if(n>shown||trunc) draw_text(a,40,y0+shown*40,15,p.dim,"只显示前 12 行");
+    draw_text_center(a,360,676,16,p.dim,"B 返回");
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2314,6 +2370,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_TASKS){ draw_tasks(a); }
         else if(a->screen==SCR_BROWSE){ draw_browse(a); }
         else if(a->screen==SCR_PM){ draw_pm(a); }
+        else if(a->screen==SCR_BIOS){ draw_bios(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3284,6 +3341,7 @@ void ui_key(App*a,int key,int down){
         return;
     }
     if(a->screen==SCR_INFO){
+        if(key==K_Y){ bios_open(a, SCR_INFO); return; }
         if(key==K_B||key==K_A){ a->screen=SCR_SYSTEM; a->dirty=1; }
         return;
     }
@@ -3324,6 +3382,14 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_TASKS){ tasks_key(a,key); return; }
     if(a->screen==SCR_BROWSE){ browse_key(a,key); return; }
     if(a->screen==SCR_PM){ if(key==K_B){ if(a->app_count<=0) apps_scan(a); a->screen=SCR_INSTALLED; a->dirty=1; } return; }
+    if(a->screen==SCR_BIOS){
+        if(key==K_B){
+            if(bios_back==SCR_INSTALLED && a->app_count<=0) apps_scan(a);
+            a->screen=bios_back>0?bios_back:SCR_INSTALLED;
+            a->dirty=1;
+        }
+        return;
+    }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

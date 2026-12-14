@@ -302,6 +302,8 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"403")!=NULL);
     CHECK(http(port,"POST","/api/task/clear-history",out,sizeof(out))>0);
     CHECK(strstr(out,"403")!=NULL);
+    CHECK(http(port,"POST","/api/task/backup",out,sizeof(out))>0);
+    CHECK(strstr(out,"403")!=NULL);
     snprintf(path,sizeof(path),"%s/history.txt",cfg);
     CHECK(access(path,F_OK)==0);
     CHECK(http(port,"POST","/api/task/space",out,sizeof(out))>0);

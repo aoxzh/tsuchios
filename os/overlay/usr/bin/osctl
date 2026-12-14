@@ -35,7 +35,7 @@ jbool() { if "$@" >/dev/null 2>&1; then echo true; else echo false; fi; }
 jnum() { case "${1:-}" in ''|*[!0-9-]*) echo null ;; *) echo "$1" ;; esac; }
 
 audit() {
-	mkdir -p "$OSDIR" 2>/dev/null
+	mkdir -p "$OSDIR" 2>/dev/null || return 0
 	who=local
 	[ -z "${SSH_CLIENT:-}" ] || who="ssh:${SSH_CLIENT%% *}"
 	[ -z "${ANDROID_SOCKET_adbd:-}${ADB_SESSION:-}" ] || who=adb
@@ -1183,47 +1183,108 @@ cmd_syscard() {
 	esac
 }
 
-# Backup = what makes this handheld *yours* and is not on a card: launcher
-# state (settings, favourites, history, play time), SSH keys, OS switches.
+# Backup = what makes this handheld *yours* and is not on a card: every regular
+# file under /data/tsuchi (system.conf, Wi-Fi, collections, button map,
+# per-game files, favourites, history), SSH keys, and OS switches. Logs,
+# scratch files, and the scan/theme caches are left out, and so are symlinks.
+# A fixed name list drifted: system.conf and collections.txt were never in it.
 # ROMs live on the games card; save states normally do too, so they are opt-in
-# with --saves (useful when moving to a new card). Archive paths are relative
-# to / and restore refuses anything outside these roots.
+# with --saves. Archive paths are relative to the root (OSCTL_ROOT in tests,
+# / on a device) and restore refuses anything outside these roots.
 BACKUP_ROOTS='data/tsuchi data/ssh data/os mnt/sdcard/Saves'
-backup_list() {
-	for f in data/tsuchi/settings.bin data/tsuchi/fav.bin data/tsuchi/fav.txt data/tsuchi/hidden.txt data/tsuchi/history.txt \
-		data/tsuchi/playtime.txt data/tsuchi/game-scale.txt data/tsuchi/game-mute.txt data/tsuchi/game-smooth.txt data/tsuchi/game-rewind.txt data/tsuchi/game-ffwd.txt data/tsuchi/game-vol.txt data/tsuchi/game-aspect.txt data/tsuchi/game-rotate.txt data/tsuchi/game-ahead.txt data/tsuchi/game-delay.txt data/tsuchi/game-asave.txt data/tsuchi/game-crop.txt data/tsuchi/game-latency.txt data/tsuchi/game-vsync.txt data/tsuchi/game-audsync.txt data/tsuchi/game-bfi.txt data/tsuchi/game-rstep.txt data/tsuchi/game-ffskip.txt data/tsuchi/game-hsync.txt data/tsuchi/game-arate.txt data/tsuchi/game-chain.txt data/tsuchi/game-sindex.txt data/tsuchi/game-skew.txt data/tsuchi/game-sram.txt data/tsuchi/game-vswap.txt data/tsuchi/game-ipoll.txt data/tsuchi/game-rbuf.txt data/tsuchi/game-resamp.txt data/tsuchi/game-mlat.txt data/tsuchi/game-tper.txt data/tsuchi/game-rctl.txt data/tsuchi/game-fdauto.txt data/tsuchi/game-tmode.txt data/tsuchi/game-cores.txt data/ssh data/os/ssh.off data/os/adb.off; do
-		[ -e "/$f" ] && printf '%s\n' "$f"
+BROOT=/
+set_backup_root() {
+	r=${OSCTL_ROOT:-}
+	if [ -z "$r" ] || [ "$r" = / ]; then
+		BROOT=/
+		return 0
+	fi
+	case "$r" in
+		/*) ;;
+		*) die "OSCTL_ROOT must be an absolute path" ;;
+	esac
+	case "$r" in
+		*..*) die "OSCTL_ROOT must not contain .." ;;
+	esac
+	[ -d "$r" ] || die "OSCTL_ROOT is not a directory"
+	BROOT=${r%/}
+	[ -n "$BROOT" ] || BROOT=/
+}
+backup_join() {
+	if [ "$BROOT" = / ]; then printf '/%s\n' "$1"; else printf '%s/%s\n' "$BROOT" "$1"; fi
+}
+backup_skip() {
+	rel=$1
+	base=${rel##*/}
+	case "$base" in
+		*.log|*.tmp|index.cache|theme-catalog.json|playing|keydebug|.task-probe) return 0 ;;
+	esac
+	case "$rel" in
+		*/../*|*/..|../*|..) return 0 ;;
+		data/tsuchi/*|data/ssh/*|data/os/*|mnt/sdcard/Saves/*) return 1 ;;
+	esac
+	return 0
+}
+backup_emit() {
+	dir=$1
+	[ -d "$dir" ] || return 0
+	find "$dir" -type f 2>/dev/null | while IFS= read -r abs; do
+		case "$abs" in
+			//*) abs="/${abs#//}" ;;
+		esac
+		if [ "$BROOT" = / ]; then rel=${abs#/}; else rel=${abs#"$BROOT"/}; fi
+		backup_skip "$rel" && continue
+		printf '%s\n' "$rel"
 	done
-	[ "${1:-0}" = 1 ] && [ -d /mnt/sdcard/Saves ] && printf '%s\n' mnt/sdcard/Saves
+}
+backup_list() {
+	backup_emit "$(backup_join data/tsuchi)"
+	backup_emit "$(backup_join data/ssh)"
+	backup_emit "$(backup_join data/os)"
+	if [ "${1:-0}" = 1 ]; then
+		backup_emit "$(backup_join mnt/sdcard/Saves)"
+	fi
 }
 cmd_backup() {
 	with_saves=0
 	case ${1:-} in --saves) with_saves=1; shift ;; esac
 	dest=${1:-}
-	items=$(backup_list "$with_saves")
-	[ -n "$items" ] || die "nothing to back up yet"
+	set_backup_root
+	list=$(mktemp /tmp/osctl-backup.XXXXXX 2>/dev/null) || list=/tmp/osctl-backup.$$
+	: > "$list" || die "cannot make a file list"
+	backup_list "$with_saves" > "$list" || { rm -f "$list"; die "cannot list files"; }
+	if [ ! -s "$list" ]; then rm -f "$list"; die "nothing to back up yet"; fi
+	n=$(wc -l < "$list" | tr -d ' ')
 	if [ "$dest" = - ]; then
 		audit backup -
-		# shellcheck disable=SC2086
-		exec tar -C / -czf - $items
+		tar -C "$BROOT" -czf - -T "$list"
+		rc=$?
+		rm -f "$list"
+		exit "$rc"
 	fi
 	if [ -z "$dest" ]; then
-		dir=/mnt/sdcard/Backup
-		awk '$2 == "/mnt/sdcard" && $4 ~ /^rw/ { f = 1 } END { exit !f }' /proc/mounts 2>/dev/null ||
-			die "games card is not writable; give a path or use 'osctl backup -' over ssh"
-		mkdir -p "$dir" || die "cannot create $dir"
+		card=$(backup_join mnt/sdcard)
+		if [ "$BROOT" = / ]; then
+			awk '$2 == "/mnt/sdcard" && $4 ~ /^rw/ { f = 1 } END { exit !f }' /proc/mounts 2>/dev/null ||
+				{ rm -f "$list"; die "games card is not writable; give a path or use 'osctl backup -' over ssh"; }
+		else
+			[ -d "$card" ] && [ -w "$card" ] ||
+				{ rm -f "$list"; die "games card is not writable; give a path or use 'osctl backup -' over ssh"; }
+		fi
+		dir="$card/Backup"
+		mkdir -p "$dir" || { rm -f "$list"; die "cannot create $dir"; }
 		dest="$dir/tsuchi-$(hostname 2>/dev/null || echo device)-$(date +%Y%m%d-%H%M%S 2>/dev/null || echo now).tar.gz"
 	fi
 	audit backup "$dest"
-	# shellcheck disable=SC2086
-	tar -C / -czf "$dest.tmp" $items || { rm -f "$dest.tmp"; die "tar failed"; }
+	tar -C "$BROOT" -czf "$dest.tmp" -T "$list" || { rm -f "$dest.tmp" "$list"; die "tar failed"; }
+	rm -f "$list"
 	mv "$dest.tmp" "$dest" && sync
-	n=$(printf '%s\n' "$items" | wc -l | tr -d ' ')
 	printf '{"file":%s,"bytes":%s,"items":%s}\n' "$(js "$dest")" "$(jnum "$(wc -c < "$dest" | tr -d ' ')")" "$(jnum "$n")"
 }
 cmd_restore() {
 	src=${1:-}
 	[ -n "$src" ] || usage "restore <file.tar.gz> | restore - (archive on stdin)"
+	set_backup_root
 	tmp=/tmp/osctl-restore.$$.tgz
 	if [ "$src" = - ]; then cat > "$tmp" || die "could not read stdin"; else cp "$src" "$tmp" 2>/dev/null || die "cannot read $src"; fi
 	bad=$(tar -tzf "$tmp" 2>/dev/null | awk -v roots="$BACKUP_ROOTS" '
@@ -1239,7 +1300,7 @@ cmd_restore() {
 	fi
 	[ -z "$bad" ] || { rm -f "$tmp"; die "refusing archive: $bad is outside $BACKUP_ROOTS"; }
 	audit restore "$src"
-	tar -C / -xzf "$tmp" || { rm -f "$tmp"; die "extract failed"; }
+	tar -C "$BROOT" -xzf "$tmp" || { rm -f "$tmp"; die "extract failed"; }
 	rm -f "$tmp"; sync
 	echo "restored; run 'osctl frontend restart' (launcher state) and reboot for SSH keys"
 }
@@ -1569,7 +1630,7 @@ logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios
 ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
@@ -1713,11 +1774,11 @@ wifi status | connect <ssid> [password]
 ssh status|on|off|add-key <key>
 frontend restart|stop|start  the launcher process (init restarts it)
 syscard rw|ro                make the system card writable for an update, then back
-backup [--saves] [file|-]    settings, favourites, history, play time, SSH keys -> games card Backup/ (JSON), or stdout; --saves adds Saves/
+backup [--saves] [file|-]    /data/tsuchi (settings, Wi-Fi, collections, button map; not logs or scan caches), SSH keys, OS switches -> games card Backup/ (JSON), or stdout; --saves adds Saves/
 restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
 reboot | poweroff
 agents                       the operating manual for AI agents
-task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, rescan (no ROM/save delete; clear-history drops play history only)
+task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, backup, rescan (no ROM/save delete; backup writes settings to the games card; clear-history drops play history only)
 web status|on [port]|off    LAN status page (default port 8765, no password)
 help [--json]                this table'
 

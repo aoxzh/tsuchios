@@ -335,7 +335,7 @@ docker run --rm --platform "$BASEOS_DOCKER_PLATFORM_AARCH64" \
     echo "closure OK: all ELFs resolve in-tree"
   fi
   # The interpreter PortMaster runs on: stdlib modules with native parts.
-  chroot "$R" /usr/bin/python3 -c "import ssl, sqlite3, ctypes, json, zipfile, lzma, bz2, zlib, decimal, hashlib, uuid, curses; print(\"python OK:\", ssl.OPENSSL_VERSION)" \
+  chroot "$R" /usr/bin/python3 -c "import ssl, sqlite3, ctypes, json, zipfile, lzma, bz2, zlib, decimal, hashlib, uuid, curses, xml.etree.ElementTree; print(\"python OK:\", ssl.OPENSSL_VERSION)" \
     || { echo "FATAL: python3 in the rootfs is broken"; exit 1; }
   chroot "$R" /usr/bin/bash -c "[ \"\${BASH_VERSINFO[0]}\" -ge 5 ] && echo bash OK: \$BASH_VERSION" \
     || { echo "FATAL: bash in the rootfs is broken"; exit 1; }
