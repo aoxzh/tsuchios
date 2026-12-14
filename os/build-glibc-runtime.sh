@@ -133,10 +133,16 @@ docker run --rm --platform "$BASEOS_DOCKER_PLATFORM_AARCH64" -v "$TOOLS":/out \
   strip --strip-unneeded "$S"/usr/lib/libSDL2*.so.*.*
 
   ## Python 3.10 exactly as Ubuntu 22.04 ships it. The stock harvest already
-  ## has its libssl3/libffi8/libsqlite3/libexpat/libbz2/liblzma/libreadline.
+  ## has libssl3/libffi8/libsqlite3/libbz2/liblzma/libreadline. It also has
+  ## libexpat.so.1, but jammy's python3.10 (3.10.12-1~22.04.19, CVE-2026-7210)
+  ## calls XML_SetHashSalt16Bytes, which only exists in libexpat1
+  ## 2.4.7-1ubuntu0.12 and later. The harvest copy is older, so Python dies
+  ## at startup with "undefined symbol: XML_SetHashSalt16Bytes". Download the
+  ## matching jammy library and let this tar replace the harvest file: the
+  ## rootfs unpacks glibc-runtime.tar after stock-harvest.tar, same SONAME.
   mkdir -p /tmp/deb && cd /tmp/deb
   apt-get download -qq python3.10-minimal libpython3.10-minimal libpython3.10-stdlib \
-    libmpdec3 libncursesw6 libuuid1 >/dev/null
+    libmpdec3 libncursesw6 libuuid1 libexpat1 >/dev/null
   ## Libraries ports expect from the system: libevdev for oga_controls (the
   ## pad-to-keyboard helper of older ports), OpenAL for the LOVE runtime.
   apt-get download -qq libevdev2 libopenal1 libsndio7.0 libbsd0 libmd0 >/dev/null
@@ -147,7 +153,7 @@ docker run --rm --platform "$BASEOS_DOCKER_PLATFORM_AARCH64" -v "$TOOLS":/out \
   cp -a /tmp/py/usr/lib/python3.10 "$S/usr/lib/"
   mkdir -p "$S/usr/lib/aarch64-linux-gnu"
   # jammy debs predate merged /usr: some put their libs under /lib.
-  for l in libmpdec.so.3 libncursesw.so.6 libuuid.so.1 \
+  for l in libmpdec.so.3 libncursesw.so.6 libuuid.so.1 libexpat.so.1 \
            libevdev.so.2 libopenal.so.1 libsndio.so.7.0 libbsd.so.0 libmd.so.0; do
     src=
     for d in /tmp/py/usr/lib/aarch64-linux-gnu /tmp/py/lib/aarch64-linux-gnu; do
@@ -156,6 +162,8 @@ docker run --rm --platform "$BASEOS_DOCKER_PLATFORM_AARCH64" -v "$TOOLS":/out \
     [ -n "$src" ] || { echo "missing $l in the downloaded debs" >&2; exit 1; }
     cp -L "$src" "$S/usr/lib/aarch64-linux-gnu/$l"
   done
+  nm -D "$S/usr/lib/aarch64-linux-gnu/libexpat.so.1" | grep -q XML_SetHashSalt16Bytes \
+    || { echo "libexpat is missing XML_SetHashSalt16Bytes; python 3.10 will not start" >&2; exit 1; }
   P="$S/usr/lib/python3.10"
   rm -rf "$P/test" "$P/idlelib" "$P/tkinter" "$P/turtledemo" "$P/ensurepip" \
     "$P/lib2to3/tests" "$P/distutils/tests" "$P/unittest/test" "$P/ctypes/test" \

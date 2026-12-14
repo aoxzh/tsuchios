@@ -659,3 +659,9 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 连接对方失败	Cannot connect to peer
 配对码连接失败，确认设备处于配对模式	Code pairing failed - check the device is in pairing mode
 高对比	High contrast
+备份设置	Back up settings
+写到游戏卡 Backup/，不含日志和存档	Write to the games card Backup/. Skips logs and saves
+找不到 osctl	osctl was not found
+备份没有启动	Backup did not start
+已写入	Wrote
+备份失败	Backup failed

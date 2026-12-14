@@ -2115,9 +2115,12 @@ static void draw_tasks(App*a){
         draw_text(a,48,y+(compact?24:38),compact?13:15,p.dim,task_blurb(i));
     }
     int logy=y0+n*rh+6;
+    int logmax=(660-(logy+28))/22;
+    if(logmax>8) logmax=8;
+    if(logmax<2) logmax=2;
     draw_text(a,40,logy,16,p.accent,"进度");
     if(task_nlog<=0) draw_text(a,40,logy+28,16,p.dim,"还没有运行");
-    for(int i=0;i<task_nlog&&i<8;i++)
+    for(int i=0;i<task_nlog&&i<logmax;i++)
         draw_text(a,40,logy+28+i*22,16,p.text,task_log[i]);
     draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
 }

@@ -95,10 +95,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+      - name: Release notes for this version
+        id: notes
+        run: |
+          VERSION="$(tr -d ' \n' < os/TSUCHIOS_VERSION)"
+          TAG="${GITHUB_REF_NAME#v}"
+          test "$TAG" = "$VERSION"
+          NOTES="docs/release-${VERSION}.md"
+          test -f "$NOTES"
+          echo "path=$NOTES" >> "$GITHUB_OUTPUT"
       - name: Attach release files
         uses: softprops/action-gh-release@v2
         with:
           files: dist/**/*
-          body_path: docs/release-0.5.0.md
+          body_path: ${{ steps.notes.outputs.path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -21,6 +21,15 @@ printf '120\t2\t/mnt/sdcard/Roms/GBA/a.gba\n' > "$T/data/tsuchi/playtime.txt"
 printf 'ssh-ed25519 AAAA test\n' > "$T/data/ssh/authorized_keys"
 : > "$T/data/os/ssh.off"
 : > "$T/data/tsuchi/tsuchi.log"            # not part of a backup
+printf 'sleep_after=15\n' > "$T/data/tsuchi/system.conf"
+printf '动作\t/rom/a.gba\n' > "$T/data/tsuchi/collections.txt"
+mkdir -p "$T/data/tsuchi/wifi"
+printf 'network={ssid="home"}\n' > "$T/data/tsuchi/wifi/wpa_supplicant.conf"
+printf 'input_player1_a = "a"\n' > "$T/data/tsuchi/retroarch-override.cfg"
+printf 'log\n' > "$T/data/tsuchi/display.log"
+printf 'cache\n' > "$T/data/tsuchi/index.cache"
+printf 'boot\n' > "$T/data/os/boot.log"
+ln -s /etc/passwd "$T/data/tsuchi/leak"
 # fake launcher / tsuchi-ctl: osctl's command wiring only (data logic has its own test)
 cat > "$T/bin/fake-tsuchi" <<'EOF'
 #!/bin/sh
@@ -84,15 +93,23 @@ printf 'state\n' > /mnt/sdcard/Saves/a.state
 : > /mnt/sdcard/apps/Demo/launch.sh
 : > /mnt/sdcard/Emus/h700/fceumm_libretro.so
 out=$(osctl backup) || fail "backup rc=$?"
-echo "$out" | grep -q "\"items\":5" || fail "backup items: $out"
+echo "$out" | grep -q "\"items\":9" || fail "backup items: $out"
 f=$(echo "$out" | sed "s/.*\"file\":\"\([^\"]*\)\".*/\1/")
 [ -s "$f" ] || fail "no archive $f"
 tar -tzf "$f" | grep -q tsuchi.log && fail "log leaked into backup"
+tar -tzf "$f" | grep -q display.log && fail "display log leaked into backup"
+tar -tzf "$f" | grep -q index.cache && fail "scan cache leaked into backup"
+tar -tzf "$f" | grep -q boot.log && fail "boot log leaked into backup"
+tar -tzf "$f" | grep -q leak && fail "symlink leaked into backup"
+tar -tzf "$f" | grep -q 'system.conf' || fail "system.conf missing"
+tar -tzf "$f" | grep -q 'collections.txt' || fail "collections missing"
+tar -tzf "$f" | grep -q 'wpa_supplicant.conf' || fail "wifi missing"
+tar -tzf "$f" | grep -q 'retroarch-override.cfg' || fail "button map missing"
 tar -tzf "$f" | grep -q 'mnt/sdcard/Saves' && fail "saves leaked into ordinary backup"
 echo "ok backup -> $f"
 
 out=$(osctl backup --saves) || fail "backup --saves rc=$?"
-echo "$out" | grep -q "\"items\":6" || fail "backup --saves items: $out"
+echo "$out" | grep -q "\"items\":10" || fail "backup --saves items: $out"
 fs=$(echo "$out" | sed "s/.*\"file\":\"\([^\"]*\)\".*/\1/")
 tar -tzf "$fs" | grep -q 'mnt/sdcard/Saves/a.state' || fail "saves missing from --saves backup"
 rm -f /mnt/sdcard/Saves/a.state
@@ -103,9 +120,10 @@ echo "ok backup/restore --saves"
 osctl backup - > "$T/stream.tgz" && tar -tzf "$T/stream.tgz" | grep -q data/tsuchi/playtime.txt || fail "backup -"
 echo "ok backup to stdout"
 
-rm -f /data/tsuchi/history.txt /data/tsuchi/playtime.txt /data/os/ssh.off
+rm -f /data/tsuchi/history.txt /data/tsuchi/playtime.txt /data/tsuchi/system.conf /data/os/ssh.off
 osctl restore "$f" >/dev/null || fail "restore rc"
 grep -q a.gba /data/tsuchi/history.txt && [ -e /data/os/ssh.off ] || fail "restore content"
+grep -qx 'sleep_after=15' /data/tsuchi/system.conf || fail "system.conf was not restored"
 osctl restore - < "$T/stream.tgz" >/dev/null || fail "restore -"
 echo "ok restore (file and stdin)"
 

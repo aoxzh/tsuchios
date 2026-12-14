@@ -1,13 +1,17 @@
 /* On-device maintenance under the config directory: check it is writable,
  * drop the ROM scan cache, drop the theme-catalog cache, report free space,
- * drop play history and play time (not saves), or drop the scan cache and
- * ask the UI to restart. Nothing here deletes ROMs, saves, or settings. */
+ * drop play history and play time (not saves), write a settings backup to
+ * the games card, or drop the scan cache and ask the UI to restart.
+ * Nothing here deletes ROMs, saves, or settings. */
 #include "tsuchi.h"
 
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 static const struct { const char *id, *title, *blurb; int restart; } TASKS[] = {
@@ -16,6 +20,7 @@ static const struct { const char *id, *title, *blurb; int restart; } TASKS[] = {
     {"clear-catalog", "清除主题缓存", "删除已下载的主题目录", 0},
     {"space", "剩余空间", "查看剩余空间和缓存大小", 0},
     {"clear-history", "清除游玩记录", "先确认，再删除最近记录和时长", 0},
+    {"backup", "备份设置", "写到游戏卡 Backup/，不含日志和存档", 0},
     {"rescan", "重新扫描", "清除扫描缓存并重启启动器", 1},
 };
 #define NTASKS ((int)(sizeof(TASKS)/sizeof(TASKS[0])))
@@ -109,6 +114,64 @@ static int drop_history(const char *dir, char lines[][TASK_LINE], int max, int *
     push(lines,max,n,(a||b||c)?"已删除游玩记录":"游玩记录本来就没有");
     return 0;
 }
+static int osctl_path_ok(const char *p){
+    if(!p||p[0]!='/') return 0;
+    if(strstr(p,"..")) return 0;
+    for(const char *s=p;*s;s++){
+        unsigned char c=(unsigned char)*s;
+        if(!(isalnum(c)||c=='/'||c=='.'||c=='_'||c=='-')) return 0;
+    }
+    return 1;
+}
+static const char *osctl_bin(void){
+    const char *e=getenv("TSUCHI_OSCTL");
+    if(e&&*e) return osctl_path_ok(e)?e:NULL;
+    return "/usr/bin/osctl";
+}
+static void one_line(char *dst, int cap, const char *s){
+    int i=0;
+    if(!s) s="";
+    while(s[i]&&s[i]!='\n'&&s[i]!='\r'&&i<cap-1){ dst[i]=s[i]; i++; }
+    dst[i]=0;
+}
+/* osctl backup owns the file list. This only starts it and shows the path. */
+static int run_backup(char lines[][TASK_LINE], int max, int *n){
+    const char *bin=osctl_bin();
+    if(!bin||access(bin,X_OK)!=0){
+        push(lines,max,n,"找不到 osctl");
+        return 1;
+    }
+    char cmd[512];
+    int k=snprintf(cmd,sizeof(cmd),"%s backup 2>&1",bin);
+    if(k<=0||k>=(int)sizeof(cmd)){ push(lines,max,n,"备份没有启动"); return 1; }
+    FILE *fp=popen(cmd,"r");
+    if(!fp){ push(lines,max,n,"备份没有启动"); return 1; }
+    char buf[1024];
+    if(!fgets(buf,sizeof(buf),fp)) buf[0]=0;
+    int st=pclose(fp);
+    int rc=(st>=0&&WIFEXITED(st))?WEXITSTATUS(st):-1;
+    if(rc!=0){
+        push(lines,max,n,"备份失败");
+        if(buf[0]){
+            char err[TASK_LINE];
+            one_line(err,TASK_LINE,buf);
+            push(lines,max,n,err);
+        }
+        return 1;
+    }
+    push(lines,max,n,"已写入");
+    const char *key="\"file\":\"";
+    char *p=strstr(buf,key);
+    if(p){
+        p+=(int)strlen(key);
+        char path[TASK_LINE];
+        int i=0;
+        while(p[i]&&p[i]!='"'&&i<TASK_LINE-1){ path[i]=p[i]; i++; }
+        path[i]=0;
+        if(path[0]) push(lines,max,n,path);
+    }
+    return 0;
+}
 static int drop_scan(const char *dir, char lines[][TASK_LINE], int max, int *n){
     push(lines,max,n,"正在清除扫描缓存");
     int a=drop(dir,"index.cache");
@@ -148,6 +211,8 @@ int task_run(const char *id, const char *config, char lines[][TASK_LINE], int ma
         if(report_space(config,lines,max_lines,&n)) rc=1;
     } else if(which==4){
         if(drop_history(config,lines,max_lines,&n)) rc=1;
+    } else if(which==5){
+        if(run_backup(lines,max_lines,&n)) rc=1;
     } else {
         if(drop_scan(config,lines,max_lines,&n)) rc=1;
         else push(lines,max_lines,&n,"将重启启动器");

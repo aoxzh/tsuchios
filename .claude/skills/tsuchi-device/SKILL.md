@@ -140,7 +140,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | See version / author | `osctl ui screen about` (alias of `info`) |
 | Re-run first setup | `osctl ui screen setup` (or Apps → Setup guide) |
 | List apps / cores | `osctl apps`, `osctl cores` |
-| Maintenance | `osctl task list`, `osctl task run check`, `osctl task run clear-scan`, `osctl task run clear-catalog`, `osctl task run space`, `osctl task run clear-history`, `osctl task run rescan`. Same screen as Apps → 维护. These never delete ROMs or saves. `space` only reports free space. `clear-history` deletes the recent list, play time, and the open session file, and asks first on the device. `rescan` only drops the scan cache; `osctl frontend restart` rebuilds the library. On the device, 重新扫描 restarts the launcher itself |
+| Maintenance | `osctl task list`, `osctl task run check`, `osctl task run clear-scan`, `osctl task run clear-catalog`, `osctl task run space`, `osctl task run clear-history`, `osctl task run backup`, `osctl task run rescan`. Same screen as Apps → 维护. These never delete ROMs or saves. `space` only reports free space. `clear-history` deletes the recent list, play time, and the open session file, and asks first on the device. `backup` writes settings to the games card `Backup/` and does not include saves. `rescan` only drops the scan cache; `osctl frontend restart` rebuilds the library. On the device, 重新扫描 restarts the launcher itself. The LAN page cannot run `backup`, `clear-history`, or `rescan` |
 | LAN status page | `osctl web on` (port 8765, no password). A browser on the LAN can read status, recent history and collection names, browse `Roms/` at `/library`, and run check / clear-scan / clear-catalog. `osctl web off` stops it. Apps → 网页状态 toggles the same server. Turn it off when you are done |
 | Browse folders | `osctl ui screen browse` or Apps → 目录. Stays under the ROM roots. A starts a ROM, including one in a subfolder, using that system folder's core. Non-game files are refused. Settings → Scan subfolders (`scan_nested`, default off) also puts those files in the game list on the next launch |
 | PortMaster check | `osctl ui screen pmcheck` or Apps → PortMaster. Reports whether bash, python3, and SDL2 are on the image. It does not install or launch a port |
@@ -153,7 +153,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Pair Bluetooth with a code | Bluetooth page → `SELECT` to type a PIN / confirmation code → `A` |
 | Update the launcher | `osctl syscard rw`, copy to `/mnt/system/System/`, `osctl syscard ro`, `osctl frontend restart` |
 | What did earlier agents do | `osctl logs agent` |
-| Back up before risky work | `osctl backup` (to the games card) or `ssh root@tsuchi.local osctl backup - > tsuchi.tgz`; add `--saves` to include `/mnt/sdcard/Saves`; undo with `osctl restore <file>` |
+| Back up before risky work | `osctl backup` (to the games card) or Apps → 维护 → 备份设置, or `ssh root@tsuchi.local osctl backup - > tsuchi.tgz`. The archive is every regular file under `/data/tsuchi` (including `system.conf`, Wi-Fi, collections, and the button map), SSH keys, and OS switches. Logs, scratch files, and the scan/theme caches are left out. Add `--saves` to include `/mnt/sdcard/Saves`. Undo with `osctl restore <file>`. The LAN page cannot run this |
 
 ### What is open
 
