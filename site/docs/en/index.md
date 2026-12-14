@@ -2,7 +2,7 @@
 
 TsuchiOS is a small operating system for Anbernic H700 handhelds, tested on the
 **RG CubeXX** (720×720). Power on and the launcher is on screen in about two
-seconds. There is no Android, no desktop, and no app store account.
+seconds. There is no Android, no desktop, and no account.
 
 It is built for two kinds of use at once:
 
