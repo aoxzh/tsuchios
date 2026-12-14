@@ -89,6 +89,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Screenshot list | `osctl shots` lists png, jpg, and bmp files in `/mnt/sdcard/tsuchi/screenshots`, newest first. Each line is `seconds<TAB>name`. It does not return the image bytes. `osctl shot` still captures one picture |
 | ROM counts | `osctl counts` lists one line per system folder: `name<TAB>count`. The same name on two cards is added together. It does not start a game |
 | BIOS report | `osctl bios`, `osctl ui screen bios`, or Apps → 固件检查 (Y on the About page). A line is `id<TAB>ok` or `id<TAB>missing` and, for NDS, the missing file name. It does not download a BIOS and it does not block launch |
+| Newly added ROMs | `osctl added`, `osctl ui screen added`, or Apps → 最近加入. Files by mtime, newest first. Not play history. It does not delete a file |
 | Sidecar art | `osctl sidecar` lists ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`, so a packed cover can still exist |
 | Recently added | `osctl added` lists ROM files by mtime, newest first. Each line is `seconds<TAB>path`. This is file time, not play history. It does not delete a file |
 | Per-game cores | `osctl overrides` lists `game-cores.txt`. Each line is `core<TAB>rom`. A core must be a plain name. A path containing `..` is dropped. It does not start a game |

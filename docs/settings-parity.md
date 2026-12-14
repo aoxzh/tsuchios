@@ -79,7 +79,7 @@
 | 按文件夹浏览 | ? | ✅ | ✅ 应用 → 目录可启动子文件夹里的 ROM。`osctl games` 列出下面两层。设置 → 扫描子目录（默认关，`scan_nested`）让游戏列表也收录下面两层，下次启动生效 | 自己做 |
 | BIOS 检查 | ? | ✅ | ✅ 应用 → 固件检查，或关于页按 Y。游戏选项对当前机种标红。`osctl bios`、`osctl ui screen bios` 和 `GET /api/bios` 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS。缺文件标 missing。不下载 BIOS，不阻止启动 | 自己做 |
 | 旁边封面 | ? | ✅ | ✅ `osctl sidecar` 和 `GET /api/sidecar` 列出没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，不下载图片 | 自己做 |
-| 最近加入 | ? | ? | ✅ `osctl added` 和 `GET /api/added` 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | 自己做 |
+| 最近加入 | ? | ? | ✅ 应用 → 最近加入，或 `osctl ui screen added`。`osctl added` 和 `GET /api/added` 按文件修改时间列出 ROM，新的在前。不是游玩记录。不删除 | 自己做 |
 | 单游戏核心 | ? | ✅ | ✅ 游戏选项写入 `game-cores.txt`。`osctl overrides` 和 `GET /api/overrides` 只列出合法行。不启动游戏 | 自己做 |
 | 软补丁 | ? | ✅ | ✅ `osctl patches` 和 `GET /api/patches` 列出旁边同名的 `.ips` / `.bps`。不读内容，不应用，不启动 | 自己做 |
 | 作弊文件 | ? | ✅ | ✅ `osctl cheats` 和 `GET /api/cheats` 列出旁边同名的 `.cht`。不读内容，不启用，不启动 | 自己做 |

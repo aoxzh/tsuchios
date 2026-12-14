@@ -46,6 +46,7 @@ Built-ins:
 | 目录 | [Folder browser](browse.md) under `Roms/`. |
 | PortMaster | [Runtime check](portmaster.md) for bash, Python, and SDL2. It does not install or start a port. |
 | 固件检查 | Which of PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS are missing a BIOS file. The About page opens the same list with **Y**. It does not download a BIOS and it does not block launch. `osctl bios` and `osctl ui screen bios` read the same report. |
+| 最近加入 | ROMs by file modification time, newest first. This is not the play-history list. **A** starts one. It does not delete a file. `osctl added` and `osctl ui screen added` read the same order. |
 | 重启前端 | Restarts the launcher (`exit` so init brings it back) |
 
 Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,

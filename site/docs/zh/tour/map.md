@@ -34,6 +34,7 @@
 | [文件夹](browse.md) | 应用列表 → 目录 | `browse` |
 | [PortMaster 检查](portmaster.md) | 应用列表 → PortMaster | `pmcheck` |
 | 固件检查 | 应用列表 → 固件检查，或关于页按 **Y** | `bios` |
+| 最近加入 | 应用列表 → 最近加入 | `added` |
 | 商店 | 只给远程打开；日常用主题管理 | `store` |
 | 确认 | 重启、关机、恢复出厂、U 盘模式、回原厂启动器 | — |
 | 密码键盘 | Wi-Fi 密码、SSH 密码、新合集的名字 | — |

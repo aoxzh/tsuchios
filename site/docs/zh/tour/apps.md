@@ -41,6 +41,7 @@
 | 目录 | 在 `Roms/` 里[按文件夹浏览](browse.md)。 |
 | PortMaster | [运行时检查](portmaster.md)：bash、Python、SDL2。不安装，不启动。 |
 | 固件检查 | 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺了哪些 BIOS。关于页按 **Y** 打开同一页。不下载，不阻止启动。`osctl bios` 和 `osctl ui screen bios` 读的是同一份。 |
+| 最近加入 | 按文件修改时间列出 ROM，新的在前。不是游玩记录。**A** 启动。不删除。`osctl added` 和 `osctl ui screen added` 是同一顺序。 |
 | 重启前端 | 重启启动器 |
 
 原厂条目（RetroArch、PPSSPP、Drastic、OpenBOR、音乐、视频、电子书、PDF、文件管理、哔哩哔哩）只有文件在 `/mnt/system/stock` 或 `/mnt/vendor` 里才会出现。
