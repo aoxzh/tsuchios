@@ -166,7 +166,7 @@ A 选择   B 返回   ←→↑↓ 移动   L/R 翻页	A Select   B Back   ←�
 SSH 服务	SSH
 远程登录 / 改密码	Remote login / password
 截图	Screenshot
-保存当前画面到卡	Save the screen to the card
+查看已保存的画面	View saved pictures
 模拟器核心	Emulator cores
 TF1 卡上的 libretro 核心	libretro cores on card 1
 重启前端	Restart launcher
@@ -670,6 +670,12 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 按文件时间，新的在前。不是游玩记录	By file time, newest first. Not play history
 还没有游戏	No games yet
 只显示前 40 个	Showing the first 40
+打不开这张图	Cannot open this picture
+B 返回列表	B Back to the list
+新的在前。不删除	Newest first. Nothing is deleted
+还没有截图	No screenshots yet
+只显示前 40 张	Showing the first 40 pictures
+A 查看   X 再截一张   B 返回	A View   X Take another   B Back
 备份设置	Back up settings
 写到游戏卡 Backup/，不含日志和存档	Write to the games card Backup/. Skips logs and saves
 找不到 osctl	osctl was not found

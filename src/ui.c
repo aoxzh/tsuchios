@@ -34,6 +34,7 @@ static void browse_key(App*a,int key);
 static void pm_open(App*a);
 static void bios_open(App*a, int back);
 static void added_open(App*a);
+static void shots_open(App*a);
 static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
@@ -122,6 +123,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_PM: pm_open(a); break;
     case SCR_BIOS: bios_open(a, SCR_INSTALLED); break;
     case SCR_ADDED: added_open(a); break;
+    case SCR_SHOTS: shots_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -536,7 +538,7 @@ static void apps_scan(App*a){
     app_add(a,"游戏切换","最近玩过 · 自动存档","@switcher","sm_game.png");
     app_add(a,"最近加入","按文件时间，不是游玩记录","@added","sm_recent.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
-    app_add(a,"截图","保存当前画面到卡","@shot","ap_image.png");
+    app_add(a,"截图","查看已保存的画面","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
     app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
     app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
@@ -679,7 +681,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@pm")){ pm_open(a); return; }
     if(!strcmp(run,"@bios")){ bios_open(a, SCR_INSTALLED); return; }
     if(!strcmp(run,"@added")){ added_open(a); return; }
-    if(!strcmp(run,"@shot")){ app_shot(a); return; }
+    if(!strcmp(run,"@shot")){ shots_open(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
         return;
@@ -2375,6 +2377,129 @@ static void draw_added(App*a){
     if(added_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
     draw_text_center(a,360,676,16,p.dim,"A 启动   ↑↓ 选择   B 返回");
 }
+static char shot_name[40][160];
+static int shot_n, shot_sel, shot_trunc, shot_view;
+static px_t *shot_px;
+static int shot_pw, shot_ph, shot_for;
+static void shot_free(void){
+    free(shot_px); shot_px=NULL; shot_pw=shot_ph=0; shot_for=-1;
+}
+static void shots_reload(void){
+    const char *dir=shots_folder();
+    char lines[40][240];
+    int trunc=0, n;
+    shot_n=0; shot_trunc=0;
+    if(!dir) return;
+    n=shot_list(dir,lines,40,&trunc);
+    if(n<0) n=0;
+    shot_trunc=trunc;
+    for(int i=0;i<n&&shot_n<40;i++){
+        char *tab=strchr(lines[i],'\t');
+        if(!tab||!tab[1]||strchr(tab+1,'/')||strstr(tab+1,"..")) continue;
+        snprintf(shot_name[shot_n],sizeof(shot_name[0]),"%s",tab+1);
+        shot_n++;
+    }
+    if(shot_sel<0) shot_sel=0;
+    if(shot_n>0&&shot_sel>=shot_n) shot_sel=shot_n-1;
+    if(shot_n<=0) shot_sel=0;
+    shot_free();
+}
+static void shots_open(App*a){
+    shot_sel=0; shot_view=0;
+    shots_reload();
+    a->screen=SCR_SHOTS;
+    a->dirty=1;
+}
+static int shot_path(char *out, int cap){
+    const char *dir=shots_folder();
+    int k;
+    if(!dir||shot_sel<0||shot_sel>=shot_n) return -1;
+    if(strchr(shot_name[shot_sel],'/')||strstr(shot_name[shot_sel],"..")) return -1;
+    k=snprintf(out,(size_t)cap,"%s/%s",dir,shot_name[shot_sel]);
+    return (k>0&&k<cap)?0:-1;
+}
+static void shot_decode(void){
+    char path[320];
+    int w=0,h=0,c=0;
+    unsigned char *pix;
+    if(shot_for==shot_sel&&shot_px) return;
+    shot_free();
+    if(shot_path(path,(int)sizeof(path))) return;
+    pix=stbi_load(path,&w,&h,&c,3);
+    if(!pix||w<1||h<1||w>4096||h>4096){ if(pix) stbi_image_free(pix); return; }
+    shot_px=malloc((size_t)w*(size_t)h*sizeof(px_t));
+    if(!shot_px){ stbi_image_free(pix); return; }
+    for(int i=0;i<w*h;i++) shot_px[i]=rgb(pix[i*3],pix[i*3+1],pix[i*3+2]);
+    stbi_image_free(pix);
+    shot_pw=w; shot_ph=h; shot_for=shot_sel;
+}
+static void shot_blit(Canvas *c, int dx, int dy, int dw, int dh){
+    if(!shot_px||shot_pw<1||shot_ph<1||dw<2||dh<2) return;
+    float sc=(float)dw/shot_pw;
+    if((float)shot_ph*sc>(float)dh) sc=(float)dh/shot_ph;
+    int tw=(int)(shot_pw*sc+0.5f), th=(int)(shot_ph*sc+0.5f);
+    if(tw<1) tw=1;
+    if(th<1) th=1;
+    if(tw>dw) tw=dw;
+    if(th>dh) th=dh;
+    int ox=dx+(dw-tw)/2, oy=dy+(dh-th)/2;
+    for(int y=0;y<th;y++){
+        int sy=y*shot_ph/th;
+        if(oy+y<0||oy+y>=c->h) continue;
+        for(int x=0;x<tw;x++){
+            int sx=x*shot_pw/tw;
+            if(ox+x<0||ox+x>=c->w) continue;
+            c->p[(size_t)(oy+y)*c->stride+ox+x]=shot_px[(size_t)sy*shot_pw+sx];
+        }
+    }
+}
+static void draw_shots(App*a){
+    Pal p=ui_pal(a);
+    if(shot_view){
+        ui_page_header(a,p,"截图",shot_n>0?shot_name[shot_sel]:NULL);
+        shot_decode();
+        if(shot_px) shot_blit(&a->canvas,40,150,640,480);
+        else draw_text_center(a,360,360,20,p.dim,"打不开这张图");
+        draw_text_center(a,360,676,16,p.dim,"B 返回列表");
+        return;
+    }
+    ui_page_header(a,p,"截图","新的在前。不删除");
+    if(shot_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"还没有截图");
+    } else {
+        int top=shot_sel-4;
+        if(top<0) top=0;
+        if(top>shot_n-9) top=shot_n-9;
+        if(top<0) top=0;
+        for(int i=top;i<shot_n&&i<top+9;i++){
+            int y=150+(i-top)*52, sel=i==shot_sel;
+            char fit[160];
+            const char *s;
+            if(sel) ui_sel_row(a,28,y,664,46);
+            s=ui_fit_text(a,20,shot_name[i],620,fit,sizeof(fit));
+            draw_text(a,48,y+10,20,sel?p.text:p.dim,s);
+        }
+    }
+    if(shot_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 张");
+    draw_text_center(a,360,676,16,p.dim,"A 查看   X 再截一张   B 返回");
+}
+static void shots_key(App*a,int key){
+    if(shot_view){
+        if(key==K_B){ shot_view=0; a->dirty=1; }
+        return;
+    }
+    if(key==K_UP){ if(shot_sel>0){ shot_sel--; a->dirty=1; } }
+    else if(key==K_DOWN){ if(shot_sel+1<shot_n){ shot_sel++; a->dirty=1; } }
+    else if(key==K_LEFT){ shot_sel-=9; if(shot_sel<0) shot_sel=0; a->dirty=1; }
+    else if(key==K_RIGHT){ shot_sel+=9; if(shot_n>0&&shot_sel>=shot_n) shot_sel=shot_n-1; a->dirty=1; }
+    else if(key==K_A&&shot_n>0){ shot_view=1; a->dirty=1; }
+    else if(key==K_X){ app_shot(a); shots_reload(); a->dirty=1; }
+    else if(key==K_B){
+        shot_free();
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    }
+}
 static void added_key(App*a,int key){
     if(key==K_UP){ if(added_sel>0) added_sel--; a->dirty=1; }
     else if(key==K_DOWN){ if(added_sel+1<added_n) added_sel++; a->dirty=1; }
@@ -2449,6 +2574,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_PM){ draw_pm(a); }
         else if(a->screen==SCR_BIOS){ draw_bios(a); }
         else if(a->screen==SCR_ADDED){ draw_added(a); }
+        else if(a->screen==SCR_SHOTS){ draw_shots(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3059,11 +3185,14 @@ void ui_power_menu(App*a){
     a->sub_back=a->screen==SCR_CONFIRM?SCR_APPS:a->screen; a->power_sel=0; a->screen=SCR_POWER; a->dirty=1;
 }
 static void factory_reset(App*a){
-    char p[600];
-    static const char*own[]={"settings.bin","system.conf","retroarch-override.cfg","ssh.off",NULL};
-    for(int i=0;own[i];i++){ snprintf(p,sizeof(p),"%s/%s",a->config,own[i]); remove(p); }
-    char cmd[700]; snprintf(cmd,sizeof(cmd),"rm -rf '%s/wifi' /data/retroarch/retroarch.cfg /data/timezone /data/no-adb /data/ntp-enabled 2>/dev/null",a->config);
-    if(system(cmd)){}
+    settings_wipe(a->config);
+    /* osctl ssh off writes /data/os/ssh.off, not the copy under the config dir. */
+    unlink("/data/os/ssh.off");
+    unlink("/data/os/adb.off");
+    unlink("/data/retroarch/retroarch.cfg");
+    unlink("/data/timezone");
+    unlink("/data/no-adb");
+    unlink("/data/ntp-enabled");
 }
 /* Replace %ROM% / %CORE% / %SYS% in a launch template. */
 static void subst_cmd(const char *tpl,const char *rom,const char *core,const char *sys,char *out,int cap){
@@ -3469,6 +3598,7 @@ void ui_key(App*a,int key,int down){
         return;
     }
     if(a->screen==SCR_ADDED){ added_key(a,key); return; }
+    if(a->screen==SCR_SHOTS){ shots_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;
