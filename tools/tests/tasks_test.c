@@ -186,7 +186,7 @@ int main(int argc, char **argv){
     fclose(sf);
     CHECK(chmod(script,0755)==0);
     {
-        char bdir[512], arch[512], gotp[512];
+        char bdir[480], arch[700], gotp[700];
         struct utimbuf ub;
         snprintf(bdir,sizeof(bdir),"%s/backups", dir);
         CHECK(mkdir(bdir,0755)==0);
