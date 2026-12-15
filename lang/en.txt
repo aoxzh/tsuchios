@@ -676,6 +676,16 @@ B 返回列表	B Back to the list
 还没有截图	No screenshots yet
 只显示前 40 张	Showing the first 40 pictures
 A 查看   X 再截一张   B 返回	A View   X Take another   B Back
+恢复备份	Restore a backup
+写回最近一次备份。先确认。不删游戏	Write back the newest backup. Asks first. Does not delete games
+路径不安全	Unsafe path
+没有备份	No backup
+恢复没有启动	Restore did not start
+恢复失败	Restore failed
+已恢复备份	Backup restored
+重启启动器后生效	Takes effect after the launcher restarts
+恢复这个备份？	Restore this backup?
+写回设置和密钥。不删游戏和存档	Writes settings and keys back. Does not delete games or saves
 备份设置	Back up settings
 写到游戏卡 Backup/，不含日志和存档	Write to the games card Backup/. Skips logs and saves
 找不到 osctl	osctl was not found

@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <utime.h>
 
 static int failures;
 #define CHECK(cond) do { if(!(cond)){ \
@@ -24,13 +25,15 @@ int main(int argc, char **argv){
     char lines[8][TASK_LINE];
     int n=0;
 
-    CHECK(task_count()==7);
+    CHECK(task_count()==8);
     CHECK(!strcmp(task_id(0),"check"));
     CHECK(!strcmp(task_id(3),"space"));
     CHECK(!strcmp(task_id(4),"clear-history"));
     CHECK(!strcmp(task_id(5),"backup"));
-    CHECK(!strcmp(task_id(6),"rescan"));
+    CHECK(!strcmp(task_id(6),"restore"));
+    CHECK(!strcmp(task_id(7),"rescan"));
     CHECK(task_wants_restart("rescan")==1);
+    CHECK(task_wants_restart("restore")==0);
     CHECK(task_wants_restart("backup")==0);
     CHECK(task_wants_restart("clear-history")==0);
     CHECK(task_wants_restart("space")==0);
@@ -176,6 +179,40 @@ int main(int argc, char **argv){
     CHECK(task_run("backup", dir, lines, 8, &n)==1);
     CHECK(!strcmp(lines[0],"备份失败"));
     CHECK(strstr(lines[1],"not writable")!=NULL);
+
+    sf=fopen(script,"w");
+    CHECK(sf!=NULL);
+    fprintf(sf, "#!/bin/sh\nprintf '%%s\\n' \"$*\" > '%s/got'\nprintf '%%s\\n' ok\n", dir);
+    fclose(sf);
+    CHECK(chmod(script,0755)==0);
+    {
+        char bdir[480], arch[700], gotp[700];
+        struct utimbuf ub;
+        snprintf(bdir,sizeof(bdir),"%s/backups", dir);
+        CHECK(mkdir(bdir,0755)==0);
+        snprintf(arch,sizeof(arch),"%s/tsuchi-old.tar.gz", bdir);
+        touch(arch);
+        ub.actime=ub.modtime=1000; utime(arch,&ub);
+        snprintf(arch,sizeof(arch),"%s/tsuchi-new.tar.gz", bdir);
+        touch(arch);
+        ub.modtime=2000; utime(arch,&ub);
+        setenv("TSUCHI_BACKUP", bdir, 1);
+        n=0;
+        CHECK(task_run("restore", dir, lines, 8, &n)==0);
+        CHECK(!strcmp(lines[0],"已恢复备份"));
+        CHECK(strstr(lines[1],"tsuchi-new.tar.gz")!=NULL);
+        CHECK(!strcmp(lines[2],"重启启动器后生效"));
+        snprintf(gotp,sizeof(gotp),"%s/got", dir);
+        {
+            FILE *gf=fopen(gotp,"r");
+            char got[700]={0};
+            if(gf){ if(fgets(got,sizeof(got),gf)){} fclose(gf); }
+            CHECK(strstr(got,"restore")!=NULL);
+            CHECK(strstr(got,"tsuchi-new.tar.gz")!=NULL);
+            CHECK(strstr(got,"tsuchi-old.tar.gz")==NULL);
+        }
+        unsetenv("TSUCHI_BACKUP");
+    }
     unsetenv("TSUCHI_OSCTL");
 
     if(failures){

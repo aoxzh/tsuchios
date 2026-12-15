@@ -7,6 +7,6 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/cfg"
 CC=${CC:-cc}
 $CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/tasks_test" \
-    "$R/tools/tests/tasks_test.c" "$R/src/tasks.c"
+    "$R/tools/tests/tasks_test.c" "$R/src/tasks.c" "$R/src/backups.c"
 "$T/tasks_test" "$T/cfg"
 echo "PASS test-tasks"

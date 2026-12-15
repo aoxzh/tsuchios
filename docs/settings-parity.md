@@ -93,7 +93,7 @@
 | 电量百分比 | ? | ✅ | ✅ 可关 | — |
 | 低电量变色 | ? | ✅ | ✅ 设置 → 外观 → 低电量变色，或 `osctl settings set low_bat N`。0 关掉，默认 15，最高按 50 算。只改启动器状态栏。`GET /api/status` 带 `low_bat` 和 `battery_low`。不在游戏画面上画 | 自己做 |
 | 恢复出厂设置 | ? | ✅ | ✅ 清掉 `settings.bin`、`system.conf`、按键映射、Wi-Fi、刮削配置、存档共享地址，以及全部 `game-*.txt`（含单游戏核心）。同时删掉 `/data/os/ssh.off` 和 `adb.off`。保留游戏、存档、收藏、合集、隐藏列表和游玩记录 | — |
-| 备份到游戏卡 | ? | ✅ | ✅ 应用 → 维护 → 备份设置，或 `osctl backup`。包含 `system.conf`、Wi-Fi、合集、按键映射和单游戏设置。不含日志、扫描缓存和存档。`osctl backup --saves` 才带存档。网页不能备份 | 自己做 |
+| 备份到游戏卡 | ? | ✅ | ✅ 应用 → 维护 → 备份设置，或 `osctl backup`。包含 `system.conf`、Wi-Fi、合集、按键映射和单游戏设置。不含日志、扫描缓存和存档。`osctl backup --saves` 才带存档。恢复备份写回游戏卡 `Backup/` 里最新的 `.tar.gz`，先确认，不删游戏和存档。网页不能备份或恢复 | 自己做 |
 | 开机动画 | ✅（原厂 logo） | ✅（可换） | ✅ 新 logo + 1.5 秒开机动画，可关 | 自己做 |
 | PortMaster | ◐（老版本支持原厂系统） | ✅ | ◐ 已接入，离线测试通过，未上机（见下） | PortMaster 官方 `pm_launch.txt` 钩子 + muOS 的 `mod_muOS.txt` / `control.txt` 写法 |
 
