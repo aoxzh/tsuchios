@@ -134,7 +134,7 @@ docker run --rm --platform "$BASEOS_DOCKER_PLATFORM_AARCH64" -v "$TOOLS":/out \
 
   ## Python 3.10 exactly as Ubuntu 22.04 ships it. The stock harvest already
   ## has libssl3/libffi8/libsqlite3/libbz2/liblzma/libreadline. It also has
-  ## libexpat.so.1, but jammy's python3.10 (3.10.12-1~22.04.19, CVE-2026-7210)
+  ## libexpat.so.1, but the jammy python3.10 (3.10.12-1~22.04.19, CVE-2026-7210)
   ## calls XML_SetHashSalt16Bytes, which only exists in libexpat1
   ## 2.4.7-1ubuntu0.12 and later. The harvest copy is older, so Python dies
   ## at startup with "undefined symbol: XML_SetHashSalt16Bytes". Download the
