@@ -154,7 +154,7 @@ With only one card inserted, TF1 is both: `/mnt/sdcard` (rw) and `/mnt/system` (
 | Pair Bluetooth with a code | Bluetooth page → `SELECT` to type a PIN / confirmation code → `A` |
 | Update the launcher | `osctl syscard rw`, copy to `/mnt/system/System/`, `osctl syscard ro`, `osctl frontend restart` |
 | What did earlier agents do | `osctl logs agent` |
-| Back up before risky work | `osctl backup` (to the games card) or Apps → 维护 → 备份设置, or `ssh root@tsuchi.local osctl backup - > tsuchi.tgz`. The archive is every regular file under `/data/tsuchi` (including `system.conf`, Wi-Fi, collections, and the button map), SSH keys, and OS switches. Logs, scratch files, and the scan/theme caches are left out. Add `--saves` to include `/mnt/sdcard/Saves`. Undo with `osctl restore <file>`. The LAN page cannot run this |
+| Back up before risky work | `osctl backup` (to the games card) or Apps → 维护 → 备份设置, or `ssh root@tsuchi.local osctl backup - > tsuchi.tgz`. The archive is every regular file under `/data/tsuchi` (including `system.conf`, Wi-Fi, collections, and the button map), SSH keys, and OS switches. Logs, scratch files, and the scan/theme caches are left out. Add `--saves` to include `/mnt/sdcard/Saves`. Undo with `osctl restore <file>`, or Apps → 维护 → 恢复备份, which writes back the newest `.tar.gz` in `Backup/` after a confirm step and does not delete games or saves. The LAN page cannot run either |
 
 ### What is open
 

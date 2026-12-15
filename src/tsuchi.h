@@ -371,6 +371,8 @@ int task_run(const char *id, const char *config, char lines[][TASK_LINE], int ma
  * A path containing ".." is rejected. Returns 0, or -1 if dir is unsafe.
  * Does not touch /data/os; the caller unlinks those switches itself. */
 int settings_wipe(const char *dir);
+/* Newest regular .tar.gz in dir. 0 and the full path, 1 if none, -1 if unsafe. */
+int backup_newest(const char *dir, char *out, int cap);
 /* Folder listing under the ROM roots. rel is "" or "SYS/subdir" with no "..". */
 typedef struct { char name[160]; int is_dir; } BrowseEnt;
 int browse_roots(const char **out, int max);

@@ -484,6 +484,7 @@ static void draw_confirm(App*a){
     else if(a->confirm_action==5){ msg="进入 U 盘模式？"; sub="重启后用数据线连电脑；弹出后重启回到系统"; }
     else if(a->confirm_action==6){ msg="清除游玩记录？"; sub="删除最近记录和游戏时长，保留游戏、存档、收藏"; }
     else if(a->confirm_action==7){ msg="启动这款游戏？"; sub="确认后才会开始"; }
+    else if(a->confirm_action==8){ msg="恢复这个备份？"; sub="写回设置和密钥。不删游戏和存档"; }
     else msg="确定关机？";
     draw_text_center(a,360,284,24,p.text,msg);
     draw_text_center(a,360,326,16,p.dim,sub);
@@ -2144,6 +2145,7 @@ static void tasks_key(App*a,int key){
     } else if(key==K_A){
         const char *id=task_id(task_sel);
         if(id&&!strcmp(id,"clear-history")){ open_confirm(a,6,SCR_TASKS); return; }
+        if(id&&!strcmp(id,"restore")){ open_confirm(a,8,SCR_TASKS); return; }
         char lines[8][TASK_LINE]; int nl=0;
         int rc=task_run(id,a->config,lines,8,&nl);
         task_nlog=nl<8?nl:8;
@@ -3561,6 +3563,13 @@ void ui_key(App*a,int key,int down){
             else if(a->confirm_action==4){ factory_reset(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==5){ FILE*f=fopen("/data/usb-storage-once","w"); if(f)fclose(f); settings_save(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==6){ ui_history_clear(a); a->screen=a->confirm_back; a->dirty=1; }
+            else if(a->confirm_action==8){
+                char lines[8][TASK_LINE]; int nl=0;
+                task_run("restore",a->config,lines,8,&nl);
+                task_nlog=nl<8?nl:8;
+                for(int i=0;i<task_nlog;i++) snprintf(task_log[i],TASK_LINE,"%s",lines[i]);
+                a->screen=SCR_TASKS; a->dirty=1;
+            }
             else if(a->confirm_action==7){
                 a->confirm_skip=1;
                 if(a->confirm_kind==1) ui_launch_game(a,a->confirm_gi);

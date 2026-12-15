@@ -1778,7 +1778,7 @@ backup [--saves] [file|-]    /data/tsuchi (settings, Wi-Fi, collections, button 
 restore <file|->             put a backup back (only data/tsuchi, data/ssh, data/os, mnt/sdcard/Saves)
 reboot | poweroff
 agents                       the operating manual for AI agents
-task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, backup, rescan (no ROM/save delete; backup writes settings to the games card; clear-history drops play history only)
+task list | task run <id>    maintenance: check, clear-scan, clear-catalog, space, clear-history, backup, restore, rescan (no ROM/save delete; backup writes settings to the games card; restore writes back the newest Backup tar.gz; clear-history drops play history only)
 web status|on [port]|off    LAN status page (default port 8765, no password)
 help [--json]                this table'
 
