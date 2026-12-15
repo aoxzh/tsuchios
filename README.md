@@ -19,7 +19,7 @@ and the device's own operating manual are already running.
 
 ## Download
 
-Current release: **0.5.1**. Get the latest from the
+Current release: **0.5.2**. Get the latest from the
 [Releases page](../../releases/latest). Every release contains:
 
 | File | Use |
@@ -376,6 +376,7 @@ the Agent page, so that page is not a second copy.
 - [Architecture map and source-of-truth rules](docs/architecture.md)
 - [In-game menu and HUD overlay](docs/ingame.md)
 - [Hardware validation](docs/hardware-validation.md)
+- [Release notes 0.5.2](docs/release-0.5.2.md)
 - [Release notes 0.5.1](docs/release-0.5.1.md)
 - [Release notes 0.5.0](docs/release-0.5.0.md)
 - [Release notes 0.4.0](docs/release-0.4.0.md)

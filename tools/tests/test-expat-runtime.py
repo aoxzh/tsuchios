@@ -8,6 +8,7 @@ This does not download Ubuntu; it only checks the build scripts still close
 that gap.
 """
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -33,6 +34,17 @@ def main():
         problems.append("build-rootfs.sh does not import xml.etree.ElementTree")
     if "xml.etree.ElementTree" not in smoke:
         problems.append("portmaster smoke does not import xml.etree.ElementTree")
+    # The docker script is one single-quoted string. An apostrophe in a
+    # comment closes it, and sh then dies at the next parenthesis. The tag
+    # image job spends an hour in earlier builds before it reaches this file.
+    syntax = subprocess.run(
+        ["sh", "-n", os.path.join(ROOT, "os/build-glibc-runtime.sh")],
+        capture_output=True,
+        text=True,
+    )
+    if syntax.returncode != 0:
+        detail = (syntax.stderr or syntax.stdout).strip()
+        problems.append("build-glibc-runtime.sh is not valid sh: " + detail)
     if problems:
         print("FAIL test-expat-runtime")
         for line in problems:
