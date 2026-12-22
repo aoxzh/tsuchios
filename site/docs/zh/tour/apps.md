@@ -43,7 +43,7 @@
 | 固件检查 | 列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺了哪些 BIOS。关于页按 **Y** 打开同一页。不下载，不阻止启动。`osctl bios` 和 `osctl ui screen bios` 读的是同一份。 |
 | 最近加入 | 按文件修改时间列出 ROM，新的在前。不是游玩记录。**A** 启动。不删除。`osctl added` 和 `osctl ui screen added` 是同一顺序。 |
 | 已隐藏 | 从游戏列表拿掉的 ROM。**A** 把选中的放回。文件已经不在了，也可以从这份列表拿掉。不删除文件。`osctl ui screen hidden` 打开同一页。`osctl hide list` 打印路径。 |
-| 游戏库检查 | **L/R** 换三份列表。同名是 `osctl dupes`：折成同一个名字的 ROM。缺文件是 `osctl missing`：`.m3u`、`.cue`、`.gdi` 点到的文件不在同一文件夹。失效记录是 `osctl stale`：游玩记录、收藏、隐藏列表或合集还写着已经不在的 ROM。在失效记录上按 **A** 只清掉这一条。不删 ROM。`osctl ui screen library` 打开同一页。 |
+| 游戏库检查 | **L/R** 换三份列表。同名是 `osctl dupes`：折成同一个名字的 ROM。缺文件是 `osctl missing`：`.m3u`、`.cue`、`.gdi` 点到的文件不在同一文件夹。失效记录是 `osctl stale`：游玩记录、收藏、隐藏列表或合集还写着已经不在的 ROM。收藏的 ROM 不在了，路径仍留在 `fav.txt`，重启启动器后这一页还能看到。在失效记录上按 **A** 只清掉这一条。把 ROM 放回后，星标还在。不删 ROM。`osctl ui screen library` 打开同一页。 |
 | 重启前端 | 重启启动器 |
 
 原厂条目（RetroArch、PPSSPP、Drastic、OpenBOR、音乐、视频、电子书、PDF、文件管理、哔哩哔哩）只有文件在 `/mnt/system/stock` 或 `/mnt/vendor` 里才会出现。

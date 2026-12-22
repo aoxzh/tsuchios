@@ -139,7 +139,9 @@ those players is installed.
 **Y** opens an on-screen keyboard. Matching uses the title, pinyin initials,
 full pinyin, and a built-in English alias table (`魂斗罗` also matches
 `contra`). Results update as you type. **A** on a result starts it. **B**
-returns to the list.
+returns to the list. A hidden game is left out, the same as the game list.
+If **只显示收藏** is on, search returns favourites only. The folder browser
+can still open a hidden file.
 
 ## Empty library
 

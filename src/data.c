@@ -753,8 +753,29 @@ void settings_save(App*a){
 }
 void fav_save(App*a);
 static void fav_export(App*a);
+static int game_by_rom(App*a,const char*rom);
+static int rom_in_library(const char *rom, void *ctx){
+    return game_by_rom((App*)ctx, rom)>=0;
+}
 void fav_load(App*a){
     a->fav=calloc((size_t)a->ngames,1); a->fav_count=0; if(!a->fav)return;
+    char txt[512]; snprintf(txt,sizeof(txt),"%s/fav.txt",a->config);
+    FILE *tf=fopen(txt,"r");
+    if(tf){
+        /* fav.txt is the path list. fav.bin is a bitset of the library size
+         * at the last save, so a missing ROM used to drop every star and
+         * then fav_export wiped the path. */
+        char line[300];
+        while(fgets(line,sizeof(line),tf)){
+            line[strcspn(line,"\r\n")]=0;
+            if(!line[0]||line[0]=='#') continue;
+            int gi=game_by_rom(a,line);
+            if(gi>=0&&!a->fav[gi]){ a->fav[gi]=1; a->fav_count++; }
+        }
+        fclose(tf);
+        fav_export(a);
+        return;
+    }
     char path[512]; snprintf(path,sizeof(path),"%s/fav.bin",a->config); FILE*f=fopen(path,"rb"); if(!f){ fav_export(a); return; }
     char magic[4]; uint32_t v=0,cnt=0;
     if(fread(magic,1,4,f)==4 && !memcmp(magic,"EMBF",4) && fread(&v,4,1,f)==1 && v==1 && fread(&cnt,4,1,f)==1 && cnt==(uint32_t)a->ngames){
@@ -782,7 +803,7 @@ static void fav_export(App*a){
     }
     char path[512];
     int k=snprintf(path,sizeof(path),"%s/fav.txt",a->config);
-    if(k>0&&k<(int)sizeof(path)) fav_paths_write(path,list,n);
+    if(k>0&&k<(int)sizeof(path)) fav_paths_rewrite(path,list,n,rom_in_library,a);
     free(list);
 }
 /* ------------------------------------------------------------------ history

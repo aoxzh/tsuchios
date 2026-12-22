@@ -26,7 +26,8 @@ trying to replace those with a slower, more portable stack.
 - Folder browser (Apps → 目录) can open subfolders and start a ROM with that system's core. Settings → 扫描子目录 (`scan_nested`, default off) also indexes two extra levels on the next launch.
 - The LAN library page can filter the current folder by name and marks which files are games. It still cannot start one.
 - Game options → 隐藏 takes a ROM off the list. Apps → 已隐藏 puts it back. Settings → 开机进入上次游戏 (`boot_last`, default off) opens the last played ROM once after a reboot.
-- Apps → 游戏库检查 lists duplicate titles, missing playlist files, and list rows whose ROM is gone. A stale row can be dropped. ROM files are not deleted.
+- Apps → 游戏库检查 lists duplicate titles, missing playlist files, and list rows whose ROM is gone. A stale row can be dropped. ROM files are not deleted. A missing favourite stays in `fav.txt` until that row is dropped.
+- Search skips hidden games. With favourites-only on, search returns favourites only.
 
 ## Still open
 
