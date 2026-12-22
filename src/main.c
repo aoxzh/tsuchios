@@ -87,6 +87,7 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
     fprintf(stderr,"       %s --missing          playlist entries whose files are not in the same folder\n",p);
+    fprintf(stderr,"       %s --stale            list rows whose ROM path is gone\n",p);
     fprintf(stderr,"       %s --geometry W H     letterbox square for a framebuffer; does not switch HDMI\n",p);
     fprintf(stderr,"       %s --bios             BIOS files the game-options page warns about\n",p);
     fprintf(stderr,"       %s --sidecar          ROMs with no Imgs/<stem>.png beside them\n",p);
@@ -186,6 +187,7 @@ int main(int argc,char**argv){
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
     int dupes_mode=0;
     int missing_mode=0;
+    int stale_mode=0;
     int geom_mode=0, geom_w=0, geom_h=0;
     int bios_mode=0;
     int side_mode=0;
@@ -364,6 +366,7 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--saves")&&i+2<argc){ saves_mode=1; saves_path=argv[++i]; saves_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
         else if(!strcmp(argv[i],"--missing")) missing_mode=1;
+        else if(!strcmp(argv[i],"--stale")) stale_mode=1;
         else if(!strcmp(argv[i],"--geometry")&&i+2<argc){ geom_mode=1; geom_w=atoi(argv[++i]); geom_h=atoi(argv[++i]); }
         else if(!strcmp(argv[i],"--bios")) bios_mode=1;
         else if(!strcmp(argv[i],"--sidecar")) side_mode=1;
@@ -505,6 +508,15 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++) printf("%s\n",lines[i]);
         if(trunc) fprintf(stderr,"missing: truncated\n");
+        return 0;
+    }
+    if(stale_mode){
+        char lines[40][240];
+        int trunc=0;
+        int n=stale_scan(a->config,lines,40,&trunc);
+        if(n<0) return 1;
+        for(int i=0;i<n;i++) printf("%s\n",lines[i]);
+        if(trunc) fprintf(stderr,"stale: truncated\n");
         return 0;
     }
     if(geom_mode){

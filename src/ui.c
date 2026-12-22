@@ -38,6 +38,9 @@ static void shots_open(App*a);
 static void hidden_open(App*a);
 static void draw_hidden(App*a);
 static void hidden_key(App*a,int key);
+static void library_open(App*a);
+static void draw_library(App*a);
+static void library_key(App*a,int key);
 static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
@@ -128,6 +131,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_ADDED: added_open(a); break;
     case SCR_SHOTS: shots_open(a); break;
     case SCR_HIDDEN: hidden_open(a); break;
+    case SCR_LIBRARY: library_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -543,6 +547,7 @@ static void apps_scan(App*a){
     app_add(a,"游戏切换","最近玩过 · 自动存档","@switcher","sm_game.png");
     app_add(a,"最近加入","按文件时间，不是游玩记录","@added","sm_recent.png");
     app_add(a,"已隐藏","从列表拿掉的游戏，A 放回","@hidden","sm_game.png");
+    app_add(a,"游戏库检查","同名、缺文件、失效记录","@library","sm_info.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","查看已保存的画面","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
@@ -688,6 +693,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@bios")){ bios_open(a, SCR_INSTALLED); return; }
     if(!strcmp(run,"@added")){ added_open(a); return; }
     if(!strcmp(run,"@hidden")){ hidden_open(a); return; }
+    if(!strcmp(run,"@library")){ library_open(a); return; }
     if(!strcmp(run,"@shot")){ shots_open(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -2628,6 +2634,102 @@ static void hidden_key(App*a,int key){
         a->dirty=1;
     }
 }
+/* Library check: duplicate titles, playlist files that are missing, and list
+ * rows whose ROM is gone. ROM files are not deleted. A stale row can be
+ * dropped from history, favourites, the hidden list, or a collection. */
+static char lib_line[40][240];
+static int lib_n, lib_sel, lib_trunc, lib_sec;
+static const char *lib_title(void){
+    if(lib_sec==1) return "缺文件";
+    if(lib_sec==2) return "失效记录";
+    return "同名";
+}
+static void library_reload(App*a){
+    const char *roots[4];
+    int nr=browse_roots(roots,4);
+    lib_n=0; lib_trunc=0;
+    if(lib_sec==0) lib_n=dupe_scan(roots,nr,lib_line,40,&lib_trunc);
+    else if(lib_sec==1) lib_n=playlist_scan(roots,nr,lib_line,40,&lib_trunc);
+    else lib_n=stale_scan(a->config,lib_line,40,&lib_trunc);
+    if(lib_n<0) lib_n=0;
+    if(lib_sel<0) lib_sel=0;
+    if(lib_n>0&&lib_sel>=lib_n) lib_sel=lib_n-1;
+    if(lib_n<=0) lib_sel=0;
+}
+static void library_open(App*a){
+    lib_sec=0; lib_sel=0;
+    library_reload(a);
+    a->screen=SCR_LIBRARY;
+    a->dirty=1;
+}
+static void lib_split(const char *row, char *left, int ln, char *right, int rn){
+    left[0]=right[0]=0;
+    if(!row) return;
+    const char *tab=strchr(row,'\t');
+    int n=tab?(int)(tab-row):(int)strlen(row);
+    if(n>=ln) n=ln-1;
+    memcpy(left,row,(size_t)n); left[n]=0;
+    if(tab&&tab[1]) snprintf(right,(size_t)rn,"%s",tab+1);
+}
+static void draw_library(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"游戏库检查",lib_title());
+    if(lib_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"这一项没有问题");
+    } else {
+        int top=lib_sel-4;
+        if(top<0) top=0;
+        if(top>lib_n-8) top=lib_n-8;
+        if(top<0) top=0;
+        for(int i=top;i<lib_n&&i<top+8;i++){
+            int y=168+(i-top)*52, sel=i==lib_sel;
+            if(sel) ui_sel_row(a,28,y,664,46);
+            char left[80], right[200], fit[160];
+            lib_split(lib_line[i],left,sizeof(left),right,sizeof(right));
+            const char *show=right[0]?path_basename(right):left;
+            if(lib_sec==1) show=right[0]?right:left;
+            const char *s=ui_fit_text(a,18,show,420,fit,sizeof(fit));
+            draw_text(a,48,y+10,18,sel?p.text:p.dim,s);
+            const char *tag=left;
+            char tagfit[48];
+            if(lib_sec==1&&left[0]=='/') tag=path_basename(left);
+            draw_text_right(a,670,y+12,15,p.accent,ui_fit_text(a,15,tag,180,tagfit,sizeof(tagfit)));
+        }
+    }
+    if(lib_trunc) draw_text(a,40,600,15,p.dim,"只显示前 40 个");
+    draw_text_center(a,360,640,15,p.dim,"L/R 换一项   不删游戏文件");
+    draw_text_center(a,360,676,16,p.dim,lib_sec==2?"A 清掉这条记录   ↑↓ 选择   B 返回":"↑↓ 选择   B 返回");
+}
+static void library_key(App*a,int key){
+    if(key==K_L||key==K_LEFT){ lib_sec=(lib_sec+2)%3; lib_sel=0; library_reload(a); a->dirty=1; }
+    else if(key==K_R||key==K_RIGHT){ lib_sec=(lib_sec+1)%3; lib_sel=0; library_reload(a); a->dirty=1; }
+    else if(key==K_UP){ if(lib_sel>0) lib_sel--; a->dirty=1; }
+    else if(key==K_DOWN){ if(lib_sel+1<lib_n) lib_sel++; a->dirty=1; }
+    else if(key==K_B){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    } else if(key==K_A&&lib_sec==2&&lib_n>0){
+        char kind[24], path[220];
+        lib_split(lib_line[lib_sel],kind,sizeof(kind),path,sizeof(path));
+        if(stale_drop(a->config,kind,path)!=0) ui_show_toast(a,"清不掉这条记录");
+        else {
+            history_load(a);
+            hidden_load(a);
+            collection_load(a);
+            build_list(a);
+            if(a->list_pos<0) a->list_pos=0;
+            if(a->nlist>0&&a->list_pos>=a->nlist) a->list_pos=a->nlist-1;
+            if(a->nlist<=0) a->list_pos=0;
+            list_sync(a);
+            library_reload(a);
+            ui_show_toast(a,"已清掉失效记录");
+        }
+        a->dirty=1;
+    } else if(key==K_A&&lib_sec!=2){
+        ui_show_toast(a,"不删游戏文件");
+        a->dirty=1;
+    }
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2692,6 +2794,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_ADDED){ draw_added(a); }
         else if(a->screen==SCR_SHOTS){ draw_shots(a); }
         else if(a->screen==SCR_HIDDEN){ draw_hidden(a); }
+        else if(a->screen==SCR_LIBRARY){ draw_library(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3726,6 +3829,7 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_ADDED){ added_key(a,key); return; }
     if(a->screen==SCR_SHOTS){ shots_key(a,key); return; }
     if(a->screen==SCR_HIDDEN){ hidden_key(a,key); return; }
+    if(a->screen==SCR_LIBRARY){ library_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

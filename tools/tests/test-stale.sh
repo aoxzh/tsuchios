@@ -1,0 +1,10 @@
+#!/bin/sh
+# src/stale.c on the host. No display or device.
+set -eu
+R=$(cd "$(dirname "$0")/../.." && pwd)
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+CC=${CC:-cc}
+$CC -O1 -Wall -Wextra -Werror -I "$R/src" -o "$T/stale_test" \
+    "$R/tools/tests/stale_test.c" "$R/src/stale.c"
+"$T/stale_test" "$T"
+echo "PASS test-stale"
