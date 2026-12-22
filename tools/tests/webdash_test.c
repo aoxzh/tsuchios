@@ -200,7 +200,7 @@ int main(int argc,char **argv){
     fclose(f);
     snprintf(path,sizeof(path),"%s/system.conf",cfg);
     f=fopen(path,"w");
-    fputs("hour12=1\nlow_bat=10\nui_sound=0\nshow_file=1\nconfirm_launch=1\n",f);
+    fputs("hour12=1\nlow_bat=10\nui_sound=0\nshow_file=1\nconfirm_launch=1\nboot_last=1\n",f);
     fclose(f);
     snprintf(path,sizeof(path),"%s/game-cores.txt",cfg);
     f=fopen(path,"w");
@@ -291,6 +291,7 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"\"ui_sound\":false")!=NULL);
     CHECK(strstr(out,"\"show_file\":true")!=NULL);
     CHECK(strstr(out,"\"confirm_launch\":true")!=NULL);
+    CHECK(strstr(out,"\"boot_last\":true")!=NULL);
     CHECK(http(port,"GET","/api/zones",out,sizeof(out))>0);
     CHECK(strstr(out,"\"id\":\"Asia/Tokyo\"")!=NULL);
     CHECK(strstr(out,"\"current\":3")!=NULL);

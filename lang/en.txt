@@ -692,3 +692,14 @@ A 查看   X 再截一张   B 返回	A View   X Take another   B Back
 备份没有启动	Backup did not start
 已写入	Wrote
 备份失败	Backup failed
+已隐藏	Hidden
+从列表拿掉的游戏，A 放回	Games taken off the list. A puts one back
+隐藏	Hide
+从列表拿掉	Take off the list
+隐藏失败	Could not hide
+从列表拿掉的游戏。A 放回，不删文件	Games taken off the list. A puts one back. No file is deleted
+没有隐藏的游戏	No hidden games
+A 放回列表   ↑↓ 选择   B 返回	A put back   Up/Down select   B back
+放回失败	Could not put it back
+已放回列表	Back on the list
+开机进入上次游戏	Open last game at boot

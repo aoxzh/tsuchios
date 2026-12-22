@@ -40,7 +40,7 @@ Recent is play history, newest first. It does not follow the name sort. `osctl a
 | Left / Right | One page (10 rows). |
 | **L2 / R2** | Previous / next **letter**. Hold to repeat. |
 | A | Start the game. |
-| X | [Game options](#game-options): core, save slot, collection, favourite. |
+| X | [Game options](#game-options): core, save slot, collection, favourite, hide. |
 | Y | Search (pinyin, initials, English aliases). |
 | B | [Apps](apps.md). |
 | SELECT | Jump to a random *other* game in this list. |
@@ -126,6 +126,7 @@ osctl ui state
 | 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
 | 合集 | Add or remove this ROM from your collections. |
 | 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |
+| 隐藏 | Takes this ROM off the home list, Recent, and collections. The file stays. Apps → 已隐藏 puts it back. The folder browser can still open it. `osctl hide` is the same list. |
 
 **Y** on this page opens game details: description, developer, and a local
 screenshot when a `gamelist.xml`, a sidecar `.txt`, or a picture under

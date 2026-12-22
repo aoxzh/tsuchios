@@ -148,6 +148,8 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
                     sysconf_get(SC_SHOW_FILE)?"true":"false");
         o+=snprintf(out+o,(size_t)(cap-o),",\"confirm_launch\":%s",
                     launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))?"true":"false");
+        o+=snprintf(out+o,(size_t)(cap-o),",\"boot_last\":%s",
+                    boot_last_on(sysconf_get(SC_BOOT_LAST))?"true":"false");
     }
     o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
     char hist[512];

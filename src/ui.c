@@ -35,6 +35,9 @@ static void pm_open(App*a);
 static void bios_open(App*a, int back);
 static void added_open(App*a);
 static void shots_open(App*a);
+static void hidden_open(App*a);
+static void draw_hidden(App*a);
+static void hidden_key(App*a,int key);
 static void draw_pm(App*a);
 static void sfx(App*a,const char*name){ sfx_play(a,name); }
 static float anim_eval(Anim*an,double now){
@@ -124,6 +127,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_BIOS: bios_open(a, SCR_INSTALLED); break;
     case SCR_ADDED: added_open(a); break;
     case SCR_SHOTS: shots_open(a); break;
+    case SCR_HIDDEN: hidden_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0) ui_game_info(a);
         else ui_show_toast(a,"没有选中的游戏");
@@ -538,6 +542,7 @@ static void apps_scan(App*a){
     app_add(a,"存档共享","局域网 · 发送/接收存档","@saveshare","sm_settings.png");
     app_add(a,"游戏切换","最近玩过 · 自动存档","@switcher","sm_game.png");
     app_add(a,"最近加入","按文件时间，不是游玩记录","@added","sm_recent.png");
+    app_add(a,"已隐藏","从列表拿掉的游戏，A 放回","@hidden","sm_game.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","查看已保存的画面","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
@@ -682,6 +687,7 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@pm")){ pm_open(a); return; }
     if(!strcmp(run,"@bios")){ bios_open(a, SCR_INSTALLED); return; }
     if(!strcmp(run,"@added")){ added_open(a); return; }
+    if(!strcmp(run,"@hidden")){ hidden_open(a); return; }
     if(!strcmp(run,"@shot")){ shots_open(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -1131,25 +1137,26 @@ static void draw_gameopts(App*a){
     char meta[320], mfit[320];
     snprintf(meta,sizeof(meta),"%s · %s",s->id,g->rom);
     draw_text(a,40,166,13,p.dim,ui_fit_text(a,13,meta,640,mfit,sizeof(mfit)));
-    const char*labels[5]={tr("开始游戏"),tr("核心"),tr("存档"),tr("合集"),tr("收藏")};
-    char val[5][64];
+    const char*labels[6]={tr("开始游戏"),tr("核心"),tr("存档"),tr("合集"),tr("收藏"),tr("隐藏")};
+    char val[6][64];
     snprintf(val[0],64,"%s",tr("A 启动"));
     snprintf(val[1],64,"%s",opt_core_name(a));
     opt_slot_text(a,val[2],64);
     opt_coll_text(a,val[3],64);
     snprintf(val[4],64,"%s",(a->fav&&a->fav[a->opt_game])?tr("是"):tr("否"));
-    for(int i=0;i<5;i++){
-        int y=188+i*56, sel=(i==a->opts_sel);
-        fill_round(c,40,y,640,50,12,sel?p.accent:rgb(36,37,43));
-        if(!sel)stroke_round(c,40,y,640,50,12,p.text,28);
-        draw_text(a,64,y+8,18,sel?rgb(20,20,24):p.text,labels[i]);
+    snprintf(val[5],64,"%s",tr("从列表拿掉"));
+    for(int i=0;i<6;i++){
+        int y=168+i*48, sel=(i==a->opts_sel);
+        fill_round(c,40,y,640,44,12,sel?p.accent:rgb(36,37,43));
+        if(!sel)stroke_round(c,40,y,640,44,12,p.text,28);
+        draw_text(a,64,y+6,18,sel?rgb(20,20,24):p.text,labels[i]);
         if(i==0&&a->opt_bios==2)
-            draw_text_right(a,640,y+12,14,sel?rgb(90,10,10):rgb(235,90,80),tr("BIOS 未找到"));
+            draw_text_right(a,640,y+10,14,sel?rgb(90,10,10):rgb(235,90,80),tr("BIOS 未找到"));
         if(i==1||i==2){
-            draw_text_right(a,640,y+6,16,sel?rgb(20,20,24):p.dim,val[i]);
-            draw_text(a,64,y+30,11,sel?rgb(20,20,24):p.dim,tr("← → 或 A 切换"));
+            draw_text_right(a,640,y+4,16,sel?rgb(20,20,24):p.dim,val[i]);
+            draw_text(a,64,y+26,11,sel?rgb(20,20,24):p.dim,tr("← → 或 A 切换"));
         } else if(i>0){
-            draw_text_right(a,640,y+12,18,sel?rgb(20,20,24):p.text,val[i]);
+            draw_text_right(a,640,y+10,18,sel?rgb(20,20,24):p.text,val[i]);
         }
     }
     /* state preview: thumbnail + when it was taken */
@@ -1160,24 +1167,43 @@ static void draw_gameopts(App*a){
         if(stat(sp,&st)==0){ struct tm tm; localtime_r(&st.st_mtime,&tm);
             strftime(when,sizeof(when),"%Y-%m-%d %H:%M",&tm);
             snprintf(sz,sizeof(sz),"%.1f MB",st.st_size/1048576.0); }
-        fill_round(c,40,466,180,180,12,rgb(30,31,36)); stroke_round(c,40,466,180,180,12,p.text,45);
+        fill_round(c,40,462,160,160,12,rgb(30,31,36)); stroke_round(c,40,462,160,160,12,p.text,45);
         if(a->opt_thumb){
-            int x=40+(180-a->opt_thumb_w)/2, y=466+(180-a->opt_thumb_h)/2;
+            int x=40+(160-a->opt_thumb_w)/2, y=462+(160-a->opt_thumb_h)/2;
             for(int yy=0;yy<a->opt_thumb_h;yy++)
                 memcpy(c->p+(size_t)(y+yy)*c->stride+x,a->opt_thumb+(size_t)yy*a->opt_thumb_w,(size_t)a->opt_thumb_w*sizeof(px_t));
-        } else draw_text_center(a,130,548,13,p.dim,tr("没有缩略图"));
-        draw_text(a,240,472,17,p.text,tr("存档预览"));
-        draw_text(a,240,500,14,p.dim,when);
-        draw_text(a,240,524,14,p.dim,sz);
-        draw_text(a,240,556,12,p.accent,tr("启动时从这一槽读取"));
+        } else draw_text_center(a,120,532,13,p.dim,tr("没有缩略图"));
+        draw_text(a,220,468,17,p.text,tr("存档预览"));
+        draw_text(a,220,496,14,p.dim,when);
+        draw_text(a,220,520,14,p.dim,sz);
+        draw_text(a,220,548,12,p.accent,tr("启动时从这一槽读取"));
     } else {
-        draw_text(a,40,510,15,p.dim,tr("还没有存档 · 游戏里按热键保存"));
+        draw_text(a,40,500,15,p.dim,tr("还没有存档 · 游戏里按热键保存"));
     }
     draw_text_center(a,360,660,15,p.dim,tr("↑↓ 选择   A 执行   Y 详情   B 返回"));
 }
+static void opt_hide(App*a){
+    int gi=a->opt_game;
+    if(gi<0||gi>=a->ngames||!a->config[0]){ ui_show_toast(a,"没有选中的游戏"); return; }
+    char path[512];
+    int k=snprintf(path,sizeof(path),"%s/hidden.txt",a->config);
+    if(k<=0||k>=(int)sizeof(path)||hidden_set(path,a->games[gi].rom,1)!=0){
+        ui_show_toast(a,"隐藏失败");
+        return;
+    }
+    hidden_load(a);
+    build_list(a);
+    if(a->list_pos<0) a->list_pos=0;
+    if(a->nlist>0&&a->list_pos>=a->nlist) a->list_pos=a->nlist-1;
+    if(a->nlist<=0) a->list_pos=0;
+    list_sync(a);
+    a->screen=SCR_HOME;
+    ui_show_toast(a,"已隐藏");
+    a->dirty=1;
+}
 static void gameopts_key(App*a,int key){
-    if(key==K_UP) a->opts_sel=(a->opts_sel+4)%5;
-    else if(key==K_DOWN) a->opts_sel=(a->opts_sel+1)%5;
+    if(key==K_UP) a->opts_sel=(a->opts_sel+5)%6;
+    else if(key==K_DOWN) a->opts_sel=(a->opts_sel+1)%6;
     else if(key==K_LEFT&&a->opts_sel==1) opt_core_step(a,-1);
     else if(key==K_RIGHT&&a->opts_sel==1) opt_core_step(a,1);
     else if(key==K_LEFT&&a->opts_sel==2) opt_slot_step(a,-1);
@@ -1191,7 +1217,8 @@ static void gameopts_key(App*a,int key){
         else if(a->opts_sel==1) opt_core_step(a,1);
         else if(a->opts_sel==2) opt_slot_step(a,1);
         else if(a->opts_sel==3){ ui_collection_pick(a); return; }
-        else opt_fav_toggle(a);
+        else if(a->opts_sel==4) opt_fav_toggle(a);
+        else { opt_hide(a); return; }
     }
     else if(key==K_X) opt_fav_toggle(a);
     else if(key==K_Y){ ui_game_info(a); return; }
@@ -2514,6 +2541,93 @@ static void added_key(App*a,int key){
         ui_launch_path(a,added_path[added_sel]);
     }
 }
+/* Hidden ROMs stay in hidden.txt. This page is how the panel puts one back.
+ * A missing file can still be removed from the list. Nothing is deleted. */
+static char hidden_path[40][180];
+static int hidden_n, hidden_sel, hidden_trunc;
+static void hidden_reload(App*a){
+    char path[512];
+    hidden_n=0; hidden_trunc=0;
+    if(!a||!a->config[0]) return;
+    int k=snprintf(path,sizeof(path),"%s/hidden.txt",a->config);
+    if(k<=0||k>=(int)sizeof(path)) return;
+    int n=hidden_read(path,hidden_path,40);
+    if(n<0) n=0;
+    hidden_n=n;
+    /* hidden_read stops at max. A longer file is reported, not shown. */
+    if(n==40){
+        FILE *f=fopen(path,"r");
+        int lines=0;
+        if(f){
+            char line[300];
+            while(fgets(line,sizeof(line),f)){
+                line[strcspn(line,"\r\n")]=0;
+                if(line[0]&&line[0]!='#') lines++;
+            }
+            fclose(f);
+        }
+        if(lines>40) hidden_trunc=1;
+    }
+    if(hidden_sel<0) hidden_sel=0;
+    if(hidden_n>0&&hidden_sel>=hidden_n) hidden_sel=hidden_n-1;
+    if(hidden_n<=0) hidden_sel=0;
+}
+static void hidden_open(App*a){
+    hidden_sel=0;
+    hidden_reload(a);
+    a->screen=SCR_HIDDEN;
+    a->dirty=1;
+}
+static void draw_hidden(App*a){
+    Pal p=ui_pal(a);
+    ui_page_header(a,p,"已隐藏","从列表拿掉的游戏。A 放回，不删文件");
+    if(hidden_n<=0){
+        draw_text_center(a,360,320,22,p.dim,"没有隐藏的游戏");
+    } else {
+        int top=hidden_sel-4;
+        if(top<0) top=0;
+        if(top>hidden_n-9) top=hidden_n-9;
+        if(top<0) top=0;
+        for(int i=top;i<hidden_n&&i<top+9;i++){
+            int y=150+(i-top)*52, sel=i==hidden_sel;
+            if(sel) ui_sel_row(a,28,y,664,46);
+            char fit[160];
+            int gi=game_find_rom(a,hidden_path[i]);
+            const char *t=gi>=0?ui_disp_title(&a->games[gi]):path_basename(hidden_path[i]);
+            if(!t) t=hidden_path[i];
+            const char *s=ui_fit_text(a,20,t,560,fit,sizeof(fit));
+            draw_text(a,48,y+10,20,sel?p.text:p.dim,s);
+        }
+    }
+    if(hidden_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
+    draw_text_center(a,360,676,16,p.dim,"A 放回列表   ↑↓ 选择   B 返回");
+}
+static void hidden_key(App*a,int key){
+    if(key==K_UP){ if(hidden_sel>0) hidden_sel--; a->dirty=1; }
+    else if(key==K_DOWN){ if(hidden_sel+1<hidden_n) hidden_sel++; a->dirty=1; }
+    else if(key==K_LEFT){ hidden_sel-=9; if(hidden_sel<0) hidden_sel=0; a->dirty=1; }
+    else if(key==K_RIGHT){ hidden_sel+=9; if(hidden_n>0&&hidden_sel>=hidden_n) hidden_sel=hidden_n-1; a->dirty=1; }
+    else if(key==K_B){
+        if(a->app_count<=0) apps_scan(a);
+        a->screen=SCR_INSTALLED; a->dirty=1;
+    } else if(key==K_A&&hidden_n>0){
+        char path[512];
+        int k=snprintf(path,sizeof(path),"%s/hidden.txt",a->config);
+        if(k<=0||k>=(int)sizeof(path)||hidden_set(path,hidden_path[hidden_sel],0)!=0){
+            ui_show_toast(a,"放回失败");
+        } else {
+            hidden_load(a);
+            build_list(a);
+            if(a->list_pos<0) a->list_pos=0;
+            if(a->nlist>0&&a->list_pos>=a->nlist) a->list_pos=a->nlist-1;
+            if(a->nlist<=0) a->list_pos=0;
+            list_sync(a);
+            hidden_reload(a);
+            ui_show_toast(a,"已放回列表");
+        }
+        a->dirty=1;
+    }
+}
 void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
@@ -2577,6 +2691,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_BIOS){ draw_bios(a); }
         else if(a->screen==SCR_ADDED){ draw_added(a); }
         else if(a->screen==SCR_SHOTS){ draw_shots(a); }
+        else if(a->screen==SCR_HIDDEN){ draw_hidden(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -2714,7 +2829,7 @@ enum {
     ST_ABSWAP, ST_XYSWAP, ST_KEYMAP, ST_HOTKEYS, ST_RUMBLE,
     ST_TZ, ST_HOUR12, ST_TIME, ST_HDMI, ST_USB, ST_USBDISK, ST_RESET, ST_STOCK, ST_REBOOT, ST_OFF,
     ST_MOTION, ST_CONTRAST,
-    ST_AUTOSAVE, ST_AUTORESUME, ST_SCANNEST, ST_CONFIRM_LAUNCH,
+    ST_AUTOSAVE, ST_AUTORESUME, ST_BOOTLAST, ST_SCANNEST, ST_CONFIRM_LAUNCH,
     ST_LARGETEXT,
     ST_SCRAPER,
     ST_SAVESHARE,
@@ -2726,7 +2841,7 @@ static const SetRow SET_TABLE[]={
     {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_SHOWFILE,"显示文件名"},{ST_LANG,"语言"},
     {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
-    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_SCRAPER,"在线刮削"},
+    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_BOOTLAST,"开机进入上次游戏"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
     {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_UISOUND,"界面音效"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
@@ -2892,6 +3007,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_CONTRAST: draw_toggle(a,p,300,y+2,a->set.high_contrast); break;
     case ST_AUTOSAVE: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_SAVE)); break;
     case ST_AUTORESUME: draw_toggle(a,p,300,y+2,sysconf_get(SC_AUTO_RESUME)); break;
+    case ST_BOOTLAST: draw_toggle(a,p,300,y+2,boot_last_on(sysconf_get(SC_BOOT_LAST))); break;
     case ST_SCANNEST: draw_toggle(a,p,300,y+2,sysconf_get(SC_SCAN_NESTED)); break;
     case ST_CONFIRM_LAUNCH: draw_toggle(a,p,300,y+2,launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))); break;
     case ST_LARGETEXT: draw_toggle(a,p,300,y+2,sysconf_get(SC_LARGE_TEXT)); break;
@@ -2994,6 +3110,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_HOUR12: sc_toggle(a,SC_HOUR12); a->clock_min=-1; break;
     case ST_AUTOSAVE: sc_toggle(a,SC_AUTO_SAVE); hw_ra_override_write(a->config); break;
     case ST_AUTORESUME: sc_toggle(a,SC_AUTO_RESUME); hw_ra_override_write(a->config); break;
+    case ST_BOOTLAST: sc_toggle(a,SC_BOOT_LAST); break;
     case ST_SCANNEST:{
         sc_toggle(a,SC_SCAN_NESTED);
         char cache[512];
@@ -3608,6 +3725,7 @@ void ui_key(App*a,int key,int down){
     }
     if(a->screen==SCR_ADDED){ added_key(a,key); return; }
     if(a->screen==SCR_SHOTS){ shots_key(a,key); return; }
+    if(a->screen==SCR_HIDDEN){ hidden_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

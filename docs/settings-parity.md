@@ -31,6 +31,7 @@
 | 界面音效 | ? | ✅ | ✅ 设置 → 显示与声音 → 界面音效，或 `osctl settings set ui_sound 0\|1`。1 播放启动器按键音，0 安静。不改游戏声音。`GET /api/status` 带 `ui_sound` | 自己做 |
 | 显示文件名 | ? | ✅ | ✅ 设置 → 外观 → 显示文件名，或 `osctl settings set show_file 0\|1`。1 显示文件名，0 显示清洗后的标题。搜索仍用清洗后的标题。`GET /api/status` 带 `show_file` | 自己做 |
 | 启动前确认 | ? | ✅ | ✅ 设置 → 游戏 → 启动前确认，或 `osctl settings set confirm_launch 0\|1`。1 时列表、搜索、目录和游戏选项会先问。默认关，默认按钮是取消。`osctl launch` 直接启动。`GET /api/status` 带 `confirm_launch` | 自己做 |
+| 开机进入上次游戏 | ? | ✅ | ✅ 设置 → 游戏 → 开机进入上次游戏，或 `osctl settings set boot_last 0\|1`。默认关。1 时重新开机后启动器第一次起来打开上次玩的 ROM。隐藏的或卡上没有的会跳过。退出游戏回到启动器，不会再自动打开。`GET /api/status` 带 `boot_last`。这不是游戏画面上的叠加层 | GarlicOS / MinUI 的开机续玩；默认关是为了保住快速开机 |
 | 截图列表 | ? | ✅ | ✅ `osctl shots` 和 `GET /api/shots` 列出 `/mnt/sdcard/tsuchi/screenshots` 里的 png/jpg/bmp，新的在前。不返回图片内容。`osctl shot` 仍是截一张图 | 自己做 |
 | 机种数量 | ? | ✅ | ✅ `osctl counts` 和 `GET /api/counts` 按机种文件夹汇总 ROM 数量，同名目录加在一起。不启动游戏 | 自己做 |
 | 色温 | ? | ✅（-255…255） | ✅ | muOS `screen/colour` 路径 |
