@@ -48,6 +48,7 @@ Built-ins:
 | 固件检查 | Which of PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS are missing a BIOS file. The About page opens the same list with **Y**. It does not download a BIOS and it does not block launch. `osctl bios` and `osctl ui screen bios` read the same report. |
 | 最近加入 | ROMs by file modification time, newest first. This is not the play-history list. **A** starts one. It does not delete a file. `osctl added` and `osctl ui screen added` read the same order. |
 | 已隐藏 | ROMs taken off the game list. **A** puts the selected one back. A missing file can still be removed from this list. Nothing is deleted. `osctl ui screen hidden` opens the same page. `osctl hide list` prints the paths. |
+| 游戏库检查 | Three lists, switched with **L/R**. 同名 is `osctl dupes`: ROMs whose folded titles match. 缺文件 is `osctl missing`: a `.m3u`, `.cue`, or `.gdi` names a file that is not in the same folder. 失效记录 is `osctl stale`: history, favourites, the hidden list, or a collection still names a ROM that is gone. **A** on a stale row drops that list entry only. No ROM file is deleted. `osctl ui screen library` opens the same page. |
 | 重启前端 | Restarts the launcher (`exit` so init brings it back) |
 
 Stock entries (RetroArch, PPSSPP, Drastic, OpenBOR, music, video, ebook, PDF,

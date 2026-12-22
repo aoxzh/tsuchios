@@ -703,3 +703,15 @@ A 放回列表   ↑↓ 选择   B 返回	A put back   Up/Down select   B back
 放回失败	Could not put it back
 已放回列表	Back on the list
 开机进入上次游戏	Open last game at boot
+游戏库检查	Library check
+同名、缺文件、失效记录	Same name, missing files, stale rows
+缺文件	Missing files
+失效记录	Stale rows
+同名	Same name
+这一项没有问题	Nothing wrong in this list
+L/R 换一项   不删游戏文件	L/R switch list   Game files are not deleted
+A 清掉这条记录   ↑↓ 选择   B 返回	A drop this row   Up/Down select   B back
+↑↓ 选择   B 返回	Up/Down select   B back
+清不掉这条记录	Could not drop this row
+已清掉失效记录	Stale row removed
+不删游戏文件	Game files are not deleted

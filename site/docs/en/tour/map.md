@@ -39,6 +39,7 @@ page, because it needs a game, a password, or a confirmation.
 | Newly added | Apps list → 最近加入 | `added` |
 | Screenshots | Apps list → 截图 | `shots` |
 | Hidden games | Apps list → 已隐藏 | `hidden` |
+| Library check | Apps list → 游戏库检查 | `library` |
 | Store | Remote only; the theme manager replaced the old store page | `store` |
 | Confirm | Reboot, power off, factory reset, USB disk, stock launcher | — |
 | Password keyboard | Wi-Fi password, SSH password, new collection name | — |
