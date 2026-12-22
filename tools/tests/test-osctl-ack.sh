@@ -11,9 +11,12 @@ command -v cc >/dev/null || { echo "SKIP: no cc"; exit 0; }
 T=$(mktemp -d)
 FIFO=/tmp/tsuchi.input
 ACK=/tmp/tsuchi.ack
-FAKE=/tmp/tsuchi
-trap 'kill $launcher $reader 2>/dev/null || true; rm -rf "$T"; rm -f "$FIFO" "$ACK" "$FAKE"' EXIT
-rm -f "$FIFO" "$ACK" "$FAKE"
+# The process name has to be tsuchi so osctl's pid check accepts it.
+# Do not write /tmp/tsuchi: an earlier launcher test can leave that path
+# as a directory, and cc cannot replace a directory.
+FAKE="$T/tsuchi"
+trap 'kill $launcher $reader 2>/dev/null || true; rm -rf "$T"; rm -f "$FIFO" "$ACK"' EXIT
+rm -f "$FIFO" "$ACK"
 mkfifo "$FIFO"
 # A process whose comm is "tsuchi", so osctl's pidof check accepts it.
 cat > "$T/fake.c" <<'EOF'

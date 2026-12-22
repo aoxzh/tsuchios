@@ -832,6 +832,9 @@ static void search_update(App*a){
     if(!hits)return;
     int nh=0;
     for(int gi=0;gi<a->ngames;gi++){
+        int hidden=a->hide&&a->hide[gi];
+        int fav=a->fav&&a->fav[gi];
+        if(!search_include(hidden,a->set.fav_filter,fav)) continue;
         int score=search_score(a,gi,q,n);
         if(score<0)continue;
         hits[nh].gi=gi; hits[nh].score=score;
