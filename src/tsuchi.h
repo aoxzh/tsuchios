@@ -208,7 +208,7 @@ typedef struct App {
     px_t *bg; uint8_t *glow; uint8_t *shadow;
 
     /* display */
-    int disp_fd, ion_fd;
+    int disp_fd, ion_fd, fb_fd;
     int buf_fd[5]; px_t *buf[5]; int cur_buf; int disp_ok;
     px_t *fb_map; size_t fb_size; px_t *backbuf;
     int fb_pitch, fb_ox, fb_oy;  /* framebuffer row length (pixels) and where the 720x720 UI sits in it */
@@ -702,6 +702,7 @@ int ui_sound_on(int setting);
 const char *disp_name(const char *clean, const char *raw, int show_file);
 /* launchask.c — 1 asks before a UI launch. */
 int launch_needs_confirm(int setting);
+int launch_confirm_ask(int setting, int skip);
 /* shots.c — names and mtimes in one screenshot folder. No image bytes. */
 int shot_list(const char *dir, char lines[][240], int max, int *trunc);
 const char *shots_folder(void);

@@ -31,13 +31,17 @@ static int set_fb_mode(int fd,struct fb_var_screeninfo*orig,int w,int h,int bpp,
     return 0;
 }
 int disp_init(App*a){
-    a->disp_ok=0; a->disp_fd=-1;
+    if(a->fb_map){ munmap(a->fb_map,a->fb_size); a->fb_map=NULL; }
+    if(a->fb_fd>=0){ close(a->fb_fd); a->fb_fd=-1; }
+    if(a->disp_fd>=0){ close(a->disp_fd); a->disp_fd=-1; }
+    a->disp_ok=0;
     logf_(a,"=== tsuchi fb0 init ===");
     int fd=open("/dev/fb0",O_RDWR);
     if(fd<0){ logf_(a,"open /dev/fb0 failed: %s",strerror(errno)); return -1; }
+    a->fb_fd=fd;
     struct fb_var_screeninfo orig; struct fb_fix_screeninfo fix;
     if(ioctl(fd,FBIOGET_VSCREENINFO,&orig)||ioctl(fd,FBIOGET_FSCREENINFO,&fix)){
-        logf_(a,"get fb info failed"); close(fd); return -1;
+        logf_(a,"get fb info failed"); close(fd); a->fb_fd=-1; return -1;
     }
     logf_(a,"orig %ux%u virt %ux%u bpp %u stride %u smem %u",orig.xres,orig.yres,orig.xres_virtual,orig.yres_virtual,orig.bits_per_pixel,fix.line_length,fix.smem_len);
     /* tsuchi-hdmi writes the external mode here ("1280 720"); the UI stays
@@ -51,10 +55,10 @@ int disp_init(App*a){
          * mode and letterbox the 720x720 logical canvas in disp_present(). */
         logf_(a,"%dx%dx32 rejected; using native panel mode",want_w,want_h);
     }
-    if(ioctl(fd,FBIOGET_VSCREENINFO,&orig)||ioctl(fd,FBIOGET_FSCREENINFO,&fix)){ logf_(a,"get fb after set failed"); close(fd); return -1; }
+    if(ioctl(fd,FBIOGET_VSCREENINFO,&orig)||ioctl(fd,FBIOGET_FSCREENINFO,&fix)){ logf_(a,"get fb after set failed"); close(fd); a->fb_fd=-1; return -1; }
     logf_(a,"active %ux%u virt %ux%u bpp %u stride %u smem %u",orig.xres,orig.yres,orig.xres_virtual,orig.yres_virtual,orig.bits_per_pixel,fix.line_length,fix.smem_len);
     void *map=mmap(NULL,fix.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);
-    if(map==MAP_FAILED){ logf_(a,"mmap failed: %s",strerror(errno)); close(fd); return -1; }
+    if(map==MAP_FAILED){ logf_(a,"mmap failed: %s",strerror(errno)); close(fd); a->fb_fd=-1; return -1; }
     a->fb_map=(px_t*)map; a->fb_size=fix.smem_len;
     a->fb_w=(int)orig.xres; a->fb_h=(int)orig.yres;
     a->fb_pitch=(int)(fix.line_length/4);
@@ -62,7 +66,7 @@ int disp_init(App*a){
     a->fb_ox=(a->fb_w-SCREEN_W)/2; a->fb_oy=(a->fb_h-SCREEN_H)/2;
     if(a->fb_ox<0)a->fb_ox=0; if(a->fb_oy<0)a->fb_oy=0;
     a->backbuf=malloc((size_t)SCREEN_W*SCREEN_H*sizeof(px_t));
-    if(!a->backbuf){ logf_(a,"backbuf alloc failed"); munmap(map,fix.smem_len); a->fb_map=NULL; close(fd); return -1; }
+    if(!a->backbuf){ logf_(a,"backbuf alloc failed"); munmap(map,fix.smem_len); a->fb_map=NULL; close(fd); a->fb_fd=-1; return -1; }
     a->prevbuf=malloc((size_t)SCREEN_W*SCREEN_H*sizeof(px_t));
     if(!a->prevbuf) logf_(a,"prevbuf alloc failed, page fades disabled");
     a->canvas.p=a->backbuf; a->canvas.w=SCREEN_W; a->canvas.h=SCREEN_H; a->canvas.stride=SCREEN_W;
@@ -158,6 +162,7 @@ void disp_shutdown(App*a){
     free(a->backbuf); a->backbuf=NULL; a->canvas.p=NULL;
     free(a->prevbuf); a->prevbuf=NULL;
     if(a->fb_map){ munmap(a->fb_map,a->fb_size); a->fb_map=NULL; }
+    if(a->fb_fd>=0){ close(a->fb_fd); a->fb_fd=-1; }
     if(a->disp_fd>=0){ close(a->disp_fd); a->disp_fd=-1; }
     a->disp_ok=0; remove(TS_ALIVE);
 }

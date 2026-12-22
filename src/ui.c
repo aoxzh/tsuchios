@@ -3492,7 +3492,7 @@ static void run_inline(App*a,int port,const char*portdir){
 static void launch_prepared(App*a,const char*rompath,System*s,int gi);
 void ui_launch_game(App*a,int gi){
     if(gi<0||gi>=a->ngames){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
-    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+    if(launch_confirm_ask(sysconf_get(SC_CONFIRM_LAUNCH), a->confirm_skip)){
         a->confirm_kind=1; a->confirm_gi=gi; a->confirm_rom[0]=0;
         open_confirm(a,7,a->screen); return;
     }
@@ -3503,16 +3503,19 @@ void ui_launch_game(App*a,int gi){
 }
 void ui_launch_path(App*a,const char*path){
     if(!path||!path[0]){ a->confirm_skip=0; ui_show_toast(a,"没有可启动的游戏"); return; }
-    if(!a->confirm_skip && launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))){
+    if(launch_confirm_ask(sysconf_get(SC_CONFIRM_LAUNCH), a->confirm_skip)){
         size_t n=strlen(path);
         if(n>=sizeof(a->confirm_rom)) n=sizeof(a->confirm_rom)-1;
         memcpy(a->confirm_rom,path,n); a->confirm_rom[n]=0;
         a->confirm_kind=2; a->confirm_gi=-1;
         open_confirm(a,7,a->screen); return;
     }
-    a->confirm_skip=0;
+    /* Leave confirm_skip set. A library ROM is handed to ui_launch_game,
+     * which asks again if the skip was cleared here. That second question
+     * also stopped boot_last from opening the last game. */
     int gi=game_find_rom(a,path);
     if(gi>=0){ ui_launch_game(a,gi); return; }
+    a->confirm_skip=0;
     if(!rom_name_ok(path)){ ui_show_toast(a,"不是游戏文件"); return; }
     char id[32];
     const char *roots[4]; int nr=browse_roots(roots,4);

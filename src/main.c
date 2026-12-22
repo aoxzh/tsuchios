@@ -135,7 +135,7 @@ int main(int argc,char**argv){
      * came before it; block buffering used to swallow the whole startup log and
      * leave nothing to debug with. */
     setvbuf(stdout,NULL,_IOLBF,0);
-    a->disp_fd=-1; a->ion_fd=-1; a->pack_fd=-1; a->input_fd=-1; a->running=1;
+    a->disp_fd=-1; a->ion_fd=-1; a->fb_fd=-1; a->pack_fd=-1; a->input_fd=-1; a->running=1;
     const char *shot=NULL; int arg_recent=0, arg_sort=-1, arg_lang=-1, arg_icons=-1, arg_theme=-1,arg_sys=-1,arg_pos=-1,seconds=-1,fifo_test=0,shot_stride=SCREEN_W,shot_ion=0,cards=0,search_debug=0,bench=0,keytest=0,wifitest=0,keylog=0,keylog_sec=15; const char *screen=NULL; const char *query=NULL;
     const char *assets=resolve_assets(); const char *config=resolve_config();
     const char *intro_out=NULL;
