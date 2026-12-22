@@ -13,6 +13,11 @@ int main(int argc, char **argv){
     CHECK(launch_needs_confirm(0)==0);
     CHECK(launch_needs_confirm(2)==0);
     CHECK(launch_needs_confirm(-1)==0);
+    /* boot_last and a confirmed path both pass skip=1. Asking again is the bug. */
+    CHECK(launch_confirm_ask(1,1)==0);
+    CHECK(launch_confirm_ask(1,0)==1);
+    CHECK(launch_confirm_ask(0,0)==0);
+    CHECK(launch_confirm_ask(0,1)==0);
 
     sysconf_load(argv[1]);
     CHECK(sysconf_get(SC_CONFIRM_LAUNCH)==0);

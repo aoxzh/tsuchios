@@ -13,7 +13,7 @@
 set -u
 
 OFF_AFTER_H=${TSUCHI_OFF_AFTER_H:-0}
-LOCK=/run/tsuchi-sleep.lock
+LOCK=${TSUCHI_SLEEP_LOCK:-/run/tsuchi-sleep.lock}
 LOG=${TSUCHI_CONFIG:-/data/tsuchi}/sleep.log
 
 log() { echo "$(date '+%m-%d %H:%M:%S' 2>/dev/null) $*" >> "$LOG" 2>/dev/null; }

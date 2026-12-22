@@ -786,9 +786,20 @@ int card_settled(App*a,int game){
 }
 void cards_prefetch(App*a){ (void)a; }
 
+static void bmp_le16(unsigned char *p, unsigned v){
+    p[0]=(unsigned char)(v&255u); p[1]=(unsigned char)((v>>8)&255u);
+}
+static void bmp_le32(unsigned char *p, unsigned v){
+    p[0]=(unsigned char)(v&255u); p[1]=(unsigned char)((v>>8)&255u);
+    p[2]=(unsigned char)((v>>16)&255u); p[3]=(unsigned char)((v>>24)&255u);
+}
 void save_bmp(Canvas*c,const char*path){
     FILE*f=fopen(path,"wb"); if(!f)return; int row=(c->w*3+3)&~3; unsigned char hdr[54]={0}; int fs=54+row*c->h;
-    hdr[0]='B';hdr[1]='M';*(int*)(hdr+2)=fs;*(int*)(hdr+10)=54;*(int*)(hdr+14)=40;*(int*)(hdr+18)=c->w;*(int*)(hdr+22)=c->h;*(short*)(hdr+26)=1;*(short*)(hdr+28)=24;*(int*)(hdr+34)=row*c->h;
+    /* hdr is not int-aligned at every field. Write the BMP header as bytes. */
+    hdr[0]='B'; hdr[1]='M';
+    bmp_le32(hdr+2,(unsigned)fs); bmp_le32(hdr+10,54); bmp_le32(hdr+14,40);
+    bmp_le32(hdr+18,(unsigned)c->w); bmp_le32(hdr+22,(unsigned)c->h);
+    bmp_le16(hdr+26,1); bmp_le16(hdr+28,24); bmp_le32(hdr+34,(unsigned)(row*c->h));
     fwrite(hdr,1,54,f); unsigned char*line=calloc(1,row);
     for(int y=c->h-1;y>=0;y--){ px_t*p=c->p+(size_t)y*c->stride; for(int x=0;x<c->w;x++){ px_t v=p[x]; line[x*3]=(v&255); line[x*3+1]=((v>>8)&255); line[x*3+2]=((v>>16)&255); } fwrite(line,1,row,f); }
     free(line); fclose(f);
