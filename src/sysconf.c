@@ -67,6 +67,10 @@ static const Key keys[SC_COUNT] = {
     /* 1 asks before a game starts from the UI. 0 starts immediately.
      * osctl launch skips the question. */
     {"confirm_launch",0},
+    /* 1 = the first launcher start after boot opens the last played ROM.
+     * 0 keeps the fast boot into the launcher. A frontend restart does not
+     * launch again: the claim file is on tmpfs and cleared by the reboot. */
+    {"boot_last",0},
 };
 
 static int vals[SC_COUNT];

@@ -53,7 +53,7 @@ RG40XX H/V、RGCubeXX。
 | 学到的点 | TsuchiOS 的实现 |
 |---|---|
 | 自动存档（GarlicOS/MinUI/Knulli） | `savestate_auto_save` 默认开；退出游戏写 `<rom>.state.auto` |
-| 开机续玩（GarlicOS） | 设置 → 游戏 → **启动续玩**：RetroArch 启动时自动载入自动存档 |
+| 开机续玩（GarlicOS） | 设置 → 游戏 → **启动续玩**：RetroArch 启动时自动载入自动存档。另有 **开机进入上次游戏**（`boot_last`，默认关）：重新开机后启动器第一次起来打开上次的 ROM。退出游戏回到启动器，不会再自动打开 |
 | 带存档启动 / 从头开始（MinUI X vs A） | 游戏选项的「存档」行列出 **自动存档** 与槽 0–9；选自动档按 A 即「继续上次」，不选则从头开始 |
 | Game Switcher（NextUI/Onion） | **应用 → 游戏切换**：2×2 最近游戏 + 自动存档缩略图；A 继续、X 从头开始、L/R 翻页；`osctl ui screen switcher` 也能打开 |
 | 存档缩略图（NextUI Game Switcher） | 自动存档也读 `.state.auto.png` 预览 |

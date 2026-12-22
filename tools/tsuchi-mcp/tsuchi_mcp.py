@@ -300,7 +300,7 @@ TOOLS = [
     ("tsuchi_letter", "Jump the current game list to one letter, A-Z or #. Chinese titles use the pinyin of the visible title. Opens the game list first if another page is showing. Does not start a game.",
      {"letter": S}, ["letter"], lambda a: text(osctl("ui", "letter", a["letter"]))),
     ("tsuchi_go_to", "Jump to a launcher page: home apps net bt ssh info system settings search "
-     "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck bios added shots.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
+     "installed ai gameinfo themes scrape quickmenu saveshare tasks browse pmcheck bios added shots hidden.", {"page": S}, ["page"], lambda a: text(osctl("ui", "screen", a["page"]))),
     ("tsuchi_gov", "Per-game CPU mode. action=get|set|clear. mode is 0 power-save, 1 balanced, "
      "2 performance. Stored in game-gov.txt and applied on the next launch when the kernel "
      "exports a governor. clear removes the override.",

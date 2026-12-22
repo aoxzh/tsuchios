@@ -141,8 +141,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_COLLPICK = 21, SCR_AI = 22, SCR_SETUP = 23, SCR_SWITCHER = 24, SCR_GAMEINFO = 25,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
                SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32, SCR_BIOS = 33,
-               SCR_ADDED = 34, SCR_SHOTS = 35,
-               SCR_COUNT = 36 } Screen;
+               SCR_ADDED = 34, SCR_SHOTS = 35, SCR_HIDDEN = 36,
+               SCR_COUNT = 37 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -674,8 +674,13 @@ enum {
     SC_UI_SOUND,        /* 1 = launcher click sounds, 0 = quiet. Not game audio */
     SC_SHOW_FILE,       /* 1 = list the file stem, 0 = cleaned title */
     SC_CONFIRM_LAUNCH,  /* 1 = ask before starting a game from the UI */
+    SC_BOOT_LAST,       /* 1 = first launcher start after boot opens the last ROM */
     SC_COUNT
 };
+/* bootlast.c — optional boot into the last played ROM. Off unless boot_last=1. */
+int boot_last_on(int value);
+int boot_last_claim(const char *flag);
+int boot_last_pick(const char *history, const char *hidden, char *out, int cap);
 void sysconf_load(const char *config);
 int  sysconf_save(const char *config);
 int  sysconf_get(int key);

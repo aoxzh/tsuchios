@@ -1273,6 +1273,20 @@ int main(int argc,char**argv){
     hw_apply_all(a);
     input_init(a);
     intro_play(a);
+    /* One chance per boot. The claim file is on tmpfs, so leaving a game and
+     * coming back to the launcher does not start it again. Setup stays first
+     * on a fresh card. An explicit --screen also skips this. */
+    if(!screen && a->screen!=SCR_SETUP && boot_last_on(sysconf_get(SC_BOOT_LAST))
+       && boot_last_claim("/tmp/tsuchi.boot-last")){
+        char rom[600], hist[600], hid[600];
+        int hn=snprintf(hist,sizeof(hist),"%s/history.txt",a->config);
+        int dn=snprintf(hid,sizeof(hid),"%s/hidden.txt",a->config);
+        if(hn>0&&hn<(int)sizeof(hist)&&dn>0&&dn<(int)sizeof(hid)
+           && boot_last_pick(hist,hid,rom,sizeof(rom))==0){
+            a->confirm_skip=1;
+            ui_launch_path(a,rom);
+        }
+    }
     sfx_init(a);
     /* Wi-Fi comes up on its own thread: BaseOS creates wlan0 a few seconds
      * after handoff, and the UI must not wait for it. */

@@ -36,7 +36,7 @@ Then open `http://tsuchi.local:8765/` from a browser on the LAN.
 shell are not on this page. Use `osctl` for those. The backup task writes
 settings onto the games card.
 
-`GET /api/status` is the same information as JSON, plus `hour12`, `clock`, `low_bat`, `battery_low`, `ui_sound`, `show_file`, and `confirm_launch`. `clock` follows the launcher setting: 24-hour, or 12-hour with AM/PM. `low_bat` is the launcher battery tint percent. `battery_low` is true when the reading is at or below that percent. `ui_sound` is the launcher click switch. `show_file` is 1 when the list shows the file stem. `confirm_launch` is 1 when the UI asks before a game starts. None of these draw over a game. `POST /api/task/check`,
+`GET /api/status` is the same information as JSON, plus `hour12`, `clock`, `low_bat`, `battery_low`, `ui_sound`, `show_file`, `confirm_launch`, and `boot_last`. `clock` follows the launcher setting: 24-hour, or 12-hour with AM/PM. `low_bat` is the launcher battery tint percent. `battery_low` is true when the reading is at or below that percent. `ui_sound` is the launcher click switch. `show_file` is 1 when the list shows the file stem. `confirm_launch` is 1 when the UI asks before a game starts. `boot_last` is 1 when the first launcher start after a reboot opens the last played ROM. None of these draw over a game. `POST /api/task/check`,
 `POST /api/task/clear-scan`, `POST /api/task/clear-catalog`, and
 `POST /api/task/space` run a task. Anything else, including `backup`, `rescan`, and `clear-history`, is refused.
 

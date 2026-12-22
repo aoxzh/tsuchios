@@ -35,6 +35,7 @@ and the LED update immediately.
 |---|---|
 | 自动存档 | Ask RetroArch to write an auto save state on exit. |
 | 启动续玩 | Load that auto state the next time the game starts. |
+| 开机进入上次游戏 | Off by default, so boot still lands in the launcher. On, the first launcher start after a reboot opens the last played ROM. A hidden ROM, or one no longer on the card, is skipped. Leaving the game returns to the launcher; it does not start again until the next reboot. `osctl settings set boot_last 1`. `GET /api/status` reports `boot_last`. |
 | 扫描子目录 | Also index ROMs two folders deeper. Off by default. Applies on the next launch. |
 | 在线刮削 | Open the scraper. It does nothing until you write `scraper.conf`. |
 | 存档共享 | [Save sharing](saves.md). |

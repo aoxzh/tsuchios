@@ -21,8 +21,8 @@
 |---|---|---|
 | 按目录浏览所有卡和 U 盘 | ✅ 本轮 | 应用 → 目录：在 `Roms/` 里进子文件夹。A 打开文件夹；ROM 用该机种目录的核心启动（含子文件夹）。`osctl games` 同样列出下面两层。`osctl counts` 和 `GET /api/counts` 按机种文件夹汇总数量，两张卡上的同名目录加在一起。不是游戏扩展名的文件不启动、也不计入。不浏览 ROM 根以外的路径 |
 | 搜索 | ✅ | 拼音、首字母、别名搜索，比 muOS 更适合中文库 |
-| 收藏 / 合集（Collection） | ✅ | 收藏 +「只显示收藏」；最多 8 个自定义合集，按 ROM 路径存。`osctl fav` 读 `fav.txt`。`osctl hide add` 把一款从游戏列表拿掉（`hidden.txt`），目录浏览仍可打开 |
-| 历史（Previously Played） | ✅ 本轮 | 「最近」放在 rail 最前面，按游玩记录。应用 → 最近加入，或 `osctl ui screen added`，另按文件修改时间列出 ROM，新的在前，不是游玩记录，不删除。`osctl added` 和 `GET /api/added` 是同一份 |
+| 收藏 / 合集（Collection） | ✅ | 收藏 +「只显示收藏」；最多 8 个自定义合集，按 ROM 路径存。`osctl fav` 读 `fav.txt`。游戏选项 → 隐藏，或 `osctl hide add`，把一款从游戏列表拿掉（`hidden.txt`）。应用 → 已隐藏，或 `osctl ui screen hidden`，按 A 放回。目录浏览仍可打开。不删文件 |
+| 历史（Previously Played） | ✅ 本轮 | 「最近」放在 rail 最前面，按游玩记录。应用 → 最近加入，或 `osctl ui screen added`，另按文件修改时间列出 ROM，新的在前，不是游玩记录，不删除。`osctl added` 和 `GET /api/added` 是同一份。设置 → 游戏 → 开机进入上次游戏（`boot_last`，默认关）在重新开机后打开上次玩的 ROM；退出游戏回到启动器，不会再自动打开 |
 | 排序（字母 / 最近 / 最常玩） | ✅ 本轮 | 设置 → 排序：名称（英文不区分大小写，中文按拼音）/ 最近玩 / 玩得最久 |
 | 随机（Shuffle） | ✅ 本轮 | 游戏列表里按 SELECT 跳到当前列表的随机一款 |
 | 翻页跳转 | ✅ | ←→ 整页翻；L2/R2 跳到上一个/下一个字母组（名称排序按拼音分组，中文和英文混排）。`osctl ui letter M` 直接跳到该组 |
