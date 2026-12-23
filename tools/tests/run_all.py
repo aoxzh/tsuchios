@@ -147,7 +147,7 @@ def main() -> int:
         rc, out = run(command, args.timeout)
         text = last_line(out)
         if rc == 0:
-            if "SKIP" in text.upper():
+            if text.upper().startswith("SKIP"):
                 skipped += 1
                 status = "SKIP"
             else:
