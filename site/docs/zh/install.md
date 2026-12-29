@@ -1,73 +1,73 @@
 # 安装与更新
 
-## 需要
+## 准备工作
 
-- 一台 Anbernic **RG CubeXX**，或其他你愿意自己验证的 H700 掌机。本项目实机验证过的是 CubeXX。
-- 一张 microSD。一张就够。第二张可以只放游戏。
-- 读卡器，以及 balenaEtcher、Raspberry Pi Imager 或 `dd`。
-- [Releases](https://github.com/aoxzh/tsuchios/releases/latest) 里的 `tsuchios-rgcubexx-<version>.img.zip`。
+- 一台 Anbernic **RG CubeXX**（项目实机验证机型），或其他愿意自行测试的 H700 掌机。
+- 一张 microSD 卡（单卡即可使用；也可以准备第二张卡专门放游戏）。
+- 读卡器以及写盘工具（balenaEtcher、Raspberry Pi Imager 或 `dd`）。
+- 从 [Releases](https://github.com/aoxzh/tsuchios/releases/latest) 下载的 `tsuchios-rgcubexx-<version>.img.zip`。
 
-## 刷机
+## 首次刷机
 
 !!! warning
-    刷写会清空这张卡。
+    刷写镜像会清空整张 microSD 卡上的原有数据，请提前备份。
 
-1. 下载 `.img.zip` 并解压。和 `SHA256SUMS.txt` 对一下校验。
-2. 把 `.img` 刷到卡上。
-3. 插到 **TF1**（系统卡槽）开机。第一次会扩展数据分区，然后进入启动器。
-4. 游戏放在游戏卡（TF2）的 `Roms/<机种>/`，只有一张卡时就放在同一张卡上。封面可以放在 ROM 旁边的 `Imgs/<名字>.png`。
-5. 改掉 SSH 密码。默认是 `root`。在设备上：**系统 → SSH**。或者在入网之前改系统卡上 `baseos.conf` 的 `ssh_password=`。
+1. 下载 `.img.zip` 并解压，对照 `SHA256SUMS.txt` 核对校验值。
+2. 将 `.img` 文件写入 microSD 卡。
+3. 将卡插入 **TF1**（系统卡槽）后开机。首次启动会自动扩展 `/data` 分区，完成后进入启动器。
+4. 把游戏 ROM 放进游戏卡（TF2）的 `Roms/<机种>/` 目录；单卡用户直接放在同一张卡上即可。如需显示自定义封面，请放到同级的 `Imgs/<游戏名>.png`。
+5. 接入公共或不信任的 Wi-Fi 前，请先修改默认 SSH 密码（`root`）：可以在掌机上进入 **系统 → SSH** 修改，或者直接编辑 TF1 系统卡上的 `baseos.conf` 中的 `ssh_password=`。
 
-只有一张卡时，它既是系统卡也是游戏卡：`/mnt/sdcard` 可写，`/mnt/system` 只读。
+单卡方案下，这张卡会同时承担系统卡和游戏卡的角色：`/mnt/sdcard` 挂载为可写用于存放游戏和存档，`/mnt/system` 默认保持只读以防误改。
 
-## 更新（A/B）
+## A/B 系统更新
 
-系统有两个槽。更新写进你现在没在跑的那个槽。新槽如果一直起不来，后面的开机还会退回旧槽。
+TsuchiOS 采用双槽位设计：每次升级都会写入当前未运行的备用槽位。如果新系统无法正常启动，连续失败后会自动退回之前的可用槽位。
 
-1. 把 `tsuchios-rgcubexx-<version>.bosupd` 拷到游戏卡的**根目录**。
-2. 重启。更新程序写入空闲槽、校验，下一次开机切换过去。旧槽还在。
-3. 从 0.3.x 升上来还需要 pack。把 `tsuchios-rgcubexx-<version>-pack.zip` 里的内容拷到 `/mnt/system`。先让卡可写：
+1. 将 `tsuchios-rgcubexx-<version>.bosupd` 复制到游戏卡的**根目录**。
+2. 重启掌机。更新程序会自动刷写备用槽位并完成校验，下一次重启即切换至新系统。
+3. 如果需要同步更新启动器、翻译词表、HUD 和主题（从 0.3.x 升级时必须执行），请将 `tsuchios-rgcubexx-<version>-pack.zip` 中的内容复制到 `/mnt/system`：
 
 ```sh
 osctl syscard rw
-# 把 pack 里的 System/ 和 tsuchi/ 拷到 /mnt/system
+# 将 pack 里的 System/ 和 tsuchi/ 复制到 /mnt/system
 osctl syscard ro
 ```
 
-`.bosupd` 只更新根文件系统。启动器、英文字符串、HUD 和主题在卡包里。
+`.bosupd` 只负责更新根文件系统，启动器程序与前端资源都存放在卡包（pack）中。
 
-设置、存档和 SSH 密钥在 `/data`，更新不会动。更新后第一次开机如果黑屏，再按一次电源。连续失败是 A/B 判定「新槽不行」并退回的方式。
+系统设置、游戏存档和 SSH 公钥全部保存在 `/data`，升级过程中不会被清除。如果更新后首次开机一直黑屏，重新开关机即可——连续启动失败后，A/B 保护机制会自动回滚到旧槽位。
 
-Agent 可以：
+如果习惯通过 SSH 或 Agent 远程操作，也可以一行命令完成更新：
 
 ```sh
-osctl update <网址或文件> --reboot
+osctl update <网址或本地路径> --reboot
 ```
 
-## 只更新启动器
+## 仅更新启动器与资源
 
-系统已经是当前版本、只想换启动器或资源时，用 `-pack.zip`。同样是 `osctl syscard rw`、拷贝、`osctl syscard ro`、`osctl frontend restart`。
+当底层系统已是最新版本、只想替换新版启动器或主题资源时，直接使用 `-pack.zip` 即可：依次执行 `osctl syscard rw`、覆盖文件到 `/mnt/system`、`osctl syscard ro`，最后运行 `osctl frontend restart` 生效。
 
-## 游戏运行时
+## 提取原厂游戏运行时
 
-发布镜像不附带 RetroArch、libretro 核心、ROM 或原厂应用。本项目测过的运行时是社区版全志 H700 原厂系统修改里的 32 位 RetroArch：
+出于许可合规考虑，发布镜像不包含 RetroArch、libretro 核心、ROM 或原厂专有程序。当前已验证的运行时来自社区 Anbernic H700 原厂系统修改版中的 32 位 RetroArch：
 
-- [Anbernic-H700-RG-xx-StockOS-Modification](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases)
-- 官方固件：<https://win.anbernic.com/download/>
+- [Anbernic-H700-RG-xx-StockOS-Modification 发布页](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases)
+- Anbernic 官方固件：<https://win.anbernic.com/download/>
 
-在电脑上挂载那份 rootfs 和 appfs，然后：
+在 Linux 或 WSL 电脑上挂载原厂镜像的 rootfs 和 appfs，运行提取脚本：
 
 ```sh
 bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 ```
 
-把 `work/stock/` 拷到系统卡的 `/mnt/system/stock/`。PPSSPP、Drastic 和其他原厂应用只有二进制真的在卡上时，才会出现在应用页。
+将生成的 `work/stock/` 目录复制到 TF1 的 `/mnt/system/stock/`。PPSSPP、Drastic 等原厂应用只有在检测到对应可执行文件时才会出现在应用列表中。
 
-## 东西放在哪
+## 目录结构一览
 
-| 路径 | 内容 |
+| 路径 | 用途 |
 |---|---|
-| `/mnt/system` | 系统卡。启动器、资源、可选的原厂运行时。`osctl syscard rw` 之前是只读。 |
-| `/mnt/sdcard` | 游戏卡。`Roms/`、`Saves/`、截图。 |
-| `/data` | 设置、历史、合集、SSH 密钥、日志。更新后还在。 |
-| `/data/os/boot.log` | 开机记录。设备起不来时，先读这个，再决定要不要重启。 |
+| `/mnt/system` | 系统卡：存放启动器、界面资源及可选的原厂运行时，执行 `osctl syscard rw` 前默认只读。 |
+| `/mnt/sdcard` | 游戏卡：存放 `Roms/`、`Saves/`、截图和设置备份。 |
+| `/data` | 持久化数据分区：系统设置、游玩记录、合集、SSH 密钥与运行日志，系统更新后保留。 |
+| `/data/os/boot.log` | 启动日志：遇到开机异常时，建议先查看此文件再决定是否重启。 |

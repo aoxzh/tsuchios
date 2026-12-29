@@ -1,45 +1,39 @@
 # Grand Tour
 
-The launcher is one 720×720 screen at a time. A footer on the game list says
-what the buttons do. Other pages put the same reminder on the last line.
+TsuchiOS renders one focused 720×720 screen at a time, with keycap button prompts anchored along the bottom of every page so you never have to guess what a button does.
 
 ```text
-boot
-  └─ Home (game list)
-        ├─ L1 / R1     previous / next section (Recent, collections, systems)
-        ├─ L2 / R2     previous / next letter
-        ├─ ← →         page     ↑ ↓ one row
-        ├─ A           play     X options     Y search
-        ├─ B           Apps
-        ├─ SELECT      random game in this list
+Boot
+  └─ Home (Game list)
+        ├─ L1 / R1     Previous / next section (Recent, collections, systems)
+        ├─ L2 / R2     Previous / next letter
+        ├─ ← →         Page up / down     ↑ ↓ Move one row
+        ├─ A           Play               X Game options     Y Search
+        ├─ B           Apps grid
+        ├─ SELECT      Random game in current list
         └─ START       Settings
 ```
 
-The [tour map](map.md) is the index: every page, one line, and the button or
-`osctl` command that opens it. The rest of this tour is the long version.
+If you just want a quick cheat sheet of every screen and its `osctl` command, jump straight to the [Tour map](map.md). Otherwise, pick a topic below:
 
-| If you want to… | Read |
+| What you want to do | Page |
 |---|---|
-| Find and start a game | [Home and games](home.md) |
-| See the icon grid and the app list | [Apps](apps.md) |
-| Change how the device behaves | [Settings](settings.md) |
-| Sleep, shut down, or stop a game | [Power](power.md) |
-| Join Wi-Fi, pair Bluetooth, or turn SSH off | [Network and SSH](network.md) |
-| Change colours, icons, font, sounds | [Themes](themes.md) |
-| Group games yourself | [Collections](collections.md) |
-| Move saves to a computer | [Save sharing](saves.md) |
-| Pause, save, or see the HUD | [In-game](ingame.md) |
-| Let an agent drive the device | [Agent control](agent.md) |
-| Look up a button | [Hotkeys](../hotkeys.md) |
+| Browse, search, and launch games | [Home and games](home.md) |
+| Explore the Apps grid and built-in tools | [Apps](apps.md) |
+| Customize device behavior and options | [Settings](settings.md) |
+| Manage sleep, shutdown, and power hotkeys | [Power](power.md) |
+| Set up Wi-Fi, Bluetooth, and SSH | [Network and SSH](network.md) |
+| Switch colors, icon packs, fonts, and themes | [Themes](themes.md) |
+| Organize games into custom lists | [Collections](collections.md) |
+| Transfer saves over your local network | [Save sharing](saves.md) |
+| Use the pause menu, save states, and HUD | [In-game](ingame.md) |
+| Control the handheld from an AI agent | [Agent control](agent.md) |
+| Look up button bindings | [Hotkeys](../hotkeys.md) |
 
 ## Language
 
-**Settings → 语言** switches the launcher between 中文 and English. The
-string table is a file (`lang/en.txt`). This guide has the same split: use the
-language menu in the header.
+Switch the launcher between Chinese and English anytime under **Settings → Appearance → Language**. The English translation table lives in `lang/en.txt`. You can switch this documentation site the same way using the language selector in the top bar.
 
-## Two cards, one library
+## Two cards, one unified library
 
-The launcher scans `Roms/<SYSTEM>/` on both cards. A multi-disc `.m3u`, `.cue`,
-or `.gdi` hides the side files and shows one row. Covers come from the bundled
-`covers.pack` or from `Imgs/<name>.png` next to the ROM.
+TsuchiOS scans `Roms/<SYSTEM>/` across both TF1 and TF2 automatically. Multi-disc playlists (`.m3u`, `.cue`, `.gdi`) hide their track/bin side files so each game appears as a single clean entry. Box art loads from `covers.pack` or per-ROM `Imgs/<name>.png` images.

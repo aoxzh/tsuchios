@@ -1,78 +1,58 @@
 # Home and games
 
-This is the screen after boot. The top rail is the catalogue. The left column
-is the list. The right column is the selected game.
+This is the first screen you see after boot: a horizontal section rail across the top, the game list on the left, and cover art plus metadata for the highlighted game on the right.
 
 ```text
 ┌────────────────────────────────────────────┐
-│  clock                              battery│
-│  [Recent] [Collection] [FC] [GBA] [PS] ... │
+│  Clock                             Battery │
+│  [Recent] [Collections] [FC] [GBA] [PS]... │
 │  ┌──────────────────┐  ┌─────────────────┐ │
 │  │  1942            │  │                 │ │
-│  │  Apple           │  │     cover       │ │
-│  │ > Axe            │  │                 │ │
-│  │  Banana          │  │ GBA · A · 3/80  │ │
+│  │  Mario           │  │     Cover       │ │
+│  │ > Contra         │  │                 │ │
+│  │                  │  │ FC · C · 12/80  │ │
 │  └──────────────────┘  └─────────────────┘ │
-│ A Play  Y Search  L/R Section  L2/R2 A-Z   │
+│ [A] Play  [Y] Search  [L/R] Sections ...   │
 └────────────────────────────────────────────┘
 ```
 
-The letter between the system and the count (`A` in the picture) is the group
-the highlighted game belongs to. `osctl ui state` reports it as `"letter"`.
-When a game has no picture, the right side stays empty. `osctl sidecar` lists
-ROMs that have no `Imgs/<stem>.png` beside them. It does not open `covers.pack`.
+Between the system name and item counter sits the current game's A–Z letter group (exposed as `"letter"` in `osctl ui state`). Chinese titles are grouped by pinyin (`马里奥` → **M**, `魂斗罗` → **H**), following the displayed title rather than English aliases. Games without local artwork (`covers.pack` or `Imgs/<name>.png`) show a clean empty preview area; run `osctl sidecar` to list ROMs missing sidecar `Imgs/<name>.png` covers.
 
-## The rail
+## Section rail
 
-**L1** and **R1** move between sections. The order is:
+Press **L1** / **R1** to cycle through sections in order:
 
-1. **最近** (Recent), if you have played anything.
-2. Your collections, up to eight.
-3. One icon per system that actually has ROMs.
+1. **Recent** (appears once you have played at least one game, newest first).
+2. **Custom collections** (up to 8).
+3. **Systems** — one badge per console folder containing ROMs.
 
-Recent is play history, newest first. It does not follow the name sort. `osctl added` lists ROM files by modification time instead, newest first. That is not play history.
+*Recent* tracks play history rather than file timestamps. To view newly copied ROMs by file modification time, open **Apps → Recently added** or run `osctl added`.
 
-## The list
+## Controls
 
 | Button | Action |
 |---|---|
-| Up / Down | One game. Hold to repeat. |
-| Left / Right | One page (10 rows). |
-| **L2 / R2** | Previous / next **letter**. Hold to repeat. |
-| A | Start the game. |
-| X | [Game options](#game-options): core, save slot, collection, favourite, hide. |
-| Y | Search (pinyin, initials, English aliases). |
-| B | [Apps](apps.md). |
-| SELECT | Jump to a random *other* game in this list. |
-| START | [Settings](settings.md). |
+| Up / Down | Move one game (hold to repeat) |
+| Left / Right | Jump one page (10 rows) |
+| **L2 / R2** | Jump to previous / next letter group (hold to repeat) |
+| A | Launch game |
+| X | Open [Game options](#options) (core, save slot, collections, favorite, hide) |
+| Y | Search (title, pinyin initials, full pinyin, English aliases) |
+| B | Open [Apps](apps.md) |
+| SELECT | Jump to a random game in the current list |
+| START | Open [Settings](settings.md) |
 
-L2 used to do the same thing as L1. It is now the letter jump. L1/R1 still
-change section. If you had remapped L2 onto L1 in **Settings → 按键映射**, that
-remap still wins.
+### Letter jumping
 
-### Letters
+When sorted by name (**Settings → Appearance → Sort → Name**), games are grouped as:
 
-Name sort is the default (**Settings → 排序 → 名称**). The list is grouped.
-**显示文件名** (`osctl settings set show_file 1`) shows the file stem instead,
-and name order follows that stem. Search still uses the cleaned title.
+- **A–Z** (case-insensitive; region tags like `(USA)` and `[!]` are ignored when cleaning titles).
+- **Chinese titles** grouped by pinyin initial (`马里奥` → **M**, `超级马里奥` → **C**).
+- **#** for titles starting with digits or symbols (such as `1942`), placed after **Z**.
 
-- A–Z, case-insensitive. `(USA)`, `[!]`, and similar tags are ignored, so
-  `Zelda (USA)` is under **Z**.
-- Chinese titles use pinyin. `马里奥` sits with **M** (`ma`). `超级马里奥`
-  sits with **C** (`chao`).
-- Digits and symbols share **#**, after Z. `1942` is in that group.
+If **Show file name** (`osctl settings set show_file 1`) is enabled, display and sorting follow the raw filename stem while search still matches cleaned titles.
 
-On **最近** and **玩得最久**, L2/R2 still move to the next row whose letter
-differs. Those lists are not alphabetical, so the jump is a skip, not a
-section.
-
-A toast shows the letter you landed on. If the whole list is one letter, the
-toast says there is no other letter.
-
-`osctl ui letter M` jumps straight to that group (A–Z, or `#` for digits and
-symbols). If that letter is not in the current list, the selection stays and
-the toast says so. The command opens the game list first when another page
-is showing. It does not start a game.
+You can also jump straight to a letter remotely via `osctl ui letter M` (or `#`), which switches back to the game list if needed without launching a game:
 
 ```sh
 osctl ui key r2
@@ -80,71 +60,67 @@ osctl ui letter M
 osctl ui state
 ```
 
-## Game options
+## Game options {#options}
 
-**X** opens them for the highlighted game.
+Press **X** on any game to open its options page:
 
-| Row | What it does |
+| Option | Behavior |
 |---|---|
-| 开始游戏 | A launches. If **启动前确认** is on, A asks first and the highlighted button is Cancel. `osctl launch` still starts immediately. If a save slot is selected, that slot is the one loaded. PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, and NDS mark this row when a BIOS file is missing. The game still starts. `osctl bios` lists the same check. |
-| 核心 | Left/right picks a core for this game only. Stored in `game-cores.txt`, which `play.sh` reads. `osctl overrides` lists those lines. A core must be a plain name. A path containing `..` is left out. It does not start the game. `osctl patches` lists a same-name `.ips` or `.bps` beside the ROM. The patch is not read and not applied. `osctl cheats` lists a same-name `.cht`. The cheat file is not read and cheats are not enabled. |
-| CPU | Not a row on this page. `osctl gov set "<rom path>" 0|1|2` stores power-save, balanced, or performance in `game-gov.txt`. `play.sh` applies it on the next launch when the kernel exports a governor. `osctl gov clear` removes it. |
-| Video thread | Not a row on this page. `osctl vthread set "<rom path>" 0|1` stores RetroArch `video_threaded` off or on in `game-thread.txt`. `play.sh` passes it on the next launch. `osctl vthread clear` removes it. This does not draw a battery or clock over the game. |
-| Integer scale | Not a row on this page. `osctl iscale set "<rom path>" 0|1` stores RetroArch `video_scale_integer` off or on in `game-scale.txt`. `play.sh` passes it on the next launch. `osctl iscale clear` removes it. `GET /api/iscale?rom=` reads the same file. This does not draw a battery or clock over the game. |
-| Mute | Not a row on this page. `osctl amute set "<rom path>" 0|1` stores RetroArch `audio_mute` in `game-mute.txt`. 0 is sound on, 1 is muted. `play.sh` passes it on the next launch. `GET /api/amute?rom=` reads the same file. This does not draw over the game. |
-| Smooth | Not a row on this page. `osctl vsmooth set "<rom path>" 0|1` stores RetroArch `video_smooth` in `game-smooth.txt`. 0 is sharp pixels, 1 is bilinear. `play.sh` passes it on the next launch. `GET /api/vsmooth?rom=` reads the same file. This does not draw over the game. |
-| Rewind | Not a row on this page. `osctl rewind set "<rom path>" 0|1` stores RetroArch `rewind_enable` in `game-rewind.txt`. 0 is off, 1 is on. `play.sh` passes it on the next launch. `GET /api/rewind?rom=` reads the same file. This does not draw over the game. |
-| Fast-forward | Not a row on this page. `osctl ffwd set "<rom path>" 0|2|3|4|5` stores RetroArch `fastforward_ratio` in `game-ffwd.txt`. 0 is unlimited, 2–5 is that many times, and 1 is rejected. The cap applies when fast-forward is held. The game does not start already sped up. `play.sh` passes it on the next launch. `GET /api/ffwd?rom=` reads the same file. This does not draw over the game. |
-| Volume offset | Not a row on this page. `osctl gvol set "<rom path>" <-12..12>` stores RetroArch `audio_volume` in `game-vol.txt`, in dB. 0 is stored. `play.sh` passes it on the next launch. `GET /api/gvol?rom=` reads the same file. This does not change the launcher volume and does not draw over the game. |
-| Aspect | Not a row on this page. `osctl aspect set "<rom path>" 0|1|5|22` stores RetroArch `aspect_ratio_index` in `game-aspect.txt`. 0 is 4:3, 1 is 16:9, 5 is 1:1, and 22 is the core's own ratio. `play.sh` passes it on the next launch. `GET /api/aspect?rom=` reads the same file. This does not change integer scaling and does not draw over the game. |
-| Rotation | Not a row on this page. `osctl rotate set "<rom path>" 0|1|2|3` stores RetroArch `video_rotation` in `game-rotate.txt`. 0 is none, 1 is 90 degrees clockwise, 2 is 180, and 3 is 270. `play.sh` passes it on the next launch. `GET /api/rotate?rom=` reads the same file. This does not change aspect ratio and does not draw over the game. |
-| Run-ahead | Not a row on this page. `osctl ahead set "<rom path>" 0|1|2|3|4` stores RetroArch run-ahead in `game-ahead.txt`. 0 is off, and 1–4 is that many frames. `play.sh` passes it on the next launch and does not enable a second core instance. `GET /api/ahead?rom=` reads the same file. This does not draw over the game. |
-| Frame delay | Not a row on this page. `osctl fdelay set "<rom path>" 0..8` stores RetroArch `video_frame_delay` in `game-delay.txt`, in milliseconds. 0 is stored. `play.sh` passes it on the next launch and does not change run-ahead. `GET /api/fdelay?rom=` reads the same file. This does not draw over the game. |
-| Auto save | The global toggles stay in Settings. One ROM can override them: `osctl asave set "<rom path>" 0|1|2|3` stores the choice in `game-asave.txt`. 0 is both off, 1 is save on exit, 2 is load on start, and 3 is both. No row leaves the global settings. This does not delete saves. `GET /api/asave?rom=` reads the same file. |
-| Overscan | Not a row on this page. `osctl crop set "<rom path>" 0|1` stores RetroArch `video_crop_overscan` in `game-crop.txt`. 0 keeps the full frame, 1 crops the edges. `play.sh` passes it on the next launch and does not change aspect ratio. `GET /api/crop?rom=` reads the same file. This does not draw over the game. |
-| Audio latency | Not a row on this page. `osctl latency set "<rom path>" 32|64|96|128` stores RetroArch `audio_latency` in `game-latency.txt`, in milliseconds. `play.sh` passes it on the next launch and does not change volume or mute. `GET /api/latency?rom=` reads the same file. This does not draw over the game. |
-| Vertical sync | Not a row on this page. `osctl vsync set "<rom path>" 0|1` stores RetroArch `video_vsync` in `game-vsync.txt`. 0 is off, 1 is on. `play.sh` passes it on the next launch and does not change overscan or audio latency. `GET /api/vsync?rom=` reads the same file. This does not draw over the game. |
-| Audio sync | Not a row on this page. `osctl audsync set "<rom path>" 0|1` stores RetroArch `audio_sync` in `game-audsync.txt`. 0 is off, 1 is on. `play.sh` passes it on the next launch and does not change audio latency or vertical sync. `GET /api/audsync?rom=` reads the same file. This does not draw over the game. |
-| Black frames | Not a row on this page. `osctl bfi set "<rom path>" 0|1` stores RetroArch `video_black_frame_insertion` in `game-bfi.txt`. 0 is off, 1 inserts a black frame between pictures. `play.sh` passes it on the next launch and does not change vertical sync or audio sync. `GET /api/bfi?rom=` reads the same file. This does not draw over the game. |
-| Rewind step | Not a row on this page. `osctl rstep set "<rom path>" 1|2|4|6|8` stores RetroArch `rewind_granularity` in `game-rstep.txt`, in frames. `play.sh` passes it on the next launch and does not turn rewind on or off. `GET /api/rstep?rom=` reads the same file. This does not draw over the game. |
-| Fast-forward skip | Not a row on this page. `osctl ffskip set "<rom path>" 0|1` stores RetroArch `fastforward_frameskip` in `game-ffskip.txt`. 0 keeps every frame, 1 skips frames while fast-forward is held. `play.sh` passes it on the next launch and does not change the fast-forward cap. `GET /api/ffskip?rom=` reads the same file. This does not draw over the game. |
-| Hard sync | Not a row on this page. `osctl hsync set "<rom path>" 0|1|2|3` stores RetroArch hard sync in `game-hsync.txt`. 0 is off, and 1–3 is that many frames. `play.sh` passes it on the next launch and does not change vertical sync. `GET /api/hsync?rom=` reads the same file. This does not draw over the game. |
-| Sample rate | Not a row on this page. `osctl arate set "<rom path>" 44100|48000` stores RetroArch `audio_out_rate` in `game-arate.txt`. `play.sh` passes it on the next launch and does not change latency, volume, mute, or audio sync. `GET /api/arate?rom=` reads the same file. This does not draw over the game. |
-| Swapchain | Not a row on this page. `osctl chain set "<rom path>" 2|3` stores RetroArch `video_max_swapchain_images` in `game-chain.txt`. 2 is lower latency, 3 is smoother. `play.sh` passes it on the next launch and does not change vertical sync or hard sync. `GET /api/chain?rom=` reads the same file. This does not draw over the game. |
-| Save-slot advance | Not a row on this page. `osctl sindex set "<rom path>" 0|1` stores RetroArch `savestate_auto_index` in `game-sindex.txt`. 0 stays on the current slot, 1 advances after each save. This does not change auto save or auto load and does not delete saves. `GET /api/sindex?rom=` reads the same file. |
-| Timing skew | Not a row on this page. `osctl skew set "<rom path>" 0|2|5|10` stores RetroArch `audio_max_timing_skew` in `game-skew.txt`. 0 is 0.00, 2 is 0.02, 5 is 0.05, and 10 is 0.10. This does not change latency, sample rate, or audio sync. `GET /api/skew?rom=` reads the same file. |
-| SRAM interval | Not a row on this page. `osctl sram set "<rom path>" 0|10|30|60|300` stores RetroArch `autosave_interval` in `game-sram.txt`, in seconds. 0 is stored and disables the timer. This does not change save states and does not delete saves. `GET /api/sram?rom=` reads the same file. |
-| Swap interval | Not a row on this page. `osctl vswap set "<rom path>" 1|2|3|4` stores RetroArch `video_swap_interval` in `game-vswap.txt`. 1 swaps every refresh. This does not change vertical sync, hard sync, or the swapchain image count. `GET /api/vswap?rom=` reads the same file. |
-| Input poll | Not a row on this page. `osctl ipoll set "<rom path>" 0|1|2` stores RetroArch `input_poll_type_behavior` in `game-ipoll.txt`. 0 is early, 1 is normal, and 2 is late. This does not change frame delay, run-ahead, or hard sync. `GET /api/ipoll?rom=` reads the same file. |
-| Rewind buffer | Not a row on this page. `osctl rbuf set "<rom path>" 10|20|50|100` stores RetroArch `rewind_buffer_size` in `game-rbuf.txt`, in megabytes. This does not turn rewind on or off and does not change the rewind step. `GET /api/rbuf?rom=` reads the same file. |
-| Resampler | Not a row on this page. `osctl resamp set "<rom path>" 0|1` stores RetroArch `audio_resampler` in `game-resamp.txt`. 0 is sinc and 1 is nearest. This does not change latency, sample rate, audio sync, volume, or mute. `GET /api/resamp?rom=` reads the same file. |
-| Max frame latency | Not a row on this page. `osctl mlat set "<rom path>" 1|2|3` stores RetroArch `video_max_frame_latency` in `game-mlat.txt`. 1 is the shortest queue. This does not change vertical sync, hard sync, swap interval, swapchain image count, or frame delay. `GET /api/mlat?rom=` reads the same file. |
-| Turbo period | Not a row on this page. `osctl tper set "<rom path>" 2|4|6|8|10` stores RetroArch `input_turbo_period` in `game-tper.txt`, in frames. This does not change turbo mode and does not bind a turbo button. `GET /api/tper?rom=` reads the same file. |
-| Rate control | Not a row on this page. `osctl rctl set "<rom path>" 0|1` stores RetroArch `audio_rate_control` in `game-rctl.txt`. 0 is off and 1 is on. This does not change audio sync, latency, sample rate, resampler, timing skew, volume, or mute. `GET /api/rctl?rom=` reads the same file. |
-| Automatic frame delay | Not a row on this page. `osctl fdauto set "<rom path>" 0|1` stores RetroArch `video_frame_delay_auto` in `game-fdauto.txt`. 0 is off and 1 is on. This does not change the manual frame delay, max frame latency, run-ahead, or hard sync. `GET /api/fdauto?rom=` reads the same file. |
-| Turbo mode | Not a row on this page. `osctl tmode set "<rom path>" 0|1|2` stores RetroArch `input_turbo_mode` in `game-tmode.txt`. 0 is classic hold, 1 is single button, and 2 is toggle. This does not change the turbo period and does not bind a turbo button. `GET /api/tmode?rom=` reads the same file. |
-| 存档 | Save slots (`.stateN`), with time and thumbnail when RetroArch wrote one. `osctl saves "<rom path>"` and `GET /api/saves?stem=` list the same slots. Slot 0 is `.state`, slot 10 is the auto save. The page does not download the file. |
-| 合集 | Add or remove this ROM from your collections. |
-| 收藏 | Favourite. The row shows a star. Settings can filter the list to favourites. |
-| 隐藏 | Takes this ROM off the home list, Recent, and collections. The file stays. Apps → 已隐藏 puts it back. The folder browser can still open it. `osctl hide` is the same list. |
+| **Start game** | Launches the game (or asks first if **Confirm launch** is enabled; `osctl launch` always starts immediately). If a save slot is selected below, it resumes from that slot. Systems that require BIOS files (PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, NDS) highlight this row in red when a BIOS is missing, though launching is never blocked (`osctl bios` checks the same files). |
+| **Core** | Press Left/Right to override the libretro core for this game (`game-cores.txt`, read by `play.sh` and `osctl overrides`). Sidecar patches (`.ips`/`.bps`) and cheat files (`.cht`) can be inspected via `osctl patches` and `osctl cheats`. |
+| **Save state** | Pick a `.stateN` slot with thumbnail and timestamp previews when available (`0` = `.state`, `10` = auto-save). Also inspectable via `osctl saves "<rom>"` and `GET /api/saves?stem=`. |
+| **Collections** | Add or remove the game from your custom collections. |
+| **Favorite** | Star the game so it appears when **Favorites only** is turned on. |
+| **Hide** | Removes the game from the game list, Recent, collections, and search without deleting the ROM file. Restore hidden titles anytime under **Apps → Hidden** (`osctl hide`). |
 
-**Y** on this page opens game details: description, developer, and a local
-screenshot when a `gamelist.xml`, a sidecar `.txt`, or a picture under
-`media/screenshots` / `Imgs` exists. **L** there plays a video preview
-(`<video>` URL or `media/videos/<name>.mp4`) through mpv or ffplay, if one of
-those players is installed.
+Press **Y** on Game options to open **Game details** (description, developer, release date, screenshots from `gamelist.xml`, sidecar `.txt`, or `media/screenshots`/`Imgs`). From Game details, press **L** to play a video preview (`<video>` or `media/videos/<name>.mp4`, requires `mpv` or `ffplay`).
+
+### Per-game RetroArch overrides (`osctl`)
+
+For fine-tuning individual games without cluttering the handheld UI, TsuchiOS supports per-game overrides managed via `osctl <cmd> set "<rom>" <value>` / `osctl <cmd> clear "<rom>"`. Each setting is stored in its own `game-*.txt` file under `/data/tsuchi/`, passed to RetroArch by `play.sh` on the next launch, and exposed read-only at `GET /api/<cmd>?rom=`:
+
+| Command | Setting & values | RetroArch key / file |
+|---|---|---|
+| `gov` | CPU governor: `0` powersave, `1` balanced, `2` performance | kernel governor (`game-gov.txt`) |
+| `vthread` | Threaded video: `0` off, `1` on | `video_threaded` (`game-thread.txt`) |
+| `iscale` | Integer scaling: `0` off, `1` on | `video_scale_integer` (`game-scale.txt`) |
+| `vsmooth` | Bilinear filtering: `0` sharp pixels, `1` smooth | `video_smooth` (`game-smooth.txt`) |
+| `aspect` | Aspect ratio: `0` 4:3, `1` 16:9, `5` 1:1, `22` core provided | `aspect_ratio_index` (`game-aspect.txt`) |
+| `rotate` | Rotation: `0` 0°, `1` 90° CW, `2` 180°, `3` 270° | `video_rotation` (`game-rotate.txt`) |
+| `crop` | Crop overscan: `0` full frame, `1` crop | `video_crop_overscan` (`game-crop.txt`) |
+| `vsync` | Vertical sync: `0` off, `1` on | `video_vsync` (`game-vsync.txt`) |
+| `hsync` | Hard GPU sync: `0` off, `1–3` frames | hard sync (`game-hsync.txt`) |
+| `bfi` | Black frame insertion: `0` off, `1` on | `video_black_frame_insertion` (`game-bfi.txt`) |
+| `chain` | Swapchain images: `2` lower latency, `3` smoother | `video_max_swapchain_images` (`game-chain.txt`) |
+| `vswap` | Swap interval: `1–4` refreshes per frame | `video_swap_interval` (`game-vswap.txt`) |
+| `mlat` | Max frame latency: `1–3` | `video_max_frame_latency` (`game-mlat.txt`) |
+| `ahead` | Run-ahead frames: `0` off, `1–4` frames (single instance) | run-ahead (`game-ahead.txt`) |
+| `fdelay` | Manual frame delay: `0–8` ms | `video_frame_delay` (`game-delay.txt`) |
+| `fdauto` | Auto frame delay: `0` off, `1` on | `video_frame_delay_auto` (`game-fdauto.txt`) |
+| `ipoll` | Input poll timing: `0` early, `1` normal, `2` late | `input_poll_type_behavior` (`game-ipoll.txt`) |
+| `tper` | Turbo period: `2\|4\|6\|8\|10` frames | `input_turbo_period` (`game-tper.txt`) |
+| `tmode` | Turbo mode: `0` hold, `1` single-button, `2` toggle | `input_turbo_mode` (`game-tmode.txt`) |
+| `amute` | Audio mute: `0` unmuted, `1` muted | `audio_mute` (`game-mute.txt`) |
+| `gvol` | Audio gain offset: `-12..12` dB | `audio_volume` (`game-vol.txt`) |
+| `latency` | Audio latency: `32\|64\|96\|128` ms | `audio_latency` (`game-latency.txt`) |
+| `audsync` | Audio sync: `0` off, `1` on | `audio_sync` (`game-audsync.txt`) |
+| `arate` | Output sample rate: `44100\|48000` Hz | `audio_out_rate` (`game-arate.txt`) |
+| `resamp` | Audio resampler: `0` sinc, `1` nearest | `audio_resampler` (`game-resamp.txt`) |
+| `skew` | Max timing skew: `0\|2\|5\|10` (0.00–0.10) | `audio_max_timing_skew` (`game-skew.txt`) |
+| `rctl` | Dynamic rate control: `0` off, `1` on | `audio_rate_control` (`game-rctl.txt`) |
+| `rewind` | Rewind: `0` off, `1` on | `rewind_enable` (`game-rewind.txt`) |
+| `rstep` | Rewind granularity: `1\|2\|4\|6\|8` frames | `rewind_granularity` (`game-rstep.txt`) |
+| `rbuf` | Rewind buffer size: `10\|20\|50\|100` MB | `rewind_buffer_size` (`game-rbuf.txt`) |
+| `ffwd` | Fast-forward speed cap: `0` unlimited, `2–5`× | `fastforward_ratio` (`game-ffwd.txt`) |
+| `ffskip` | Fast-forward frameskip: `0` off, `1` on | `fastforward_frameskip` (`game-ffskip.txt`) |
+| `asave` | Per-game auto-save: `0` off, `1` save on exit, `2` load on start, `3` both | auto-save (`game-asave.txt`) |
+| `sindex` | Auto-increment save slot: `0` off, `1` on | `savestate_auto_index` (`game-sindex.txt`) |
+| `sram` | Periodic SRAM flush: `0\|10\|30\|60\|300` s | `autosave_interval` (`game-sram.txt`) |
 
 ## Search
 
-**Y** opens an on-screen keyboard. Matching uses the title, pinyin initials,
-full pinyin, and a built-in English alias table (`魂斗罗` also matches
-`contra`). Results update as you type. **A** on a result starts it. **B**
-returns to the list. A hidden game is left out, the same as the game list.
-If **只显示收藏** is on, search returns favourites only. The folder browser
-can still open a hidden file.
+Press **Y** to bring up the on-screen keyboard. Results update live as you type and match titles, pinyin initials, full pinyin, and built-in English aliases. Hidden games are excluded automatically, and when **Favorites only** is active, search filters to starred games as well.
 
-## Empty library
+## Empty library state
 
-If no `Roms/` folder is mounted, the home screen says so and lists the paths
-it looked in. A missing library does not crash the launcher. Create
-`Roms/<SYSTEM>/` and restart the launcher (`osctl frontend restart`) or reboot.
+If no `Roms/` folders are found yet, the home screen explains where TsuchiOS looked instead of crashing. Once you populate `Roms/<SYSTEM>/`, reboot or run `osctl frontend restart` to pick up your games.

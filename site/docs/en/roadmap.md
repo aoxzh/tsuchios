@@ -1,51 +1,35 @@
 # Roadmap
 
-The checklist we actually edit is
-[`docs/muos-gap.md`](https://github.com/aoxzh/tsuchios/blob/main/docs/muos-gap.md)
-in the repository (Chinese, one row per muOS feature).
-[`docs/settings-parity.md`](https://github.com/aoxzh/tsuchios/blob/main/docs/settings-parity.md)
-is the settings and power table, with the file each behaviour was copied from.
-This page is the short English version. When they disagree, the repository
-files win.
+The live engineering checklists are maintained directly in the repository:
+[`docs/muos-gap.md`](https://github.com/aoxzh/tsuchios/blob/main/docs/muos-gap.md) tracks feature parity against MustardOS (in Chinese), and [`docs/settings-parity.md`](https://github.com/aoxzh/tsuchios/blob/main/docs/settings-parity.md) maps every setting and power behavior to its implementation. This page is a high-level summary; if anything differs, the repo files are the source of truth.
 
-**About 60%** of MustardOS Andromeda, as a handheld you can play on. The main
-path (boot, pick a game, play, come back) works. Boot time, A/B updates,
-pinyin search, and agent control are ahead of muOS on purpose. We are not
-trying to replace those with a slower, more portable stack.
+As an everyday retro handheld OS, TsuchiOS covers roughly **60%** of MustardOS Andromeda's breadth, with the entire core loop (boot → browse → play → suspend/resume) solid. At the same time, it intentionally pushes ahead in a few areas — two-second boot, A/B rollback updates, native pinyin search/jumping, and first-class AI-agent control — without trading those away for heavier layers.
 
-## In this tree
+## What's already built
 
-- Letter jump on the game list: **L2 / R2**, or `osctl ui letter M`, grouped by pinyin when you sort by name.
-- Recent, favourites, eight collections, three sort orders, play time.
-- Per-game core and save-slot preview.
-- Themes (colours, background, icon pack, font, sounds) and a theme manager for folders, zips, and a catalog URL you configure.
-- Optional scraper, video preview, LAN save sharing on port 8787.
-- In-game pause menu (MENU+SELECT) and a static HUD.
-- Accessibility: large text, high contrast, reduced motion.
-- English UI. PortMaster's bash, Python, and Mali fbdev SDL are in the image. They have not been proven on a panel.
-- Folder browser (Apps → 目录) can open subfolders and start a ROM with that system's core. Settings → 扫描子目录 (`scan_nested`, default off) also indexes two extra levels on the next launch.
-- The LAN library page can filter the current folder by name and marks which files are games. It still cannot start one.
-- Game options → 隐藏 takes a ROM off the list. Apps → 已隐藏 puts it back. Settings → 开机进入上次游戏 (`boot_last`, default off) opens the last played ROM once after a reboot.
-- Apps → 游戏库检查 lists duplicate titles, missing playlist files, and list rows whose ROM is gone. A stale row can be dropped. ROM files are not deleted. A missing favourite stays in `fav.txt` until that row is dropped.
-- Search skips hidden games. With favourites-only on, search returns favourites only.
+- **Fast browsing & search:** `L2`/`R2` letter jump (`osctl ui letter M`, Chinese grouped by pinyin), Recent history, Favorites, up to 8 custom collections, three sort modes, and play-time tracking.
+- **Per-game control:** per-game core overrides, save-state previews, hide/unhide (`Game options → Hide` / `Apps → Hidden`), and optional boot-to-last-game (`Settings → Games → Boot to last game`).
+- **Library tools:** folder browser (`Apps → Folder`), optional two-level subfolder scanning (`scan_nested`), and Library Check (`Apps → Library check`) for duplicate titles, missing playlist tracks, and stale entries.
+- **Visuals & accessibility:** full theme system (colors, backgrounds, 4 icon packs, fonts, sounds, folder/zip/catalog import), English & Chinese UI, 115% large text, high contrast, and reduced motion.
+- **Utilities & LAN tools:** optional metadata scraper, video previews, LAN save sharing (`:8787`), read-only LAN status & library browser (`:8765`), and the in-game pause menu (`MENU + SELECT`) with static HUD.
+- **PortMaster runtime prep:** bash, Python, and Mali fbdev SDL2 are bundled in the image and smoke-tested under QEMU (physical-screen validation still pending).
 
-## Still open
+## Open gaps
 
-These are the gaps worth doing next. Anything that needs a physical H700 to
-*know* if it works is listed as such, not as done.
+Items that require real H700 hardware to confirm are explicitly marked as needing hardware testing rather than called finished.
 
-| Gap | Why it is still open |
+| Area | Current status |
 |---|---|
-| Wider maintenance | Apps → 维护 covers a config check, the scan cache, the theme catalog, a free-space report, a settings backup onto the games card, and a rescan. It does not repair a filesystem or offer the rest of muOS Task Toolkit. The LAN page cannot run the backup. |
-| A fuller web console | `/library` lists ROM folders, read-only, and only under `Roms/`. The current folder can be filtered by name. The page cannot start a game. It can run check, clear-scan, clear-catalog, and space, and it refuses backup, rescan, and clear-history. |
-| Live in-game HUD | Battery and clock cannot ride a static PNG. RetroArch owns the GL screen. `SHOW_MSG` covers volume and brightness only. |
-| PortMaster on a real panel | The image has the userspace pieces and an offline qemu test. The unknown is a 64-bit Mali window on `fb0`, plus `uinput`, audio, and the power-button quit path. Do not treat the offline test as a yes. |
-| Cheats, netplay, achievements in our UI | They exist inside RetroArch's menu. They are not launcher pages. |
-| Syncthing | Save sharing is manual and LAN-only. |
-| HDMI, LED colours, sleep Wi-Fi | Implemented from the muOS device tree. Not signed off on hardware. |
+| **Expanded maintenance tasks** | **Apps → Maintenance** handles config checks, scan/catalog cache cleanup, free space, history clearing, settings backup, and rescanning. It does not yet include filesystem repair or the full muOS Task Toolkit. |
+| **Richer web console** | `/library` browses and filters ROMs under `Roms/` read-only, and safe maintenance tasks (`check`, `clear-scan`, `clear-catalog`, `space`) work from the browser. Launching games and destructive/backup tasks remain disabled over HTTP. |
+| **Live in-game battery/clock HUD** | Because RetroArch owns the GL display, live metrics cannot ride on a static PNG overlay; `SHOW_MSG` currently covers volume and brightness only. |
+| **PortMaster on real hardware** | Userspace components pass offline QEMU checks, but 64-bit Mali `fb0` rendering, `uinput`, audio, and power-button exit still need verification on a physical CubeXX. |
+| **Native UI for cheats / netplay / achievements** | Available inside RetroArch's own menu (`MENU`), not yet surfaced as dedicated launcher screens. |
+| **Automatic save sync (Syncthing)** | Save transfer is currently manual over LAN (`:8787`). |
+| **HDMI, RGB LED colors, Wi-Fi after sleep** | Implemented following muOS's H700 device-tree paths; awaiting final physical hardware sign-off. |
 
-## What we will not fake
+## Project boundaries
 
-- No RetroArch, cores, ROMs, or vendor blobs in the repository or the release image.
-- No second launcher written against SDL. The framebuffer C program stays the UI.
-- A feature is not marked done in `docs/muos-gap.md` because a desktop demo looked right.
+- **No proprietary redistribution:** RetroArch, cores, BIOS, ROMs, and vendor blobs are never committed to the repo or bundled in release images.
+- **Framebuffer-first launcher:** TsuchiOS will keep its lightweight static C launcher rather than rewriting the UI on top of SDL.
+- **Honest status tracking:** Nothing gets checked off in `docs/muos-gap.md` until it is genuinely verified.

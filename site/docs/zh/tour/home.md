@@ -1,62 +1,58 @@
 # 游戏列表
 
-开机后就是这个页面。上面一条是栏目，左边是列表，右边是当前游戏。
+开机后最先进入的就是游戏列表：顶部是可横向滚动的栏目条，左侧是游戏列表，右侧展示当前游戏的封面、机种、字母分组与游玩统计。
 
 ```text
 ┌────────────────────────────────────────────┐
-│  时间                                电量  │
+│  时钟                                电量  │
 │  [最近] [合集] [FC] [GBA] [PS] ...         │
 │  ┌──────────────────┐  ┌─────────────────┐ │
 │  │  1942            │  │                 │ │
-│  │  马里奥          │  │     封面        │ │
+│  │  马里奥          │  │      封面       │ │
 │  │ > 魂斗罗         │  │                 │ │
 │  │                  │  │ FC · H · 12/80  │ │
 │  └──────────────────┘  └─────────────────┘ │
-│ A 开始  Y 搜索  L/R 栏目  L2/R2 A-Z        │
+│ [A] 开始  [Y] 搜索  [L/R] 栏目  [L2/R2] A-Z│
 └────────────────────────────────────────────┘
 ```
 
-机种名和「第几款」中间的字母，是当前游戏所在的字母组。`osctl ui state` 里的 `"letter"` 就是它。`马里奥` 是 **M**，`魂斗罗` 是 **H**（拼音 hun）。搜索时 `魂斗罗` 仍能用英文别名 `contra` 找到，但字母组跟着你看见的标题，不跟着别名。没有旁边图片时，右边留空。`osctl sidecar` 列出没有 `Imgs/<名字>.png` 的 ROM，不读 `covers.pack`。
+机种名称与计数之间的字母表示当前游戏所属的字母分组（对应 `osctl ui state` 中的 `"letter"` 字段）。中文标题按拼音首字母分组，例如 `马里奥` 归入 **M**，`魂斗罗` 归入 **H**；搜索时依然可以用英文别名（如 `contra`）搜到，但列表分组以实际显示的标题为准。如果某个游戏没有配套封面，右侧会保持留白；可以通过 `osctl sidecar` 快速查出缺少 `Imgs/<游戏名>.png` 封面的 ROM。
 
-## 栏目
+## 顶部栏目
 
-**L1** 和 **R1** 切换栏目，顺序是：
+按 **L1 / R1** 切换栏目，依次排列为：
 
-1. **最近**（玩过才会出现），新的在前。
-2. 你的合集，最多 8 个。
-3. 每个有 ROM 的机种一个图标。
+1. **最近**：至少玩过一款游戏后自动出现，按最近游玩顺序倒序排列。
+2. **自定义合集**：最多支持 8 个自建合集。
+3. **机种**：每个包含 ROM 的机种目录都会生成一个对应图标。
 
-「最近」是历史记录，不按名称排序。`osctl added` 另按文件修改时间列出 ROM，新的在前，那不是游玩记录。
+「最近」记录的是实际游玩历史；如果你想按文件拷贝时间查看最新加入的游戏，请前往 **应用 → 最近加入**，或运行 `osctl added`。
 
-## 列表
+## 列表按键
 
-| 键 | 作用 |
+| 按键 | 功能 |
 |---|---|
-| 上 / 下 | 一款。按住会重复。 |
-| 左 / 右 | 翻一页（10 行）。 |
-| **L2 / R2** | 上一个 / 下一个**字母**。按住会重复。 |
-| A | 开始游戏。 |
-| X | [游戏选项](#options)：核心、存档槽、合集、收藏、隐藏。 |
-| Y | 搜索（拼音、首字母、英文别名）。 |
-| B | [应用](apps.md)。 |
-| SELECT | 在当前列表里随机跳到另一款。 |
-| START | [设置](settings.md)。 |
+| 上 / 下 | 上下移动一行（长按连发） |
+| 左 / 右 | 上下翻页（每次 10 行） |
+| **L2 / R2** | 跳转到上一个 / 下一个字母分组（长按连发） |
+| A | 启动游戏 |
+| X | 打开[游戏选项](#options)（核心、存档槽、合集、收藏、隐藏） |
+| Y | 搜索（支持标题、拼音首字母、全拼与英文别名） |
+| B | 打开[应用宫格](apps.md) |
+| SELECT | 在当前列表中随机挑选一款游戏 |
+| START | 打开[设置](settings.md) |
 
-以前 L2 和 L1 做同一件事。现在 L2 是字母跳转，L1/R1 仍然换栏目。如果你在 **设置 → 按键映射** 里把 L2 映射成了 L1，那个映射仍然有效。
+### 字母快速跳转
 
-### 字母
+在默认按名称排序（**设置 → 外观 → 排序 → 名称**）下，游戏分为以下几组：
 
-默认排序是 **设置 → 排序 → 名称**。列表按组排。**显示文件名**（`osctl settings set show_file 1`）改成显示文件名，名称排序也跟着文件名。搜索仍用清洗后的标题。
+- **A–Z**：不区分大小写，自动忽略 `(USA)`、`[!]` 等地区和版本标记。
+- **中文标题**：按拼音首字母归类（如 `马里奥` → **M**，`超级马里奥` → **C**）。
+- **#**：数字或符号开头的标题（如 `1942`），排在 **Z** 之后。
 
-- A–Z，不区分大小写。`(USA)`、`[!]` 这类标记不算，所以 `Zelda (USA)` 在 **Z**。
-- 中文用拼音。`马里奥` 在 **M**（ma）。`超级马里奥` 在 **C**（chao）。
-- 数字和符号都算 **#**，排在 Z 后面。`1942` 在这一组。
+如果开启了 **显示文件名**（`osctl settings set show_file 1`），列表显示与名称排序会以原始文件名为准，但搜索仍同时匹配清洗后的标题。
 
-在 **最近** 和 **玩得最久** 里，L2/R2 仍会跳到下一个字母不同的条目。这两个列表不是按字母排的，所以这是「跳过一段」，不是「进入一个字母区」。
-
-跳过去时会提示字母。整个列表只有一个字母时，会提示没有其他字母。
-
-`osctl ui letter M` 直接跳到那个字母组（A–Z，或 `#` 表示数字和符号）。当前列表没有这个字母时，选中不变，并提示没有这个字母。如果正停在别的页面，这条命令会先打开游戏列表。它不启动游戏。
+在远程控制时，可以直接运行 `osctl ui letter M`（或 `#`）跳到指定字母分组；即使当时停在其他页面，命令也会自动切回游戏列表并定位，不会误启动游戏：
 
 ```sh
 osctl ui key r2
@@ -66,58 +62,65 @@ osctl ui state
 
 ## 游戏选项 {#options}
 
-在游戏上按 **X**。
+选中任意游戏按 **X** 打开游戏选项页：
 
-| 行 | 作用 |
+| 选项 | 说明 |
 |---|---|
-| 开始游戏 | A 启动。如果打开了**启动前确认**，A 会先问，选中的是取消。`osctl launch` 仍直接启动。如果选了存档槽，就从那个槽读。PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺 BIOS 时这一行标红，游戏仍然能启动。`osctl bios` 列出同一份检查。 |
-| 核心 | 左右键只给这一款换核心。写在 `game-cores.txt`，`play.sh` 读的是同一份。`osctl overrides` 列出这些行。核心名必须是普通名字。路径里有 `..` 的行会丢掉。它不启动游戏。`osctl patches` 列出旁边同名的 `.ips` 或 `.bps`。补丁不读取，也不应用。`osctl cheats` 列出旁边同名的 `.cht`。作弊文件不读取，也不启用。 |
-| CPU | 这一页没有这一行。`osctl gov set "<ROM 路径>" 0|1|2` 把省电、均衡或性能记在 `game-gov.txt`。下次启动时，内核有 governor 文件，`play.sh` 才会写进去。`osctl gov clear` 去掉覆盖。 |
-| 视频线程 | 这一页没有这一行。`osctl vthread set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_threaded` 关或开记在 `game-thread.txt`。下次启动由 `play.sh` 传进去。`osctl vthread clear` 去掉覆盖。这不会在游戏上画电量或时钟。 |
-| 整数缩放 | 这一页没有这一行。`osctl iscale set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_scale_integer` 关或开记在 `game-scale.txt`。下次启动由 `play.sh` 传进去。`osctl iscale clear` 去掉覆盖。`GET /api/iscale?rom=` 读同一份文件。这不会在游戏上画电量或时钟。 |
-| 静音 | 这一页没有这一行。`osctl amute set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_mute` 记在 `game-mute.txt`。0 是有声，1 是静音。下次启动由 `play.sh` 传进去。`GET /api/amute?rom=` 读同一份文件。这不会画在游戏上。 |
-| 平滑 | 这一页没有这一行。`osctl vsmooth set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_smooth` 记在 `game-smooth.txt`。0 是锐利像素，1 是双线性。下次启动由 `play.sh` 传进去。`GET /api/vsmooth?rom=` 读同一份文件。这不会画在游戏上。 |
-| 回溯 | 这一页没有这一行。`osctl rewind set "<ROM 路径>" 0|1` 把 RetroArch 的 `rewind_enable` 记在 `game-rewind.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。`GET /api/rewind?rom=` 读同一份文件。这不会画在游戏上。 |
-| 快进 | 这一页没有这一行。`osctl ffwd set "<ROM 路径>" 0|2|3|4|5` 把 RetroArch 的 `fastforward_ratio` 记在 `game-ffwd.txt`。0 是不限速，2–5 是倍数，1 不接受。按住快进时才用这个上限，开局不会自动加速。下次启动由 `play.sh` 传进去。`GET /api/ffwd?rom=` 读同一份文件。这不会画在游戏上。 |
-| 音量偏移 | 这一页没有这一行。`osctl gvol set "<ROM 路径>" <-12..12>` 把 RetroArch 的 `audio_volume` 记在 `game-vol.txt`，单位是分贝。0 也会记下。下次启动由 `play.sh` 传进去。`GET /api/gvol?rom=` 读同一份文件。这不改启动器音量，也不会画在游戏上。 |
-| 画面比例 | 这一页没有这一行。`osctl aspect set "<ROM 路径>" 0|1|5|22` 把 RetroArch 的 `aspect_ratio_index` 记在 `game-aspect.txt`。0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例。下次启动由 `play.sh` 传进去。`GET /api/aspect?rom=` 读同一份文件。这不改整数缩放，也不会画在游戏上。 |
-| 旋转 | 这一页没有这一行。`osctl rotate set "<ROM 路径>" 0|1|2|3` 把 RetroArch 的 `video_rotation` 记在 `game-rotate.txt`。0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度。下次启动由 `play.sh` 传进去。`GET /api/rotate?rom=` 读同一份文件。这不改画面比例，也不会画在游戏上。 |
-| 提前运行 | 这一页没有这一行。`osctl ahead set "<ROM 路径>" 0|1|2|3|4` 把 RetroArch 的提前运行记在 `game-ahead.txt`。0 是关闭，1–4 是提前几帧。下次启动由 `play.sh` 传进去。不开启第二核心实例。`GET /api/ahead?rom=` 读同一份文件。这不会画在游戏上。 |
-| 帧延迟 | 这一页没有这一行。`osctl fdelay set "<ROM 路径>" 0..8` 把 RetroArch 的 `video_frame_delay` 记在 `game-delay.txt`，单位是毫秒。0 也会记下。下次启动由 `play.sh` 传进去。不改提前运行。`GET /api/fdelay?rom=` 读同一份文件。这不会画在游戏上。 |
-| 自动存档 | 全局开关在设置里。这一款可以单独覆盖：`osctl asave set "<ROM 路径>" 0|1|2|3` 写 `game-asave.txt`。0 都关，1 只在退出时存，2 只在启动时读，3 都开。没有记录就沿用全局。不删存档。`GET /api/asave?rom=` 读同一份文件。 |
-| 过扫描 | 这一页没有这一行。`osctl crop set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_crop_overscan` 记在 `game-crop.txt`。0 保留整幅，1 裁掉边缘。下次启动由 `play.sh` 传进去。不改画面比例。`GET /api/crop?rom=` 读同一份文件。这不会画在游戏上。 |
-| 音频延迟 | 这一页没有这一行。`osctl latency set "<ROM 路径>" 32|64|96|128` 把 RetroArch 的 `audio_latency` 记在 `game-latency.txt`，单位是毫秒。下次启动由 `play.sh` 传进去。不改音量和静音。`GET /api/latency?rom=` 读同一份文件。这不会画在游戏上。 |
-| 垂直同步 | 这一页没有这一行。`osctl vsync set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_vsync` 记在 `game-vsync.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。不改过扫描和音频延迟。`GET /api/vsync?rom=` 读同一份文件。这不会画在游戏上。 |
-| 音频同步 | 这一页没有这一行。`osctl audsync set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_sync` 记在 `game-audsync.txt`。0 是关闭，1 是打开。下次启动由 `play.sh` 传进去。不改音频延迟和垂直同步。`GET /api/audsync?rom=` 读同一份文件。这不会画在游戏上。 |
-| 黑帧插入 | 这一页没有这一行。`osctl bfi set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_black_frame_insertion` 记在 `game-bfi.txt`。0 是关闭，1 是在两帧之间插一帧黑。下次启动由 `play.sh` 传进去。不改垂直同步和音频同步。`GET /api/bfi?rom=` 读同一份文件。这不会画在游戏上。 |
-| 回溯步长 | 这一页没有这一行。`osctl rstep set "<ROM 路径>" 1|2|4|6|8` 把 RetroArch 的 `rewind_granularity` 记在 `game-rstep.txt`，单位是帧。下次启动由 `play.sh` 传进去。不改回溯开关。`GET /api/rstep?rom=` 读同一份文件。这不会画在游戏上。 |
-| 快进跳帧 | 这一页没有这一行。`osctl ffskip set "<ROM 路径>" 0|1` 把 RetroArch 的 `fastforward_frameskip` 记在 `game-ffskip.txt`。0 是不跳帧，1 是快进时跳帧。下次启动由 `play.sh` 传进去。不改快进倍数。`GET /api/ffskip?rom=` 读同一份文件。这不会画在游戏上。 |
-| 硬同步 | 这一页没有这一行。`osctl hsync set "<ROM 路径>" 0|1|2|3` 把 RetroArch 的硬同步记在 `game-hsync.txt`。0 是关闭，1–3 是同步几帧。下次启动由 `play.sh` 传进去。不改垂直同步。`GET /api/hsync?rom=` 读同一份文件。这不会画在游戏上。 |
-| 采样率 | 这一页没有这一行。`osctl arate set "<ROM 路径>" 44100|48000` 把 RetroArch 的 `audio_out_rate` 记在 `game-arate.txt`。下次启动由 `play.sh` 传进去。不改延迟、音量、静音和音频同步。`GET /api/arate?rom=` 读同一份文件。这不会画在游戏上。 |
-| 交换链 | 这一页没有这一行。`osctl chain set "<ROM 路径>" 2|3` 把 RetroArch 的 `video_max_swapchain_images` 记在 `game-chain.txt`。2 延迟更低，3 更顺。下次启动由 `play.sh` 传进去。不改垂直同步和硬同步。`GET /api/chain?rom=` 读同一份文件。这不会画在游戏上。 |
-| 存档槽递增 | 这一页没有这一行。`osctl sindex set "<ROM 路径>" 0|1` 把 RetroArch 的 `savestate_auto_index` 记在 `game-sindex.txt`。0 停在当前槽，1 每次存档后进下一槽。不改自动存档和启动续玩，不删存档。`GET /api/sindex?rom=` 读同一份文件。 |
-| 时序容差 | 这一页没有这一行。`osctl skew set "<ROM 路径>" 0|2|5|10` 把 RetroArch 的 `audio_max_timing_skew` 记在 `game-skew.txt`。0 是 0.00，2 是 0.02，5 是 0.05，10 是 0.10。不改延迟、采样率和音频同步。`GET /api/skew?rom=` 读同一份文件。 |
-| 记忆间隔 | 这一页没有这一行。`osctl sram set "<ROM 路径>" 0|10|30|60|300` 把 RetroArch 的 `autosave_interval` 记在 `game-sram.txt`，单位是秒。0 也会记下，表示不按定时器写入卡带记忆。不改即时存档，不删存档。`GET /api/sram?rom=` 读同一份文件。 |
-| 交换间隔 | 这一页没有这一行。`osctl vswap set "<ROM 路径>" 1|2|3|4` 把 RetroArch 的 `video_swap_interval` 记在 `game-vswap.txt`。1 每次刷新换一帧。不改垂直同步、硬同步和交换链张数。`GET /api/vswap?rom=` 读同一份文件。 |
-| 输入轮询 | 这一页没有这一行。`osctl ipoll set "<ROM 路径>" 0|1|2` 把 RetroArch 的 `input_poll_type_behavior` 记在 `game-ipoll.txt`。0 提前，1 正常，2 延后。不改帧延迟、提前运行和硬同步。`GET /api/ipoll?rom=` 读同一份文件。 |
-| 回溯缓冲 | 这一页没有这一行。`osctl rbuf set "<ROM 路径>" 10|20|50|100` 把 RetroArch 的 `rewind_buffer_size` 记在 `game-rbuf.txt`，单位是兆字节。不改回溯开关和步长。`GET /api/rbuf?rom=` 读同一份文件。 |
-| 重采样 | 这一页没有这一行。`osctl resamp set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_resampler` 记在 `game-resamp.txt`。0 是 sinc，1 是 nearest。不改延迟、采样率、音频同步、音量和静音。`GET /api/resamp?rom=` 读同一份文件。 |
-| 最大帧延迟 | 这一页没有这一行。`osctl mlat set "<ROM 路径>" 1|2|3` 把 RetroArch 的 `video_max_frame_latency` 记在 `game-mlat.txt`。1 队列最短。不改垂直同步、硬同步、交换间隔、交换链和帧延迟。`GET /api/mlat?rom=` 读同一份文件。 |
-| 连发间隔 | 这一页没有这一行。`osctl tper set "<ROM 路径>" 2|4|6|8|10` 把 RetroArch 的 `input_turbo_period` 记在 `game-tper.txt`，单位是帧。不改连发模式，不绑定连发键。`GET /api/tper?rom=` 读同一份文件。 |
-| 动态码率 | 这一页没有这一行。`osctl rctl set "<ROM 路径>" 0|1` 把 RetroArch 的 `audio_rate_control` 记在 `game-rctl.txt`。0 关，1 开。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音。`GET /api/rctl?rom=` 读同一份文件。 |
-| 自动帧延迟 | 这一页没有这一行。`osctl fdauto set "<ROM 路径>" 0|1` 把 RetroArch 的 `video_frame_delay_auto` 记在 `game-fdauto.txt`。0 关，1 开。不改手动帧延迟、最大帧延迟、提前运行和硬同步。`GET /api/fdauto?rom=` 读同一份文件。 |
-| 连发模式 | 这一页没有这一行。`osctl tmode set "<ROM 路径>" 0|1|2` 把 RetroArch 的 `input_turbo_mode` 记在 `game-tmode.txt`。0 按住，1 单键，2 切换。不改连发间隔，不绑定连发键。`GET /api/tmode?rom=` 读同一份文件。 |
-| 存档 | `.stateN` 槽位。RetroArch 写过缩略图的话，这里能看到时间和图。`osctl saves "<ROM 路径>"` 和 `GET /api/saves?stem=` 列出同一批槽位。0 是 `.state`，10 是自动存档。网页不下载存档。 |
-| 合集 | 把这个 ROM 加入或移出合集。 |
-| 收藏 | 标星。设置里可以只显示收藏。 |
-| 隐藏 | 把这款从游戏列表、最近和合集里拿掉。文件还在。应用 → 已隐藏 可以放回。目录浏览仍能打开。`osctl hide` 是同一份列表。 |
+| **开始游戏** | 启动游戏；若开启了 **启动前确认** 会先弹出确认框（`osctl launch` 仍直接启动）。下方若指定了存档槽，则会从该槽位直接续玩。PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 等需要 BIOS 的机种若缺固件，此行会以高亮色提醒，但不会阻止启动（可用 `osctl bios` 查看详细列表）。 |
+| **核心** | 按左/右键为该游戏单独指定 libretro 核心（保存在 `game-cores.txt`，由 `play.sh` 与 `osctl overrides` 读取）。同目录下的 `.ips`/`.bps` 补丁和 `.cht` 金手指文件可用 `osctl patches` 和 `osctl cheats` 查看。 |
+| **存档槽位** | 浏览并选择 `.stateN` 槽位；若 RetroArch 生成过缩略图，可同时预览画面与保存时间（`0` 对应 `.state`，`10` 对应自动存档）。也支持通过 `osctl saves "<ROM路径>"` 和 `GET /api/saves?stem=` 查询。 |
+| **合集** | 将该游戏加入或移出自定义合集。 |
+| **收藏** | 标星收藏，便于在开启「只显示收藏」后快速筛选。 |
+| **隐藏** | 从游戏列表、最近游玩、合集和搜索中隐藏该游戏，不会删除 ROM 文件。随时可在 **应用 → 已隐藏** 中恢复（对应 `osctl hide`）。 |
 
-在这一页按 **Y** 打开详情：简介、开发者，以及本地截图（`gamelist.xml`、旁边的 `.txt`，或 `media/screenshots` / `Imgs` 里的图）。详情页按 **L** 播放视频预览（`<video>` 地址或 `media/videos/<名字>.mp4`），需要系统里有 mpv 或 ffplay。
+在游戏选项页按 **Y** 可打开 **游戏详情**，查看简介、开发商、发行日期及本地截图（读取自 `gamelist.xml`、同级 `.txt` 或 `media/screenshots`/`Imgs`）。在详情页按 **L** 可播放视频预览（需配置 `<video>` 或放入 `media/videos/<游戏名>.mp4`，且系统装有 `mpv` 或 `ffplay`）。
+
+### 单游戏 RetroArch 参数覆盖（`osctl`）
+
+为了保持掌机界面清爽，更细粒度的单游戏 RetroArch 调参通过 `osctl` 管理，格式统一为 `osctl <子命令> set "<ROM路径>" <数值>` 和 `osctl <子命令> clear "<ROM路径>"`。配置保存在 `/data/tsuchi/game-*.txt`，由 `play.sh` 在下次启动游戏时自动传入，同时提供只读查询接口 `GET /api/<子命令>?rom=`：
+
+| 子命令 | 作用与可选值 | 对应 RetroArch 配置 / 文件 |
+|---|---|---|
+| `gov` | CPU 性能模式：`0` 省电、`1` 均衡、`2` 性能 | 内核 governor（`game-gov.txt`） |
+| `vthread` | 多线程渲染：`0` 关、`1` 开 | `video_threaded`（`game-thread.txt`） |
+| `iscale` | 整数缩放：`0` 关、`1` 开 | `video_scale_integer`（`game-scale.txt`） |
+| `vsmooth` | 画面平滑：`0` 锐利像素、`1` 双线性滤波 | `video_smooth`（`game-smooth.txt`） |
+| `aspect` | 画面比例：`0` 4:3、`1` 16:9、`5` 1:1、`22` 核心默认 | `aspect_ratio_index`（`game-aspect.txt`） |
+| `rotate` | 画面旋转：`0` 不转、`1` 90°、`2` 180°、`3` 270° | `video_rotation`（`game-rotate.txt`） |
+| `crop` | 裁切过扫描：`0` 保留整幅、`1` 裁切边缘 | `video_crop_overscan`（`game-crop.txt`） |
+| `vsync` | 垂直同步：`0` 关、`1` 开 | `video_vsync`（`game-vsync.txt`） |
+| `hsync` | GPU 硬同步：`0` 关、`1–3` 帧 | 硬同步（`game-hsync.txt`） |
+| `bfi` | 黑帧插入：`0` 关、`1` 开 | `video_black_frame_insertion`（`game-bfi.txt`） |
+| `chain` | 交换链张数：`2` 低延迟、`3` 更流畅 | `video_max_swapchain_images`（`game-chain.txt`） |
+| `vswap` | 交换间隔：`1–4` 次刷新换一帧 | `video_swap_interval`（`game-vswap.txt`） |
+| `mlat` | 最大帧延迟：`1–3` | `video_max_frame_latency`（`game-mlat.txt`） |
+| `ahead` | 提前运行（Run-ahead）：`0` 关、`1–4` 帧（单核心实例） | 提前运行（`game-ahead.txt`） |
+| `fdelay` | 手动帧延迟：`0–8` 毫秒 | `video_frame_delay`（`game-delay.txt`） |
+| `fdauto` | 自动帧延迟：`0` 关、`1` 开 | `video_frame_delay_auto`（`game-fdauto.txt`） |
+| `ipoll` | 输入轮询时机：`0` 提前、`1` 正常、`2` 延后 | `input_poll_type_behavior`（`game-ipoll.txt`） |
+| `tper` | 连发间隔：`2\|4\|6\|8\|10` 帧 | `input_turbo_period`（`game-tper.txt`） |
+| `tmode` | 连发模式：`0` 按住、`1` 单键、`2` 切换 | `input_turbo_mode`（`game-tmode.txt`） |
+| `amute` | 音频静音：`0` 正常、`1` 静音 | `audio_mute`（`game-mute.txt`） |
+| `gvol` | 音频增益偏移：`-12..12` dB | `audio_volume`（`game-vol.txt`） |
+| `latency` | 音频延迟：`32\|64\|96\|128` 毫秒 | `audio_latency`（`game-latency.txt`） |
+| `audsync` | 音频同步：`0` 关、`1` 开 | `audio_sync`（`game-audsync.txt`） |
+| `arate` | 输出采样率：`44100\|48000` Hz | `audio_out_rate`（`game-arate.txt`） |
+| `resamp` | 重采样算法：`0` sinc、`1` nearest | `audio_resampler`（`game-resamp.txt`） |
+| `skew` | 最大时序容差：`0\|2\|5\|10`（0.00–0.10） | `audio_max_timing_skew`（`game-skew.txt`） |
+| `rctl` | 动态码率控制：`0` 关、`1` 开 | `audio_rate_control`（`game-rctl.txt`） |
+| `rewind` | 游戏回溯：`0` 关、`1` 开 | `rewind_enable`（`game-rewind.txt`） |
+| `rstep` | 回溯步长：`1\|2\|4\|6\|8` 帧 | `rewind_granularity`（`game-rstep.txt`） |
+| `rbuf` | 回溯缓冲区：`10\|20\|50\|100` MB | `rewind_buffer_size`（`game-rbuf.txt`） |
+| `ffwd` | 快进倍速上限：`0` 不限速、`2–5` 倍 | `fastforward_ratio`（`game-ffwd.txt`） |
+| `ffskip` | 快进跳帧：`0` 不跳帧、`1` 跳帧 | `fastforward_frameskip`（`game-ffskip.txt`） |
+| `asave` | 自动存档覆盖：`0` 全关、`1` 仅退出存、`2` 仅启动读、`3` 全开 | 自动存档（`game-asave.txt`） |
+| `sindex` | 存档槽自动递增：`0` 关、`1` 开 | `savestate_auto_index`（`game-sindex.txt`） |
+| `sram` | 卡带记忆定时写入：`0\|10\|30\|60\|300` 秒 | `autosave_interval`（`game-sram.txt`） |
 
 ## 搜索
 
-**Y** 打开屏幕键盘。匹配标题、拼音首字母、全拼，以及内置英文别名。边打边出结果。结果上按 **A** 启动，**B** 回到列表。隐藏的游戏不会出现，和游戏列表一样。打开**只显示收藏**时，搜索只返回收藏。目录浏览仍能打开隐藏的文件。
+在游戏列表按 **Y** 呼出屏幕键盘，输入时结果会实时刷新，同时匹配游戏标题、拼音首字母、全拼以及内置英文别名。已隐藏的游戏不会出现在搜索结果中；开启 **只显示收藏** 时，搜索也仅返回收藏项。
 
-## 没有游戏时
+## 还没有放游戏时
 
-没有挂上 `Roms/` 时，主页会说明，并列出它找过的路径。没有游戏库不会把启动器弄崩溃。建好 `Roms/<机种>/` 之后，`osctl frontend restart` 或重启即可。
+如果系统尚未检测到 `Roms/` 目录，主界面会直接给出提示并列出已扫描的路径，不会出现报错或闪退。按 `Roms/<机种>/` 放好 ROM 后，重启或运行 `osctl frontend restart` 即可载入游戏库。

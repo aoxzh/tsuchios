@@ -1,32 +1,32 @@
 # Install and update
 
-## You need
+## What you'll need
 
-- An Anbernic **RG CubeXX**, or another H700 handheld you are willing to test yourself. The CubeXX is the unit this project has validated.
-- A microSD card. One card is enough. A second card can hold the games.
-- A card reader, and balenaEtcher, Raspberry Pi Imager, or `dd`.
-- The image `tsuchios-rgcubexx-<version>.img.zip` from [Releases](https://github.com/aoxzh/tsuchios/releases/latest).
+- An Anbernic **RG CubeXX** (tested by this project) or another H700 handheld you are willing to test.
+- One microSD card (or two, if you prefer to keep ROMs on a separate TF2 card).
+- A card reader and a flashing tool such as balenaEtcher, Raspberry Pi Imager, or `dd`.
+- The release image `tsuchios-rgcubexx-<version>.img.zip` from [Releases](https://github.com/aoxzh/tsuchios/releases/latest).
 
-## Flash
+## First-time flash
 
 !!! warning
-    Flashing erases the card.
+    Flashing erases all existing data on the microSD card.
 
-1. Download the `.img.zip` and unzip it. Compare the checksum with `SHA256SUMS.txt`.
-2. Flash the `.img` to the card.
-3. Insert it as **TF1** (the system slot) and power on. The first boot grows the data partition, then starts the launcher.
-4. Put games in `Roms/<SYSTEM>/` on the games card (TF2), or on the same card if you only have one. Optional covers sit next to a ROM as `Imgs/<name>.png`.
-5. Change the SSH password. The default is `root`. On the device: **System → SSH**. Or edit `ssh_password=` in `baseos.conf` on the system card before you join a network you do not trust.
+1. Download `.img.zip`, extract it, and verify its hash against `SHA256SUMS.txt`.
+2. Write the `.img` file to your microSD card.
+3. Insert the card into **TF1** (system slot) and power on. First boot automatically expands the `/data` partition and launches TsuchiOS.
+4. Copy your games into `Roms/<SYSTEM>/` on TF2 (or on the same card if using a single-card setup). Optional box art goes next to your ROMs as `Imgs/<name>.png`.
+5. Change the default SSH password (`root`) before connecting to an untrusted network — either on-device under **System → SSH**, or by editing `ssh_password=` in `baseos.conf` on TF1.
 
-With one card, that card is both the system and the games card: `/mnt/sdcard` is writable and `/mnt/system` is read-only.
+In a single-card setup, the same card serves both roles: `/mnt/sdcard` is mounted read-write for games and saves, while `/mnt/system` stays read-only for safety.
 
-## Update (A/B)
+## A/B system updates
 
-The OS has two slots. An update writes the slot you are not running. If the new slot never boots cleanly, the next boots fall back.
+TsuchiOS maintains two rootfs slots. Updates always write to the inactive slot; if the new slot fails to boot cleanly, the bootloader automatically falls back to the previous working slot.
 
-1. Copy `tsuchios-rgcubexx-<version>.bosupd` to the **root** of the games card.
-2. Reboot. The updater writes the inactive slot, checks it, and switches on the following boot. The previous slot stays available.
-3. Updating from 0.3.x also needs the pack. Copy the contents of `tsuchios-rgcubexx-<version>-pack.zip` onto `/mnt/system`. Make the card writable first:
+1. Copy `tsuchios-rgcubexx-<version>.bosupd` to the **root** directory of your games card.
+2. Reboot. The updater flashes and verifies the inactive slot, then boots into it on the next restart.
+3. To update the launcher binary, translations, HUD, and themes alongside the OS (required when upgrading from 0.3.x), copy the contents of `tsuchios-rgcubexx-<version>-pack.zip` into `/mnt/system`:
 
 ```sh
 osctl syscard rw
@@ -34,40 +34,40 @@ osctl syscard rw
 osctl syscard ro
 ```
 
-The `.bosupd` updates the root filesystem only. The launcher, the English string table, the HUD, and the themes live in the card pack.
+Because `.bosupd` only updates the root filesystem, keeping the card pack in sync ensures you get launcher fixes and new UI assets too.
 
-Settings, saves, and SSH keys live in `/data` and survive an update. If the first boot after an update stays black, power-cycle once. Repeated failed boots are how the A/B trial gives up and returns to the old slot.
+Settings, saves, and SSH keys live in `/data` and stay untouched across updates. If the screen stays blank on the first boot after an update, power-cycle the handheld — repeated failed boots trigger the automatic rollback to the previous slot.
 
-From an agent:
+You can also trigger an update remotely over SSH:
 
 ```sh
 osctl update <url-or-file> --reboot
 ```
 
-## Launcher pack only
+## Updating the launcher pack only
 
-Use the `-pack.zip` when the OS is already current and you only want a new launcher or new assets. Same `osctl syscard rw` / copy / `osctl syscard ro` / `osctl frontend restart` sequence.
+If your rootfs is already up to date and you only want a newer launcher or assets, use `-pack.zip` with the same sequence: `osctl syscard rw`, copy files onto `/mnt/system`, `osctl syscard ro`, and `osctl frontend restart`.
 
-## Stock games runtime
+## Stock RetroArch runtime
 
-The release image does not redistribute RetroArch, libretro cores, ROMs, or the vendor's app binaries. The runtime this project has tested is the 32-bit RetroArch from the community Anbernic H700 stock-OS modification:
+The release image does not redistribute RetroArch, libretro cores, ROMs, or vendor binaries. The tested runtime is the 32-bit RetroArch build from the community Anbernic H700 Stock OS Modification:
 
 - [Anbernic-H700-RG-xx-StockOS-Modification releases](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases)
 - Official firmware: <https://win.anbernic.com/download/>
 
-On a computer, mount that stock rootfs and appfs, then:
+On Linux or WSL, mount the stock rootfs and appfs, then extract the runtime:
 
 ```sh
 bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 ```
 
-Copy `work/stock/` to `/mnt/system/stock/` on the system card. The Apps page shows PPSSPP, Drastic, and the other stock apps only when their binaries are actually there.
+Copy the resulting `work/stock/` directory to `/mnt/system/stock/` on TF1. Stock apps like PPSSPP and Drastic only show up in the Apps list when their binaries are actually present on the card.
 
-## Where things live
+## Partition & folder layout
 
-| Path | What |
+| Path | Contents |
 |---|---|
-| `/mnt/system` | System card. Launcher, assets, optional stock runtime. Read-only until `osctl syscard rw`. |
-| `/mnt/sdcard` | Games card. `Roms/`, `Saves/`, screenshots. |
-| `/data` | Settings, history, collections, SSH keys, logs. Survives updates. |
-| `/data/os/boot.log` | Boot trail. Read it before you reboot a device that failed. |
+| `/mnt/system` | System card: launcher binary, UI assets, optional stock runtime. Mounted read-only until `osctl syscard rw`. |
+| `/mnt/sdcard` | Games card: `Roms/`, `Saves/`, screenshots, and backups. |
+| `/data` | Persistent user data: settings, play history, collections, SSH keys, and logs. Preserved across updates. |
+| `/data/os/boot.log` | Boot diagnostics log — check this first if something goes wrong during startup. |

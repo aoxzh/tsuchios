@@ -2,210 +2,173 @@
 
 [English](README.md) | **简体中文**
 
-**为 Anbernic H700 打造的小巧、快速、对 AI agent 友好的掌机系统。**
+专为 Anbernic H700 掌机打造的轻量级 Linux 系统：开机快、无冗余依赖，开箱即支持 AI Agent 远程操控。
 
-作者 [@aoxzh](https://x.com/aoxzh) · [在 X 关注](https://x.com/aoxzh) ·
-[下载最新版](../../releases/latest)
+作者 [@aoxzh](https://x.com/aoxzh) · [在 X 关注](https://x.com/aoxzh) · [下载最新版](../../releases/latest) · [在线文档](https://aoxzh.github.io/tsuchios/zh/)
 
-TsuchiOS 是一套完整的掌机系统：基于 Anbernic H700 内核的 BusyBox 系统、
-从零编写的 720×720 C 启动器，以及一套 AI agent 从第一次开机就能发现、
-驱动和审计的控制面。没有 Android，没有 systemd，没有桌面栈。
+TsuchiOS 是一套完整的掌机操作系统，由三部分组成：基于 Anbernic H700 内核的精简 BusyBox 系统、直接绘制到 720×720 帧缓冲（framebuffer）的纯 C 启动器，以及一套供人和 AI Agent 共同使用的命令行控制面 `osctl`。整个系统没有 Android、没有 systemd，也没有臃肿的桌面环境。
 
-开机约两秒进入启动器；此时 SSH、JSON API 和设备自带的 agent 手册已经可用。
+按下电源键，大约两秒就能进入游戏列表；此时 SSH、JSON 控制接口以及设备内置的操作手册都已经就绪。
 
 ![TsuchiOS 主界面（Material 图标包）](docs/img/home-ai.png)
 
 ## 下载
 
-当前版本：**0.5.3**。从 [Releases](../../releases/latest) 下载最新版。每个版本包含：
+当前最新版本：**0.5.4**（[更新日志](docs/release-0.5.4.md)）。请前往 [Releases 页面](../../releases/latest) 获取：
 
-| 文件 | 用途 |
+| 文件 | 说明 |
 |---|---|
-| `tsuchios-rgcubexx-<版本>.img.zip` | 刷入系统卡（TF1）一次，包含系统、启动器和 HUD。 |
-| `tsuchios-rgcubexx-<版本>.bosupd` | A/B 更新：放到卡根目录后重启。 |
-| `tsuchios-rgcubexx-<版本>-pack.zip` | 仅启动器/资源包，用于不重刷卡直接更新现有卡。 |
+| `tsuchios-rgcubexx-<版本>.img.zip` | 完整系统镜像，首次使用刷入 TF1 系统卡，包含系统、启动器和游戏内 HUD。 |
+| `tsuchios-rgcubexx-<版本>.bosupd` | A/B 升级包，放到游戏卡根目录后重启即可自动更新。 |
+| `tsuchios-rgcubexx-<版本>-pack.zip` | 仅包含启动器和界面资源，适合已有系统的卡无损更新前端。 |
 
-发布页同时提供 `SHA256SUMS.txt`。实测目标为 **RG CubeXX（720×720）**；
-其他 H700 型号继承 BaseOS 的构建矩阵，但本项目尚未逐台实机验证。
+发布页附带 `SHA256SUMS.txt` 校验文件。当前已实机验证的机型为 **RG CubeXX（720×720）**；其他 H700 机型继承了 BaseOS 的构建配置，但暂未逐一上机测试。
 
-## 它是什么
+## 主要特性
 
-- **快速、直接。** 启动器直接向 `/dev/fb0` 绘制 ARGB，没有 X、Wayland 或
-  合成器；空闲 CPU 占用保持在个位数低位。
-- **为方屏设计。** 720×720 布局，顶部系统栏、封面流和始终显示按键说明的
-  底栏。小屏（640×480、720×480、480×640）等比缩放留黑边；HDMI 保持居中
-  720×720。
-- **真正的游戏库。** 扫描两张卡的 `Roms/<SYSTEM>/`，隐藏多碟伴随文件，读取
-  EmulationStation `gamelist.xml`，封面来自 `covers.pack` 或 ROM 旁的
-  `Imgs/<名字>.png`。
-- **找得到东西。** 中英双语、拼音首字母/全拼搜索、英文别名、收藏、命名合集、
-  最近游玩、游戏时长、按名称/最近/时长排序，以及 L2/R2 字母跳转（中文按拼音分组）。
-- **可以改成自己的。** 多套配色、图标包、115% 大字、高对比、减少动画，以及
-  支持文件夹/zip 导入的主题管理器。
-- **玩游戏。** 按机种默认滤镜和遮罩、按游戏覆盖核心、带预览的即时存档、
-  游戏内 TsuchiOS HUD、音量/亮度实时 OSD、`MENU + SELECT` 快捷菜单、
-  `MENU` 的 RetroArch 原生实时菜单、视频预览和可选元数据刮削。
-- **分享存档。** 局域网 HTTP :8787，电脑只需浏览器；不需要账号、云服务或
-  客户端。
-- **系统功能。** Wi-Fi、蓝牙（Just Works，以及 PIN/确认码输入）、SSH 开关和
-  改密码、电池/音量/亮度、保持联网的待机、U 盘模式、A/B 更新，以及把设置
-  备份到游戏卡（应用 → 维护，或 `osctl backup`）。
-- **agent 控制。** `osctl` 在 rootfs 里，不在游戏卡上；启动器崩溃、卡缺失或
-  系统卡只读时它仍然可用。
+- **直接绘制，轻量流畅**：启动器直接向 `/dev/fb0` 写入 ARGB 画面，不经过 X11、Wayland 或合成器，待机时 CPU 占用率极低。
+- **为 720×720 方屏量身设计**：顶部机种栏、右侧封面预览、全页面统一的实体按键胶囊提示。640×480、720×480、480×640 等屏幕会自动等比缩放留黑边，HDMI 输出则保持居中的 720×720 画面。
+- **省心的游戏库管理**：同时扫描 TF1/TF2 两张卡上的 `Roms/<机种>/`，自动折叠 `.m3u`/`.cue`/`.gdi` 多碟关联文件，兼容 EmulationStation 的 `gamelist.xml`，封面优先读取 `covers.pack` 或同目录的 `Imgs/<游戏名>.png`。
+- **中文友好的搜索与浏览**：原生中英双语界面，支持拼音首字母、全拼及内置英文别名搜索；支持收藏、最多 8 个自定义合集、最近游玩、游玩时长统计、按名称/最近/时长排序，以及 `L2`/`R2` 字母快速跳转（中文标题按拼音首字母分组）。
+- **外观定制与无障碍**：内置多套主题配色和四套图标包（Classic、Material、Phosphor、Lucide），支持 115% 大字模式、高对比度、减少动画，并可通过主题管理器导入本地目录、`.zip` 主题包或自定义在线目录。
+- **顺手的游玩体验**：支持按机种配置滤镜和遮罩、按单游戏指定核心、带缩略图预览的即时存档、游戏内 HUD、音量/亮度实时提示、`MENU + SELECT` 快捷菜单、`MENU` 原生 RetroArch 菜单、视频预览及可选元数据刮削。
+- **免客户端局域网传存档**：开启后在局域网 `:8787` 端口提供网页服务，电脑或手机打开浏览器即可收发存档，不需要账号、云盘或额外软件。
+- **完整的系统工具**：支持 Wi-Fi、蓝牙（含 Just Works 及 PIN/配对码输入）、SSH 开关与改密、电量/音量/亮度调节、保持联网的待机模式、U 盘导出模式、A/B 系统升级，以及一键将配置备份到游戏卡（**应用 → 维护** 或 `osctl backup`）。
+- **可靠的远程控制面**：`osctl` 位于系统 rootfs 中而非游戏卡上，即使启动器崩溃、拔掉游戏卡或系统卡处于只读状态，依然可以通过 SSH/ADB 排查和恢复。
 
-## 截图
+## 界面预览
 
-截图使用演示游戏库和原创占位图，不含 ROM。
+以下截图均使用原创占位图和演示游戏库生成，不包含任何商业 ROM 或封面素材。
 
-| 游戏 | 设置 |
+| 游戏列表 | 系统设置 |
 |---|---|
 | ![](docs/img/game-list-en.png) | ![](docs/img/settings-en.png) |
-| 关于 | SSH |
+| 关于本机 | SSH 远程控制 |
 | ![](docs/img/about-en.png) | ![](docs/img/ssh-en.png) |
 
 ![电源菜单](docs/img/power-menu.png)
 
-## 安装
+## 安装与升级
 
-### 需要
+### 准备工作
 
-- 一台 Anbernic RG CubeXX（已实测）或其他 H700 掌机。
-- 一张 microSD 卡（单卡即可，支持双卡）。
-- 读卡器和刷写工具：balenaEtcher、Raspberry Pi Imager 或 `dd`。
-- 发布镜像 `tsuchios-rgcubexx-<版本>.img.zip`。
+- 一台 Anbernic **RG CubeXX**（已实测）或其他 H700 掌机。
+- 至少一张 microSD 卡（单卡、双卡方案均支持）。
+- 读卡器及写盘工具（balenaEtcher、Raspberry Pi Imager 或 `dd`）。
+- 发布包中的 `tsuchios-rgcubexx-<版本>.img.zip`。
 
-### 刷写
+### 首次刷机
 
-1. 从 [Releases](../../releases/latest) 下载并解压镜像。
-2. 把 `.img` 刷入卡。**这会清空整张卡。**
-3. 插入 TF1 并开机。首次启动会扩展数据分区，然后进入启动器。
-4. 把游戏放到游戏卡（TF2）或同一张卡的 `Roms/<SYSTEM>/` 下；可选封面放在
-   ROM 旁的 `Imgs/<名字>.png`。
-5. 可选：安装原厂 32 位 RetroArch 运行时（见
-   [原厂游戏运行时](#原厂游戏运行时)）。
-6. 在 **系统 → SSH** 改密码，或编辑系统卡上的 `baseos.conf` 里的
-   `ssh_password=`。默认是 `root`。
+1. 从 [Releases](../../releases/latest) 下载 `.img.zip` 并解压。
+2. 将 `.img` 写入 microSD 卡（**会清空卡上原有数据**）。
+3. 插入 **TF1** 卡槽开机。首次启动会自动扩展 `/data` 数据分区，随后进入启动器。
+4. 将游戏放入 TF2（单卡用户放入同一张卡）的 `Roms/<机种>/` 目录；如需自定义封面，放在同级 `Imgs/<游戏名>.png`。
+5. *（可选）* 如需运行模拟游戏，请按下方[原厂游戏运行时](#原厂游戏运行时)说明提取并放入 32 位 RetroArch 运行时。
+6. 建议及时修改默认 SSH 密码（初始为 `root`）：可在掌机上进入 **系统 → SSH** 修改，或直接编辑 TF1 系统卡上的 `baseos.conf` 中的 `ssh_password=`。
 
-### 更新（A/B）
+### A/B 系统升级
 
-1. 把 `tsuchios-rgcubexx-<版本>.bosupd` 放到游戏卡根目录。
-2. 重启。更新器写入非活动 slot、校验，并在下次启动切换；旧 slot 保留用于
-   回滚。
-3. 从 0.3.x 升级时，还要把 `tsuchios-rgcubexx-<版本>-pack.zip` 的内容复制到
-   `/mnt/system`（先用 `osctl syscard rw`，完成后 `osctl syscard ro`）。
-   `.bosupd` 只更新 rootfs；启动器、HUD、英文表和资源在卡上的 pack 里。
+1. 将 `tsuchios-rgcubexx-<版本>.bosupd` 复制到游戏卡**根目录**。
+2. 重启掌机。系统会自动把更新写入当前未使用的分区槽位，校验通过后在下次启动切换生效，同时保留旧槽位用于回滚。
+3. 若从 0.3.x 升级，或希望同步更新启动器与界面资源，还需把 `tsuchios-rgcubexx-<版本>-pack.zip` 解压复制到 `/mnt/system`：
+   ```sh
+   osctl syscard rw
+   # 将 pack 中的 System/ 和 tsuchi/ 复制到 /mnt/system
+   osctl syscard ro
+   ```
+   `.bosupd` 仅更新系统 rootfs，启动器程序、双语词表、HUD 与主题资源都放在卡上的 pack 里。
 
-设置、存档和 SSH key 在 `/data`，升级后保留。如果升级后第一次启动黑屏，
-断电再开一次；A/B trial 会在连续失败后回滚。
+你的系统设置、游戏存档和 SSH 公钥全部保存在 `/data` 分区，升级不会丢失。如果升级后首次开机黑屏，重新开关机即可——连续启动失败后，A/B 保护机制会自动回滚到上一个正常槽位。
 
 ### 原厂游戏运行时
 
-TsuchiOS **不**重新分发 RetroArch、核心、ROM 或厂商二进制。实测运行时来自
-社区 Anbernic H700 Stock OS Modification：
+出于版权与许可考虑，TsuchiOS **不会**在仓库或镜像中附带 RetroArch、模拟核心、BIOS、ROM 或厂商专有程序。当前测试使用的是社区 Anbernic H700 Stock OS Modification 中的 32 位 RetroArch 1.22：
 
-- <https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases>
-  （RG CubeXX：`RGCUBEXX-V1.0.7-BASE-20260525-mod-v3.9.9.7z.001` 和 `.002`）
+- 社区原厂修改版：<https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases>
+  （RG CubeXX 对应文件：`RGCUBEXX-V1.0.7-BASE-20260525-mod-v3.9.9.7z.001` 与 `.002`）
 - Anbernic 官方固件：<https://win.anbernic.com/download/>
 
-挂载原厂 rootfs 和 appfs 后运行：
+在 Linux 或 WSL 下挂载原厂镜像的 rootfs 和 appfs，运行提取脚本：
 
 ```sh
 bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 ```
 
-把 `work/stock/` 复制到系统卡的 `/mnt/system/stock/`。脚本也会在存在时复制
-原厂 PPSSPP、Drastic 和 OpenBOR app 树；启动器只在二进制存在时显示这些应用。
+将生成的 `work/stock/` 目录复制到 TF1 的 `/mnt/system/stock/`。如果原厂镜像里包含 PPSSPP、Drastic 或 OpenBOR，脚本会一并提取；启动器只在检测到对应可执行文件时才显示这些入口。
 
-## Agent 与 LLM
+## AI Agent 与自动化控制
 
-TsuchiOS 是交给 agent 用的：设备自带操作手册、JSON 能力清单和审计日志，
-LLM 可以先发现能做什么，再动手。
+TsuchiOS 从设计之初就面向 AI Agent 协作：设备自带操作手册、JSON 格式的能力清单以及操作审计日志，大模型连上设备后可以先自查能力与状态，再安全执行操作。
 
-### 连接与发现
+### 连接与自检
 
 ```sh
-ssh root@tsuchi.local osctl doctor   # 健康检查 + 证据（JSON）
-ssh root@tsuchi.local osctl agents   # 设备上的操作手册（Markdown）
-ssh root@tsuchi.local osctl ai       # 能力清单（JSON）
+ssh root@tsuchi.local osctl doctor   # 系统健康检查与诊断信息（JSON）
+ssh root@tsuchi.local osctl agents   # 查看设备自带的 Agent 手册（Markdown）
+ssh root@tsuchi.local osctl ai       # 获取能力清单（JSON）
 ```
 
-默认密码是 `root`。配置免密公钥登录：
+默认 SSH 密码为 `root`，推荐先配置公钥免密登录：
 
 ```sh
 ssh root@tsuchi.local "osctl ssh add-key '$(cat ~/.ssh/id_ed25519.pub)'"
 ```
 
-只有 USB 时也能用：`adb shell osctl info`。设备手册在
-`os/overlay/usr/share/os/AGENTS.md`，内容和 `osctl agents` 打印的一致。
+没有 Wi-Fi 时，插上 USB 同样可以通过 ADB 操作：`adb shell osctl info`。设备上的手册源文件位于 `os/overlay/usr/share/os/AGENTS.md`，与 `osctl agents` 输出完全一致。
 
-常用操作：
+常用命令示例：
 
 ```sh
 osctl info
 osctl doctor
-osctl shot                           # 截图 -> 带路径的 JSON
+osctl shot                           # 截屏，返回包含文件路径的 JSON
 osctl ui state
 osctl ui screen apps
 osctl ui key down down a
 osctl ui launch 1942
 osctl settings set brightness 70
-osctl power sleep                    # 待机时保持 Wi-Fi/SSH
+osctl power sleep                    # 待机但保持 Wi-Fi/SSH 在线
 osctl game save
-osctl save on                        # 局域网存档共享 :8787
-osctl update <url|file> --reboot     # A/B 更新
-osctl logs agent                     # 之前的 agent 做了什么
+osctl save on                        # 启动局域网存档共享（:8787）
+osctl update <url|file> --reboot     # 执行 A/B 更新
+osctl logs agent                     # 查看历史 Agent 操作日志
 ```
 
-查询命令输出 JSON，退出码固定：`0` 成功、`1` 失败、`2` 用法错误、
-`3` 启动器未运行。`osctl help --json` 列出全部命令。
+所有查询类命令均输出标准 JSON，退出码约定清晰：`0` 成功、`1` 执行失败、`2` 参数错误、`3` 启动器未运行。执行 `osctl help --json` 可列出完整命令表。
 
-### 安装 Claude Code skill
+### Claude Code Skill
 
-仓库自带 `.claude/skills/tsuchi-device/SKILL.md`。它由设备手册生成，两者不会
-漂移：
+仓库已内置 `.claude/skills/tsuchi-device/SKILL.md`，直接由设备手册生成，避免文档和实机脱节：
 
 ```sh
-sh tools/os/sync-skill.sh            # 修改 AGENTS.md 后重新生成
+sh tools/os/sync-skill.sh            # 修改 AGENTS.md 后重新同步
 ```
 
-不需要从市场下载，skill 就是一个 Markdown 文件。
-
-- **项目内：** 在 Claude Code 中打开本仓库，会自动加载
-  `.claude/skills/tsuchi-device/SKILL.md`。
-- **用户级（所有项目）：**
-
+- **当前仓库内使用**：用 Claude Code 打开本仓库即可自动加载 `.claude/skills/tsuchi-device/SKILL.md`。
+- **全局安装（所有项目生效）**：
   ```sh
   mkdir -p ~/.claude/skills
   cp -r .claude/skills/tsuchi-device ~/.claude/skills/
   ```
-
-  PowerShell：
-
+  Windows PowerShell：
   ```powershell
   New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
   Copy-Item -Recurse .claude\skills\tsuchi-device "$env:USERPROFILE\.claude\skills\"
   ```
+- **其他 Agent（Codex、Cursor、Aider 等）**：直接让它们阅读 `os/overlay/usr/share/os/AGENTS.md`，或在设备上运行 `osctl agents`。
 
-- **其他 agent：** 让它们读 `os/overlay/usr/share/os/AGENTS.md`，或在设备上
-  运行 `osctl agents`。Codex、Cursor、Aider 或普通 shell agent 都能用同一份
-  手册。
+### MCP Server
 
-### MCP server
+`tools/tsuchi-mcp/tsuchi_mcp.py` 将 `osctl` 的能力封装为 81 个 MCP 工具，支持 SSH 与 ADB 两种通道，截图会直接返回 PNG 图片。需要 Python 3 环境；`paramiko` 为可选依赖——安装后支持密码和密钥登录，未安装时自动回退到系统 `ssh`/`scp` 批处理模式（需先通过 `osctl ssh add-key` 配置公钥）。
 
-`tools/tsuchi-mcp/tsuchi_mcp.py` 把同一套能力暴露为 25 个 MCP 工具，支持
-SSH/ADB，截图返回 PNG。需要 Python 3。`paramiko` 是可选的：装了它可以用密码
-或公钥；不装则回退到系统的 `ssh`/`scp` 批处理模式，需要先配置公钥登录
-（`osctl ssh add-key`）。
-
-把下面这段加入 Claude Code（`.mcp.json`）、Claude Desktop 或任意 MCP 客户端的
-配置。脚本路径要用绝对路径：
+将以下配置添加到 Claude Code（`.mcp.json`）、Claude Desktop 或其他 MCP 客户端中（注意替换为脚本的绝对路径）：
 
 ```json
 {
   "mcpServers": {
     "tsuchi": {
       "command": "python3",
-      "args": ["/absolute/path/to/tsuchi/tools/tsuchi-mcp/tsuchi_mcp.py"],
+      "args": ["/absolute/path/to/tsuchios/tools/tsuchi-mcp/tsuchi_mcp.py"],
       "env": {
         "TSUCHI_HOST": "tsuchi.local",
         "TSUCHI_USER": "root",
@@ -216,154 +179,128 @@ SSH/ADB，截图返回 PNG。需要 Python 3。`paramiko` 是可选的：装了�
 }
 ```
 
-常用环境变量：
+支持的环境变量：
 
-| 变量 | 含义 |
+| 变量 | 说明 |
 |---|---|
 | `TSUCHI_HOST` | 主机名或 IP（默认 `tsuchi.local`） |
-| `TSUCHI_USER` | SSH 用户（默认 `root`） |
-| `TSUCHI_KEY` | 私钥文件 |
-| `TSUCHI_PASS` | 密码（默认 `root`；需要 `paramiko`） |
-| `TSUCHI_TRANSPORT` | `ssh`（默认）或 `adb` |
+| `TSUCHI_USER` | SSH 用户名（默认 `root`） |
+| `TSUCHI_KEY` | SSH 私钥路径 |
+| `TSUCHI_PASS` | SSH 密码（默认 `root`，需安装 `paramiko`） |
+| `TSUCHI_TRANSPORT` | 传输方式：`ssh`（默认）或 `adb` |
 | `TSUCHI_PORT` | SSH 端口（默认 `22`） |
 
-### 安全的 agent 循环
+### 推荐的 Agent 工作流
 
-1. **先看：** `osctl doctor`、`osctl info`、`osctl ui state`。
-2. **通过控制面操作：** `osctl ui key`、`osctl ui screen`、
-   `osctl ui launch`、`osctl settings`。
-3. **验证：** 用 `osctl shot` 截图，或读 `osctl ui state`。
-4. **留下记录：** 改变状态的命令会写入 `/data/os/agent.log`，用
-   `osctl logs agent` 查看。
+1. **先查状态**：运行 `osctl doctor`、`osctl info` 或 `osctl ui state` 确认设备现状。
+2. **通过控制面操作**：优先使用 `osctl ui key`、`osctl ui screen`、`osctl ui launch` 和 `osctl settings`，不要直接手改配置文件。
+3. **核对结果**：用 `osctl shot` 截屏确认画面，或再次读取 `osctl ui state`。
+4. **可追溯**：所有修改系统状态的命令都会自动追加到 `/data/os/agent.log`，可随时用 `osctl logs agent` 回看。
 
-启动器使用请求/确认协议，`osctl ui key` 只在 UI 处理完输入后返回，所以脚本
-导航是确定的。启动器没运行时退出码是 `3`，用 `osctl frontend restart` 恢复。
+启动器采用同步请求/确认协议，`osctl ui key` 会等到界面真正处理完按键后才返回，确保脚本化操作稳定可复现。如果启动器异常退出，命令会返回退出码 `3`，执行 `osctl frontend restart` 即可拉起。
 
-## 安全与隐私## 安全与隐私
+## 安全与隐私
 
-默认姿态是刻意开放的，方便 agent 接管新设备：SSH 和 ADB 默认开启，初始密码
-是 `root`。在不可信网络上使用前请先改密码；`osctl doctor` 会持续提示，直到
-密码被修改。
+为了让你或 Agent 刷完卡就能直接连上设备，系统默认开启了 SSH 和 ADB，且初始密码为 `root`。接入公共或不可信网络之前请务必修改密码——在修改之前，`osctl doctor` 会持续给出提醒。
 
-- 没有遥测、账号或云服务。
-- 网络访问只限 NTP、元数据刮削和你配置的主题目录。
-- 存档共享仅限局域网、没有认证；只在可信网络使用，用完关闭。
-- 每个改变状态的 `osctl` 命令都会写入 `/data/os/agent.log`，包含时间、命令
-  和来源地址。
+- 无遥测上报、无账号体系、无云端依赖。
+- 联网请求仅限于 NTP 对时，以及你自己配置的元数据刮削器和主题目录地址。
+- 局域网存档共享与网页状态页均不设密码，请仅在可信局域网内使用，用完及时关闭。
+- 每条修改状态的 `osctl` 命令都会连同时间、命令内容和来源地址一起写入 `/data/os/agent.log`。
 
-## 构建
+## 从源码构建
 
-### 启动器（交叉编译）
+### 交叉编译启动器
 
 ```sh
 sudo apt install gcc-aarch64-linux-gnu libc6-dev-arm64-cross linux-libc-dev-arm64-cross
-python tools/build_cross.py --smoke
+python3 tools/build_cross.py --smoke
 ```
 
-或在 Linux 上直接编译：
+也可以在 Linux 上直接用交叉编译器编译：
 
 ```sh
 aarch64-linux-gnu-gcc -O2 -static -Isrc -o work/cross/tsuchi src/*.c -lm -lpthread
 ```
 
-### 卡上 pack
+### 打包前端资源（pack）
 
 ```sh
-python tools/make_dist.py --from <卡或资源目录>
+python3 tools/make_dist.py --from <卡或资源目录>
 ```
 
-pack 包含 `System/`（卡上脚本和启动器）和 `tsuchi/`（字体、图标、音效、翻译、
-主题和 HUD）。它是 C 启动器和 OS 镜像之间唯一的接口。
+输出目录包含 `System/`（卡侧脚本与启动器程序）和 `tsuchi/`（字体、图标、音效、翻译、主题与 HUD），它是 C 启动器与底层 OS 镜像之间的唯一接口。
 
-### OS 镜像和更新包
+### 构建完整 OS 镜像与 `.bosupd`
 
 ```sh
-# 首次运行会自动下载公共 prepared bundle，不需要厂商镜像。
-# rootfs -> QEMU smoke test -> image -> 注入启动器 -> .bosupd
+# 首次运行会自动下载公共 prepared bundle，不需要准备原厂镜像
+# rootfs -> QEMU 冒烟测试 -> 磁盘镜像 -> 注入启动器 -> .bosupd
 TSUCHI_PACK=$PWD/work/dist/tsuchi sh os/build-tsuchios.sh rgcubexx
 ```
 
-需要 Linux 或 WSL、Docker 和 QEMU/binfmt。输出：
+构建环境需要 Linux 或 WSL，并安装 Docker 与 QEMU/binfmt。产物输出位置：
 
 ```text
 os/work/rgcubexx/tsuchios-rgcubexx-<版本>.img.zip
 os/work/rgcubexx/tsuchios-rgcubexx-<版本>.bosupd
 ```
 
-构建可复现：`os/manifest/prepared/` 指向公共 prepared bundle，不需要厂商原始
-镜像。
+`os/manifest/prepared/` 锁定了公开的 prepared bundle 清单，整个镜像构建过程可复现。
 
-## CI
+## CI 自动构建
 
-GitHub Actions 可以测试并构建发布产物。`.github/workflows/build.yml` 会：
+仓库中的 `.github/workflows/build.yml` 负责自动化测试与发版：
 
-- 每次 push/PR 运行仓库 hygiene 和主机测试；
-- 构建静态 aarch64 启动器；
-- 在 tag 或手动触发时，下载公共 prepared bundle、构建 pack、用 Docker/QEMU
-  构建镜像和更新包，并上传三个发布文件；
-- 在 `v*` tag 上自动附加到 GitHub Release。
+- 每次 push 或 PR 自动执行仓库规范检查、主机端测试套件以及静态 aarch64 启动器交叉编译；
+- 推送 tag 或手动触发时，拉取公共 prepared bundle，打包前端资源，通过 Docker/QEMU 构建完整镜像与 `.bosupd` 更新包，并上传全部三个产物；
+- 推送 `v*` 标签时自动创建并发布 GitHub Release。
 
-镜像 job 使用标准 Ubuntu runner（Docker、QEMU，约 15 GB 临时磁盘），不需要
-secret。本地测试命令见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+整个镜像构建流程只需标准 GitHub Ubuntu runner，无需配置额外 Secret。本地测试方法详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 实机状态
+## 实机验证记录
 
-2026-11-28 在真实 **RG CubeXX**（720×720，双卡）上验证：
+已于 2026-11-28 在真实 **RG CubeXX**（720×720，双卡）上完成以下验证：
 
-- 启动、显示、按键、截图；
-- 91 个核心（`osctl cores`）；
-- 英文 UI 和双语存档共享页；
-- 游戏内静态 HUD 和实时 `SHOW_MSG` OSD；
-- 局域网存档上传；
-- 蓝牙扫描和 PIN 输入页；
-- OTA 0.3.2 → 0.3.3 → 0.4.0。
+- 冷启动、framebuffer 显示、手柄按键输入与截屏
+- 91 个 libretro 核心（`osctl cores`）
+- 英文界面与双语存档共享页面
+- 游戏内静态 HUD 与音量/亮度实时 `SHOW_MSG` 提示
+- 局域网存档上传与下载
+- 蓝牙扫描及 PIN 配对码输入页
+- A/B OTA 升级（0.3.2 → 0.3.3 → 0.4.0）
 
-仍需实机：640×480 / 720×480 / 480×640 黑边布局（算术已由
-`tools/tests/test-scale.sh` 覆盖）、真实外设的完整蓝牙 PIN 配对，以及原厂
-app 树存在时的 PSP/NDS/OpenBOR 启动。验证用的 RG CubeXX 原厂树只有
-RetroArch。
+待实机进一步确认的项目：640×480 / 720×480 / 480×640 黑边缩放（坐标计算已由 `tools/tests/test-scale.sh` 覆盖）、真实蓝牙手柄/耳机的完整 PIN 配对流程，以及放入原厂应用目录后的 PPSSPP / Drastic / OpenBOR 启动（本次实机验证用的原厂镜像仅包含 RetroArch）。
 
-## 文档
+## 文档站点与技术资料
 
-用户向导（安装、每个界面、热键），中文和 English：
+完整双语用户手册（刷机教程、界面逐页介绍、热键速查与路线图）：
 
-**<https://aoxzh.github.io/tsuchios/>**
+**<https://aoxzh.github.io/tsuchios/zh/>**
 
-在仓库根目录本地预览：
+在仓库根目录本地预览文档站点：
 
 ```sh
-python -m pip install -r site/requirements.txt
-python -m mkdocs serve -f site/mkdocs.yml
+python3 -m pip install -r site/requirements.txt
+python3 -m mkdocs serve -f site/mkdocs.yml
 ```
 
-`.github/workflows/docs.yml` 在每个 pull request 上构建站点，并在 `main`
-上用 GitHub Pages 发布。仓库的 Pages 来源要选 **GitHub Actions**
-（Settings → Pages）。设备手册（`os/overlay/usr/share/os/AGENTS.md`，
-也就是 `osctl agents` 打印的那份）被包含进 Agent 页，没有第二份拷贝。
+`.github/workflows/docs.yml` 会在每次 PR 时校验文档构建，并在合入 `main` 后自动部署到 GitHub Pages（仓库 **Settings → Pages** 来源需选择 **GitHub Actions**）。其中 Agent 页面直接引用 `os/overlay/usr/share/os/AGENTS.md`，避免维护两份内容。
+
+仓库内技术文档：
 
 - [架构地图与单一事实来源规则](docs/architecture.md)
 - [游戏内菜单与 HUD 叠加层](docs/ingame.md)
 - [实机验证清单](docs/hardware-validation.md)
-- [0.5.3 发布说明](docs/release-0.5.3.md)
-- [0.5.2 发布说明](docs/release-0.5.2.md)
-- [0.5.1 发布说明](docs/release-0.5.1.md)
-- [0.5.0 发布说明](docs/release-0.5.0.md)
-- [0.4.0 发布说明](docs/release-0.4.0.md)
-- [Agent 控制设计](docs/agent-control.md)
-- [设备上打印的 agent 手册](os/overlay/usr/share/os/AGENTS.md)
-- [存档共享](docs/saveshare.md)
-- [主题](docs/themes.md)
-- [元数据刮削](docs/scraper.md)
-- [为什么用 32 位 RetroArch](docs/retroarch-arch.md)
-- [H700 同类系统与自动存档/恢复](docs/h700-peers.md)
+- 发布说明：[0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
+- [Agent 控制面设计](docs/agent-control.md) · [设备内置 Agent 手册](os/overlay/usr/share/os/AGENTS.md)
+- [存档共享](docs/saveshare.md) · [主题系统](docs/themes.md) · [元数据刮削](docs/scraper.md)
+- [为什么选用 32 位 RetroArch](docs/retroarch-arch.md) · [H700 同类系统与存档/续玩调研](docs/h700-peers.md)
 
 ## 致谢与许可
 
-- 作者：[@aoxzh](https://x.com/aoxzh)。欢迎在 X 关注：
-  <https://x.com/aoxzh>。
-- Fork 自 [BaseOS](https://github.com/pvaibhav/BaseOS)，作者 pvaibhav；
-  `os/` 目录从上游导入，`os/UPSTREAM` 记录 commit。
-- RetroArch 是 GPLv3；libretro 核心和厂商二进制有各自许可。它们**不在**本
-  仓库和发布镜像里，`tools/stock/make_runtime.sh` 从原厂 mod 镜像中提取。
-- 图标由开放图标集生成；见 `tools/icons/` 和各 pack 随附的许可文件。
-- 启动器源码许可：见 [`LICENSE`](LICENSE)。
+- 作者：[@aoxzh](https://x.com/aoxzh)（[X / Twitter](https://x.com/aoxzh)）。
+- 底层系统 Fork 自 pvaibhav 的 [BaseOS](https://github.com/pvaibhav/BaseOS)，上游提交记录见 `os/UPSTREAM`。
+- RetroArch 采用 GPLv3 协议，各 libretro 核心及厂商应用遵循各自许可，均**不包含**在本仓库或发布镜像内，需通过 `tools/stock/make_runtime.sh` 从原厂镜像自行提取。
+- 图标包基于开源图标集构建，详见 `tools/icons/` 及各图标包附带的许可文件。
+- 启动器源码许可协议见 [`LICENSE`](LICENSE)。

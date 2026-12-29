@@ -1,47 +1,43 @@
 # TsuchiOS
 
-TsuchiOS 是给全志 H700 掌机用的一个小系统，在 **RG CubeXX**（720×720）上验证过。
-开机大约两秒进启动器。没有 Android，没有桌面，也不需要账号。
+TsuchiOS 是一套专为全志 H700 掌机打造的轻量级 Linux 系统，已在 **RG CubeXX**（720×720）上完成实机验证。开机约两秒直达游戏列表，没有 Android、没有桌面环境，也不需要登录账号。
 
-它同时给两种用法：
+它的设计同时照顾到两种使用方式：
 
-- **你在机器上用。** 游戏列表、封面、合集、主题、Wi-Fi、待机、暂停菜单。
-- **Agent 通过 SSH 用。** 设备自己带说明书。第一条命令是 `osctl doctor`。
-  按键能做的事，`osctl ui key` 也能做。
+- **日常手持游玩**：流畅的游戏列表、封面展示、自定义合集、多套主题、Wi-Fi 联网、待机唤醒以及游戏内快捷菜单。
+- **AI Agent 远程操控**：设备自带完整说明书，并通过 SSH / ADB 提供 `osctl` 控制面。连上后运行 `osctl doctor` 即可自检；手柄按键能做的操作，都可以用 `osctl ui key` 远程执行。
 
-作者 [@aoxzh](https://x.com/aoxzh)。当前版本：**0.5.3**。
+作者 [@aoxzh](https://x.com/aoxzh)，当前版本：**0.5.4**。
 
 ## 下载
 
-最新文件在
-[GitHub Releases](https://github.com/aoxzh/tsuchios/releases/latest)。
+前往 [GitHub Releases](https://github.com/aoxzh/tsuchios/releases/latest) 获取最新版：
 
-| 文件 | 用途 |
+| 文件 | 说明 |
 |---|---|
-| `tsuchios-rgcubexx-<version>.img.zip` | 刷一次到系统卡（TF1）。 |
-| `tsuchios-rgcubexx-<version>.bosupd` | A/B 更新。拷到卡根目录再重启。 |
-| `tsuchios-rgcubexx-<version>-pack.zip` | 只更新启动器和资源，不重刷系统。 |
+| `tsuchios-rgcubexx-<version>.img.zip` | 完整系统镜像，首次刷机写入 TF1 系统卡。 |
+| `tsuchios-rgcubexx-<version>.bosupd` | A/B 升级包，放到游戏卡根目录后重启即可更新。 |
+| `tsuchios-rgcubexx-<version>-pack.zip` | 仅包含启动器和资源包，适合不重刷系统直接更新前端。 |
 
-旁边有 `SHA256SUMS.txt`。刷之前对一下。
+每次发布都会附带 `SHA256SUMS.txt`，建议刷卡前核对校验值。
 
-发布镜像里**没有** RetroArch、核心、ROM 和原厂固件。要这些的话，看
-[安装与更新](install.md)。
+发布镜像**不包含** RetroArch、模拟核心、ROM 或原厂固件，需要的话请参考[安装与更新](install.md)里的运行时提取步骤。
 
-## 从这里开始
+## 快速导航
 
-1. [安装与更新](install.md) — 刷卡，以及之后怎么更新还不丢存档。
-2. [界面导览](tour/index.md) — 每个界面是干什么的。
-3. [导览地图](tour/map.md) — 所有页面，以及怎么打开。
-4. [热键](hotkeys.md) — 启动器里和游戏里的按键。
-5. [Agent 控制](tour/agent.md) — 先看、再动、再核对。
+1. [安装与更新](install.md) — 首次刷卡，以及后续无损升级方法。
+2. [界面导览](tour/index.md) — 逐一了解启动器里的各个页面。
+3. [导览地图](tour/map.md) — 全页面索引及对应的按键 / `osctl` 入口。
+4. [热键](hotkeys.md) — 启动器内与游戏内的按键对照表。
+5. [Agent 控制](tour/agent.md) — SSH / MCP 接入指南与标准操作闭环。
 
-## 和 MustardOS 不一样、而且要留着的
+## 与 MustardOS 的设计取舍
 
-MustardOS（muOS）是「完整掌机系统」的参照。TsuchiOS 不是它的移植。这些是故意留下的：
+MustardOS（muOS）是 H700 平台上功能非常完整的参考标杆，但 TsuchiOS 并不是它的复刻，而是刻意保留了几项不同的重心：
 
-- 大约两秒开机，A/B 槽失败可以退回。
-- 中文和拼音是找游戏的一种方式，不是后贴的翻译。
-- 一个静态启动器，直接画到 framebuffer，不依赖 SDL。
-- 启动器崩了，agent 仍然能通过 `osctl` 操作设备。
+- **两秒级冷启动 + A/B 槽位回滚**，让系统升级更稳妥。
+- **原生的中文与拼音检索体验**，拼音搜索和按拼音首字母跳转都是一等公民。
+- **单一静态 C 启动器**，直接写 framebuffer，不依赖 SDL 或桌面合成器。
+- **独立于前端的远程控制面**，即使启动器异常退出，依然可以通过 `osctl` 排查和恢复。
 
-还比 muOS 薄的地方在[路线图](roadmap.md)，按仓库里的对照表写，不按愿望写。
+想了解目前与 muOS 相比还缺少哪些功能，可以查看[路线图](roadmap.md)。

@@ -1,51 +1,43 @@
 # TsuchiOS
 
-TsuchiOS is a small operating system for Anbernic H700 handhelds, tested on the
-**RG CubeXX** (720×720). Power on and the launcher is on screen in about two
-seconds. There is no Android, no desktop, and no account.
+TsuchiOS is a fast, lightweight Linux operating system for Anbernic H700 handhelds, tested on the **RG CubeXX** (720×720). Cold boot to the game list takes roughly two seconds — no Android, no heavy desktop stack, and no accounts.
 
-It is built for two kinds of use at once:
+It is designed to work equally well in two ways:
 
-- **You, on the device.** A game list, covers, collections, themes, Wi-Fi,
-  standby, and a pause menu.
-- **An agent, over SSH.** The device carries its own manual. `osctl doctor`
-  is the first command. The same controls exist as buttons and as
-  `osctl ui key`.
+- **In your hands:** a clean game library with box art, collections, themes, Wi-Fi, standby, and an in-game pause menu.
+- **Driven remotely by an AI agent:** every device carries its own manual and exposes a full CLI (`osctl`) over SSH and ADB. Start with `osctl doctor`; everything you can do with physical buttons can also be driven via `osctl ui key`.
 
-By [@aoxzh](https://x.com/aoxzh). Current release: **0.5.3**.
+Created by [@aoxzh](https://x.com/aoxzh). Current release: **0.5.4**.
 
-## Download
+## Downloads
 
-Get the latest files from the
-[GitHub Releases page](https://github.com/aoxzh/tsuchios/releases/latest).
+Get the latest release from [GitHub Releases](https://github.com/aoxzh/tsuchios/releases/latest):
 
-| File | Use |
+| File | Purpose |
 |---|---|
-| `tsuchios-rgcubexx-<version>.img.zip` | Flash once to the system card (TF1). |
-| `tsuchios-rgcubexx-<version>.bosupd` | A/B update. Copy to the card and reboot. |
-| `tsuchios-rgcubexx-<version>-pack.zip` | Launcher and assets only, without reflashing the OS. |
+| `tsuchios-rgcubexx-<version>.img.zip` | Full system image for TF1. Flash once for a fresh install. |
+| `tsuchios-rgcubexx-<version>.bosupd` | A/B update package. Copy to the card root and reboot. |
+| `tsuchios-rgcubexx-<version>-pack.zip` | Launcher binary and UI assets only, for updating without reflashing. |
 
-`SHA256SUMS.txt` is published next to the files. Check it before you flash.
+`SHA256SUMS.txt` is published alongside every release so you can verify downloads before flashing.
 
-TsuchiOS does **not** include RetroArch, cores, ROMs, or vendor firmware.
-[Install and update](install.md) says where those come from if you want them.
+TsuchiOS does **not** bundle RetroArch, libretro cores, ROMs, or vendor firmware. See [Install and update](install.md) for how to extract the stock runtime.
 
-## Start here
+## Where to start
 
-1. [Install and update](install.md) — flash the card, then update without losing saves.
-2. [Grand Tour](tour/index.md) — what each screen is for.
-3. [Tour map](tour/map.md) — every page, and how to open it.
-4. [Hotkeys](hotkeys.md) — the buttons, in the launcher and in a game.
-5. [Agent control](tour/agent.md) — the discovery loop (`osctl doctor`, then act, then look again).
+1. [Install and update](install.md) — flash your SD card and update later without losing saves.
+2. [Grand Tour](tour/index.md) — walk through the launcher screens and features.
+3. [Tour map](tour/map.md) — quick index of every screen and how to reach it.
+4. [Hotkeys](hotkeys.md) — button bindings in the launcher and inside games.
+5. [Agent control](tour/agent.md) — connect over SSH/MCP and run the check → act → verify workflow.
 
-## What stays different from MustardOS
+## How it differs from MustardOS
 
-MustardOS (muOS) is the reference for “a complete handheld CFW”. TsuchiOS is
-not a port of it. The parts we keep on purpose:
+MustardOS (muOS) is the gold standard for a full-featured H700 CFW, and TsuchiOS does not try to clone it. Instead, TsuchiOS optimizes deliberately for a few priorities:
 
-- Boot in about two seconds, with an A/B slot that can roll back.
-- Chinese and pinyin as a first-class way to find games, not a translation pasted on later.
-- One static launcher. It draws straight to the framebuffer. It does not need SDL.
-- An agent can drive the device from the first boot, including when the launcher has crashed.
+- **Two-second boot with A/B rollback** so system updates stay safe and recoverable.
+- **First-class Chinese & pinyin browsing** built directly into search and A–Z letter jumps.
+- **A single static C framebuffer launcher** with no SDL or compositor overhead.
+- **Out-of-the-box agent control** via `osctl` in the rootfs, even if the launcher crashes.
 
-The [roadmap](roadmap.md) is the honest list of what is still thinner than muOS.
+Check the [Roadmap](roadmap.md) for a candid breakdown of what is implemented and where muOS still goes further.

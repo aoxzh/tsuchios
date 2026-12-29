@@ -2,71 +2,43 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**A small, fast, AI-agent-friendly operating system for the Anbernic H700.**
+A lightweight, fast Linux handheld OS for the Anbernic H700 — designed for everyday play and remote AI-agent control out of the box.
 
-By [@aoxzh](https://x.com/aoxzh) · [Follow on X](https://x.com/aoxzh) ·
-[Download](../../releases/latest)
+Created by [@aoxzh](https://x.com/aoxzh) · [Follow on X](https://x.com/aoxzh) · [Download Latest](../../releases/latest) · [User Guide](https://aoxzh.github.io/tsuchios/)
 
-TsuchiOS is a complete handheld system: a BusyBox OS on Anbernic's H700
-kernel, a launcher written from scratch in C for the 720×720 panel, and a
-control surface that an AI agent can discover, drive and audit from the first
-boot. No Android, no systemd, no desktop stack.
+TsuchiOS combines a minimal BusyBox rootfs built on Anbernic's H700 kernel, a custom C launcher written directly against the 720×720 framebuffer, and a scriptable control plane (`osctl`) that both humans and AI agents can inspect and drive over SSH or ADB. There is no Android layer, no systemd, and no heavy desktop stack.
 
-Power on and the launcher is on screen in about two seconds. SSH, a JSON API
-and the device's own operating manual are already running.
+From cold power-on, you land in the game list in roughly two seconds, with SSH, a JSON control interface, and the device's built-in manual already up and ready.
 
 ![TsuchiOS home screen with the Material icon pack](docs/img/home-ai.png)
 
-## Download
+## Downloads
 
-Current release: **0.5.3**. Get the latest from the
-[Releases page](../../releases/latest). Every release contains:
+Current release: **0.5.4** ([release notes](docs/release-0.5.4.md)). Grab the latest build from the [Releases page](../../releases/latest):
 
-| File | Use |
+| File | Purpose |
 |---|---|
-| `tsuchios-rgcubexx-<version>.img.zip` | Flash once to the system card (TF1). Includes the OS, launcher and HUD. |
-| `tsuchios-rgcubexx-<version>.bosupd` | A/B update: copy to the card root and reboot. |
-| `tsuchios-rgcubexx-<version>-pack.zip` | Launcher/assets only, for updating an existing card without reflashing. |
+| `tsuchios-rgcubexx-<version>.img.zip` | Full disk image for the system card (TF1). Flash once; includes the OS, launcher, and HUD. |
+| `tsuchios-rgcubexx-<version>.bosupd` | A/B over-the-air update payload. Drop on the card root and reboot. |
+| `tsuchios-rgcubexx-<version>-pack.zip` | Launcher binary and assets only, for updating an existing card without reflashing. |
 
-`SHA256SUMS.txt` is published next to the files. The tested target is the
-**RG CubeXX (720×720)**. The OS build matrix inherits the other H700 models
-from BaseOS, but they have not been validated on physical units by this
-project.
+Every release includes `SHA256SUMS.txt`. Hardware testing is focused on the **RG CubeXX (720×720)**; other H700 models inherit BaseOS's build matrix, though they have not been verified on physical units yet.
 
-## What it is
+## Highlights
 
-- **Fast and direct.** The launcher draws ARGB into `/dev/fb0`; there is no X,
-  Wayland or compositor. Idle CPU stays in the low single digits.
-- **Made for the square screen.** A 720×720 layout with a system rail, cover
-  flow and a footer that always says what the buttons do. Smaller panels
-  (640×480, 720×480, 480×640) are letterboxed; HDMI keeps a centred 720×720
-  picture.
-- **A real library.** Scans `Roms/<SYSTEM>/` on both cards, hides multi-disc
-  side files, reads EmulationStation `gamelist.xml`, and uses `covers.pack`
-  plus per-ROM `Imgs/<name>.png` for covers.
-- **Finding things.** Chinese/English UI, pinyin initials and full-pinyin
-  search, English aliases, favourites, named collections, recently played,
-  play time, name/recent/most-played sorting, and L2/R2 letter jump (Chinese
-  titles group by pinyin).
-- **Making it yours.** Colour themes, icon packs, 115% large text, high
-  contrast, reduced motion, and a theme manager that imports a folder or zip.
-- **Playing.** Per-system shaders and bezels, per-game core overrides, save
-  states with previews, a TsuchiOS HUD over the game, live volume/brightness
-  OSD, a quick menu (`MENU + SELECT`), RetroArch's native menu (`MENU`), video
-  previews and optional metadata scraping.
-- **Sharing.** Save sharing over the LAN on HTTP :8787. A computer needs only a
-  browser; no account, no cloud, no client software.
-- **System things.** Wi-Fi, Bluetooth (Just Works plus PIN / confirmation-code
-  entry), SSH toggle and password change, battery/volume/brightness, standby
-  that keeps the network alive, USB storage, A/B updates, and a settings
-  backup onto the games card (Apps → 维护, or `osctl backup`).
-- **Agent control.** `osctl` lives in the rootfs, not on the games card. It
-  still answers when the launcher has crashed, a card is missing or the system
-  card is read-only.
+- **Direct framebuffer UI.** The launcher renders ARGB straight to `/dev/fb0` with no X11, Wayland, or compositor overhead, keeping idle CPU usage minimal.
+- **Built around the 720×720 square panel.** Top system rail, cover art panel, and keycap button prompts on every screen. Smaller panels (640×480, 720×480, 480×640) scale cleanly with letterboxing, and HDMI keeps a centered 720×720 canvas.
+- **Organized game library.** Scans `Roms/<SYSTEM>/` across both SD slots, collapses multi-disc side files (`.m3u`, `.cue`, `.gdi`), reads EmulationStation `gamelist.xml`, and loads covers from `covers.pack` or per-ROM `Imgs/<name>.png`.
+- **Fast search & browsing.** Full Chinese/English UI, pinyin initials and full-pinyin search, built-in English aliases, favorites, custom collections, recent history, play-time tracking, flexible sorting, and `L2`/`R2` A–Z jumping (with Chinese titles grouped by pinyin).
+- **Customizable look & accessibility.** Color themes, four icon packs (Classic, Material, Phosphor, Lucide), 115% large text, high-contrast mode, reduced motion, and a theme manager supporting local folders, `.zip` imports, and custom catalog URLs.
+- **Tuned for play.** Per-system shaders and bezels, per-game core overrides, save-state previews, an in-game HUD, live volume/brightness OSD, a TsuchiOS quick menu (`MENU + SELECT`), native RetroArch menu (`MENU`), video previews, and optional metadata scraping.
+- **Zero-setup LAN save sharing.** Built-in HTTP server on port `:8787` lets you upload or download saves from any browser on your local network — no accounts, cloud storage, or companion apps required.
+- **Everyday handheld utilities.** Wi-Fi, Bluetooth (Just Works and PIN/passkey pairing), SSH toggle and password management, battery/volume/brightness controls, network-aware standby, USB mass-storage mode, A/B updates, and one-click settings backup (`Apps → Maintenance`, or `osctl backup`).
+- **Resilient remote control.** `osctl` lives in the rootfs rather than the games card, so you can still diagnose, restart, or recover the device even if the launcher crashes, TF2 is removed, or TF1 is read-only.
 
 ## Screenshots
 
-Screenshots use a demo library with original placeholder art, not ROMs.
+All screenshots use a demo library with original placeholder artwork (no copyrighted ROMs or box art).
 
 | Games | Settings |
 |---|---|
@@ -76,157 +48,127 @@ Screenshots use a demo library with original placeholder art, not ROMs.
 
 ![Power menu](docs/img/power-menu.png)
 
-## Install
+## Installation
 
-### You need
+### What you'll need
 
-- An Anbernic RG CubeXX (tested) or another H700 handheld.
-- A microSD card (one card is enough; two cards are supported).
-- A card reader and a flashing tool: balenaEtcher, Raspberry Pi Imager or
-  `dd`.
+- An Anbernic **RG CubeXX** (tested) or another H700 handheld.
+- At least one microSD card (single-card and dual-card setups are both supported).
+- A card reader and an image writer such as balenaEtcher, Raspberry Pi Imager, or `dd`.
 - The release image `tsuchios-rgcubexx-<version>.img.zip`.
 
-### Flash
+### First-time flash
 
-1. Download the image from [Releases](../../releases/latest) and unzip it.
-2. Flash the `.img` to the card. **This erases the card.**
-3. Insert it as TF1 and power on. The first boot expands the data partition,
-   then starts the launcher.
-4. Add games under `Roms/<SYSTEM>/` on the games card (TF2), or on the same
-   card. Optional covers go next to a ROM as `Imgs/<name>.png`.
-5. Optional: install the stock 32-bit RetroArch runtime (see
-   [Stock games runtime](#stock-games-runtime)).
-6. Change the SSH password in **System → SSH**, or edit `ssh_password=` in
-   `baseos.conf` on the system card. The default is `root`.
+1. Download the `.img.zip` from [Releases](../../releases/latest) and extract it.
+2. Flash the `.img` to your microSD card (**this erases everything on the card**).
+3. Insert it into **TF1** and power on. First boot expands the `/data` partition and launches the UI.
+4. Copy your ROMs into `Roms/<SYSTEM>/` on TF2 (or on the same card if using a single card). Optional box art goes alongside ROMs in `Imgs/<name>.png`.
+5. *(Optional)* Extract and copy the stock 32-bit RetroArch runtime if you want to launch emulated games (see [Stock RetroArch runtime](#stock-retroarch-runtime)).
+6. Change the default SSH password (`root`) via **System → SSH** on the handheld, or edit `ssh_password=` in `baseos.conf` on TF1.
 
-### Update (A/B)
+### Updating (A/B)
 
-1. Copy `tsuchios-rgcubexx-<version>.bosupd` to the root of the games card.
-2. Reboot. The updater writes the inactive slot, verifies it and switches on
-   the next boot. The previous slot stays available for rollback.
-3. If you are updating from 0.3.x, also copy the contents of
-   `tsuchios-rgcubexx-<version>-pack.zip` to `/mnt/system` (make it writable
-   with `osctl syscard rw`, then `osctl syscard ro`). The `.bosupd` updates
-   the rootfs only; the launcher, HUD, English table and assets live in the
-   card pack.
+1. Place `tsuchios-rgcubexx-<version>.bosupd` in the root directory of your games card.
+2. Reboot. The updater flashes the inactive OS slot, verifies it, and switches over on the next boot while keeping the previous slot intact as a rollback target.
+3. If you are upgrading from 0.3.x (or want the latest launcher binary and assets alongside the rootfs update), copy the contents of `tsuchios-rgcubexx-<version>-pack.zip` to `/mnt/system`:
+   ```sh
+   osctl syscard rw
+   # copy System/ and tsuchi/ into /mnt/system
+   osctl syscard ro
+   ```
+   `.bosupd` updates the rootfs only; the launcher, translations, HUD, and themes live in the card pack.
 
-Settings, saves and SSH keys live in `/data` and survive updates. If the first
-boot after an update stays black, power-cycle once; the A/B trial is designed
-to fall back after repeated failed boots.
+Your settings, saves, and SSH keys live on `/data` and are preserved across updates. If the screen stays black on the first boot after an update, power-cycle the handheld — after repeated failed boots, the A/B boot counter automatically rolls back to the previous working slot.
 
-### Stock games runtime
+### Stock RetroArch runtime
 
-TsuchiOS does **not** redistribute RetroArch, cores, ROMs or vendor binaries.
-The tested runtime is the 32-bit RetroArch 1.22 in the community Anbernic H700
-Stock OS Modification:
+TsuchiOS does **not** ship RetroArch, libretro cores, BIOS files, ROMs, or vendor binaries. The tested runtime is the 32-bit RetroArch 1.22 build from the community Anbernic H700 Stock OS Modification:
 
-- <https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases>
+- Community Stock OS Mod: <https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases>
   (RG CubeXX: `RGCUBEXX-V1.0.7-BASE-20260525-mod-v3.9.9.7z.001` and `.002`)
-- Official firmware: <https://win.anbernic.com/download/>
+- Official Anbernic firmware: <https://win.anbernic.com/download/>
 
-Mount the stock rootfs and appfs, then run:
+Mount the stock rootfs and appfs on Linux/WSL, then run:
 
 ```sh
 bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 ```
 
-Copy `work/stock/` to `/mnt/system/stock/` on the system card. The same script
-copies the stock PPSSPP, Drastic and OpenBOR app trees when they are present;
-the launcher shows those apps only when their binaries exist.
+Copy the resulting `work/stock/` folder to `/mnt/system/stock/` on TF1. If PPSSPP, Drastic, or OpenBOR exist in the stock image, the script copies them as well; the launcher only displays those apps when their binaries are present.
 
-## Agents and LLMs
+## AI Agent & Automation Support
 
-TsuchiOS is meant to be handed to an agent, not just a person. The device
-carries its own operating manual, a JSON capability manifest and an audit log,
-so an LLM can discover what it can do before it does it.
+TsuchiOS treats automation as a first-class feature. Every device ships with its own operating manual, a machine-readable capability manifest, and an append-only audit log so an LLM or script can inspect the system before taking action.
 
-### Connect and discover
+### Connecting & inspecting
 
 ```sh
-ssh root@tsuchi.local osctl doctor   # health + evidence (JSON)
-ssh root@tsuchi.local osctl agents   # the operating manual (Markdown)
+ssh root@tsuchi.local osctl doctor   # health check & diagnostics (JSON)
+ssh root@tsuchi.local osctl agents   # on-device manual (Markdown)
 ssh root@tsuchi.local osctl ai       # capability manifest (JSON)
 ```
 
-The default password is `root`. For prompt-free key login:
+The default password is `root`. To set up passwordless SSH key login:
 
 ```sh
 ssh root@tsuchi.local "osctl ssh add-key '$(cat ~/.ssh/id_ed25519.pub)'"
 ```
 
-USB-only recovery works too: `adb shell osctl info`. The device manual is
-`os/overlay/usr/share/os/AGENTS.md`; it is the same text `osctl agents` prints.
+Over USB (even without Wi-Fi), ADB works identically: `adb shell osctl info`. The on-device manual is `os/overlay/usr/share/os/AGENTS.md`, which is the exact document printed by `osctl agents`.
 
-Common operations:
+Everyday commands:
 
 ```sh
 osctl info
 osctl doctor
-osctl shot                           # screenshot -> JSON with a path
+osctl shot                           # capture screenshot -> JSON with file path
 osctl ui state
 osctl ui screen apps
 osctl ui key down down a
 osctl ui launch 1942
 osctl settings set brightness 70
-osctl power sleep                    # standby keeps Wi-Fi/SSH alive
+osctl power sleep                    # standby while keeping Wi-Fi/SSH online
 osctl game save
-osctl save on                        # LAN save sharing on :8787
-osctl update <url|file> --reboot     # A/B update
-osctl logs agent                     # what earlier agents did
+osctl save on                        # start LAN save sharing on :8787
+osctl update <url|file> --reboot     # apply an A/B update
+osctl logs agent                     # inspect recent agent actions
 ```
 
-Query commands print JSON; exit codes are stable: `0` ok, `1` failed, `2`
-usage, `3` launcher not running. `osctl help --json` lists every command.
+Query subcommands output JSON and use consistent exit codes: `0` success, `1` error, `2` invalid usage, `3` launcher not running. Run `osctl help --json` for the complete command list.
 
-### Install the Claude Code skill
+### Claude Code & Agent Skill
 
-The repository contains a ready-to-use skill at
-`.claude/skills/tsuchi-device/SKILL.md`. It is generated from the device manual,
-so the two cannot drift:
+This repository includes a ready-made skill at `.claude/skills/tsuchi-device/SKILL.md`, generated directly from `AGENTS.md` so the two stay in sync:
 
 ```sh
-sh tools/os/sync-skill.sh            # regenerate after editing AGENTS.md
+sh tools/os/sync-skill.sh            # regenerate after updating AGENTS.md
 ```
 
-There is nothing to download from a marketplace; the skill is a plain Markdown
-file.
-
-- **Project-local:** open this repository in Claude Code. It loads
-  `.claude/skills/tsuchi-device/SKILL.md` automatically.
-- **User-wide (all projects):**
-
+- **Inside this repo:** Claude Code discovers `.claude/skills/tsuchi-device/SKILL.md` automatically.
+- **Globally (for all projects):**
   ```sh
   mkdir -p ~/.claude/skills
   cp -r .claude/skills/tsuchi-device ~/.claude/skills/
   ```
-
-  PowerShell:
-
+  On Windows PowerShell:
   ```powershell
   New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
   Copy-Item -Recurse .claude\skills\tsuchi-device "$env:USERPROFILE\.claude\skills\"
   ```
+- **Other agents (Codex, Cursor, Aider, etc.):** Have them read `os/overlay/usr/share/os/AGENTS.md` or run `osctl agents` on the handheld.
 
-- **Other agents:** point them at `os/overlay/usr/share/os/AGENTS.md`, or have
-  them run `osctl agents` on the device. The same manual works for Codex,
-  Cursor, Aider or a plain shell agent.
+### MCP Server
 
-### MCP server
+`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the `osctl` surface as 81 MCP tools over SSH or ADB, returning screenshots directly as PNG images. It requires Python 3 (`paramiko` is optional: with it, both password and key auth work; without it, the server falls back to system `ssh`/`scp` in batch mode, which requires key login via `osctl ssh add-key`).
 
-`tools/tsuchi-mcp/tsuchi_mcp.py` exposes the same surface as 27 MCP tools over
-SSH or ADB, including screenshots as PNG. It needs Python 3. `paramiko` is
-optional: with it, password or key auth works; without it the server uses the
-system `ssh`/`scp` in batch mode, which needs key login (`osctl ssh add-key`).
-
-Add this to the MCP configuration of Claude Code (`.mcp.json`), Claude Desktop
-or any MCP client. Use an absolute path to the script:
+Add this block to `.mcp.json` (Claude Code), Claude Desktop, or any MCP client, using the absolute path to the script:
 
 ```json
 {
   "mcpServers": {
     "tsuchi": {
       "command": "python3",
-      "args": ["/absolute/path/to/tsuchi/tools/tsuchi-mcp/tsuchi_mcp.py"],
+      "args": ["/absolute/path/to/tsuchios/tools/tsuchi-mcp/tsuchi_mcp.py"],
       "env": {
         "TSUCHI_HOST": "tsuchi.local",
         "TSUCHI_USER": "root",
@@ -237,53 +179,42 @@ or any MCP client. Use an absolute path to the script:
 }
 ```
 
-Useful environment variables:
+Configuration environment variables:
 
-| Variable | Meaning |
+| Variable | Description |
 |---|---|
-| `TSUCHI_HOST` | hostname or IP (default `tsuchi.local`) |
-| `TSUCHI_USER` | SSH user (default `root`) |
-| `TSUCHI_KEY` | private key file |
-| `TSUCHI_PASS` | password (default `root`; requires `paramiko`) |
+| `TSUCHI_HOST` | Hostname or IP address (default `tsuchi.local`) |
+| `TSUCHI_USER` | SSH username (default `root`) |
+| `TSUCHI_KEY` | Path to SSH private key |
+| `TSUCHI_PASS` | SSH password (default `root`; requires `paramiko`) |
 | `TSUCHI_TRANSPORT` | `ssh` (default) or `adb` |
 | `TSUCHI_PORT` | SSH port (default `22`) |
 
-### A safe agent loop
+### Recommended Agent Workflow
 
-1. **Look first:** `osctl doctor`, `osctl info`, `osctl ui state`.
-2. **Act through the control plane:** `osctl ui key`, `osctl ui screen`,
-   `osctl ui launch`, `osctl settings`.
-3. **Verify:** take a screenshot with `osctl shot`, or read `osctl ui state`.
-4. **Leave a trail:** state-changing commands are appended to
-   `/data/os/agent.log`; read it with `osctl logs agent`.
+1. **Check state first:** run `osctl doctor`, `osctl info`, or `osctl ui state`.
+2. **Drive through `osctl`:** use `osctl ui key`, `osctl ui screen`, `osctl ui launch`, and `osctl settings` instead of editing config files by hand.
+3. **Confirm the result:** grab a frame with `osctl shot` or re-read `osctl ui state`.
+4. **Audit changes:** every state-changing command is logged to `/data/os/agent.log` and readable via `osctl logs agent`.
 
-The launcher speaks a request/ack protocol, so `osctl ui key` returns only after
-the UI handled the input. That makes scripted navigation deterministic. If the
-launcher is down, exit code `3` says so and `osctl frontend restart` brings it
-back.
+Because the launcher uses a synchronous request/ack protocol, `osctl ui key` waits until the UI has processed the key before returning, making automated navigation reliable. If the launcher isn't running, commands exit with code `3` and `osctl frontend restart` brings it right back.
 
-## Security and privacy
+## Security & Privacy
 
-The default posture is deliberately open so an agent can take over a fresh
-device: SSH and ADB are enabled and the initial password is `root`. Change it
-before using the device on a network you do not trust. `osctl doctor` keeps
-warning until the password is changed.
+Out of the box, SSH and ADB are enabled with the password `root` so you (or an agent) can connect immediately after flashing. Change that password before joining an untrusted Wi-Fi network — `osctl doctor` will keep reminding you until you do.
 
-- No telemetry, no account, no cloud service.
-- Network calls are limited to NTP, the metadata scraper and theme catalogs
-  that **you** configure.
-- Save sharing is LAN-only and has no authentication. Use it on a trusted
-  network and turn it off when done.
-- Every state-changing `osctl` command is appended to `/data/os/agent.log` with
-  the time, command and source address.
+- No telemetry, no user accounts, and no cloud services.
+- Outbound network requests only happen for NTP time sync, plus any metadata scraper or theme catalog URL you explicitly configure.
+- LAN save sharing and the LAN status dashboard have no authentication; only turn them on over a trusted network and toggle them off when finished.
+- All state-changing `osctl` invocations are recorded in `/data/os/agent.log` with timestamp, command, and caller address.
 
-## Build
+## Building from Source
 
-### Launcher (cross)
+### Cross-compiling the launcher
 
 ```sh
 sudo apt install gcc-aarch64-linux-gnu libc6-dev-arm64-cross linux-libc-dev-arm64-cross
-python tools/build_cross.py --smoke
+python3 tools/build_cross.py --smoke
 ```
 
 Or compile directly on Linux:
@@ -292,112 +223,84 @@ Or compile directly on Linux:
 aarch64-linux-gnu-gcc -O2 -static -Isrc -o work/cross/tsuchi src/*.c -lm -lpthread
 ```
 
-### Card pack
+### Building the card pack
 
 ```sh
-python tools/make_dist.py --from <card-or-assets-tree>
+python3 tools/make_dist.py --from <card-or-assets-tree>
 ```
 
-The pack contains `System/` (card-side scripts and the launcher) and `tsuchi/`
-(fonts, icons, sounds, translations, themes and the HUD). It is the only
-interface between the C launcher and the OS image.
+This bundles `System/` (card-side scripts and launcher binary) and `tsuchi/` (fonts, icons, sounds, translations, themes, and HUD assets) — the clean boundary between the C launcher and the OS image.
 
-### OS image and update
+### Building the full OS image & `.bosupd`
 
 ```sh
-# The first run downloads the public prepared bundle; no vendor image needed.
-# Rootfs -> QEMU smoke test -> image -> launcher injection -> .bosupd
+# First run downloads the public prepared bundle automatically; no vendor image needed.
+# Rootfs -> QEMU smoke test -> disk image -> launcher injection -> .bosupd
 TSUCHI_PACK=$PWD/work/dist/tsuchi sh os/build-tsuchios.sh rgcubexx
 ```
 
-Requirements: Linux or WSL with Docker and QEMU/binfmt. Output:
+Requires Linux or WSL with Docker and QEMU/binfmt. Artifacts are written to:
 
 ```text
 os/work/rgcubexx/tsuchios-rgcubexx-<version>.img.zip
 os/work/rgcubexx/tsuchios-rgcubexx-<version>.bosupd
 ```
 
-The build is reproducible from the public prepared bundle in
-`os/manifest/prepared/`; vendor images are not required.
+Builds are reproducible from the public manifests under `os/manifest/prepared/`.
 
-## CI
+## Continuous Integration
 
-GitHub Actions can test and build the release artifacts. The workflow in
-`.github/workflows/build.yml`:
+`.github/workflows/build.yml` runs automatically on GitHub Actions:
 
-- runs the repository hygiene gate and the host test suite on every push/PR;
-- builds the static aarch64 launcher;
-- on a tag or manual dispatch, downloads the public prepared bundle, builds the
-  launcher pack, builds the image and update payload with Docker/QEMU, and
-  uploads the three release files;
-- on a `v*` tag, attaches them to the GitHub Release.
+- On every push and pull request: runs repository hygiene checks, the full host test suite, and a static aarch64 launcher build.
+- On tags or manual dispatch: downloads the public prepared bundle, packages the launcher assets, builds the full OS image and `.bosupd` with Docker/QEMU, and uploads all three release artifacts.
+- On `v*` tags: creates and publishes the GitHub Release automatically.
 
-The image job needs the standard GitHub-hosted Ubuntu runner (Docker, QEMU and
-about 15 GB of temporary disk); no secrets are required. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the local test commands.
+The image job runs on a standard GitHub-hosted Ubuntu runner with no repository secrets needed. See [CONTRIBUTING.md](CONTRIBUTING.md) for local test commands.
 
-## Hardware status
+## Hardware Validation Status
 
-Validated on a real **RG CubeXX** (720×720, two cards) on 2026-11-28:
+Verified on a physical **RG CubeXX** (720×720, dual-card) on 2026-11-28:
 
-- boot, display, input, screenshots;
-- 91 cores (`osctl cores`);
-- English UI and bilingual save-sharing page;
-- in-game static HUD and live `SHOW_MSG` OSD;
-- LAN save-sharing upload;
-- Bluetooth scan and PIN entry page;
-- OTA 0.3.2 → 0.3.3 → 0.4.0.
+- Cold boot, framebuffer display, gamepad input, and screenshots
+- 91 libretro cores (`osctl cores`)
+- English UI and bilingual save-sharing web page
+- In-game static HUD and live `SHOW_MSG` OSD
+- LAN save upload/download
+- Bluetooth scanning and PIN entry screen
+- A/B OTA upgrades (0.3.2 → 0.3.3 → 0.4.0)
 
-Still needs hardware: the 640×480 / 720×480 / 480×640 letterbox layouts (math
-covered by `tools/tests/test-scale.sh`), a full Bluetooth PIN pairing with a
-real peripheral, and PSP/NDS/OpenBOR launches when the stock app tree is
-present. The RG CubeXX stock tree used for validation contained only
-RetroArch.
+Still awaiting physical-hardware sign-off: 640×480 / 720×480 / 480×640 letterbox scaling (math covered by `tools/tests/test-scale.sh`), end-to-end Bluetooth PIN pairing with a real controller/headset, and launching PPSSPP / Drastic / OpenBOR when those stock app trees are installed (the test unit's stock image only included RetroArch).
 
-## Docs
+## Documentation
 
-User guide (install, every screen, hotkeys), in English and 简体中文:
+Full bilingual user guide (installation, screen-by-screen tour, hotkeys, and roadmap):
 
 **<https://aoxzh.github.io/tsuchios/>**
 
-Preview it from a checkout (repository root):
+To preview the docs site locally from the repository root:
 
 ```sh
-python -m pip install -r site/requirements.txt
-python -m mkdocs serve -f site/mkdocs.yml
+python3 -m pip install -r site/requirements.txt
+python3 -m mkdocs serve -f site/mkdocs.yml
 ```
 
-`.github/workflows/docs.yml` builds the site on every pull request and
-publishes it from `main` with GitHub Pages. The Pages source has to be
-**GitHub Actions** (repository Settings → Pages). The device manual
-(`os/overlay/usr/share/os/AGENTS.md`, also `osctl agents`) is included into
-the Agent page, so that page is not a second copy.
+`.github/workflows/docs.yml` validates the site on pull requests and publishes `main` to GitHub Pages (set repository **Settings → Pages → Source** to **GitHub Actions**). The Agent page pulls `os/overlay/usr/share/os/AGENTS.md` directly so there is only one source of truth.
 
-- [Architecture map and source-of-truth rules](docs/architecture.md)
-- [In-game menu and HUD overlay](docs/ingame.md)
-- [Hardware validation](docs/hardware-validation.md)
-- [Release notes 0.5.3](docs/release-0.5.3.md)
-- [Release notes 0.5.2](docs/release-0.5.2.md)
-- [Release notes 0.5.1](docs/release-0.5.1.md)
-- [Release notes 0.5.0](docs/release-0.5.0.md)
-- [Release notes 0.4.0](docs/release-0.4.0.md)
-- [Agent control design](docs/agent-control.md)
-- [Agent manual, as printed on the device](os/overlay/usr/share/os/AGENTS.md)
-- [Save sharing](docs/saveshare.md)
-- [Themes](docs/themes.md)
-- [Metadata scraper](docs/scraper.md)
-- [32-bit RetroArch decision](docs/retroarch-arch.md)
-- [H700 peers and save/resume](docs/h700-peers.md)
+Technical docs in this repo:
 
-## Credits and licences
+- [Architecture map & source-of-truth rules](docs/architecture.md)
+- [In-game menu & HUD overlay](docs/ingame.md)
+- [Hardware validation checklist](docs/hardware-validation.md)
+- [Release notes 0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
+- [Agent control design](docs/agent-control.md) · [On-device agent manual](os/overlay/usr/share/os/AGENTS.md)
+- [Save sharing](docs/saveshare.md) · [Themes](docs/themes.md) · [Metadata scraper](docs/scraper.md)
+- [Why 32-bit RetroArch](docs/retroarch-arch.md) · [H700 peers & save/resume notes](docs/h700-peers.md)
 
-- Created by [@aoxzh](https://x.com/aoxzh). Follow on X:
-  <https://x.com/aoxzh>.
-- Forked from [BaseOS](https://github.com/pvaibhav/BaseOS) by pvaibhav. The
-  `os/` directory starts as an import; `os/UPSTREAM` records the commit.
-- RetroArch is GPLv3; libretro cores and vendor binaries have their own
-  licences. They are **not** in this repository or in the release image.
-  `tools/stock/make_runtime.sh` extracts them from the stock mod image.
-- Icons are generated from open icon sets; see `tools/icons/` and the licence
-  files shipped with each pack.
-- Launcher source: see [`LICENSE`](LICENSE).
+## Credits & Licences
+
+- Created by [@aoxzh](https://x.com/aoxzh) ([X / Twitter](https://x.com/aoxzh)).
+- OS base forked from [BaseOS](https://github.com/pvaibhav/BaseOS) by pvaibhav (`os/UPSTREAM` tracks the upstream commit).
+- RetroArch is licensed under GPLv3; libretro cores and vendor apps carry their own licences and are **not** bundled in this repository or release images (`tools/stock/make_runtime.sh` extracts them from your stock firmware).
+- Icon packs are built from open-source icon sets; see `tools/icons/` and the licence files shipped with each pack.
+- Launcher source code licence: see [`LICENSE`](LICENSE).

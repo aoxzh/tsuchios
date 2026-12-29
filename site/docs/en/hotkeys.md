@@ -1,78 +1,63 @@
 # Hotkeys
 
-Two layers. The launcher sees the pad when you are in the menus. Inside a
-game, RetroArch sees it, and the power daemon watches the power button and
-MENU combinations without taking the pad away from the game.
+Input handling is split into two clean layers: while you are in the menus, the launcher owns the gamepad; once a game starts, RetroArch takes over, while the background power daemon quietly listens for the power button and `MENU` combos without interfering with gameplay.
 
-## Launcher
+## Launcher controls
 
 ### Game list
 
 | Button | Action |
 |---|---|
 | Up / Down | Move one row |
-| Left / Right | Move one page |
+| Left / Right | Jump one page |
 | L1 / R1 | Previous / next section (Recent, collections, systems) |
-| L2 / R2 | Previous / next letter. `osctl ui letter M` jumps to one letter. See [Home and games](tour/home.md). |
+| L2 / R2 | Previous / next letter (`osctl ui letter M` jumps directly; see [Home and games](tour/home.md)) |
 | A | Play |
-| B | Apps |
+| B | Open Apps grid |
 | X | Game options |
 | Y | Search |
-| SELECT | Random game in the current list |
+| SELECT | Pick a random game from the current list |
 | START or MENU | Settings |
 
-### In most other pages
+### General navigation
 
-**B** goes back. **A** confirms. Up/down move the row. Left/right change a
-value when the row has one (a core, a save slot, a slider).
+On sub-pages, **A** confirms, **B** goes back, **Up/Down** moves between rows, and **Left/Right** adjusts values (cores, save slots, toggles, and sliders).
 
-### Power button
+### Power & volume buttons
 
-| Gesture | Action |
+| Action | Behavior |
 |---|---|
-| Short press | Whatever **Settings → 电源键短按** says: sleep, the power menu, or nothing. Default is sleep. |
-| Long press (about one second) | Power menu. In a game, the daemon saves and quits first, then the menu opens. |
+| Short press Power | Follows **Settings → Power → Short press**: sleep (default), power menu, or disabled. |
+| Long press Power (~1 s) | Opens the power menu. If a game is running, the daemon saves and exits cleanly first. |
+| Volume +/- | Adjusts system volume with a live on-screen indicator, both in menus and in games. |
 
-The first button after the screen blanks only wakes the screen. It is not
-treated as a press. For about 1.5 seconds after wake, the power button is
-ignored so the wake press does not immediately sleep again.
+When the screen is dimmed/blanked, the first button press wakes the display without triggering an action. For ~1.5 seconds after waking, the power button is ignored so the wake press cannot accidentally put the device back to sleep.
 
-Volume keys adjust the volume and show a toast, including on the game list.
+## In-game hotkeys
 
-## In a game
+Hold **MENU** together with another button. Defaults match the Anbernic stock layout and can be customized under **Settings → Controls → Hotkeys** (changes apply the next time you launch a game):
 
-Hold **MENU**, then the other button. Defaults match the stock hotkey table.
-Change them in **Settings → 游戏热键**. The new mapping is written into
-RetroArch's override and applies the next time a game starts.
-
-| Default | Action |
+| Combo | Action |
 |---|---|
-| MENU | RetroArch's own menu |
-| MENU + START | Quit the game |
+| MENU | Open RetroArch's native menu |
+| MENU + START | Quit game |
 | MENU + R1 | Save state |
 | MENU + L1 | Load state |
-| MENU + R2 | Fast forward |
-| MENU + Y | FPS |
-| MENU + L2 | Screenshot |
-| MENU + SELECT | TsuchiOS quick menu: save, screenshot, quit, then the launcher's pause menu |
+| MENU + R2 | Fast-forward |
+| MENU + Y | Toggle FPS counter |
+| MENU + L2 | Take screenshot |
+| MENU + SELECT | Open TsuchiOS Quick Menu (auto-saves, captures a preview, and opens the pause menu) |
 
-MENU+L2 is a screenshot **in a game**. L2 **on the game list** is the letter
-jump. They do not overlap.
+Note that `MENU + L2` only takes screenshots inside games; on the game list, `L2` jumps by letter without conflict.
 
-Volume in a game is the volume keys. Brightness is MENU + volume, handled by
-the power daemon, and RetroArch shows it with `SHOW_MSG`.
+Inside games, **Volume +/-** adjusts audio and **MENU + Volume +/-** adjusts screen brightness via the power daemon (shown using RetroArch's `SHOW_MSG` OSD).
 
-Ports (a `.sh` under `Roms/PORTS`) do not speak RetroArch's command port.
-Short-press power still sleeps. Long-press power sends SIGTERM to the port's
-process group. SELECT+START is PortMaster's own quit chord.
+Standalone ports (`.sh` launchers under `Roms/PORTS`, including PortMaster) do not use RetroArch's command socket: short-pressing Power still suspends the device, long-pressing Power sends `SIGTERM` to the port's process group, and `SELECT + START` is PortMaster's standard exit combo.
 
-## Remapping
+## Remapping buttons
 
-**Settings → 按键映射** rebinds the ten physical buttons (A B X Y L1 R1 L2 R2
-SELECT START). The launcher and RetroArch both follow it. **Y** on that page
-restores the defaults.
+Use **Settings → Controls → Button map** to rebind any of the ten physical buttons (`A`, `B`, `X`, `Y`, `L1`, `R1`, `L2`, `R2`, `SELECT`, `START`). Remappings apply to both the launcher and RetroArch; press **Y** on that page to reset to defaults.
 
-**Settings → A/B 键对调** and **X/Y 键对调** are the short version of the same
-idea.
+For quick Nintendo/Xbox-style flips, use **Swap A/B** or **Swap X/Y** directly under **Settings → Controls**.
 
-`osctl ui key` names: `up down left right a b x y l r l2 r2 start select mode volup voldown esc`.
+For remote scripting, `osctl ui key` accepts: `up down left right a b x y l r l2 r2 start select mode volup voldown esc`.
