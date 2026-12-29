@@ -54,13 +54,13 @@ int theme_import_zip(const char *zip,const char *themes_dir,char *out_name,int n
                  qz,qd,qz,qd);
         if(system(cmd)!=0){
             fprintf(stderr,"themepack: unzip failed\n");
-            snprintf(cmd,sizeof(cmd),"rm -rf '%s'",tmp); if(system(cmd)){}
+            snprintf(cmd,sizeof(cmd),"rm -rf %s",qd); if(system(cmd)){}
             return -1;
         }
         snprintf(cmd,sizeof(cmd),"find %s -type l 2>/dev/null | grep -q .",qd);
         if(system(cmd)==0){
             fprintf(stderr,"themepack: refusing package with symlinks\n");
-            snprintf(cmd,sizeof(cmd),"rm -rf '%s'",tmp); if(system(cmd)){}
+            snprintf(cmd,sizeof(cmd),"rm -rf %s",qd); if(system(cmd)){}
             return -1;
         }
     }
@@ -79,23 +79,25 @@ int theme_import_zip(const char *zip,const char *themes_dir,char *out_name,int n
             closedir(d);
         }
         if(found!=1){ fprintf(stderr,"themepack: zip has no single theme.txt (%d)\n",found);
-            char c[800]; snprintf(c,sizeof(c),"rm -rf '%s'",tmp); if(system(c)){} return -1; }
+            char qt[800],c[900]; shell_quote(tmp,qt,sizeof(qt));
+            snprintf(c,sizeof(c),"rm -rf %s",qt); if(system(c)){} return -1; }
         src_is_dir=1;
     }
     (void)src_is_dir;
 
     char name[128]; pack_name(zip,name,sizeof(name));
     char dest[800]; snprintf(dest,sizeof(dest),"%s/%s",themes_dir,name);
-    char qs[900],qd[900],cmd[1900]; shell_quote(src,qs,sizeof(qs)); shell_quote(dest,qd,sizeof(qd));
+    char qs[900],qd[900],qt[800],cmd[1900];
+    shell_quote(src,qs,sizeof(qs)); shell_quote(dest,qd,sizeof(qd)); shell_quote(tmp,qt,sizeof(qt));
     snprintf(cmd,sizeof(cmd),"rm -rf %s && mkdir -p %s && cp -a %s/. %s/ 2>/dev/null",qd,qd,qs,qd);
     int rc=system(cmd);
     char test[900]; snprintf(test,sizeof(test),"%s/theme.txt",dest);
     if(rc!=0 || !file_readable(test)){
         fprintf(stderr,"themepack: copy failed (rc=%d)\n",rc);
-        snprintf(cmd,sizeof(cmd),"rm -rf '%s' '%s'",tmp,dest); if(system(cmd)){}
+        snprintf(cmd,sizeof(cmd),"rm -rf %s %s",qt,qd); if(system(cmd)){}
         return -1;
     }
-    snprintf(cmd,sizeof(cmd),"rm -rf '%s'",tmp); if(system(cmd)){}
+    snprintf(cmd,sizeof(cmd),"rm -rf %s",qt); if(system(cmd)){}
     snprintf(out_name,n,"%s",name);
     return 0;
 }
@@ -124,7 +126,9 @@ static const char*cjk(const char*j,const char*key){
     char pat[80]; snprintf(pat,sizeof(pat),"\"%s\"",key);
     const char*p=strstr(j,pat); if(!p)return NULL;
     p+=strlen(pat); while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')p++;
-    if(*p!=':')return NULL; p++; while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')p++;
+    if(*p!=':') return NULL;
+    p++;
+    while(*p==' '||*p=='\t'||*p=='\r'||*p=='\n')p++;
     return p;
 }
 static int cjs(const char*p,char*out,int n){
@@ -143,7 +147,12 @@ static const char*cobj_end(const char*start){
     if(!start||*start!='{')return NULL;
     int depth=0,in=0;
     for(const char*p=start;*p;p++){
-        if(*p=='"'){ if(in&&p>start&&p[-1]=='\\'){} else in=!in; continue; }
+        if(*p=='"'){
+            int bs=0;
+            for(const char*q=p;in&&q>start&&q[-1]=='\\';q--) bs++;
+            if(!(in&&(bs&1))) in=!in;
+            continue;
+        }
         if(in)continue;
         if(*p=='{')depth++;
         else if(*p=='}'){ depth--; if(depth==0)return p; }

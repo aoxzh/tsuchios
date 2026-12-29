@@ -647,6 +647,15 @@ int main(int argc,char **argv){
     waitpid(srv,NULL,0);
     unlink(TS_WEB_PID);
 
+    /* Ensure tight output buffers return -1 cleanly without underflow or overflow. */
+    char tiny[140];
+    memset(tiny, 0x5A, sizeof(tiny));
+    CHECK(webdash_status(cfg, state, tiny, 24) == -1);
+    int n_tiny = webdash_status(cfg, state, tiny, 128);
+    CHECK(n_tiny == -1);
+    CHECK(!strcmp(tiny, "{\"ok\":false}"));
+    CHECK(tiny[128] == 0x5A);
+
     if(failures){
         fprintf(stderr,"%d checks failed\n",failures);
         return 1;

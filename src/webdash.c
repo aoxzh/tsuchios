@@ -15,6 +15,7 @@
 #include <netinet/in.h>
 #include <poll.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -118,6 +119,15 @@ static int append_lines(char *js,int cap,int o,const char *path,int kind,int max
     return o;
 }
 
+static int sb_cat(char *out,int cap,int o,const char *fmt,...){
+    if(o<0||o>=cap) return cap;
+    va_list ap; va_start(ap,fmt);
+    int w=vsnprintf(out+o,(size_t)(cap-o),fmt,ap);
+    va_end(ap);
+    if(w<0) return cap;
+    return (o+w>=cap)?cap:(o+w);
+}
+
 int webdash_status(const char *config,const char *state_path,char *out,int cap){
     if(!out||cap<32) return -1;
     char ver[120]; read_version(ver,sizeof(ver));
@@ -126,7 +136,7 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
     char batbuf[16];
     if(bat<0) snprintf(batbuf,sizeof(batbuf),"null");
     else snprintf(batbuf,sizeof(batbuf),"%d",bat);
-    int o=snprintf(out,(size_t)cap,
+    int o=sb_cat(out,cap,0,
         "{\"ok\":true,\"scan_cache\":%s,\"settings\":%s,\"history\":%s,\"battery\":%s,\"version\":\"%s\"",
         file_here(config,"index.cache")?"true":"false",
         (file_here(config,"settings.bin")||file_here(config,"system.conf"))?"true":"false",
@@ -137,25 +147,25 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
     char clk[16];
     time_t now=time(NULL); struct tm tm; localtime_r(&now,&tm);
     if(clock_format(tm.tm_hour,tm.tm_min,h12,clk,sizeof(clk))!=0) clk[0]=0;
-    o+=snprintf(out+o,(size_t)(cap-o),",\"hour12\":%s,\"clock\":\"%s\"",h12?"true":"false",clk);
+    o=sb_cat(out,cap,o,",\"hour12\":%s,\"clock\":\"%s\"",h12?"true":"false",clk);
     {
         int low=sysconf_get(SC_LOW_BAT);
-        o+=snprintf(out+o,(size_t)(cap-o),",\"low_bat\":%d,\"battery_low\":%s",
-                    low,battery_low_at(bat,low)?"true":"false");
-        o+=snprintf(out+o,(size_t)(cap-o),",\"ui_sound\":%s",
-                    ui_sound_on(sysconf_get(SC_UI_SOUND))?"true":"false");
-        o+=snprintf(out+o,(size_t)(cap-o),",\"show_file\":%s",
-                    sysconf_get(SC_SHOW_FILE)?"true":"false");
-        o+=snprintf(out+o,(size_t)(cap-o),",\"confirm_launch\":%s",
-                    launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))?"true":"false");
-        o+=snprintf(out+o,(size_t)(cap-o),",\"boot_last\":%s",
-                    boot_last_on(sysconf_get(SC_BOOT_LAST))?"true":"false");
+        o=sb_cat(out,cap,o,",\"low_bat\":%d,\"battery_low\":%s",
+                 low,battery_low_at(bat,low)?"true":"false");
+        o=sb_cat(out,cap,o,",\"ui_sound\":%s",
+                 ui_sound_on(sysconf_get(SC_UI_SOUND))?"true":"false");
+        o=sb_cat(out,cap,o,",\"show_file\":%s",
+                 sysconf_get(SC_SHOW_FILE)?"true":"false");
+        o=sb_cat(out,cap,o,",\"confirm_launch\":%s",
+                 launch_needs_confirm(sysconf_get(SC_CONFIRM_LAUNCH))?"true":"false");
+        o=sb_cat(out,cap,o,",\"boot_last\":%s",
+                 boot_last_on(sysconf_get(SC_BOOT_LAST))?"true":"false");
     }
-    o+=snprintf(out+o,(size_t)(cap-o),",\"recent\":[");
+    o=sb_cat(out,cap,o,",\"recent\":[");
     char hist[512];
-    if(config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))
+    if(o<cap&&config&&snprintf(hist,sizeof(hist),"%s/history.txt",config)<(int)sizeof(hist))
         o=append_lines(out,cap,o,hist,0,8);
-    o+=snprintf(out+o,(size_t)(cap-o),"],\"played\":[");
+    o=sb_cat(out,cap,o,"],\"played\":[");
     {
         ActivityRow rows[6];
         char ppath[512];
@@ -171,25 +181,25 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
             memcpy(rom,rows[i].rom,L);
             rom[L]=0;
             json_esc(rom,esc,sizeof(esc));
-            int w=snprintf(out+o,(size_t)(cap-o),"%s{\"secs\":%u,\"launches\":%u,\"rom\":\"%s\"}",
-                           i?",":"",rows[i].secs,rows[i].launches,esc);
-            if(w<0||o+w>=cap-2) break;
-            o+=w;
+            int next=sb_cat(out,cap,o,"%s{\"secs\":%u,\"launches\":%u,\"rom\":\"%s\"}",
+                            i?",":"",rows[i].secs,rows[i].launches,esc);
+            if(next>=cap-2) break;
+            o=next;
         }
     }
-    o+=snprintf(out+o,(size_t)(cap-o),"],\"favourites\":[");
+    o=sb_cat(out,cap,o,"],\"favourites\":[");
     char favp[512];
-    if(config&&snprintf(favp,sizeof(favp),"%s/fav.txt",config)<(int)sizeof(favp))
+    if(o<cap&&config&&snprintf(favp,sizeof(favp),"%s/fav.txt",config)<(int)sizeof(favp))
         o=append_lines(out,cap,o,favp,0,8);
-    o+=snprintf(out+o,(size_t)(cap-o),"],\"hidden\":[");
+    o=sb_cat(out,cap,o,"],\"hidden\":[");
     char hidp[512];
-    if(config&&snprintf(hidp,sizeof(hidp),"%s/hidden.txt",config)<(int)sizeof(hidp))
+    if(o<cap&&config&&snprintf(hidp,sizeof(hidp),"%s/hidden.txt",config)<(int)sizeof(hidp))
         o=append_lines(out,cap,o,hidp,0,8);
-    o+=snprintf(out+o,(size_t)(cap-o),"],\"collections\":[");
+    o=sb_cat(out,cap,o,"],\"collections\":[");
     char coll[512];
-    if(config&&snprintf(coll,sizeof(coll),"%s/collections.txt",config)<(int)sizeof(coll))
+    if(o<cap&&config&&snprintf(coll,sizeof(coll),"%s/collections.txt",config)<(int)sizeof(coll))
         o=append_lines(out,cap,o,coll,1,8);
-    o+=snprintf(out+o,(size_t)(cap-o),"],\"launcher\":");
+    o=sb_cat(out,cap,o,"],\"launcher\":");
     char raw[1200]="";
     FILE *sf=state_path?fopen(state_path,"r"):NULL;
     if(sf){
@@ -197,10 +207,10 @@ int webdash_status(const char *config,const char *state_path,char *out,int cap){
         raw[strcspn(raw,"\r\n")]=0;
         fclose(sf);
     }
-    if(!raw[0]) o+=snprintf(out+o,(size_t)(cap-o),"null}");
+    if(!raw[0]) o=sb_cat(out,cap,o,"null}");
     else {
         char esc[1600]; json_esc(raw,esc,sizeof(esc));
-        o+=snprintf(out+o,(size_t)(cap-o),"\"%s\"}",esc);
+        o=sb_cat(out,cap,o,"\"%s\"}",esc);
     }
     if(o<0||o>=cap){ snprintf(out,(size_t)cap,"{\"ok\":false}"); return -1; }
     return o;

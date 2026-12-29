@@ -29,4 +29,9 @@ for s in $screens; do
 	[ -s "$T/$s.bmp" ] || { echo "FAIL: $s wrote no BMP"; tail -20 "$T/$s.log"; exit 1; }
 	n=$((n + 1))
 done
+for s in tasks bt browse library bios; do
+	if cmp -s "$T/apps.bmp" "$T/$s.bmp"; then
+		echo "FAIL: --screen $s rendered identical frame to apps (dispatch fallback?)"; exit 1
+	fi
+done
 echo "PASS test-screens-smoke ($n screens)"

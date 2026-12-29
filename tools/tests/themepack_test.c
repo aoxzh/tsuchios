@@ -41,7 +41,7 @@ int main(int argc,char**argv){
     const char*cat =
         "{\"themes\":["
         "{\"name\":\"Neon Nights\",\"author\":\"kim\",\"version\":\"1.2\","
-        "\"description\":\"pink \\\"glow\\\"\",\"url\":\"https://example.com/neon.zip\"},"
+        "\"description\":\"pink \\\"glow\\\" \\\\\\\\\",\"url\":\"https://example.com/neon.zip\"},"
         "{\"name\":\"\",\"url\":\"https://example.com/bare.zip\"},"
         "{\"name\":\"Evil\",\"url\":\"file:///etc/passwd\"}"
         "]}";

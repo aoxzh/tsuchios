@@ -247,14 +247,19 @@ static void list_json(int fd,const char *dir,const char *incoming){
                 if(file_is_regular(dup)) continue;
             }
             char esc[420]; json_esc(e->d_name,esc,sizeof(esc));
-            o+=snprintf(js+o,128*1024-(size_t)o,
+            int w=snprintf(js+o,128*1024-(size_t)o,
                         "%s{\"name\":\"%s\",\"size\":%ld,\"mtime\":%ld,\"incoming\":%s}",
                         first?"":",",esc,(long)st.st_size,(long)st.st_mtime,pass?"true":"false");
+            if(w<0||o+w>=128*1024-8) break;
+            o+=w;
             first=0;
         }
         closedir(d);
     }
-    o+=snprintf(js+o,128*1024-(size_t)o,"]}");
+    if(o<128*1024-3){
+        int w=snprintf(js+o,128*1024-(size_t)o,"]}");
+        if(w>0&&o+w<128*1024) o+=w;
+    }
     respond(fd,200,"application/json",js,o);
     free(js);
 }
@@ -278,7 +283,7 @@ static void list_dir(int fd,const char *dir,const char *incoming){
         const char *where=pass?incoming:dir;
         DIR *d=opendir(where); if(!d) continue;
         struct dirent *e;
-        while((e=readdir(d))&&o<(int)512*1024-1400){
+        while((e=readdir(d))&&o<(int)512*1024-2400){
             if(!saveshare_name_ok(e->d_name)) continue;
             char p[900]; snprintf(p,sizeof(p),"%s/%s",where,e->d_name);
             struct stat st; if(stat(p,&st)!=0) continue;
@@ -288,34 +293,42 @@ static void list_dir(int fd,const char *dir,const char *incoming){
             }
             char esc[420]; htmlesc(e->d_name,esc,sizeof(esc));
             char en[500]; url_encode(e->d_name,en,sizeof(en));
-            o+=snprintf(html+o,512*1024-(size_t)o,
+            int w=snprintf(html+o,512*1024-(size_t)o,
                         "<li><a href=\"/f/%s\">%s</a> <small>%ld KB%s</small></li>",
                         en,esc,(long)(st.st_size/1024),pass?" · 待导入 / incoming":""); /* notr */
+            if(w<0||o+w>=512*1024-2000) break;
+            o+=w;
             any=1;
         }
         closedir(d);
     }
-    if(!any) o+=snprintf(html+o,512*1024-(size_t)o,"<li><small>没有可下载的存档 / No saves to download</small></li>"); /* notr */
-    o+=snprintf(html+o,512*1024-(size_t)o,
-        "</ul></section>"
-        "<section><h3>② 从电脑发送到游戏机 / Send to handheld / Send from computer</h3>" /* notr */
-        "<p><small>选择存档文件后点发送；默认直接导入存档目录，也可取消勾选先放进「待导入」。 Choose a save file and send it. It is imported into Saves by default; uncheck to park it in Incoming." /* notr */
-        "只接受 .state* / .srm / .sav 等存档，最大 64 MB。 Accepts .state* / .srm / .sav saves up to 64 MB.</small></p>" /* notr */
-        "<input id=f type=file accept=\".state,.state1,.state2,.state3,.state4,.state5,.state6,.state7,.state8,.state9,.srm,.sav,.dsv,.eep,.fla,.sra,.mpk,.nv,.rtc\">"
-        "<label style=\"display:block;margin:0 0 12px\"><input id=auto type=checkbox checked> "
-        "发送后自动导入到存档目录（不勾选则先放进「待导入」） / Import into Saves after sending (uncheck to park in Incoming)</label>" /* notr */
-        "<button id=b>发送到游戏机 / Send to handheld</button><span id=msg></span>" /* notr */
-        "<script>"
-        "const f=document.getElementById('f'),m=document.getElementById('msg'),auto=document.getElementById('auto');"
-        "document.getElementById('b').onclick=async()=>{"
-        "if(!f.files[0]){m.textContent='先选择文件 / choose a file';return;}" /* notr */
-        "const file=f.files[0];m.textContent='发送中… / sending…';" /* notr */
-        "const q='/upload?name='+encodeURIComponent(file.name)+(auto.checked?'&import=1':'');"
-        "try{const r=await fetch(q,{method:'POST',body:file});"
-        "m.textContent=r.ok?'已发送 / sent: '+file.name:'失败 / failed: '+await r.text();" /* notr */
-        "if(r.ok)setTimeout(()=>location.reload(),700);}catch(e){m.textContent='失败 / failed: '+e;}};" /* notr */
-        "</script></section>"
-        "<p><small>TsuchiOS · 只共享存档文件，关闭共享后此页立即失效。 TsuchiOS - save files only. This page stops working when sharing is turned off.</small></p>"); /* notr */
+    if(!any&&o<512*1024-2000){
+        int w=snprintf(html+o,512*1024-(size_t)o,"<li><small>没有可下载的存档 / No saves to download</small></li>"); /* notr */
+        if(w>0&&o+w<512*1024) o+=w;
+    }
+    if(o<512*1024){
+        int w=snprintf(html+o,512*1024-(size_t)o,
+            "</ul></section>"
+            "<section><h3>② 从电脑发送到游戏机 / Send to handheld</h3>" /* notr */
+            "<p><small>选择存档文件后点发送；默认直接导入存档目录，也可取消勾选先放进「待导入」。 Choose a save file and send it. It is imported into Saves by default; uncheck to park it in Incoming." /* notr */
+            "只接受 .state* / .srm / .sav 等存档，最大 64 MB。 Accepts .state* / .srm / .sav saves up to 64 MB.</small></p>" /* notr */
+            "<input id=f type=file accept=\".state,.state1,.state2,.state3,.state4,.state5,.state6,.state7,.state8,.state9,.srm,.sav,.dsv,.eep,.fla,.sra,.mpk,.nv,.rtc\">"
+            "<label style=\"display:block;margin:0 0 12px\"><input id=auto type=checkbox checked> "
+            "发送后自动导入到存档目录（不勾选则先放进「待导入」） / Import into Saves after sending (uncheck to park in Incoming)</label>" /* notr */
+            "<button id=b>发送到游戏机 / Send to handheld</button><span id=msg></span>" /* notr */
+            "<script>"
+            "const f=document.getElementById('f'),m=document.getElementById('msg'),auto=document.getElementById('auto');"
+            "document.getElementById('b').onclick=async()=>{"
+            "if(!f.files[0]){m.textContent='先选择文件 / choose a file';return;}" /* notr */
+            "const file=f.files[0];m.textContent='发送中… / sending…';" /* notr */
+            "const q='/upload?name='+encodeURIComponent(file.name)+(auto.checked?'&import=1':'');"
+            "try{const r=await fetch(q,{method:'POST',body:file});"
+            "m.textContent=r.ok?'已发送 / sent: '+file.name:'失败 / failed: '+await r.text();" /* notr */
+            "if(r.ok)setTimeout(()=>location.reload(),700);}catch(e){m.textContent='失败 / failed: '+e;}};" /* notr */
+            "</script></section>"
+            "<p><small>TsuchiOS · 只共享存档文件，关闭共享后此页立即失效。 TsuchiOS - save files only. This page stops working when sharing is turned off.</small></p>"); /* notr */
+        if(w>0) o=(o+w<512*1024)?(o+w):(512*1024-1);
+    }
     respond(fd,200,"text/html; charset=utf-8",html,o);
     free(html);
 }

@@ -29,8 +29,6 @@ static int R(px_t c){return (c>>16)&255;} static int G(px_t c){return (c>>8)&255
 px_t mix(px_t a,px_t b,int t){ if(t<=0)return a; if(t>=255)return b; int r=(R(a)*(255-t)+R(b)*t)/255,g=(G(a)*(255-t)+G(b)*t)/255,bl=(B(a)*(255-t)+B(b)*t)/255; return 0xFF000000u|((uint32_t)r<<16)|((uint32_t)g<<8)|(uint32_t)bl; }
 px_t shade(px_t c,int pct){ int r=R(c)*pct/100,g=G(c)*pct/100,b=B(c)*pct/100; if(r>255)r=255; if(g>255)g=255; if(b>255)b=255; if(r<0)r=0; if(g<0)g=0; if(b<0)b=0; return 0xFF000000u|((uint32_t)r<<16)|((uint32_t)g<<8)|(uint32_t)b; }
 
-static inline void put(Canvas*c,int x,int y,px_t v){ if((unsigned)x<(unsigned)c->w && (unsigned)y<(unsigned)c->h) c->p[(size_t)y*c->stride+x]=v; }
-static inline px_t get(Canvas*c,int x,int y){ if((unsigned)x<(unsigned)c->w && (unsigned)y<(unsigned)c->h) return c->p[(size_t)y*c->stride+x]; return 0; }
 static inline px_t blend(px_t d,px_t s,int a){ if(a<=0)return d; if(a>=255)return s; int r=(R(d)*(255-a)+R(s)*a)/255,g=(G(d)*(255-a)+G(s)*a)/255,b=(B(d)*(255-a)+B(s)*a)/255; return 0xFF000000u|((uint32_t)r<<16)|((uint32_t)g<<8)|(uint32_t)b; }
 
 void canvas_clear(Canvas*c,px_t color){ for(int y=0;y<c->h;y++){ px_t*p=c->p+(size_t)y*c->stride; for(int x=0;x<c->w;x++)p[x]=color; } }
@@ -315,6 +313,10 @@ static unsigned char *icon_load(App*a,const char*name,int*w,int*h){
     }
     snprintf(path,sizeof(path),"%s/icons/%s",a->assets,name);
     if((px=stbi_load(path,w,h,&comp,4))) return px;
+    if(!strcmp(name,"sm_recent.png")){
+        snprintf(path,sizeof(path),"%s/icons/ap_clock.png",a->assets);
+        if((px=stbi_load(path,w,h,&comp,4))) return px;
+    }
     snprintf(path,sizeof(path),"%s/icons/packs/material/%s",a->assets,name);
     if((px=stbi_load(path,w,h,&comp,4))) return px;
     snprintf(path,sizeof(path),"%s/icons/default.png",a->assets);
@@ -322,12 +324,13 @@ static unsigned char *icon_load(App*a,const char*name,int*w,int*h){
 }
 Icon *icon_get(App*a,const char*name){
     if(!name||!*name)return NULL;
-    for(int i=0;i<a->nicons;i++) if(!strcmp(a->icons[i].name,name)) return &a->icons[i];
+    for(int i=0;i<a->nicons;i++) if(!strcmp(a->icons[i].name,name)) return a->icons[i].rgba?&a->icons[i]:NULL;
     if(a->nicons>=MAX_ICONS)return NULL;
     int w=0,h=0; unsigned char*px=icon_load(a,name,&w,&h);
-    if(!px)return NULL;
     Icon*ic=&a->icons[a->nicons++]; memset(ic,0,sizeof(*ic));
-    snprintf(ic->name,sizeof(ic->name),"%s",name); ic->w=w; ic->h=h; ic->rgba=px;
+    snprintf(ic->name,sizeof(ic->name),"%s",name);
+    if(!px)return NULL;
+    ic->w=w; ic->h=h; ic->rgba=px;
     int wb=0; int corners[4]={0,w-1,(h-1)*w,(h-1)*w+w-1};
     for(int k=0;k<4;k++){ unsigned char*q=px+(size_t)corners[k]*4; if(q[3]>200&&q[0]>230&&q[1]>230&&q[2]>230)wb++; }
     ic->invert=(wb>=3);
@@ -708,11 +711,11 @@ static pthread_cond_t card_cv=PTHREAD_COND_INITIALIZER;
 static int card_req[16], card_nreq, card_quit, card_thread_started;
 static pthread_t card_thread;
 static int card_pending[24], card_npend;
-static struct { int game; px_t *card; int w, h; } card_ready[4];
+static struct { int game; px_t *card; int w, h; } card_ready[24];
 static int card_nready;
 
-static int pending_has(int game){ for(int i=0;i<card_npend;i++) if(card_pending[i]==game)return 1; return 0; }
-static void pending_del(int game){
+static int pending_has_locked(int game){ for(int i=0;i<card_npend;i++) if(card_pending[i]==game)return 1; return 0; }
+static void pending_del_locked(int game){
     for(int i=0;i<card_npend;i++) if(card_pending[i]==game){ memmove(card_pending+i,card_pending+i+1,(size_t)(card_npend-i-1)*sizeof(int)); card_npend--; return; }
 }
 static void *card_worker(void*arg){
@@ -721,29 +724,43 @@ static void *card_worker(void*arg){
         pthread_mutex_lock(&card_mtx);
         while(!card_quit&&card_nreq==0) pthread_cond_wait(&card_cv,&card_mtx);
         if(card_quit){ pthread_mutex_unlock(&card_mtx); break; }
-        int game=card_req[0];
-        memmove(card_req,card_req+1,(size_t)(card_nreq-1)*sizeof(int)); card_nreq--;
+        /* Pop the newest queued request so fast scrolling decodes the
+         * currently highlighted game first instead of stale ones. */
+        int game=card_req[--card_nreq];
         pthread_mutex_unlock(&card_mtx);
         int cw=0,ch=0;
         px_t*card=build_card_cover(a,&a->games[game],&cw,&ch);
         pthread_mutex_lock(&card_mtx);
-        if(card_nready<4){ card_ready[card_nready].game=game; card_ready[card_nready].card=card;
-            card_ready[card_nready].w=cw; card_ready[card_nready].h=ch; card_nready++; card=NULL; }
+        if(card_nready<24){
+            card_ready[card_nready].game=game; card_ready[card_nready].card=card;
+            card_ready[card_nready].w=cw; card_ready[card_nready].h=ch; card_nready++; card=NULL;
+        } else {
+            pending_del_locked(game);
+        }
         pthread_mutex_unlock(&card_mtx);
         if(card) free(card);
     }
     return NULL;
 }
 static void card_enqueue(App*a,int game){
-    if(pending_has(game)||card_npend>=24) return;
+    pthread_mutex_lock(&card_mtx);
+    if(pending_has_locked(game)){ pthread_mutex_unlock(&card_mtx); return; }
     if(!card_thread_started){
-        if(pthread_create(&card_thread,NULL,card_worker,a)!=0) return;
+        if(pthread_create(&card_thread,NULL,card_worker,a)!=0){ pthread_mutex_unlock(&card_mtx); return; }
         card_thread_started=1;
     }
-    card_pending[card_npend++]=game;
-    pthread_mutex_lock(&card_mtx);
-    if(card_nreq<16) card_req[card_nreq++]=game;
-    pthread_cond_signal(&card_cv);
+    if(card_nreq>=16){
+        /* Drop the oldest unstarted request so pending never leaks or stalls. */
+        int dropped=card_req[0];
+        memmove(card_req,card_req+1,(size_t)(card_nreq-1)*sizeof(int));
+        card_nreq--;
+        pending_del_locked(dropped);
+    }
+    if(card_npend<24){
+        card_pending[card_npend++]=game;
+        card_req[card_nreq++]=game;
+        pthread_cond_signal(&card_cv);
+    }
     pthread_mutex_unlock(&card_mtx);
 }
 static Card *card_slot(App*a,int game,px_t*card,int w,int h){
@@ -760,8 +777,8 @@ static void card_install_ready(App*a){
         if(card_nready==0){ pthread_mutex_unlock(&card_mtx); return; }
         int game=card_ready[0].game; px_t*card=card_ready[0].card; int w=card_ready[0].w, h=card_ready[0].h;
         memmove(card_ready,card_ready+1,(size_t)(card_nready-1)*sizeof(card_ready[0])); card_nready--;
+        pending_del_locked(game);
         pthread_mutex_unlock(&card_mtx);
-        pending_del(game);
         /* A cover that failed to decode is cached as "none" (card NULL) so
          * it is not requested again every frame. */
         card_slot(a,game,card,w,h);

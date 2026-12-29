@@ -1235,9 +1235,15 @@ int main(int argc,char**argv){
         else if(!strcmp(screen,"quickmenu")){ ui_quickmenu(a); }
         else if(!strcmp(screen,"saveshare")){ ui_saveshare(a); }
         else if(!strcmp(screen,"store")){ a->screen=SCR_STORE; }
-        else if(!strcmp(screen,"installed")){ a->screen=SCR_INSTALLED; }
+        else if(!strcmp(screen,"installed")){ ui_open_screen(a,SCR_INSTALLED); }
         else if(!strcmp(screen,"wifipass")){ a->screen=SCR_WIFIPASS; snprintf(a->wifi_target,sizeof(a->wifi_target),"%s","HomeWiFi"); }
         else if(!strcmp(screen,"search")){ a->screen=SCR_SEARCH; a->search_focus=0; }
+        else if(!strcmp(screen,"books")){ ui_open_screen(a,SCR_BOOKS); }
+        else if(!strcmp(screen,"reader")){ a->screen=SCR_READER; }
+        else {
+            int sc=screen_from_name(screen);
+            if(sc>=0) ui_open_screen(a,sc);
+        }
     }
     if(!screen){
         /* Fresh card (no settings.bin yet) and the checklist was never

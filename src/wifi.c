@@ -374,7 +374,7 @@ static void mkdir_p(const char *path) {
 
 int wifi_start(App *a) {
     g_wifi_app = a;
-    snprintf(g_wifi_dir, sizeof(g_wifi_dir), "%s/wifi", a->config ? a->config : "/tmp/tsuchi");
+    snprintf(g_wifi_dir, sizeof(g_wifi_dir), "%s/wifi", a->config[0] ? a->config : "/tmp/tsuchi");
     snprintf(g_conf, sizeof(g_conf), "%s/wpa_supplicant.conf", g_wifi_dir);
     snprintf(g_action, sizeof(g_action), "%s/wpa_action.sh", g_wifi_dir);
     if (wifi_backend() != NET_WPA) {

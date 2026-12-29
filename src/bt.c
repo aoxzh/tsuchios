@@ -149,6 +149,7 @@ static void load_devices(App *a) {
 
     typedef struct { char mac[18], name[48]; int conn, pair; } Dev;
     Dev dev[32];
+    memset(dev, 0, sizeof(dev));
     int n = 0;
     const char *p = out;
     while (*p && n < 32) {
@@ -224,12 +225,15 @@ static void *scan_thread(void *arg) {
 
 static void *connect_thread(void *arg) {
     App *a = (App *)arg;
-    char mac[18];
-    snprintf(mac, sizeof(mac), "%s", a->bt_mac[a->bt_sel]);
+    int sel = a->bt_sel;
+    if (sel < 0 || sel >= a->bt_count) { g_busy = 0; a->dirty = 1; return NULL; }
+    char mac[18], name[48];
+    snprintf(mac, sizeof(mac), "%s", a->bt_mac[sel]);
+    snprintf(name, sizeof(name), "%s", a->bt_name[sel]);
     if (!ensure(a)) {
         bt_note(a, "蓝牙没有启动");
     } else {
-        bt_note(a, tr("正在配对 %s…"), a->bt_name[a->bt_sel]);
+        bt_note(a, tr("正在配对 %s…"), name);
         sh("timeout %d bluetoothctl --agent NoInputNoOutput pair %s >/dev/null 2>&1", BTCTL_TIMEOUT, mac);
         sh("timeout 6 bluetoothctl trust %s >/dev/null 2>&1", mac);
         sh("timeout %d bluetoothctl connect %s >/dev/null 2>&1", BTCTL_TIMEOUT, mac);
@@ -247,8 +251,10 @@ static void *connect_thread(void *arg) {
 
 static void *disconnect_thread(void *arg) {
     App *a = (App *)arg;
+    int sel = a->bt_sel;
+    if (sel < 0 || sel >= a->bt_count) { g_busy = 0; a->dirty = 1; return NULL; }
     char mac[18];
-    snprintf(mac, sizeof(mac), "%s", a->bt_mac[a->bt_sel]);
+    snprintf(mac, sizeof(mac), "%s", a->bt_mac[sel]);
     bt_note(a, "正在断开…");
     sh("timeout 12 bluetoothctl disconnect %s >/dev/null 2>&1", mac);
     load_devices(a);
@@ -285,9 +291,12 @@ typedef struct { App *a; char pin[32]; } PinJob;
 static void *pair_pin_thread(void *arg) {
     PinJob *j = (PinJob *)arg;
     App *a = j->a;
-    char mac[18];
-    snprintf(mac, sizeof(mac), "%s", a->bt_mac[a->bt_sel]);
-    bt_note(a, tr("正在用配对码连接 %s…"), a->bt_name[a->bt_sel]);
+    int sel = a->bt_sel;
+    if (sel < 0 || sel >= a->bt_count) { free(j); g_busy = 0; a->dirty = 1; return NULL; }
+    char mac[18], name[48];
+    snprintf(mac, sizeof(mac), "%s", a->bt_mac[sel]);
+    snprintf(name, sizeof(name), "%s", a->bt_name[sel]);
+    bt_note(a, tr("正在用配对码连接 %s…"), name);
     FILE *f = fopen(TS_BT_PIN_IN, "w");
     if (f) { fprintf(f, "%s\nyes\n", j->pin); fclose(f); }
     sh("timeout %d sh -c 'bluetoothctl --agent KeyboardDisplay pair %s < " TS_BT_PIN_IN "' >" TS_BT_PIN_LOG " 2>&1", BTCTL_TIMEOUT, mac);
@@ -320,8 +329,12 @@ static int spawn(void *(*fn)(void *), App *a) {
 
 int bt_open(App *a) {
     a->bt_sel = 0;
-    a->bt_scanning = 1;
     a->bt_note[0] = 0;
+    if (getenv("TSUCHI_NO_HW")) {
+        a->bt_scanning = 0;
+        return 0;
+    }
+    a->bt_scanning = 1;
     if (spawn(scan_thread, a) != 0) {
         a->bt_scanning = 0;
         return -1;
