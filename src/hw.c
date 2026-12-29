@@ -78,7 +78,11 @@ const char *hw_led_name(int m){
     static const char *n[]={"关闭","跟随主题","白色","红色","蓝色","绿色","紫色","琥珀"};
     return n[m<0?0:m>=HW_LED_MODES?HW_LED_MODES-1:m];
 }
-int hw_led_present(void){ return access(LED_TTY,F_OK)==0; }
+int hw_led_present(void){
+    const DeviceProfile *dp = device_profile();
+    if(dp->target[0] && dp->led_rings <= 0) return 0;
+    return access(LED_TTY,F_OK)==0;
+}
 static void led_send(int bright,uint32_t right,uint32_t left){
     char pw[8]=""; read_str(LED_PWR,pw,sizeof(pw));
     int was_on=pw[0]=='1';
@@ -106,7 +110,8 @@ void hw_led_apply(int mode,int bright,px_t accent){
     if(!hw_led_present()) return;
     if(mode<=0||bright<=0){ led_send(0,0,0); write_str(LED_PWR,"0\n"); return; }
     uint32_t c = mode==1 ? (accent&0xffffff) : led_presets[mode<HW_LED_MODES?mode:2];
-    led_send(bright,c,c);
+    int rings = device_profile()->led_rings;
+    led_send(bright, c, rings == 1 ? 0 : c);
 }
 void hw_led_off(void){ if(hw_led_present()){ led_send(0,0,0); write_str(LED_PWR,"0\n"); } }
 

@@ -73,8 +73,10 @@ void ui_header(App*a,Pal p){
         if(fw>0) fill_round(c,bx+4,by+4,fw,bh-8,1,bc);
         r=bx-SB_GAP;
     }
-    Icon*wf=icon_get(a,a->wifi?"status_wifi.png":"status_wifi_off.png");
-    if(wf){ draw_icon(c,wf,r-18,SB_CY-9,18,p.text,255); r-=18+SB_GAP; }
+    if(a->wifi||device_profile()->has_wifi){
+        Icon*wf=icon_get(a,a->wifi?"status_wifi.png":"status_wifi_off.png");
+        if(wf){ draw_icon(c,wf,r-18,SB_CY-9,18,p.text,255); r-=18+SB_GAP; }
+    }
     if(a->bt_state){ Icon*bt=icon_get(a,"status_bt.png"); if(bt){ draw_icon(c,bt,r-16,SB_CY-8,16,p.text,255); r-=16+SB_GAP; } }
 }
 

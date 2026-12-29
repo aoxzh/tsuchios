@@ -45,25 +45,33 @@ int disp_init(App*a){
     }
     logf_(a,"orig %ux%u virt %ux%u bpp %u stride %u smem %u",orig.xres,orig.yres,orig.xres_virtual,orig.yres_virtual,orig.bits_per_pixel,fix.line_length,fix.smem_len);
     /* tsuchi-hdmi writes the external mode here ("1280 720"); the UI stays
-     * 720x720 and is centred in it. */
-    int want_w=720, want_h=720;
+     * 720x720 and is centred in it, with no panel rotation on HDMI. */
+    const DeviceProfile *dp = device_profile();
+    int hdmi_mode = 0;
+    int want_w = 720, want_h = 720;
     { FILE*m=fopen(TS_DISPLAY,"r"); int w=0,h=0;
-      if(m){ if(fscanf(m,"%d %d",&w,&h)==2&&w>=720&&h>=720&&w<=1920&&h<=1080){ want_w=w; want_h=h; } fclose(m); } }
-    int set_ok=(set_fb_mode(fd,&orig,want_w,want_h,32,1)==0||set_fb_mode(fd,&orig,want_w,want_h,32,0)==0);
-    if(!set_ok){
-        /* 640x480 / 720x480 / 480x640 panels reject 720x720. Keep the native
-         * mode and letterbox the 720x720 logical canvas in disp_present(). */
-        logf_(a,"%dx%dx32 rejected; using native panel mode",want_w,want_h);
+      if(m){ if(fscanf(m,"%d %d",&w,&h)==2&&w>=720&&h>=720&&w<=1920&&h<=1080){ want_w=w; want_h=h; hdmi_mode=1; } fclose(m); } }
+    int rot = hdmi_mode ? 0 : dp->rotation_ccw;
+    /* Only attempt a 720x720 mode switch when HDMI asked for a mode or the
+     * native panel is at least 720x720 (or not yet 32bpp). Smaller panels
+     * (640x480, 720x480, 480x640) keep their native mode and scale cleanly. */
+    if (hdmi_mode || (rot == 0 && (int)orig.xres >= want_w && (int)orig.yres >= want_h) || orig.bits_per_pixel != 32) {
+        int tw = (hdmi_mode || (rot == 0 && (int)orig.xres >= want_w && (int)orig.yres >= want_h)) ? want_w : (int)orig.xres;
+        int th = (hdmi_mode || (rot == 0 && (int)orig.xres >= want_w && (int)orig.yres >= want_h)) ? want_h : (int)orig.yres;
+        int set_ok=(set_fb_mode(fd,&orig,tw,th,32,1)==0||set_fb_mode(fd,&orig,tw,th,32,0)==0);
+        if(!set_ok) logf_(a,"%dx%dx32 rejected; using native panel mode",tw,th);
     }
     if(ioctl(fd,FBIOGET_VSCREENINFO,&orig)||ioctl(fd,FBIOGET_FSCREENINFO,&fix)){ logf_(a,"get fb after set failed"); close(fd); a->fb_fd=-1; return -1; }
-    logf_(a,"active %ux%u virt %ux%u bpp %u stride %u smem %u",orig.xres,orig.yres,orig.xres_virtual,orig.yres_virtual,orig.bits_per_pixel,fix.line_length,fix.smem_len);
+    logf_(a,"active %ux%u virt %ux%u bpp %u stride %u smem %u rot %d",orig.xres,orig.yres,orig.xres_virtual,orig.yres_virtual,orig.bits_per_pixel,fix.line_length,fix.smem_len,rot);
     void *map=mmap(NULL,fix.smem_len,PROT_READ|PROT_WRITE,MAP_SHARED,fd,0);
     if(map==MAP_FAILED){ logf_(a,"mmap failed: %s",strerror(errno)); close(fd); a->fb_fd=-1; return -1; }
     a->fb_map=(px_t*)map; a->fb_size=fix.smem_len;
     a->fb_w=(int)orig.xres; a->fb_h=(int)orig.yres;
+    a->fb_rot=rot;
     a->fb_pitch=(int)(fix.line_length/4);
-    a->fb_scaled=(a->fb_w<SCREEN_W||a->fb_h<SCREEN_H);
-    a->fb_ox=(a->fb_w-SCREEN_W)/2; a->fb_oy=(a->fb_h-SCREEN_H)/2;
+    int lw, lh; disp_logical_size(a->fb_w, a->fb_h, a->fb_rot, &lw, &lh);
+    a->fb_scaled=(lw<SCREEN_W||lh<SCREEN_H||a->fb_rot!=0);
+    a->fb_ox=(lw-SCREEN_W)/2; a->fb_oy=(lh-SCREEN_H)/2;
     if(a->fb_ox<0)a->fb_ox=0; if(a->fb_oy<0)a->fb_oy=0;
     a->backbuf=malloc((size_t)SCREEN_W*SCREEN_H*sizeof(px_t));
     if(!a->backbuf){ logf_(a,"backbuf alloc failed"); munmap(map,fix.smem_len); a->fb_map=NULL; close(fd); a->fb_fd=-1; return -1; }
@@ -78,13 +86,13 @@ int disp_init(App*a){
         ioctl(a->disp_fd,0x102,args);
     }
     a->disp_ok=1; a->next_frame=0; a->last_beat=0;
-    logf_(a,"fb0 ready: %dx%d stride %d native %dx%d scaled=%d",a->canvas.w,a->canvas.h,a->canvas.stride,a->fb_w,a->fb_h,a->fb_scaled);
+    logf_(a,"fb0 ready: %dx%d stride %d native %dx%d logical %dx%d rot=%d scaled=%d",
+          a->canvas.w,a->canvas.h,a->canvas.stride,a->fb_w,a->fb_h,lw,lh,a->fb_rot,a->fb_scaled);
     return 0;
 }
 Canvas *disp_canvas(App*a){ return &a->canvas; }
 void disp_present(App*a){
     if(!a->disp_ok||!a->fb_map||!a->backbuf)return;
-    size_t n=(size_t)SCREEN_W*SCREEN_H;
     int blend=0;
     if(a->fade_active&&a->prevbuf){
         double t=(now_sec()-a->screen_fade)/0.16;
@@ -92,52 +100,8 @@ void disp_present(App*a){
         double e=1.0-(1.0-t)*(1.0-t)*(1.0-t);
         blend=(int)(e*255.0+0.5);
     }
-    if(!a->fb_scaled){
-        int direct=a->fb_pitch==SCREEN_W&&a->fb_ox==0&&a->fb_oy==0;
-        if(blend<=0||blend>=255){
-            if(direct) memcpy(a->fb_map,a->backbuf,n*sizeof(px_t));
-            else for(int y=0;y<SCREEN_H;y++)
-                memcpy(a->fb_map+(size_t)(y+a->fb_oy)*a->fb_pitch+a->fb_ox,a->backbuf+(size_t)y*SCREEN_W,SCREEN_W*sizeof(px_t));
-        } else {
-            int ia=blend, ib=255-blend;
-            for(int y=0;y<SCREEN_H;y++){
-                px_t *out=a->fb_map+(size_t)(y+a->fb_oy)*a->fb_pitch+a->fb_ox;
-                const px_t *cur=a->backbuf+(size_t)y*SCREEN_W,*prev=a->prevbuf+(size_t)y*SCREEN_W;
-                for(int x=0;x<SCREEN_W;x++){
-                    px_t o=prev[x], c=cur[x];
-                    unsigned r=(((o>>16)&255)*ib+((c>>16)&255)*ia)/255;
-                    unsigned g=(((o>>8)&255)*ib+((c>>8)&255)*ia)/255;
-                    unsigned b=((o&255)*ib+(c&255)*ia)/255;
-                    out[x]=0xff000000u|(r<<16)|(g<<8)|b;
-                }
-            }
-        }
-    } else {
-        /* Native panel smaller than 720x720: nearest-neighbour scale the
-         * logical canvas to a centred square, leaving black side/top bars. */
-        int dw,dh,ox,oy;
-        disp_scale_geometry(a->fb_w,a->fb_h,&dw,&dh,&ox,&oy);
-        int fade=(blend>0&&blend<255);
-        memset(a->fb_map,0,a->fb_size);
-        for(int dy=0;dy<dh;dy++){
-            int sy=dy*SCREEN_H/dh;
-            px_t *out=a->fb_map+(size_t)(oy+dy)*a->fb_pitch+ox;
-            const px_t *cur=a->backbuf+(size_t)sy*SCREEN_W;
-            const px_t *prev=fade?a->prevbuf+(size_t)sy*SCREEN_W:NULL;
-            for(int dx=0;dx<dw;dx++){
-                int sx=dx*SCREEN_W/dw;
-                px_t c=cur[sx];
-                if(fade){
-                    px_t o=prev[sx];
-                    unsigned r=(((o>>16)&255)*(255-blend)+((c>>16)&255)*blend)/255;
-                    unsigned g=(((o>>8)&255)*(255-blend)+((c>>8)&255)*blend)/255;
-                    unsigned b=((o&255)*(255-blend)+(c&255)*blend)/255;
-                    c=0xff000000u|(r<<16)|(g<<8)|b;
-                }
-                out[dx]=c;
-            }
-        }
-    }
+    disp_blit_canvas(a->backbuf, a->prevbuf, blend,
+                     a->fb_map, a->fb_w, a->fb_h, a->fb_pitch, a->fb_rot);
     msync(a->fb_map,a->fb_size,MS_ASYNC);
     uint64_t now=now_ms();
     if(a->next_frame==0 || now>a->next_frame+50) a->next_frame=now;

@@ -385,7 +385,6 @@ A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
 时间已设置	Time set
 # Power menu and confirmations
 重启	Restart
-↑↓ 选择   A 确认   B 取消	↑↓ Select   A OK   B Cancel
 恢复出厂设置？	Factory reset?
 清除设置、Wi-Fi 和按键，保留游戏、存档、收藏	Clears settings, Wi-Fi and buttons; keeps games, saves, favorites
 进入 U 盘模式？	Enter USB drive mode?
@@ -509,7 +508,6 @@ A 查看	A view
 局域网 · 无账号	LAN · no account
 全部存档	All saves
 没有可发送的游戏	No game to send
-↑↓ 选择   A 执行   X 刷新   B 返回	↑↓ select   A run   X refresh   B back
 发送到游戏机	Send to handheld
 电脑网页互传	Computer web transfer
 浏览器上传/下载	Upload/download in a browser
@@ -532,7 +530,6 @@ SSH 已关闭	SSH off
 SSH 入口	SSH
 密码在 TF1 卡的 baseos.conf：ssh_password	Password: ssh_password in baseos.conf on the TF1 card
 系统 → SSH / 远程：开关、改密码、看地址	System → SSH/remote: toggle, change password, see the address
-A 打开 SSH 设置	A Open SSH settings
 把这台掌机交给 AI	Hand the handheld to an AI
 不用装 App：任何能 SSH 的电脑端 agent 都能控制它。	No app to install: any agent that can SSH can drive it.
 看屏幕、按键、翻页、启动游戏	See the screen, press buttons, change pages, start games
@@ -628,7 +625,6 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 缺了哪些 BIOS	Which BIOS files are missing
 只检查文件，不下载、不阻止启动	Checks files only. Does not download or block launch
 没有 BIOS 目录	No BIOS directory
-未找到 %s	Missing %s
 只显示前 12 行	Showing the first 12 rows
 最近加入	Newly added
 按文件时间，不是游玩记录	By file time, not play history
@@ -703,3 +699,9 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 再截一张	Capture
 放回列表	Restore
 清理	Clear
+无内置	Not built-in
+SSH 设置	SSH settings
+无内置蓝牙	No built-in Bluetooth
+此机型未内置蓝牙模块	This model has no built-in Bluetooth module
+无内置 Wi-Fi	No built-in Wi-Fi
+此机型未内置 Wi-Fi（可外接 USB 网卡）	This model has no built-in Wi-Fi (USB adapter supported)

@@ -9,8 +9,21 @@ on:
     inputs:
       target:
         description: H700 target
+        type: choice
         default: rgcubexx
         required: true
+        options:
+          - rgcubexx
+          - rg35xxh
+          - rg35xxplus
+          - rg35xxsp
+          - rg35xxpro
+          - rg40xxh
+          - rg40xxv
+          - rg34xx
+          - rg34xxsp
+          - rg28xx
+          - rgsp
 
 permissions:
   contents: write

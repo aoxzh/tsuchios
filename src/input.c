@@ -24,7 +24,34 @@ static int fifo_fd=-1;
 static char fifo_buf[512];
 static int fifo_len=0;
 static char dev_names[MAX_DEV][64];
+static int abs_min_x[MAX_DEV], abs_max_x[MAX_DEV], abs_has_x[MAX_DEV];
+static int abs_min_y[MAX_DEV], abs_max_y[MAX_DEV], abs_has_y[MAX_DEV];
 static uint8_t logged_unknown[KEYCODE_MAX/8+1];
+
+static void probe_stick_axis(int idx, int fd){
+    struct input_absinfo ai;
+    abs_has_x[idx] = abs_has_y[idx] = 0;
+    if(ioctl(fd, EVIOCGABS(ABS_X), &ai)==0 && ai.maximum > ai.minimum){
+        abs_min_x[idx] = ai.minimum; abs_max_x[idx] = ai.maximum; abs_has_x[idx] = 1;
+    }
+    if(ioctl(fd, EVIOCGABS(ABS_Y), &ai)==0 && ai.maximum > ai.minimum){
+        abs_min_y[idx] = ai.minimum; abs_max_y[idx] = ai.maximum; abs_has_y[idx] = 1;
+    }
+}
+
+static int stick_dir(int val, int minv, int maxv, int cur){
+    int mid = minv + (maxv - minv) / 2;
+    int half = (maxv - minv) / 2;
+    if(half < 16) return 0;
+    int d = val - mid;
+    int on = (half * 55) / 100;
+    int off = (half * 35) / 100;
+    if(cur < 0) return (d <= -off) ? -1 : (d >= on ? 1 : 0);
+    if(cur > 0) return (d >= off) ? 1 : (d <= -on ? -1 : 0);
+    if(d <= -on) return -1;
+    if(d >= on) return 1;
+    return 0;
+}
 
 static const char *code_name(int code){
     switch(code){
@@ -122,13 +149,14 @@ static void open_devices(void){
         char name[64]={0};
         ioctl(fd,EVIOCGNAME(sizeof(name)-1),name);
         snprintf(dev_names[nfds],sizeof(dev_names[0]),"%s",name[0]?name:"?");
+        probe_stick_axis(nfds,fd);
         fprintf(stderr,"input: %s [%s]\n",path,dev_names[nfds]);
         fds[nfds++]=fd;
     }
 }
 
 int input_init(App*a){
-    a->input_fd=-1; a->hat_x=a->hat_y=0; memset(a->pressed,0,sizeof(a->pressed));
+    a->input_fd=-1; a->hat_x=a->hat_y=0; a->stick_x=a->stick_y=0; memset(a->pressed,0,sizeof(a->pressed));
     nfds=0;
     open_devices();
     unlink(TS_ACK);   /* a restarted launcher starts a fresh receipt */
@@ -226,7 +254,7 @@ void input_after_game(App*a){
         while(read(fds[i],junk,sizeof(junk))>0){}
     }
     memset(a->pressed,0,sizeof(a->pressed));
-    a->hat_x=a->hat_y=0; a->held_key=0;
+    a->hat_x=a->hat_y=0; a->stick_x=a->stick_y=0; a->held_key=0;
     input_gen++;
 }
 void input_poll(App*a,int timeout_ms){
@@ -293,6 +321,14 @@ void input_poll(App*a,int timeout_ms){
                     int oldx=a->hat_x, oldy=a->hat_y;
                     if(e->code==ABS_HAT0X) a->hat_x=e->value; else a->hat_y=e->value;
                     hat_key(a,a->hat_x,a->hat_y,oldx,oldy);
+                } else if(e->type==EV_ABS && e->code==ABS_X && abs_has_x[i]){
+                    int oldx=a->stick_x;
+                    int nx=stick_dir(e->value,abs_min_x[i],abs_max_x[i],oldx);
+                    if(nx!=oldx){ a->stick_x=nx; hat_key(a,a->stick_x,a->stick_y,oldx,a->stick_y); }
+                } else if(e->type==EV_ABS && e->code==ABS_Y && abs_has_y[i]){
+                    int oldy=a->stick_y;
+                    int ny=stick_dir(e->value,abs_min_y[i],abs_max_y[i],oldy);
+                    if(ny!=oldy){ a->stick_y=ny; hat_key(a,a->stick_x,a->stick_y,a->stick_x,oldy); }
                 }
             }
         }

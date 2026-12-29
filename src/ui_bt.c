@@ -8,14 +8,18 @@
 void ui_draw_bt(App*a){
     Pal p=ui_pal(a);
     char sub[128];
-    if(a->bt_scanning) snprintf(sub,sizeof(sub),"%s","正在启动/扫描…");
+    if(!device_profile()->has_bt && !a->bt_ready){
+        snprintf(sub,sizeof(sub),"%s","无内置蓝牙");
+    } else if(a->bt_scanning) snprintf(sub,sizeof(sub),"%s","正在启动/扫描…");
     else if(a->bt_note[0]) snprintf(sub,sizeof(sub),"%s",a->bt_note);
     else if(!a->bt_ready) snprintf(sub,sizeof(sub),"%s","按 Y 扫描");
     else snprintf(sub,sizeof(sub),"%s",a->bt_powered?"已就绪 · Y 扫描":"已关闭 · START 开启");
     ui_page_header(a,p,"蓝牙",sub);
     if(a->bt_count==0){
-        draw_text_center(a,360,300,20,p.dim,
-            a->bt_scanning?"正在扫描附近的蓝牙设备…":"按 Y 扫描；配对过的设备会留在这里");
+        const char *msg = (!device_profile()->has_bt && !a->bt_ready)
+            ? "此机型未内置蓝牙模块"
+            : (a->bt_scanning?"正在扫描附近的蓝牙设备…":"按 Y 扫描；配对过的设备会留在这里");
+        draw_text_center(a,360,300,20,p.dim,msg);
     }
     int start=0; if(a->bt_sel>5)start=a->bt_sel-5; if(start>a->bt_count-7)start=a->bt_count-7; if(start<0)start=0;
     for(int j=0;j<7;j++){

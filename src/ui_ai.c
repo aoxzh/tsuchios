@@ -34,7 +34,6 @@ void ui_draw_ai(App*a){
         draw_text(a,62,448,22,p.text,b);
         ai_line(a,62,482,13,p.dim,"密码在 TF1 卡的 baseos.conf：ssh_password");
         ai_line(a,62,508,13,p.dim,"系统 → SSH / 远程：开关、改密码、看地址");
-        draw_text_center(a,360,584,15,p.accent,tr("A 打开 SSH 设置"));
     } else if(pg==1){
         draw_text(a,40,138,28,p.text,tr("三分钟上手"));
         const char*cmds[]={
@@ -84,11 +83,25 @@ void ui_draw_ai(App*a){
         ai_line(a,40,456,13,p.dim,"ADB 也能用：adb shell osctl doctor（无需网络）");
         draw_text_center(a,360,520,15,p.accent,tr("先让 agent 读 osctl agents，再让它动手"));
     }
+    /* Four-page indicator pills above the footer bar. */
+    int dx=360-(18+3*6+3*8)/2;
+    for(int i=0;i<4;i++){
+        int dw=(i==pg)?18:6;
+        if(i==pg) fill_round(c,dx,628,dw,6,3,p.accent);
+        else fill_round_alpha(c,dx,628,dw,6,3,p.text,60);
+        dx+=dw+8;
+    }
     char pn[24]; snprintf(pn,sizeof(pn),"%d / 4",pg+1);
     draw_text_right(a,680,670,15,p.dim,pn);
-    static const char *hk[]={"←→","B"};
-    static const char *hl[]={"翻页","返回"};
-    ui_footer_hints(a,p,664,hk,hl,2);
+    if(pg==0){
+        static const char *hk0[]={"A","←→","B"};
+        static const char *hl0[]={"SSH 设置","翻页","返回"};
+        ui_footer_hints(a,p,664,hk0,hl0,3);
+    } else {
+        static const char *hk[]={"←→","B"};
+        static const char *hl[]={"翻页","返回"};
+        ui_footer_hints(a,p,664,hk,hl,2);
+    }
 }
 void ui_ai_key(App*a,int key){
     if(key==K_LEFT) a->ai_page=(a->ai_page+3)%4;
@@ -111,6 +124,7 @@ void ui_draw_setup(App*a){
     char v[5][64];
     snprintf(v[0],sizeof(v[0]),"%s",a->set.lang?"English":"中文");
     if(a->wifi) snprintf(v[1],sizeof(v[1]),"%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"));
+    else if(!device_profile()->has_wifi) snprintf(v[1],sizeof(v[1]),"%s",tr("无内置"));
     else snprintf(v[1],sizeof(v[1]),"%s",tr("未连接"));
     time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
     v[2][0]=0;
@@ -120,12 +134,22 @@ void ui_draw_setup(App*a){
     const char*labels[5]={tr("语言"),tr("Wi-Fi"),tr("时间"),tr("游戏库"),tr("完成")};
     for(int i=0;i<5;i++){
         int y=150+i*70, sel=(i==a->setup_sel);
-        fill_round(c,40,y,640,58,14,sel?p.accent:rgb(36,37,43));
-        if(!sel)stroke_round(c,40,y,640,58,14,p.text,28);
-        draw_text(a,64,y+14,20,sel?rgb(20,20,24):p.text,labels[i]);
-        draw_text_right(a,640,y+16,18,sel?rgb(20,20,24):(i==4?p.accent:p.dim),v[i]);
+        if(i==4){
+            y+=10;
+            fill_round(c,40,y,640,58,14,sel?p.accent:rgb(32,33,40));
+            if(!sel) stroke_round(c,40,y,640,58,14,p.accent,120);
+            draw_text(a,64,y+14,20,sel?rgb(20,20,24):p.accent,labels[i]);
+            draw_text_right(a,652,y+16,18,sel?rgb(20,20,24):p.accent,v[i]);
+        } else {
+            fill_round(c,40,y,640,56,12,rgb(32,33,40));
+            if(sel) ui_sel_row(a,40,y,640,56);
+            else stroke_round(c,40,y,640,56,12,p.text,26);
+            draw_text(a,64,y+14,20,sel?p.text:p.dim,labels[i]);
+            draw_text_right(a,634,y+15,18,sel?p.text:p.dim,v[i]);
+            draw_text_right(a,660,y+14,18,sel?p.accent:p.dim,"\xE2\x80\xBA");
+        }
     }
-    draw_text_center(a,360,590,14,p.dim,tr("语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。"));
+    draw_text_center(a,360,596,14,p.dim,tr("语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。"));
     static const char *hk[]={"A","B"};
     static const char *hl[]={"打开","完成"};
     ui_footer_hints(a,p,664,hk,hl,2);
@@ -137,7 +161,12 @@ void ui_setup_key(App*a,int key){
         int s=a->setup_sel;
         if(s==0) ui_set_lang(a,!a->set.lang);
         else if(s==1){ a->setup_return=1; ui_net_scan(a); a->screen=SCR_NET; }
-        else if(s==2){ a->setup_return=1; a->time_sel=0; a->screen=SCR_TIME; }
+        else if(s==2){
+            time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
+            a->time_v[0]=tm.tm_year+1900; a->time_v[1]=tm.tm_mon+1; a->time_v[2]=tm.tm_mday;
+            a->time_v[3]=tm.tm_hour; a->time_v[4]=tm.tm_min;
+            a->setup_return=1; a->time_sel=0; a->screen=SCR_TIME;
+        }
         else if(s==3) a->screen=SCR_HOME;
         else setup_done(a);
     }

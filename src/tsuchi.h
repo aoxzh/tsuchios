@@ -212,12 +212,12 @@ typedef struct App {
     int buf_fd[5]; px_t *buf[5]; int cur_buf; int disp_ok;
     px_t *fb_map; size_t fb_size; px_t *backbuf;
     int fb_pitch, fb_ox, fb_oy;  /* framebuffer row length (pixels) and where the 720x720 UI sits in it */
-    int fb_w, fb_h, fb_scaled;    /* native panel size; scaled=1 when 720x720 must be letterboxed */
+    int fb_w, fb_h, fb_scaled, fb_rot; /* native panel size; scaled=1 when letterboxed; rot=CCW deg */
     px_t *prevbuf;              /* last presented frame, for page cross-fades */
     uint64_t next_frame; uint64_t last_beat;
 
     /* input */
-    int input_fd; int hat_x, hat_y; int pressed[768];   /* KEY_MAX of the 4.9 vendor kernel */
+    int input_fd; int hat_x, hat_y, stick_x, stick_y; int pressed[768]; /* KEY_MAX of the 4.9 vendor kernel */
     int held_key; uint64_t held_since, repeat_at;
 
     /* ui */
@@ -575,11 +575,31 @@ int  collection_toggle(App *a, int idx, const char *rom); /* 1 added, 0 removed,
 Game *current_game(App *a);
 System *current_system(App *a);
 
-/* disp.c */
+/* device.c — H700 hardware profile read from BaseOS /etc/baseos-release */
+typedef struct {
+    char target[32];
+    char device[32];
+    char model[64];
+    int  rotation_ccw;   /* 0, 90, 180, 270 (RG28XX = 90) */
+    int  has_wifi;       /* 0 on RG28XX, 1 otherwise */
+    int  has_bt;         /* 0 on RG28XX, 1 otherwise */
+    int  has_lid;        /* 1 on clamshells (rg35xxsp, rg34xxsp, rgsp) */
+    int  led_rings;      /* 2: rgcubexx/rg40xxh, 1: rg40xxv, 0: none */
+    int  has_sticks;     /* 0, 1, or 2 analogue sticks */
+} DeviceProfile;
+int device_load(const char *release_path, DeviceProfile *out);
+const DeviceProfile *device_profile(void);
+void device_reload(void);
+
+/* disp.c / scale.c */
 int disp_init(App *a);
 Canvas *disp_canvas(App *a);
 void disp_present(App *a);
 void disp_scale_geometry(int fb_w,int fb_h,int *dw,int *dh,int *ox,int *oy);
+void disp_logical_size(int fb_w,int fb_h,int rot_ccw,int *lw,int *lh);
+void disp_rotate_point(int rot_ccw,int lw,int lh,int lx,int ly,int *px,int *py);
+void disp_blit_canvas(const px_t *src,const px_t *prev,int blend,
+                      px_t *dst,int fb_w,int fb_h,int fb_pitch,int rot_ccw);
 void disp_shutdown(App *a);
 int disp_check_layer(App *a);
 void disp_brightness(App *a, int value);

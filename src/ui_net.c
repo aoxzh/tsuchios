@@ -42,10 +42,16 @@ void ui_draw_net(App*a){
     if(a->wifi){
         snprintf(sub,sizeof(sub),"%s%s%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"),
                  a->wifi_ip[0]?" · ":"",a->wifi_ip);
+    } else if(!device_profile()->has_wifi && wifi_backend()==0){
+        snprintf(sub,sizeof(sub),"%s","无内置 Wi-Fi");
     } else snprintf(sub,sizeof(sub),"%s","未连接");
     ui_page_header(a,p,"网络",sub);
-    if(a->net_count==0) draw_text_center(a,360,300,20,p.dim,
-        wifi_backend()==0?"没有找到 WiFi 管理进程":"按 Y 扫描 WiFi 网络");
+    if(a->net_count==0){
+        const char *msg = (!a->wifi && !device_profile()->has_wifi && wifi_backend()==0)
+            ? "此机型未内置 Wi-Fi（可外接 USB 网卡）"
+            : (wifi_backend()==0 ? "没有找到 WiFi 管理进程" : "按 Y 扫描 WiFi 网络");
+        draw_text_center(a,360,300,20,p.dim,msg);
+    }
     int start=0; if(a->net_sel>5)start=a->net_sel-5; if(start>a->net_count-7)start=a->net_count-7; if(start<0)start=0;
     for(int j=0;j<7;j++){
         int i=start+j; if(i>=a->net_count)break;

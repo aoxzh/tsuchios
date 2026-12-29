@@ -205,12 +205,32 @@ static void step_volume(int d){
     FILE *f=fopen(TS_VOLUME,"w"); if(f){ fprintf(f,"%d\n",vol); fclose(f); }
 }
 
+/* Clamshell lid state on SP models (RG35XX SP, RG34XX SP, RG SP):
+ * 1 = closed, 0 = open, -1 = not a clamshell or sensor unavailable.
+ * Vendor H700 SP kernels expose hallkey = 0 when closed, 1 when open. */
+static int lid_closed(void){
+    if(!device_profile()->has_lid) return -1;
+    static const char *paths[]={
+        "/sys/class/power_supply/axp2202-battery/hallkey",
+        "/sys/class/switch/hall/state",
+        NULL
+    };
+    for(int i=0;paths[i];i++){
+        FILE *f=fopen(paths[i],"r"); if(!f) continue;
+        char b[32]=""; if(!fgets(b,sizeof(b),f)) b[0]=0; fclose(f);
+        if(!b[0]) continue;
+        int v=atoi(b);
+        return (i==0)?(v==0?1:0):(v>0?1:0);
+    }
+    return -1;
+}
+
 /* ---------------------------------------------------------------- sleep */
 /* Standby (sleep_mode=0): everything you can see or hear is off, but the
  * system keeps running, so Wi-Fi and SSH stay up and an agent can still
  * reach the device (the Wi-Fi driver has no wake-on-WLAN, so a suspended
- * device cannot answer at all). Any button, or `tsuchi-ctl wake`, ends it.
- * Returns 3 when the "power off after N hours" deadline ended it. */
+ * device cannot answer at all). Any button, lid-open, or `tsuchi-ctl wake`
+ * ends it. Returns 3 when the "power off after N hours" deadline ended it. */
 static int standby_wait(void){
     FILE *f=fopen(TS_SCREENOFF,"w"); if(f) fclose(f);   /* the launcher drops the waking key */
     f=fopen(TS_STANDBY,"w"); if(f) fclose(f);
@@ -219,17 +239,23 @@ static int standby_wait(void){
     hw_cpu_apply(0);
     drain(); wake_req=0;
     int off_h=sysconf_get(SC_OFF_AFTER_SLEEP), rc=0;
+    int lid_prev=lid_closed();
     uint64_t t0=ms(), deadline=off_h>0?t0+(uint64_t)off_h*3600000u:0;
     while(!quit&&!wake_req){
         struct pollfd pf[MAXD]; for(int i=0;i<nfd;i++){ pf[i].fd=fds[i]; pf[i].events=POLLIN; pf[i].revents=0; }
         int key=0;
-        if(poll(pf,(nfds_t)nfd,1000)>0) for(int i=0;i<nfd;i++){
+        if(poll(pf,(nfds_t)nfd,500)>0) for(int i=0;i<nfd;i++){
             if(!(pf[i].revents&POLLIN)) continue;
             struct input_event ev[32]; ssize_t n;
             while((n=read(fds[i],ev,sizeof(ev)))>0)
-                for(int k=0;k<(int)(n/(ssize_t)sizeof(ev[0]));k++)
+                for(int k=0;k<(int)(n/(ssize_t)sizeof(ev[0]));k++){
                     if(ev[k].type==EV_KEY&&ev[k].value==1) key=1;
+                    else if(ev[k].type==EV_SW&&ev[k].code==SW_LID&&ev[k].value==0) key=1;
+                }
         }
+        int lid_now=lid_closed();
+        if(lid_prev==1&&lid_now==0){ plog("standby: woken by lid open"); key=1; }
+        if(lid_now>=0) lid_prev=lid_now;
         if(key) break;
         if(deadline&&ms()>=deadline){
             plog("standby %dh: powering off",off_h);
@@ -393,8 +419,8 @@ int powerd_main(const char *config){
     remove(TS_SCREENOFF); remove(TS_STANDBY); screen_off=0;
     plog("powerd start, %d input nodes",nfd);
 
-    uint64_t last_act=ms(), power_down=0, last_scan=ms(), last_hdmi=0;
-    int long_fired=0, menu_down=0, menu_combo=0, hdmi_last=-2;
+    uint64_t last_act=ms(), power_down=0, last_scan=ms(), last_hdmi=0, last_lid=0;
+    int long_fired=0, menu_down=0, menu_combo=0, hdmi_last=-2, lid_last=lid_closed();
     long stamp=0;
     while(!quit){
         if(reload||sysconf_stamp(cfgdir)!=stamp){ reload=0; stamp=sysconf_stamp(cfgdir); sysconf_load(cfgdir); }
@@ -408,6 +434,14 @@ int powerd_main(const char *config){
             while((n=read(fds[i],ev,sizeof(ev)))>0){
                 for(int k=0;k<(int)(n/(ssize_t)sizeof(ev[0]));k++){
                     struct input_event *e=&ev[k];
+                    if(e->type==EV_SW && e->code==SW_LID){
+                        if(e->value==1 && now-woke_at>=WAKE_GRACE_MS){
+                            do_sleep("lid"); last_act=now=ms();
+                        } else if(e->value==0 && screen_off){
+                            screen_set(0); last_act=now;
+                        }
+                        continue;
+                    }
                     if(e->type==EV_ABS){
                         /* sticks idle around the centre; only count real moves */
                         static int lastv[64];
@@ -459,6 +493,18 @@ int powerd_main(const char *config){
             }
         }
         if(sleep_req){ sleep_req=0; do_sleep("menu"); last_act=now=ms(); }
+        /* Clamshell Hall sensor polling fallback (vendor SP kernels expose hallkey sysfs). */
+        if(device_profile()->has_lid && now-last_lid>=500){
+            last_lid=now;
+            int lc=lid_closed();
+            if(lc==1 && lid_last==0 && now-woke_at>=WAKE_GRACE_MS){
+                lid_last=1; do_sleep("lid"); last_act=now=ms();
+                int after=lid_closed(); if(after>=0) lid_last=after;
+            } else if(lc>=0){
+                if(lc==0 && lid_last==1 && screen_off) screen_set(0);
+                lid_last=lc;
+            }
+        }
         /* long press fires while the key is still held */
         if(power_down&&!long_fired&&now-power_down>=LONG_PRESS_MS&&now-woke_at>=WAKE_GRACE_MS){
             long_fired=1; power_menu(); last_act=ms();

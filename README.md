@@ -22,12 +22,12 @@ Current release: **0.5.4** ([release notes](docs/release-0.5.4.md)). Grab the la
 | `tsuchios-rgcubexx-<version>.bosupd` | A/B over-the-air update payload. Drop on the card root and reboot. |
 | `tsuchios-rgcubexx-<version>-pack.zip` | Launcher binary and assets only, for updating an existing card without reflashing. |
 
-Every release includes `SHA256SUMS.txt`. Hardware testing is focused on the **RG CubeXX (720×720)**; other H700 models inherit BaseOS's build matrix, though they have not been verified on physical units yet.
+Every release includes `SHA256SUMS.txt`. Hardware testing is focused on the **RG CubeXX (720×720)**; all 11 Allwinner H700 targets from BaseOS (including RG35XX Plus/H/Pro/SP, RG40XX H/V, RG34XX/SP, RG SP, and RG28XX) are adapted in code (bilinear scaling, portrait rotation, stick navigation, clamshell lid sleep/wake, RGB ring count, and Wi-Fi/BT detection) — see [H700 Multi-Device Support](docs/h700-devices.md) for the full matrix and build instructions.
 
 ## Highlights
 
 - **Direct framebuffer UI.** The launcher renders ARGB straight to `/dev/fb0` with no X11, Wayland, or compositor overhead, keeping idle CPU usage minimal.
-- **Built around the 720×720 square panel.** Top system rail, cover art panel, and keycap button prompts on every screen. Smaller panels (640×480, 720×480, 480×640) scale cleanly with letterboxing, and HDMI keeps a centered 720×720 canvas.
+- **Built around the 720×720 square panel — adapted across H700 screens.** Top system rail, cover art panel, and keycap button prompts on every screen. Smaller panels (640×480, 720×480) use fixed-point bilinear downscaling with clean pillarboxing, portrait panels (480×640 on RG28XX) rotate 90° CCW automatically, and HDMI keeps a centered 720×720 canvas.
 - **Organized game library.** Scans `Roms/<SYSTEM>/` across both SD slots, collapses multi-disc side files (`.m3u`, `.cue`, `.gdi`), reads EmulationStation `gamelist.xml`, and loads covers from `covers.pack` or per-ROM `Imgs/<name>.png`.
 - **Fast search & browsing.** Full Chinese/English UI, pinyin initials and full-pinyin search, built-in English aliases, favorites, custom collections, recent history, play-time tracking, flexible sorting, and `L2`/`R2` A–Z jumping (with Chinese titles grouped by pinyin).
 - **Customizable look & accessibility.** Color themes, four icon packs (Classic, Material, Phosphor, Lucide), 115% large text, high-contrast mode, reduced motion, and a theme manager supporting local folders, `.zip` imports, and custom catalog URLs.

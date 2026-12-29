@@ -88,7 +88,12 @@ void ui_draw_info(App*a){
     ui_page_header(a,p,tr("关于"),NULL);
     fill_round_alpha(c,28,116,368,474,14,p.text,8);
     stroke_round(c,28,116,368,474,14,p.text,20);
-    char board[64]="H700"; FILE*f=fopen("/mnt/vendor/oem/board.ini","r"); if(f){ if(fgets(board,sizeof(board),f)){ int n=strlen(board); while(n>0&&(board[n-1]=='\n'||board[n-1]=='\r'))board[--n]=0; } fclose(f); }
+    const DeviceProfile *dp=device_profile();
+    char board[64]; snprintf(board,sizeof(board),"%s",dp->model[0]?dp->model:"H700");
+    if(!strcmp(board,"H700")){
+        FILE*f=fopen("/mnt/vendor/oem/board.ini","r");
+        if(f){ if(fgets(board,sizeof(board),f)){ int n=strlen(board); while(n>0&&(board[n-1]=='\n'||board[n-1]=='\r'))board[--n]=0; } fclose(f); }
+    }
     struct utsname u; uname(&u); struct sysinfo si; sysinfo(&si);
     /* No popen fallback here: a disconnected info page used to spawn
      * `hostname -I` on every frame. wifi.c refreshes the IP every 10 s. */
@@ -100,7 +105,8 @@ void ui_draw_info(App*a){
     snprintf(lines[3],96,"CPU: Allwinner H700 · 4× Cortex-A53");
     snprintf(lines[4],96,tr("内存: %llu MB 可用"),(unsigned long long)si.freeram*si.mem_unit/1048576ULL);
     snprintf(lines[5],96,tr("电池: %d%%"),a->battery);
-    { int sw=a->fb_w>0?a->fb_w:720, sh=a->fb_h>0?a->fb_h:720;
+    { int pw=a->fb_w>0?a->fb_w:720, ph=a->fb_h>0?a->fb_h:720, sw, sh;
+      disp_logical_size(pw,ph,a->fb_rot,&sw,&sh);
       snprintf(lines[6],96,tr("屏幕: %d × %d @ 60Hz"),sw,sh); }
     snprintf(lines[7],96,tr("存储: SD 剩余 %.1f GB"),ui_free_gb("/mnt/sdcard"));
     snprintf(lines[8],96,tr("游戏: %d 款 / %d 机种"),a->ngames,a->nsys);

@@ -937,26 +937,39 @@ static void draw_apps(App*a){
  * manual is `osctl agents`; this page is the door. */
 static void draw_system(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    const DeviceProfile *dp=device_profile();
     ui_page_header(a,p,"系统",NULL);
     const char*labels[10]={"网络","蓝牙","显示","声音","时间","存储","关于","SSH / 远程","重启设备","关机"};
     char value[10][80]; memset(value,0,sizeof(value));
-    snprintf(value[0],80,"%s",a->wifi?(a->wifi_ssid[0]?a->wifi_ssid:tr("已连接")):tr("未连接"));
-    snprintf(value[1],80,"%s",(a->bt_powered||a->bt_state)?"开启":"关闭");
+    snprintf(value[0],80,"%s",a->wifi?(a->wifi_ssid[0]?a->wifi_ssid:tr("已连接")):(dp->has_wifi?tr("未连接"):tr("无内置")));
+    snprintf(value[1],80,"%s",(a->bt_powered||a->bt_state)?tr("开启"):(dp->has_bt?tr("关闭"):tr("无内置")));
     int br=(a->set.brightness-20)*100/235; if(br<0)br=0; if(br>100)br=100;
     snprintf(value[2],80,"%d%%",br);
     snprintf(value[3],80,"%d%%",a->set.volume);
     time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
     clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),value[4],80);
     snprintf(value[5],80,tr("SD 剩余 %.1f GB"),ui_free_gb("/mnt/sdcard"));
-    snprintf(value[6],80,"查看");
-    snprintf(value[7],80,"%s",a->ssh_on?"已开启":"已关闭");
-    snprintf(value[8],80,"执行"); snprintf(value[9],80,"执行");
+    snprintf(value[6],80,"%s",tr("查看"));
+    snprintf(value[7],80,"%s",a->ssh_on?tr("已开启"):tr("已关闭"));
+    snprintf(value[8],80,"%s",tr("执行")); snprintf(value[9],80,"%s",tr("执行"));
     for(int i=0;i<10;i++){
-        int y=126+i*51; int sel=(i==a->system_sel);
+        int y=124+i*51; int sel=(i==a->system_sel);
+        int is_sub=(i==0||i==1||i==4||i==5||i==6||i==7);
         if(sel) ui_sel_row(a,28,y,664,44);
-        fill_round(c,52,y+18,7,7,3,sel?p.accent:p.dim);
-        draw_text(a,72,y+9,20,sel?p.text:p.dim,labels[i]);
-        draw_text_right(a,670,y+10,18,sel?p.text:p.dim,value[i]);
+        draw_text(a,48,y+10,20,sel?p.text:p.dim,labels[i]);
+        if(i==2||i==3){
+            int pct=(i==2)?br:a->set.volume;
+            if(pct<0)pct=0; if(pct>100)pct=100;
+            int bx=504, bw=96, fw=bw*pct/100;
+            fill_round_alpha(c,bx,y+19,bw,6,3,p.text,sel?36:22);
+            if(fw>0) fill_round(c,bx,y+19,fw<6?6:fw,6,3,sel?p.accent:p.dim);
+            draw_text_right(a,670,y+10,18,sel?p.text:p.dim,value[i]);
+        } else if(is_sub){
+            draw_text_right(a,652,y+10,18,sel?p.text:p.dim,value[i]);
+            draw_text_right(a,674,y+9,18,sel?p.accent:p.dim,"\xE2\x80\xBA");
+        } else {
+            draw_text_right(a,670,y+10,18,sel?p.text:p.dim,value[i]);
+        }
     }
     static const char *hk[]={"A","←→","B"};
     static const char *hl[]={"执行","调整","返回"};
@@ -1834,16 +1847,19 @@ static void draw_saveshare(App*a){
     Game*g=gi>=0?&a->games[gi]:NULL;
     ui_page_header(a,p,tr("存档共享"),g?ui_disp_title(g):tr("全部存档"));
     int pid=share_pid();
-    fill_round(c,40,132,640,118,16,pid?rgb(30,44,36):rgb(32,33,39));
-    draw_text(a,64,150,20,pid?p.accent:p.text,pid?tr("共享已开启"):tr("共享未开启"));
+    px_t okc=rgb(78,200,128);
+    fill_round(c,40,136,640,114,16,pid?rgb(28,42,35):rgb(30,31,38));
+    stroke_round(c,40,136,640,114,16,pid?okc:p.text,pid?110:34);
+    fill_round(c,62,159,8,8,4,pid?okc:p.dim);
+    draw_text(a,80,151,20,pid?okc:p.text,pid?tr("共享已开启"):tr("共享未开启"));
     if(pid){
         char url[220];
         snprintf(url,sizeof(url),"http://%s:8787/",a->wifi_ip[0]?a->wifi_ip:"<本机 IP>");
-        draw_text(a,64,180,24,p.text,url);
-        draw_text(a,64,216,14,p.dim,tr("电脑 / 手机 / 另一台 TsuchiOS 用浏览器打开即可下载"));
+        draw_text(a,62,182,22,p.text,url);
+        draw_text(a,62,216,14,p.dim,tr("电脑 / 手机 / 另一台 TsuchiOS 用浏览器打开即可下载"));
     } else {
-        draw_text(a,64,182,16,p.dim,tr("A 开启后，本机存档可通过局域网下载"));
-        draw_text(a,64,210,14,p.dim,tr("电脑或另一台游戏机都能连；只共享存档文件"));
+        draw_text(a,62,184,15,p.dim,tr("A 开启后，本机存档可通过局域网下载"));
+        draw_text(a,62,212,14,p.dim,tr("电脑或另一台游戏机都能连；只共享存档文件"));
     }
     char host[160]; int port=8787;
     share_peer(a,host,sizeof(host),&port);
@@ -1858,13 +1874,15 @@ static void draw_saveshare(App*a){
     snprintf(vals[3],sizeof(vals[3]),"%d",inc);
     snprintf(vals[4],sizeof(vals[4]),"%s","局域网 · 无账号");
     for(int i=0;i<5;i++){
-        int y=278+i*68, sel=(i==a->share_sel);
-        if(sel) ui_sel_row(a,28,y-4,664,58);
-        draw_text(a,52,y+4,21,sel?p.text:p.dim,labels[i]);
+        int y=274+i*66, sel=(i==a->share_sel);
+        if(sel) ui_sel_row(a,28,y-4,664,54);
+        draw_text(a,50,y+8,20,sel?p.text:p.dim,labels[i]);
         char v[200]; const char*vv=ui_fit_text(a,16,vals[i],340,v,sizeof(v));
-        draw_text_right(a,660,y+7,16,sel?p.text:p.dim,vv);
+        draw_text_right(a,668,y+11,16,sel?p.text:p.dim,vv);
     }
-    draw_text_center(a,360,648,14,p.dim,tr("↑↓ 选择   A 执行   X 刷新   B 返回"));
+    static const char *hk[]={"↑↓","A","X","B"};
+    static const char *hl[]={"选择","执行","刷新","返回"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 /* ---- theme package manager ----------------------------------------------
  * Lists built-in/file themes, local zip packages in <assets>/themes/ and
@@ -2390,14 +2408,21 @@ static void browse_key(App*a,int key){
 }
 static void pm_open(App*a){ a->screen=SCR_PM; a->dirty=1; }
 static void draw_pm(App*a){
-    Pal p=ui_pal(a);
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,"PortMaster","只检查文件，不安装、不启动");
     int ready=pm_ready("/");
+    px_t okc=rgb(78,200,128);
     for(int i=0;i<pm_need_count()&&i<4;i++){
-        int y=170+i*70, ok=pm_need_ok("/",i);
-        fill_round(&a->canvas,28,y,664,60,12,rgb(32,33,40));
-        draw_text(a,48,y+8,18,p.text,pm_need_path(i));
-        draw_text(a,48,y+32,16,ok?p.accent:p.dim,ok?"已找到":"未找到");
+        int y=166+i*72, ok=pm_need_ok("/",i);
+        fill_round(c,28,y,664,60,12,rgb(32,33,40));
+        stroke_round(c,28,y,664,60,12,ok?okc:p.text,ok?90:26);
+        draw_text(a,48,y+19,18,p.text,pm_need_path(i));
+        const char *st=tr(ok?"已找到":"未找到");
+        int sw=text_width(a,14,st)+20;
+        int sx=672-sw;
+        fill_round_alpha(c,sx,y+17,sw,26,8,ok?okc:p.text,ok?36:14);
+        stroke_round(c,sx,y+17,sw,26,8,ok?okc:p.text,ok?120:30);
+        draw_text_center(a,sx+sw/2,y+22,14,ok?okc:p.dim,st);
     }
     draw_text(a,40,480,18,p.text,ready?
         "三项运行时都在。屏幕上能不能画出窗口还要上机看。":
@@ -2427,29 +2452,39 @@ static void bios_split(const char *row, char *id, int idn, char *st, int stn, ch
     snprintf(file,(size_t)filen,"%s",t2+1);
 }
 static void draw_bios(App*a){
-    Pal p=ui_pal(a);
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,"固件检查","只检查文件，不下载、不阻止启动");
     const char *dir=bios_folder();
-    int y0=156;
+    int y0=154;
     if(!dir){
-        draw_text(a,40,150,16,p.dim,"没有 BIOS 目录");
-        y0=184;
+        draw_text(a,40,148,15,p.dim,"没有 BIOS 目录");
+        y0=182;
     }
     char rows[16][96];
     int trunc=0;
     int n=bios_report(dir,rows,16,&trunc);
     if(n<0) n=0;
     int shown=n<12?n:12;
+    px_t okc=rgb(78,200,128);
     for(int i=0;i<shown;i++){
         char id[24], st[16], file[48], right[72];
         bios_split(rows[i],id,sizeof(id),st,sizeof(st),file,sizeof(file));
         int y=y0+i*40, ok=!strcmp(st,"ok");
-        fill_round(&a->canvas,28,y,664,36,10,rgb(32,33,40));
-        draw_text(a,48,y+6,18,p.text,id);
-        if(ok) snprintf(right,sizeof(right),"已找到");
-        else if(file[0]) snprintf(right,sizeof(right),"未找到 %s",file);
-        else snprintf(right,sizeof(right),"未找到");
-        draw_text_right(a,670,y+8,16,ok?p.accent:p.dim,right);
+        fill_round(c,28,y,664,36,10,rgb(32,33,40));
+        stroke_round(c,28,y,664,36,10,ok?okc:p.text,ok?80:22);
+        draw_text(a,48,y+7,18,p.text,id);
+        if(ok){
+            const char *oktxt=tr("已找到");
+            int sw=text_width(a,14,oktxt)+18;
+            int sx=676-sw;
+            fill_round_alpha(c,sx,y+6,sw,24,7,okc,36);
+            stroke_round(c,sx,y+6,sw,24,7,okc,120);
+            draw_text_center(a,sx+sw/2,y+10,14,okc,oktxt);
+        } else {
+            if(file[0]) snprintf(right,sizeof(right),"%s %s",tr("未找到"),file);
+            else snprintf(right,sizeof(right),"%s",tr("未找到"));
+            draw_text_right(a,672,y+8,15,p.dim,right);
+        }
     }
     if(n>shown||trunc) draw_text(a,40,y0+shown*40,15,p.dim,"只显示前 12 行");
     const char*hk[]={"B"}, *hl[]={"返回"};
@@ -2490,7 +2525,7 @@ static void added_parent(const char *path, char *out, int cap){
     snprintf(out,(size_t)cap,"%s",name);
 }
 static void draw_added(App*a){
-    Pal p=ui_pal(a);
+    Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,"最近加入","按文件时间，新的在前。不是游玩记录");
     if(added_n<=0){
         draw_text_center(a,360,320,22,p.dim,"还没有游戏");
@@ -2506,11 +2541,18 @@ static void draw_added(App*a){
             int gi=game_find_rom(a,added_path[i]);
             const char *t=gi>=0?ui_disp_title(&a->games[gi]):path_basename(added_path[i]);
             if(!t) t=added_path[i];
-            const char *s=ui_fit_text(a,20,t,500,fit,sizeof(fit));
-            draw_text(a,48,y+10,20,sel?p.text:p.dim,s);
+            const char *s=ui_fit_text(a,20,t,490,fit,sizeof(fit));
+            draw_text(a,48,y+11,20,sel?p.text:p.dim,s);
             char parent[48];
             added_parent(added_path[i],parent,sizeof(parent));
-            if(parent[0]) draw_text_right(a,670,y+12,16,p.accent,parent);
+            if(parent[0]){
+                int tw=text_width(a,14,parent)+18;
+                if(tw<42) tw=42;
+                int tx=676-tw;
+                fill_round_alpha(c,tx,y+10,tw,26,8,p.accent,sel?42:20);
+                stroke_round(c,tx,y+10,tw,26,8,p.accent,sel?135:56);
+                draw_text_center(a,tx+tw/2,y+15,14,sel?p.text:p.accent,parent);
+            }
         }
     }
     if(added_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
@@ -3463,16 +3505,19 @@ static void draw_time(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,"日期与时间","手动设置会关闭网络对时；联网后可在 系统 > 时间同步 重新对时");
     static const char*names[5]={"年","月","日","时","分"};
-    int xs[5]={110,250,350,470,570};
+    int xs[5]={114,248,354,484,590};
     for(int i=0;i<5;i++){
-        int sel=(i==a->time_sel); int w=i==0?110:80, x=xs[i]-w/2, y=300;
-        fill_round_alpha(c,x,y,w,86,16,sel?p.accent:p.text,sel?50:10);
-        stroke_round(c,x,y,w,86,16,sel?p.accent:p.text,sel?230:40);
+        int sel=(i==a->time_sel); int w=i==0?116:80, x=xs[i]-w/2, y=296;
+        fill_round_alpha(c,x,y,w,88,16,sel?p.accent:p.text,sel?48:12);
+        stroke_round(c,x,y,w,88,16,sel?p.accent:p.text,sel?230:40);
         char b[16]; snprintf(b,sizeof(b),i==0?"%04d":"%02d",a->time_v[i]);
-        draw_text_center(a,xs[i],y+22,36,sel?p.text:p.dim,b);
-        draw_text_center(a,xs[i],y+100,16,p.dim,names[i]);
-        if(sel){ draw_text_center(a,xs[i],y-34,20,p.accent,"▲"); draw_text_center(a,xs[i],y+128,20,p.accent,"▼"); }
+        draw_text_center(a,xs[i],y+23,36,sel?p.text:p.dim,b);
+        draw_text_center(a,xs[i],y+102,16,sel?p.text:p.dim,names[i]);
+        if(sel){ draw_text_center(a,xs[i],y-34,20,p.accent,"▲"); draw_text_center(a,xs[i],y+130,20,p.accent,"▼"); }
     }
+    draw_text_center(a,190,318,32,p.dim,"-");
+    draw_text_center(a,301,318,32,p.dim,"-");
+    draw_text_center(a,537,315,32,p.dim,":");
     static const char *hk[]={"↑↓","←→","A","B"};
     static const char *hl[]={"调整","选择","确认","取消"};
     ui_footer_hints(a,p,664,hk,hl,4);
@@ -3504,17 +3549,20 @@ static void time_key(App*a,int key){
 static void draw_power(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_dim(a,170);
-    fill_round_alpha(c,184,204,352,340,28,0,90);
-    fill_round(c,190,200,340,334,24,rgb(26,27,32)); stroke_round(c,190,200,340,334,24,p.text,36);
-    draw_text_center(a,360,224,22,p.text,"电源");
+    fill_round_alpha(c,164,194,392,364,28,0,96);
+    fill_round(c,172,188,376,356,24,rgb(26,27,32)); stroke_round(c,172,188,376,356,24,p.text,38);
+    draw_text_center(a,360,210,22,p.text,"电源");
+    fill_round(c,340,242,40,3,1,p.accent);
     static const char*items[4]={"休眠","重启","关机","取消"};
     for(int i=0;i<4;i++){
-        int y=270+i*52, sel=(i==a->power_sel);
-        fill_round(c,226,y,268,42,12,sel?p.accent:rgb(36,37,43));
-        if(!sel) stroke_round(c,226,y,268,42,12,p.text,24);
-        draw_text_center(a,360,y+10,19,sel?rgb(20,20,24):p.text,items[i]);
+        int y=262+i*54, sel=(i==a->power_sel);
+        fill_round(c,214,y,292,44,12,sel?p.accent:rgb(36,37,43));
+        if(!sel) stroke_round(c,214,y,292,44,12,p.text,26);
+        draw_text_center(a,360,y+11,19,sel?rgb(20,20,24):p.text,items[i]);
     }
-    draw_text_center(a,360,496,14,p.dim,"↑↓ 选择   A 确认   B 取消");
+    static const char *hk[]={"↑↓","A","B"};
+    static const char *hl[]={"选择","确认","取消"};
+    ui_footer_hints(a,p,496,hk,hl,3);
 }
 static void power_key(App*a,int key){
     if(key==K_UP){ a->power_sel=(a->power_sel+3)%4; }
