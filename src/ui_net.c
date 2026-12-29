@@ -37,7 +37,7 @@ void ui_net_connect(App*a){
     a->dirty=1;
 }
 void ui_draw_net(App*a){
-    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    Pal p=ui_pal(a);
     char sub[128];
     if(a->wifi){
         snprintf(sub,sizeof(sub),"%s%s%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"),
@@ -49,15 +49,16 @@ void ui_draw_net(App*a){
     int start=0; if(a->net_sel>5)start=a->net_sel-5; if(start>a->net_count-7)start=a->net_count-7; if(start<0)start=0;
     for(int j=0;j<7;j++){
         int i=start+j; if(i>=a->net_count)break;
-        int y=130+j*66; int sel=(i==a->net_sel);
-        if(sel) ui_sel_row(a,28,y,664,56);
-        draw_text(a,52,y+7,22,sel?p.text:p.dim,a->net_ssid[i]);
+        int y=144+j*62; int sel=(i==a->net_sel);
+        if(sel) ui_sel_row(a,28,y,664,54);
+        draw_text(a,52,y+6,21,sel?p.text:p.dim,a->net_ssid[i]);
         char b[80];
         snprintf(b,sizeof(b),tr("信号 %d%%  %s%s"),a->net_signal[i],a->net_sec[i]?tr("加密"):tr("开放"),
                  (!strcmp(a->net_ssid[i],a->wifi_ssid)&&a->wifi)?tr("  · 已连接"):"");
-        draw_text(a,52,y+34,14,p.dim,b);
+        draw_text(a,52,y+32,14,p.dim,b);
     }
-    ui_scrollbar(a,130,462,7,a->net_count,a->net_sel);
-    draw_text_center(a,360,660,16,p.dim,
-        a->net_count>7?"A 连接   ↑↓ 选择   Y 扫描   B 返回":"A 连接   Y 扫描   B 返回");
+    ui_scrollbar(a,144,434,7,a->net_count,a->net_sel);
+    static const char *hk[]={"A","Y","B"};
+    static const char *hl[]={"连接","扫描","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }

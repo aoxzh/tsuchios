@@ -17,9 +17,10 @@ void ui_dim(App*a,int alpha){
 
 void ui_sel_row(App*a,int x,int y,int w,int h){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
-    fill_round_alpha(c,x,y,w,h,12,p.accent,20);
-    stroke_round(c,x,y,w,h,12,p.accent,64);
-    fill_round(c,x,y,3,h,2,p.accent);
+    fill_round_alpha(c,x,y,w,h,12,p.accent,24);
+    stroke_round(c,x,y,w,h,12,p.accent,84);
+    int bar_h=h>16?h-12:h;
+    fill_round(c,x+2,y+(h-bar_h)/2,3,bar_h,2,p.accent);
 }
 
 void ui_scrollbar(App*a,int y,int h,int shown,int total,int sel){
@@ -89,7 +90,12 @@ void ui_page_header(App*a,Pal p,const char*title,const char*sub){
 }
 
 const char *ui_fit_text(App*a,int size,const char*s,int maxw,char*out,int n){
+    if(!s) return "";
+    /* Translate before measuring and slicing so English strings never fall
+     * back to a truncated Chinese key that tr() can no longer match. */
+    s=tr(s);
     if(text_width(a,size,s)<=maxw) return s;
+    if(!out||n<5) return s;
     int ell=text_width(a,size,"\xE2\x80\xA6"); int best=0;
     for(int i=1;s[i-1]&&i<n-4;i++){
         if(((unsigned char)s[i]&0xC0)==0x80) continue;
@@ -99,4 +105,61 @@ const char *ui_fit_text(App*a,int size,const char*s,int maxw,char*out,int n){
     }
     memcpy(out,s,best); memcpy(out+best,"\xE2\x80\xA6",4);
     return out;
+}
+
+static int footer_item_w(App*a,const char*key,const char*label,int ksz,int lsz){
+    int bw=text_width(a,ksz,key)+14; if(bw<28)bw=28;
+    return bw+7+text_width(a,lsz,label);
+}
+
+void ui_footer_hints(App*a,Pal p,int y,const char*const*keys,const char*const*labels,int n){
+    if(!keys||!labels||n<=0) return;
+    const int maxw=688;
+    int ksz=14, lsz=15, gap=16, total=0;
+    for(int pass=0;pass<3;pass++){
+        if(pass==1) gap=10;
+        if(pass==2){ gap=8; ksz=13; lsz=14; }
+        total=0;
+        for(int i=0;i<n;i++) total+=footer_item_w(a,keys[i],labels[i],ksz,lsz);
+        total+=gap*(n-1);
+        if(total<=maxw) break;
+    }
+    int x=360-total/2;
+    if(x<16) x=16;
+    for(int i=0;i<n;i++){
+        int bw=text_width(a,ksz,keys[i])+14; if(bw<28)bw=28;
+        fill_round_alpha(&a->canvas,x,y,bw,24,7,p.text,16);
+        stroke_round(&a->canvas,x,y,bw,24,7,p.text,34);
+        draw_text_center(a,x+bw/2,y+(24-ksz)/2-1,ksz,p.text,keys[i]);
+        draw_text(a,x+bw+7,y+(24-lsz)/2-1,lsz,p.dim,labels[i]);
+        x+=footer_item_w(a,keys[i],labels[i],ksz,lsz)+gap;
+    }
+}
+
+void ui_sys_badge(App*a,Pal p,int x,int y,int size,const char*id,int sel){
+    Canvas*c=&a->canvas;
+    if(!id||!id[0]) id="?";
+    /* Deterministic subtle hue tint per system ID so empty-icon systems still
+     * read as distinct cartridges/consoles instead of blank voids. */
+    unsigned h=2166136261u;
+    for(const unsigned char*q=(const unsigned char*)id;*q;q++){ h^=*q; h*=16777619u; }
+    const px_t tints[]={
+        rgb(198,86,78), rgb(96,132,208), rgb(140,104,196),
+        rgb(76,162,134), rgb(204,142,74), rgb(186,96,144),
+    };
+    px_t tint=tints[h%(sizeof(tints)/sizeof(tints[0]))];
+    int bw=size, bh=size-6;
+    int bx=x, by=y+3;
+    px_t top=mix(theme(a)->tile_top,tint,sel?72:34);
+    px_t bot=mix(theme(a)->tile_bot,tint,sel?42:18);
+    vgrad_round(c,bx,by,bw,bh,12,top,bot);
+    stroke_round(c,bx,by,bw,bh,12,sel?p.accent:tint,sel?185:78);
+    fill_round_alpha(c,bx+8,by+5,bw-16,2,1,p.text,sel?42:18);
+    char tag[8];
+    int len=(int)strlen(id);
+    if(len>5) len=5;
+    snprintf(tag,sizeof(tag),"%.*s",len,id);
+    int fsz=len<=2?20:(len==3?17:(len==4?14:12));
+    if(size<52) fsz-=2;
+    draw_text_center(a,bx+bw/2,by+(bh-fsz)/2-2,fsz,sel?p.text:mix(p.text,p.dim,110),tag);
 }

@@ -6,7 +6,7 @@
 #include <string.h>
 
 void ui_draw_bt(App*a){
-    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    Pal p=ui_pal(a);
     char sub[128];
     if(a->bt_scanning) snprintf(sub,sizeof(sub),"%s","正在启动/扫描…");
     else if(a->bt_note[0]) snprintf(sub,sizeof(sub),"%s",a->bt_note);
@@ -20,20 +20,20 @@ void ui_draw_bt(App*a){
     int start=0; if(a->bt_sel>5)start=a->bt_sel-5; if(start>a->bt_count-7)start=a->bt_count-7; if(start<0)start=0;
     for(int j=0;j<7;j++){
         int i=start+j; if(i>=a->bt_count)break;
-        int y=130+j*66; int sel=(i==a->bt_sel);
-        if(sel) ui_sel_row(a,28,y,664,56);
-        draw_text(a,52,y+7,22,sel?p.text:p.dim,a->bt_name[i]);
+        int y=144+j*62; int sel=(i==a->bt_sel);
+        if(sel) ui_sel_row(a,28,y,664,54);
+        draw_text(a,52,y+6,21,sel?p.text:p.dim,a->bt_name[i]);
         char b[80];
         snprintf(b,sizeof(b),"%s%s",a->bt_mac[i],
                  a->bt_connected[i]?tr(" · 已连接"):(a->bt_paired[i]?tr(" · 已配对"):tr(" · 新设备")));
-        draw_text(a,52,y+34,14,a->bt_connected[i]?p.accent:p.dim,b);
+        draw_text(a,52,y+32,14,a->bt_connected[i]?p.accent:p.dim,b);
     }
-    if(bt_busy()) draw_text_center(a,360,626,14,p.dim,tr("正在处理…"));
-    draw_text_center(a,360,600,14,p.dim,tr("需要 PIN/确认码时按 SELECT 输入"));
-    ui_scrollbar(a,130,462,7,a->bt_count,a->bt_sel);
-    draw_text_center(a,360,660,16,p.dim,
-        a->bt_count>7?"A 配对/连接   ↑↓ 选择   X 断开   Y 扫描   B 返回":
-                      "A 配对/连接   X 断开   Y 扫描   START 开关   B 返回");
+    if(bt_busy()) draw_text_center(a,360,624,14,p.dim,tr("正在处理…"));
+    draw_text_center(a,360,598,14,p.dim,tr("需要 PIN/确认码时按 SELECT 输入"));
+    ui_scrollbar(a,144,434,7,a->bt_count,a->bt_sel);
+    static const char *hk[]={"A","X","Y","START","B"};
+    static const char *hl[]={"连接","断开","扫描","开关","返回"};
+    ui_footer_hints(a,p,664,hk,hl,5);
 }
 void ui_bt_connect_pin(App*a){
     int rc=bt_pair_pin(a,a->wifi_pass);

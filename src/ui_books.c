@@ -62,7 +62,7 @@ void ui_book_open(App*a){
     a->screen=SCR_READER; a->dirty=1;
 }
 void ui_draw_books(App*a){
-    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    Pal p=ui_pal(a);
     ui_page_header(a,p,"阅读",NULL);
     if(a->nbooks==0){
         draw_text_center(a,360,300,22,p.text,"未找到 .txt 书籍");
@@ -78,20 +78,24 @@ void ui_draw_books(App*a){
         }
         ui_scrollbar(a,130,480,8,a->nbooks,a->book_sel);
     }
-    draw_text_center(a,360,660,16,p.dim,
-        a->nbooks>8?"A 打开   ↑↓ 选择   B 返回":"A 打开   B 返回");
+    static const char *hk[]={"A","B"};
+    static const char *hl[]={"打开","返回"};
+    ui_footer_hints(a,p,664,hk,hl,2);
 }
 void ui_draw_reader(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_header(a,p);
-    draw_text_ellipsis(a,360,52,28,p.text,a->book_title,580);
+    draw_text_ellipsis(a,360,52,28,p.text,a->book_title[0]?a->book_title:"阅读",580);
     fill_round(c,40,96,56,3,1,p.accent);
-    char pg[64]; snprintf(pg,sizeof(pg),"%d / %d",a->book_page+1,a->book_pages);
+    int pages=a->book_pages>0?a->book_pages:1;
+    char pg[64]; snprintf(pg,sizeof(pg),"%d / %d",a->book_page+1,pages);
     draw_text_right(a,680,56,15,p.dim,pg);
     int pos=(a->book_page<a->book_pages)?a->book_offsets[a->book_page]:0;
     for(int i=0;i<18&&pos<a->book_len;i++){
         char line[256]; pos=book_next_line(a,pos,line,sizeof(line));
         draw_text(a,40,120+i*30,18,p.text,line);
     }
-    draw_text_center(a,360,690,15,p.dim,"↑↓ 翻页   A 下一页   B 书架");
+    static const char *hk[]={"↑↓","A","B"};
+    static const char *hl[]={"翻页","翻页","返回"};
+    ui_footer_hints(a,p,676,hk,hl,3);
 }

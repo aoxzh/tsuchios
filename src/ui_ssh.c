@@ -60,16 +60,21 @@ void ui_draw_ssh(App*a){
     snprintf(v2,32,"%s",a->ssh_on?"********":"—");
     const char*vals[3]={v0,v1,v2};
     for(int i=0;i<3;i++){
-        int y=130+i*64; int sel=(i==a->ssh_sel);
-        if(sel) ui_sel_row(a,28,y-6,664,52);
-        draw_text(a,52,y+4,21,sel?p.text:p.dim,labels[i]);
-        draw_text_right(a,680,y+6,20,sel?p.text:p.dim,vals[i]);
+        int y=148+i*62; int sel=(i==a->ssh_sel);
+        if(sel) ui_sel_row(a,28,y,664,52);
+        else { fill_round_alpha(c,28,y,664,52,12,p.text,8); }
+        draw_text(a,52,y+12,21,sel?p.text:p.dim,labels[i]);
+        draw_text_right(a,670,y+13,20,sel?p.text:p.dim,vals[i]);
     }
-    draw_text(a,40,340,16,p.dim,"密码来自 TF1 的 baseos.conf（ssh_password）。");
-    draw_text(a,40,368,16,p.dim,"X 修改会写回卡一；改完立即生效，无需重启。");
-    draw_text(a,40,396,16,a->ssh_default?p.accent:p.dim,
+    fill_round_alpha(c,28,356,664,118,14,p.text,8);
+    stroke_round(c,28,356,664,118,14,a->ssh_default?p.accent:p.text,a->ssh_default?70:22);
+    draw_text(a,48,374,16,p.dim,"密码来自 TF1 的 baseos.conf（ssh_password）。");
+    draw_text(a,48,402,16,p.dim,"X 修改会写回卡一；改完立即生效，无需重启。");
+    draw_text(a,48,434,16,a->ssh_default?p.accent:p.dim,
               a->ssh_default?tr("默认密码未修改 · X 修改"):tr("密码已修改"));
-    draw_text_center(a,360,660,16,p.dim,tr("A 开关   X 改密码   B 返回"));
+    static const char *hk[]={"A","X","B"};
+    static const char *hl[]={"开关","改密码","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 void ui_ssh_connect_pass(App*a){
     ui_ssh_set_password(a,a->wifi_pass);
@@ -87,6 +92,7 @@ int ui_ssh_set_password(App*a,const char*pass){
     shell_quote(pass,q,sizeof(q));
     snprintf(args,sizeof(args),"pass %s",q);
     int rc=ssh_ctl(a,args,NULL,0);
+    if(rc==0) ui_ssh_refresh(a);
     ui_show_toast(a,rc==0?"SSH 密码已更新":"密码更新失败（TF1 不可写？）");
     return rc;
 }

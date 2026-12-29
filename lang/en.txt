@@ -41,9 +41,7 @@ RPG制作大师	RPG Maker
 %d月%d日 %s	%d/%d %s
 最近	Recent
 ★ 已收藏	★ Favorite
-★ 已收藏  	★ Favorite
 仅收藏	Favorites only
-仅收藏  	Favorites only
 没有找到游戏	No games found
 把 ROM 放进卡里的 Roms/<机种>/ 目录	Put ROMs in Roms/<system>/ on the card
 还没有收藏	No favorites yet
@@ -103,7 +101,6 @@ RPG制作大师	RPG Maker
 已删除主题目录缓存	Theme catalog deleted
 主题目录缓存本来就没有	Theme catalog was already absent
 将重启启动器	Restarting the launcher
-A 执行   ↑↓ 选择   B 返回	A Run   ↑↓ Move   B Back
 网页状态	Web status
 局域网状态页 · 8765	LAN status page · 8765
 网页状态已关闭	Web status off
@@ -114,7 +111,6 @@ A 执行   ↑↓ 选择   B 返回	A Run   ↑↓ Move   B Back
 文件夹	Folder
 文件夹是空的	This folder is empty
 只显示前 300 项	Showing the first 300
-A 打开   ↑↓ 选择   B 返回	A Open   ↑↓ Move   B Back
 打不开	Cannot open
 不是游戏文件	Not a game file
 扫描子目录	Scan subfolders
@@ -125,7 +121,6 @@ A 打开   ↑↓ 选择   B 返回	A Open   ↑↓ Move   B Back
 未找到	Missing
 三项运行时都在。屏幕上能不能画出窗口还要上机看。	All three runtime files are present. Whether a window appears still needs the real screen.
 还缺文件。这一页不会去安装。	A file is missing. This page will not install it.
-B 返回	B Back
 设置	Settings
 主题	Theme
 图标	Icons
@@ -148,7 +143,6 @@ B 返回	B Back
 关闭	Off
 选择机种	Systems
 第 %d / %d 页	Page %d / %d
-A 选择   B 返回   ←→↑↓ 移动   L/R 翻页	A Select   B Back   ←→↑↓ Move   L/R Page
 回到原厂启动器？	Switch to the stock launcher?
 确定重启设备？	Restart the device?
 确定关机？	Power off?
@@ -187,8 +181,6 @@ PDF 阅读	PDF reader
 wiliwili 客户端	wiliwili client
 应用 · launch.sh	Apps · launch.sh
 %d 个 · 内置 + 卡上 apps/	%d · built-in + apps/ on the card
-A 启动   B 返回	A Open   B Back
-把 apps/<名字>/launch.sh 放进卡里即可出现	Put apps/<name>/launch.sh on the card to add one
 已开启	On
 已关闭	Off
 SSH / 远程	SSH / remote
@@ -197,7 +189,6 @@ SSH / 远程	SSH / remote
 未连接	Not connected
 密码来自 TF1 的 baseos.conf（ssh_password）。	The password is ssh_password in baseos.conf on card 1.
 X 修改会写回卡一；改完立即生效，无需重启。	X changes it on card 1; takes effect at once.
-A 开关   X 改密码   B 返回	A On/off   X Password   B Back
 截图: %s	Screenshot: %s
 截图失败: %s	Screenshot failed: %s
 没有找到: %s	Not found: %s
@@ -213,7 +204,6 @@ WiFi 还没就绪，请稍后再试	Wi-Fi is not ready yet, try again shortly
 连接失败，请检查网络	Connection failed, check the network
 请输入 WiFi 密码	Enter the Wi-Fi password
 连接失败，请检查密码	Connection failed, check the password
-A 打开   ←→↑↓ 选择   B 游戏   Y 搜索   START 设置	A Open   ←→↑↓ Select   B Games   Y Search   START Settings
 显示	Display
 声音	Sound
 时间	Time
@@ -223,13 +213,11 @@ A 打开   ←→↑↓ 选择   B 游戏   Y 搜索   START 设置	A Open   ←
 SD 剩余 %.1f GB	SD %.1f GB free
 查看	View
 执行	Run
-A 执行   ←→ 调整   B 返回	A Run   ←→ Adjust   B Back
 按 Y 扫描 WiFi 网络	Press Y to scan for Wi-Fi
 信号 %d%%  %s%s	Signal %d%%  %s%s
 加密	Secured
 开放	Open
   · 已连接	  · Connected
-A 连接   Y 扫描   B 返回	A Connect   Y Scan   B Back
 正在启动/扫描…	Starting / scanning…
 按 Y 扫描	Press Y to scan
 已就绪 · Y 扫描	Ready · Y to scan
@@ -240,7 +228,6 @@ A 连接   Y 扫描   B 返回	A Connect   Y Scan   B Back
  · 已配对	 · Paired
  · 新设备	 · New
 正在处理…	Working…
-A 配对/连接   X 断开   Y 扫描   START 开关   B 返回	A Pair   X Disconnect   Y Scan   START On/off   B Back
 %u 时 %02u 分	%uh %02um
 %u 分	%um
 游戏时长	Play time
@@ -260,7 +247,6 @@ A 配对/连接   X 断开   Y 扫描   START 开关   B 返回	A Pair   X Disco
 默认密码未修改 · X 修改	Default password not changed · X to change
 密码已修改	Password changed
 作者 @aoxzh · 关注 x.com/aoxzh	by @aoxzh · follow x.com/aoxzh
-Y 固件检查   B 返回	Y Firmware   B Back
 SSH 密码	SSH password
 WiFi 密码	Wi-Fi password
 写入 TF1 的 baseos.conf	Saved to baseos.conf on card 1
@@ -274,17 +260,13 @@ START 连接	START Connect
 未找到 .txt 书籍	No .txt books found
 把文本放到 /mnt/sdcard/Books	Put text files in /mnt/sdcard/Books
 支持 UTF-8 中文	UTF-8 text supported
-A 打开   B 返回	A Open   B Back
-↑↓ 翻页   A 下一页   B 书架	↑↓ Page   A Next   B Shelf
 商店	Store
 应用商店未安装	No app store installed
 可通过 SSH 安装 APK / 工具	Install tools over SSH
-B 返回	B Back
 拼音首字母 / 英文 / 数字	Pinyin initials / English / digits
 共 %d 条结果	%d results
 输入拼音首字母、英文或数字开始搜索	Type pinyin initials, English or digits to search
 没有找到匹配的游戏	No matching games
-A 输入/启动   B 返回   X 退格   Y 清空   START 切换	A Type/Play   B Back   X Delete   Y Clear   START Switch
 已取消收藏	Removed from favorites
 已收藏	Added to favorites
 只显示收藏 · %d 款	Favorites only · %d
@@ -381,7 +363,6 @@ A/B 已恢复	A/B restored
 实体键	Key
 已改	changed
 A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
-←→ 换实体键   Y 全部恢复   B 返回	←→ Change key   Y Reset all   B Back
 按键映射已恢复默认	Button mapping reset
 游戏菜单	Game menu
 退出游戏	Quit game
@@ -393,7 +374,6 @@ A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
 游戏中按住 MENU 再按对应键；下次启动游戏生效	Hold MENU in a game and press the key. Applies from the next game.
 固定：MENU + 音量 调亮度，MENU + ←/→ 切换存档位，音量键 调音量	Fixed: MENU + volume = brightness, MENU + ←/→ = save slot, volume keys = volume
 长按电源键：存档并退出游戏，然后打开电源菜单	Hold POWER: save, quit the game, then open the power menu
-←→ 换按键   Y 恢复默认   B 返回	←→ Change   Y Reset   B Back
 热键已恢复默认	Hotkeys reset
 # Date and time
 手动设置会关闭网络对时；联网后可在 系统 > 时间同步 重新对时	Setting it by hand turns network time off; System > Time sync turns it back on
@@ -402,7 +382,6 @@ A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
 日	Day
 时	Hour
 分	Min
-↑↓ 调整   ←→ 选择   A 保存   B 取消	↑↓ Adjust   ←→ Select   A Save   B Cancel
 时间已设置	Time set
 # Power menu and confirmations
 重启	Restart
@@ -446,7 +425,6 @@ START 创建	START Create
 已加入 %s	Added to %s
 已移出 %s	Removed from %s
 合集操作失败	Collection change failed
-A 加入/移出   X 新建   B 返回	A Add/Remove   X New   B Back
 合集是空的	This collection is empty
 游戏页按 X → 合集 加入当前游戏	Press X on a game → Collections to add it
 AI 控制	AI control
@@ -460,7 +438,6 @@ SSH / MCP 控制这台掌机	SSH / MCP control for this handheld
 最近玩过 · A 继续 · X 重新开始	Recent games · A continue · X restart
 无预览	No preview
 无自动存档 · A 从头开始	No auto save · A starts fresh
-A 继续   X 从头开始   L/R 翻页   B 返回	A continue   X restart   L/R page   B back
 还没有玩过的游戏	No games played yet
 主题管理	Theme manager
 本地主题	Local theme
@@ -472,7 +449,6 @@ A 继续   X 从头开始   L/R 翻页   B 返回	A continue   X restart   L/R p
 已下载	Downloaded
 主题下载失败	Theme download failed
 已刷新主题列表	Theme list refreshed
-↑↓ 选择   A 应用/导入/下载   X 刷新   Y 更新在线目录   B 返回	↑↓ select   A apply/import/download   X refresh   Y update catalog   B back
 在线目录	Online catalog
 A 下载并安装	A downloads and installs
 未配置 theme-store.conf 的 catalog=	No catalog= in theme-store.conf
@@ -491,8 +467,6 @@ scraper.conf · X 生成模板	scraper.conf · X creates a template
 scraper.conf 已存在	scraper.conf already exists
 无法写入 scraper.conf	Cannot write scraper.conf
 url 可用 %NAME% %CRC% %SYSTEM% %SYSTEMEID%；结果缓存到 gamelist.xml 和本地截图。	url may use %NAME% %CRC% %SYSTEM% %SYSTEMEID%; results cache to gamelist.xml and a local screenshot.
-A 刮削当前游戏   X 模板   B 返回	A scrape current game   X template   B back
-A 开始游戏   X 收藏   Y 刮削   L 视频   B 返回	A play   X favourite   Y scrape   L video   B back
 有	yes
 播放	play
 没有视频 · 刮削时可记录 URL，或放 media/videos/<游戏名>.mp4	No video · scraping can store a URL, or put media/videos/<game>.mp4 next to the ROM
@@ -520,7 +494,6 @@ A 查看	A view
 没有可用的即时存档	No usable save state
 写入存档失败	Could not write the save state
 已保存到槽	Saved to slot
-↑↓ 选择   A 执行   读取/保存槽位用 ←→   B 返回	↑↓ select   A run   ←→ choose slot for load/save   B back
 存档共享	Save sharing
 共享已开启	Sharing is on
 共享未开启	Sharing is off
@@ -554,7 +527,6 @@ A 开启后，本机存档可通过局域网下载	A starts sharing; saves are d
 开始使用	Start using it
 %d 款 / %d 机种	%d games / %d systems
 语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。	Language can be changed in Settings → Language; network and time live there too.
-A 进入   B 完成	A open   B done
 SSH 已开启	SSH on
 SSH 已关闭	SSH off
 SSH 入口	SSH
@@ -586,12 +558,10 @@ Claude Desktop / Cursor 里注册一次：	Register once in Claude Desktop / Cur
 机器可读清单：osctl ai（JSON） · 说明书：osctl agents	Machine-readable: osctl ai (JSON) · manual: osctl agents
 ADB 也能用：adb shell osctl doctor（无需网络）	ADB works too: adb shell osctl doctor (no network needed)
 先让 agent 读 osctl agents，再让它动手	Have the agent read osctl agents first
-← → 翻页   B 返回	← → pages   B back
 
 详情	Info
 SSH / MCP · 远程按键、截图、启动游戏	SSH / MCP · remote keys, screenshots, launch games
 %d 项  ·  L / R 跳分组	%d items · L / R sections
-A 确认    B 返回    ↑↓ 选择    ←→ 调整    L/R 分组	A OK    B Back    ↑↓ Select    ←→ Adjust    L/R Section
 密码: baseos.conf 的 ssh_password	Password: ssh_password in baseos.conf
 蓝牙 PIN	Bluetooth PIN
 输入配对码	Enter pairing code
@@ -602,10 +572,6 @@ START 配对	START pair
 %d 项 · 当前 %s	%d items - current %s
 <本机 IP>	<device IP>
 <本机IP>	<device IP>
-A 启动   ↑↓ 选择   B 返回	A start   Up/Down select   B back
-A 打开   ↑↓ 选择   B 返回	A open   Up/Down select   B back
-A 连接   ↑↓ 选择   Y 扫描   B 返回	A connect   Up/Down select   Y scan   B back
-A 配对/连接   ↑↓ 选择   X 断开   Y 扫描   B 返回	A pair/connect   Up/Down select   X disconnect   Y scan   B back
 START 保存	START save
 TF1 核心: %d 个	TF1 cores: %d
 TXT 书籍 · 书架	TXT books - shelf
@@ -615,7 +581,6 @@ osctl ai                     # AI 能力清单	osctl ai                     # AI
 osctl doctor                 # 先看状态	osctl doctor                 # check status first
 osctl shot /tmp/a.bmp        # 截图	osctl shot /tmp/a.bmp        # screenshot
 osctl ui launch "火影"	osctl ui launch "Naruto"
-↑↓ 选择   A 执行   Y 详情   B 返回	Up/Down select   A run   Y details   B back
 下载元数据失败	Metadata download failed
 不是存档文件	Not a save file
 人数	Players
@@ -671,11 +636,9 @@ osctl ui launch "火影"	osctl ui launch "Naruto"
 还没有游戏	No games yet
 只显示前 40 个	Showing the first 40
 打不开这张图	Cannot open this picture
-B 返回列表	B Back to the list
 新的在前。不删除	Newest first. Nothing is deleted
 还没有截图	No screenshots yet
 只显示前 40 张	Showing the first 40 pictures
-A 查看   X 再截一张   B 返回	A View   X Take another   B Back
 恢复备份	Restore a backup
 写回最近一次备份。先确认。不删游戏	Write back the newest backup. Asks first. Does not delete games
 路径不安全	Unsafe path
@@ -699,7 +662,6 @@ A 查看   X 再截一张   B 返回	A View   X Take another   B Back
 隐藏失败	Could not hide
 从列表拿掉的游戏。A 放回，不删文件	Games taken off the list. A puts one back. No file is deleted
 没有隐藏的游戏	No hidden games
-A 放回列表   ↑↓ 选择   B 返回	A put back   Up/Down select   B back
 放回失败	Could not put it back
 已放回列表	Back on the list
 开机进入上次游戏	Open last game at boot
@@ -709,9 +671,35 @@ A 放回列表   ↑↓ 选择   B 返回	A put back   Up/Down select   B back
 失效记录	Stale rows
 同名	Same name
 这一项没有问题	Nothing wrong in this list
-L/R 换一项   不删游戏文件	L/R switch list   Game files are not deleted
-A 清掉这条记录   ↑↓ 选择   B 返回	A drop this row   Up/Down select   B back
-↑↓ 选择   B 返回	Up/Down select   B back
 清不掉这条记录	Could not drop this row
 已清掉失效记录	Stale row removed
 不删游戏文件	Game files are not deleted
+选择	Select
+移动	Move
+翻页	Page
+启动	Launch
+打开	Open
+调整	Adjust
+继续	Continue
+重新开始	Restart
+槽位	Slot
+刷新	Refresh
+输入	Type
+退格	Delete
+清空	Clear
+切换	Switch
+分组	Section
+重置	Reset
+连接	Connect
+断开	Disconnect
+扫描	Scan
+开关	Toggle
+改密码	Password
+使用	Apply
+加入/移出	Toggle
+新建	New
+模板	Template
+返回列表	Back to list
+再截一张	Capture
+放回列表	Restore
+清理	Clear

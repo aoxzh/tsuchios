@@ -79,7 +79,13 @@ static void read_stats(App*a){
      * device never sets these. */
     const char *db=getenv("TSUCHI_DEMO_BATTERY");
     if(db&&*db) a->battery=atoi(db);
-    else { FILE*f=fopen("/sys/class/power_supply/axp2202-battery/capacity","r"); if(f){ if(fscanf(f,"%d",&v)==1)a->battery=v; fclose(f); } }
+    else {
+        static const char *bp[]={"/sys/class/power_supply/axp2202-battery/capacity","/sys/class/power_supply/battery/capacity",NULL};
+        for(int i=0;bp[i];i++){
+            FILE*f=fopen(bp[i],"r");
+            if(f){ if(fscanf(f,"%d",&v)==1) a->battery=v; fclose(f); break; }
+        }
+    }
     const char *dw=getenv("TSUCHI_DEMO_WIFI");
     if(dw&&*dw){
         a->wifi=1;
@@ -119,6 +125,7 @@ void ui_open_screen(App*a,int sc){
     switch(sc){
     case SCR_BT: bt_open(a); a->screen=sc; break;
     case SCR_SSH: ui_ssh_refresh(a); a->screen=sc; break;
+    case SCR_BOOKS: ui_books_scan(a); a->screen=sc; break;
     case SCR_SWITCHER: ui_switcher(a); break;
     case SCR_THEMES: ui_themes(a); break;
     case SCR_SCRAPE: ui_scrape(a); break;
@@ -133,7 +140,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_HIDDEN: hidden_open(a); break;
     case SCR_LIBRARY: library_open(a); break;
     case SCR_GAMEINFO:
-        if(a->list&&a->nlist>0) ui_game_info(a);
+        if(a->list&&a->nlist>0){ a->opt_game=a->list[a->list_pos]; ui_game_info(a); }
         else ui_show_toast(a,"没有选中的游戏");
         break;
     case SCR_GAMEOPTS:
@@ -157,7 +164,7 @@ void ui_open_screen(App*a,int sc){
         a->screen=sc; break; }
     case SCR_POWER: ui_power_menu(a); break;
     case SCR_COLLPICK:
-        if(a->list&&a->nlist>0) ui_collection_pick(a);
+        if(a->list&&a->nlist>0){ a->opt_game=a->list[a->list_pos]; ui_collection_pick(a); }
         else ui_show_toast(a,"没有选中的游戏");
         break;
     case SCR_SYSTEM: a->system_sel=0; a->screen=sc; break;
@@ -167,36 +174,38 @@ void ui_open_screen(App*a,int sc){
 }
 static void draw_rail(App*a,Pal p,double now){
     Canvas*c=&a->canvas; int off=(int)anim_eval(&a->rail_anim,now);
-    fill_rect_alpha(c,0,146,SCREEN_W,1,p.text,18);
+    fill_rect_alpha(c,28,147,SCREEN_W-56,1,p.text,20);
     int base=rail_has_recent(a);
     if(base){
         int x=off+42, sel=a->recent_mode;
         if(x>=-60&&x<=780){
-            if(sel){ fill_round_alpha(c,x-38,56,76,72,16,p.text,12); stroke_round(c,x-38,56,76,72,16,p.accent,150); }
-            Icon*ic=icon_get(a,"sm_recent.png"); int sz=sel?64:52; int iy=sel?60:68;
-            if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:115);
-            draw_text_center(a,x,130,sel?13:11,sel?p.accent:p.dim,"最近");
+            if(sel){ fill_round_alpha(c,x-38,54,76,74,16,p.accent,18); stroke_round(c,x-38,54,76,74,16,p.accent,165); }
+            Icon*ic=icon_get(a,"sm_recent.png"); int sz=sel?58:48; int iy=sel?62:68;
+            if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:130);
+            else ui_sys_badge(a,p,x-sz/2,iy,sz,"REC",sel);
+            draw_text_center(a,x,131,sel?13:11,sel?p.accent:p.dim,"最近");
         }
     }
     for(int i=0;i<a->ncoll;i++){
         int x=off+(i+base)*84+42; if(x<-60||x>780)continue;
         int sel=(!a->recent_mode&&a->coll_mode==i);
-        if(sel){ fill_round_alpha(c,x-38,56,76,72,16,p.text,12); stroke_round(c,x-38,56,76,72,16,p.accent,150); }
-        Icon*ic=icon_get(a,"sm_fav.png"); int sz=sel?64:52; int iy=sel?60:68;
-        if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:115);
+        if(sel){ fill_round_alpha(c,x-38,54,76,74,16,p.accent,18); stroke_round(c,x-38,54,76,74,16,p.accent,165); }
+        Icon*ic=icon_get(a,"sm_fav.png"); int sz=sel?58:48; int iy=sel?62:68;
+        if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:130);
         char nm[24]; int nn=(int)strlen(a->coll_name[i]);
         if(nn>12){ nn=12; while(nn>0&&((unsigned char)a->coll_name[i][nn]&0xC0)==0x80)nn--; }
         snprintf(nm,sizeof(nm),"%.*s",nn,a->coll_name[i]);
-        draw_text_center(a,x,130,sel?13:11,sel?p.accent:p.dim,nm);
+        draw_text_center(a,x,131,sel?13:11,sel?p.accent:p.dim,nm);
     }
     int sbase=base+a->ncoll;
     for(int i=0;i<a->nsys;i++){
         int x=off+(i+sbase)*84+42; if(x<-60||x>780)continue;
         System*s=&a->systems[i]; int sel=(!a->recent_mode&&a->coll_mode<0&&i==a->sys_index);
-        if(sel){ fill_round_alpha(c,x-38,56,76,72,16,p.text,12); stroke_round(c,x-38,56,76,72,16,p.accent,150); }
-        Icon*ic=icon_get(a,s->icon); int sz=sel?64:52; int iy=sel?60:68;
-        if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:115);
-        draw_text_center(a,x,130,sel?13:11,sel?p.accent:p.dim,s->id);
+        if(sel){ fill_round_alpha(c,x-38,54,76,74,16,p.accent,18); stroke_round(c,x-38,54,76,74,16,p.accent,165); }
+        Icon*ic=icon_get(a,s->icon); int sz=sel?58:48; int iy=sel?62:68;
+        if(ic) draw_icon(c,ic,x-sz/2,iy,sz,sel?p.text:p.dim,sel?255:130);
+        else ui_sys_badge(a,p,x-sz/2,iy,sz,s->id,sel);
+        draw_text_center(a,x,131,sel?13:11,sel?p.accent:p.dim,s->id);
     }
 }
 /* ---------------- game list (home) ----------------
@@ -311,8 +320,8 @@ static void draw_cover_panel(App*a,Pal p,Game*g){
     draw_text(a,x,ty,18,p.dim,"  \xC2\xB7  "); x+=wdot;
     draw_text(a,x,ty,18,p.dim,cnt);
     int bx=PANEL_X;
-    if(favorited){ draw_text(a,bx,ty+30,17,p.accent,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F  "); }
-    if(a->set.fav_filter){ draw_text(a,bx,ty+30,17,p.accent2,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F  "); }
+    if(favorited){ draw_text(a,bx,ty+30,17,p.accent,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE2\x98\x85 \xE5\xB7\xB2\xE6\x94\xB6\xE8\x97\x8F")+14; }
+    if(a->set.fav_filter){ draw_text(a,bx,ty+30,17,p.accent2,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F"); bx+=text_width(a,17,"\xE4\xBB\x85\xE6\x94\xB6\xE8\x97\x8F")+14; }
     if(pt[0]) draw_text(a,bx,ty+30,17,p.dim,pt);
 }
 static void draw_stage(App*a,Pal p,double now){
@@ -468,24 +477,29 @@ static int set_row_of(int id);
 static void draw_grid(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,"选择机种",NULL);
-    int x0=30,y0=130,cw=110,ch=96; int start=a->grid_page*30;
+    int x0=30,y0=132,cw=110,ch=96; int start=a->grid_page*30;
     for(int j=0;j<30;j++){
         int idx=start+j; if(idx>=a->nsys)break;
         int col=j%6,row=j/6; int x=x0+col*cw,y=y0+row*ch; int sel=(idx==a->grid_sel);
-        if(sel){ fill_round_alpha(c,x+2,y+2,cw-8,ch-8,12,p.text,14); stroke_round(c,x+2,y+2,cw-8,ch-8,12,p.accent,140); }
+        if(sel){ fill_round_alpha(c,x+2,y+2,cw-8,ch-8,14,p.accent,24); stroke_round(c,x+2,y+2,cw-8,ch-8,14,p.accent,180); }
+        else { fill_round_alpha(c,x+2,y+2,cw-8,ch-8,14,p.text,6); }
         System*s=&a->systems[idx]; Icon*ic=icon_get(a,s->icon);
-        if(ic) draw_icon(c,ic,x+cw/2-24,y+8,48,sel?p.text:p.dim,sel?255:120);
-        draw_text_center(a,x+cw/2,y+64,13,sel?p.accent:p.dim,s->id);
+        if(ic) draw_icon(c,ic,x+cw/2-24,y+10,48,sel?p.text:p.dim,sel?255:140);
+        else ui_sys_badge(a,p,x+cw/2-24,y+10,48,s->id,sel);
+        draw_text_center(a,x+cw/2,y+66,13,sel?p.accent:p.dim,s->id);
     }
     int pages=(a->nsys+29)/30; if(pages<1)pages=1;
     char b[64]; snprintf(b,sizeof(b),tr("第 %d / %d 页"),a->grid_page+1,pages);
-    draw_text_center(a,360,640,16,p.dim,b);
-    draw_text_center(a,360,668,16,p.dim,"A 选择   B 返回   ←→↑↓ 移动   L/R 翻页");
+    draw_text_center(a,360,632,15,p.dim,b);
+    static const char *hk[]={"A","B","←→↑↓","L/R"};
+    static const char *hl[]={"选择","返回","移动","翻页"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 static void draw_confirm(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_dim(a,170);
-    fill_round(c,170,260,380,210,22,rgb(26,27,32)); stroke_round(c,170,260,380,210,22,p.text,30);
+    fill_round_alpha(c,164,264,392,216,26,0,90);
+    fill_round(c,170,260,380,210,22,rgb(26,27,32)); stroke_round(c,170,260,380,210,22,p.text,36);
     const char*msg="", *sub="设备会立即执行，请确认已保存游戏进度";
     if(a->confirm_action==1)msg="回到原厂启动器？"; else if(a->confirm_action==2)msg="确定重启设备？";
     else if(a->confirm_action==4){ msg="恢复出厂设置？"; sub="清除设置、Wi-Fi 和按键，保留游戏、存档、收藏"; }
@@ -498,12 +512,12 @@ static void draw_confirm(App*a){
     draw_text_center(a,360,326,16,p.dim,sub);
     const char*btns[2]={"取消","确认"};
     for(int i=0;i<2;i++){
-        int x=220+i*160,y=390,w=120,h=36; int sel=(a->confirm_sel==i);
+        int x=220+i*160,y=386,w=120,h=38; int sel=(a->confirm_sel==i);
         fill_round(c,x,y,w,h,10,sel?p.accent:rgb(36,37,43));
         stroke_round(c,x,y,w,h,10,sel?p.accent:p.text,sel?255:70);
-        draw_text_center(a,x+w/2,y+8,18,sel?rgb(20,20,24):p.text,btns[i]);
+        draw_text_center(a,x+w/2,y+9,18,sel?rgb(20,20,24):p.text,btns[i]);
     }
-    draw_text_center(a,360,446,15,p.dim,"←→ 选择   A 确认   B 取消");
+    draw_text_center(a,360,444,14,p.dim,"←→ 选择   A 确认   B 取消");
 }
 /* ---------------- home app drawer / system / search ---------------- */
 typedef struct { const char *label; const char *icon; int action; } Tile;
@@ -620,18 +634,18 @@ static void draw_installed(App*a){
     int start=0; if(a->app_sel>7)start=a->app_sel-7; if(start>n-8)start=n-8; if(start<0)start=0;
     for(int j=0;j<8;j++){
         int i=start+j; if(i>=n)break;
-        int y=130+j*64; int sel=(i==a->app_sel);
-        if(sel) ui_sel_row(a,28,y,664,56);
+        int y=144+j*62; int sel=(i==a->app_sel);
+        if(sel) ui_sel_row(a,28,y,664,54);
         Icon*ic=icon_get(a,a->app_icon[i]);
-        if(ic) draw_icon(c,ic,48,y+8,40,p.text,sel?255:190);
-        else fill_round(c,48,y+8,40,40,10,rgb(50,52,62));
-        draw_text(a,104,y+5,20,sel?p.text:p.dim,a->app_name[i]);
-        draw_text(a,104,y+31,12,p.dim,a->app_sub[i]);
+        if(ic) draw_icon(c,ic,48,y+7,40,p.text,sel?255:190);
+        else fill_round(c,48,y+7,40,40,10,rgb(50,52,62));
+        draw_text(a,104,y+6,20,sel?p.text:p.dim,a->app_name[i]);
+        draw_text(a,104,y+32,12,p.dim,a->app_sub[i]);
     }
-    ui_scrollbar(a,130,510,8,n,a->app_sel);
-    draw_text_center(a,360,660,16,p.dim,
-        n>8?"A 启动   ↑↓ 选择   B 返回":
-        n>4?"A 启动   B 返回":"把 apps/<名字>/launch.sh 放进卡里即可出现");
+    ui_scrollbar(a,144,496,8,n,a->app_sel);
+    static const char *hk[]={"A","↑↓","B"};
+    static const char *hl[]={"启动","选择","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void app_shot(App*a){
     ui_screenshot(a,NULL);
@@ -720,12 +734,17 @@ void ui_state_write(App*a){
     const char*game="";
     if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist&&a->list[a->list_pos]<a->ngames)
         game=ui_disp_title(&a->games[a->list[a->list_pos]]);
-    char g[160]; json_escape(game,g,sizeof(g));
+    char g[160], ssid[160];
+    json_escape(game,g,sizeof(g));
+    json_escape(a->wifi_ssid,ssid,sizeof(ssid));
     char letter[2]="";
     if(a->nlist>0&&a->list&&a->list_pos>=0&&a->list_pos<a->nlist){
         int gi=a->list[a->list_pos];
         if(gi>=0&&gi<a->ngames) letter[0]=alpha_bucket(ui_disp_title(&a->games[gi]));
     }
+    int br=(a->set.brightness-20)*100/235;
+    if(br<0) br=0;
+    if(br>100) br=100;
     fprintf(f,"{\"pid\":%d,\"screen\":\"%s\",\"apps\":%d,\"app\":%d,"
               "\"tile\":%d,\"ai_page\":%d,\"settings_row\":%d,"
               "\"system\":\"%s\",\"pos\":%d,\"game\":\"%s\",\"letter\":\"%s\","
@@ -734,8 +753,8 @@ void ui_state_write(App*a){
               "\"theme\":%d,\"lang\":%d,\"sort\":%d,\"contrast\":%d,\"motion\":%d}\n",
             (int)getpid(),screen_name(a->screen),a->app_count,a->app_sel,
             a->apps_sel,a->ai_page,a->settings_row,
-            sys,a->list_pos,g,letter,a->wifi_ssid,a->wifi_ip,a->battery,a->set.volume,
-            (a->set.brightness-20)*100/235,a->bt_powered,a->ssh_on,
+            sys,a->list_pos,g,letter,ssid,a->wifi_ip,a->battery,a->set.volume,
+            br,a->bt_powered,a->ssh_on,
             a->set.theme,a->set.lang,a->set.sort,a->set.high_contrast,a->set.reduce_motion);
     fclose(f); rename(tmp,TS_STATE);
 }
@@ -858,46 +877,58 @@ static void draw_apps(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     for(int y=0;y<SCREEN_H;y++) memcpy(c->p+(size_t)y*c->stride,a->bg+(size_t)y*SCREEN_W,SCREEN_W*sizeof(px_t));
     ui_header(a,p);
-    draw_text(a,40,54,36,p.text,"TsuchiOS");
-    int x0=40,y0=118,cw=160,ch=150;
+    draw_text(a,40,52,34,p.text,"TsuchiOS");
+    fill_round(c,40,94,48,3,1,p.accent);
+    if(a->ngames>0){
+        char stat[64];
+        snprintf(stat,sizeof(stat),tr("%d 款 / %d 机种"),a->ngames,a->nsys);
+        int sw=text_width(a,13,stat)+22;
+        fill_round_alpha(c,680-sw,62,sw,26,13,p.text,14);
+        stroke_round(c,680-sw,62,sw,26,13,p.text,26);
+        draw_text_center(a,680-sw/2,67,13,p.dim,stat);
+    }
+    int x0=40,y0=116,cw=160,ch=146;
     for(int i=0;i<APP_TILE_N;i++){
         int col=i%4,row=i/4; int x=x0+col*cw,y=y0+row*ch; int sel=(i==a->apps_sel);
         double at=motion_off?1.0:(now_sec()-a->apps_anim)/0.13; if(at<0)at=0; if(at>1)at=1;
-        int lift=sel?(int)(6.0*(1.0-pow(1.0-at,3.0))):0;
-        int tx=x+(cw-136)/2, ty=y-lift;
-        /* quiet card, one accent line, icon and label: the selection is the
-         * only thing that is loud. */
-        fill_round_alpha(c,tx-6,ty+5,148,130,20,0,55);
+        int lift=sel?(int)(5.0*(1.0-pow(1.0-at,3.0))):0;
+        int tx=x+(cw-138)/2, ty=y-lift;
+        /* Soft shadow + quiet card; selection uses a soft outer glow and a
+         * single crisp accent border instead of a double ring. */
+        fill_round_alpha(c,tx-5,ty+6,148,128,20,0,58);
+        if(sel) fill_round_alpha(c,tx-4,ty-3,146,132,21,p.accent,26);
         px_t top=theme(a)->tile_top, bot=theme(a)->tile_bot;
-        if(sel){ top=mix(top,p.accent,38); bot=mix(bot,p.accent,18); }
-        vgrad_round(c,tx,ty,136,126,18,top,bot);
-        fill_round_alpha(c,tx+12,ty+8,112,1,1,p.text,sel?26:14);
-        stroke_round(c,tx,ty,136,126,18,sel?p.accent:p.text,sel?215:26);
-        if(sel) stroke_round(c,tx-3,ty-3,142,132,21,p.accent,34);
+        if(sel){ top=mix(top,p.accent,44); bot=mix(bot,p.accent,20); }
+        vgrad_round(c,tx,ty,138,124,18,top,bot);
+        fill_round_alpha(c,tx+14,ty+4,110,1,1,p.text,sel?36:16);
+        stroke_round(c,tx,ty,138,124,18,sel?p.accent:p.text,sel?230:28);
         Icon*ic=icon_get(a,APP_TILES[i].icon);
-        if(ic) draw_icon(c,ic,tx+37,ty+12,62,sel?p.text:p.dim,sel?255:200);
-        else fill_round(c,tx+43,ty+18,50,50,14,rgb(55,57,66));
-        draw_text_center(a,tx+68,ty+90,19,sel?p.text:p.dim,APP_TILES[i].label);
+        if(ic) draw_icon(c,ic,tx+39,ty+14,60,sel?p.text:p.dim,sel?255:210);
+        else fill_round(c,tx+44,ty+18,50,50,14,rgb(55,57,66));
+        draw_text_center(a,tx+69,ty+88,18,sel?p.text:p.dim,APP_TILES[i].label);
     }
     /* The AI banner is the product's headline, so it is the one warm/accent
      * surface on the page, pinned under the grid and selectable as the 12th
      * item (down from the bottom row, up from the banner). */
     {
-        int sel=(a->apps_sel==12), bx=36,by=566,bw=648,bh=74;
-        fill_round_alpha(c,bx-4,by-2,bw+8,bh+7,22,p.accent,sel?46:24);
-        px_t top=mix(theme(a)->tile_top,p.accent,sel?78:64);
-        px_t bot=mix(theme(a)->tile_bot,p.accent,sel?44:34);
+        int sel=(a->apps_sel==12), bx=40,by=562,bw=640,bh=74;
+        fill_round_alpha(c,bx-4,by+4,bw+8,bh+4,20,0,56);
+        if(sel) fill_round_alpha(c,bx-3,by-3,bw+6,bh+6,21,p.accent,36);
+        px_t top=mix(theme(a)->tile_top,p.accent,sel?82:54);
+        px_t bot=mix(theme(a)->tile_bot,p.accent,sel?46:28);
         vgrad_round(c,bx,by,bw,bh,18,top,bot);
-        stroke_round(c,bx,by,bw,bh,18,sel?p.accent:p.accent,sel?245:120);
-        if(sel) stroke_round(c,bx-2,by-2,bw+4,bh+4,20,p.accent,45);
+        fill_round_alpha(c,bx+16,by+4,bw-32,1,1,p.text,sel?34:18);
+        stroke_round(c,bx,by,bw,bh,18,p.accent,sel?240:125);
         fill_round(c,bx+16,by+15,44,44,13,p.accent);
-        draw_text_center(a,bx+38,by+26,21,rgb(20,20,24),"AI");
-        draw_text(a,bx+74,by+11,22,p.text,tr("AI 控制"));
-        draw_text(a,bx+74,by+42,13,sel?p.text:p.dim,
+        draw_text_center(a,bx+38,by+24,20,rgb(20,20,24),"AI");
+        draw_text(a,bx+74,by+12,21,p.text,tr("AI 控制"));
+        draw_text(a,bx+74,by+42,14,sel?p.text:mix(p.text,p.dim,140),
                   tr("SSH / MCP · 远程按键、截图、启动游戏"));
-        draw_text_right(a,bx+bw-18,by+24,24,sel?p.text:p.dim,"›");
+        draw_text_right(a,bx+bw-20,by+22,24,sel?p.text:p.dim,"›");
     }
-    draw_text_center(a,360,676,16,p.dim,"A 打开   ←→↑↓ 选择   B 游戏   Y 搜索   START 设置");
+    static const char *hk[]={"A","←→↑↓","B","Y","START"};
+    static const char *hl[]={"打开","选择","游戏","搜索","设置"};
+    ui_footer_hints(a,p,664,hk,hl,5);
     ui_toast(a,p,now_sec());
 }
 /* ---- AI guide page ------------------------------------------------------
@@ -911,7 +942,8 @@ static void draw_system(App*a){
     char value[10][80]; memset(value,0,sizeof(value));
     snprintf(value[0],80,"%s",a->wifi?(a->wifi_ssid[0]?a->wifi_ssid:tr("已连接")):tr("未连接"));
     snprintf(value[1],80,"%s",(a->bt_powered||a->bt_state)?"开启":"关闭");
-    snprintf(value[2],80,"%d%%",(a->set.brightness-20)*100/235);
+    int br=(a->set.brightness-20)*100/235; if(br<0)br=0; if(br>100)br=100;
+    snprintf(value[2],80,"%d%%",br);
     snprintf(value[3],80,"%d%%",a->set.volume);
     time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
     clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),value[4],80);
@@ -920,13 +952,15 @@ static void draw_system(App*a){
     snprintf(value[7],80,"%s",a->ssh_on?"已开启":"已关闭");
     snprintf(value[8],80,"执行"); snprintf(value[9],80,"执行");
     for(int i=0;i<10;i++){
-        int y=130+i*52; int sel=(i==a->system_sel);
-        if(sel) ui_sel_row(a,28,y-6,664,46);
-        fill_round(c,52,y+10,7,7,3,sel?p.accent:p.dim);
-        draw_text(a,72,y-1,21,sel?p.text:p.dim,labels[i]);
-        draw_text_right(a,680,y,19,sel?p.text:p.dim,value[i]);
+        int y=126+i*51; int sel=(i==a->system_sel);
+        if(sel) ui_sel_row(a,28,y,664,44);
+        fill_round(c,52,y+18,7,7,3,sel?p.accent:p.dim);
+        draw_text(a,72,y+9,20,sel?p.text:p.dim,labels[i]);
+        draw_text_right(a,670,y+10,18,sel?p.text:p.dim,value[i]);
     }
-    draw_text_center(a,360,660,16,p.dim,tr("A 执行   ←→ 调整   B 返回"));
+    static const char *hk[]={"A","←→","B"};
+    static const char *hl[]={"执行","调整","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 /* Right column of the info page: total play time and the most played games,
  * from the per-game counters (data.c, playtime.txt). */
@@ -1139,13 +1173,18 @@ static void opt_coll_text(App*a,char*out,int n){
 }
 static void draw_gameopts(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    if(!a->games||a->opt_game<0||a->opt_game>=a->ngames){
+        ui_page_header(a,p,tr("游戏选项"),NULL);
+        draw_text_center(a,360,320,20,p.dim,"没有选中的游戏");
+        return;
+    }
     Game*g=&a->games[a->opt_game]; System*s=&a->systems[g->sys];
     ui_page_header(a,p,tr("游戏选项"),s->name);
-    char t[192]; const char*tt=ui_fit_text(a,24,ui_disp_title(g),640,t,sizeof(t));
-    draw_text(a,40,130,24,p.text,tt);
+    char t[192]; const char*tt=ui_fit_text(a,23,ui_disp_title(g),640,t,sizeof(t));
+    draw_text(a,40,132,23,p.text,tt);
     char meta[320], mfit[320];
-    snprintf(meta,sizeof(meta),"%s · %s",s->id,g->rom);
-    draw_text(a,40,166,13,p.dim,ui_fit_text(a,13,meta,640,mfit,sizeof(mfit)));
+    snprintf(meta,sizeof(meta),"%s · %s",s->id,path_basename(g->rom));
+    draw_text(a,40,162,13,p.dim,ui_fit_text(a,13,meta,640,mfit,sizeof(mfit)));
     const char*labels[6]={tr("开始游戏"),tr("核心"),tr("存档"),tr("合集"),tr("收藏"),tr("隐藏")};
     char val[6][64];
     snprintf(val[0],64,"%s",tr("A 启动"));
@@ -1155,17 +1194,19 @@ static void draw_gameopts(App*a){
     snprintf(val[4],64,"%s",(a->fav&&a->fav[a->opt_game])?tr("是"):tr("否"));
     snprintf(val[5],64,"%s",tr("从列表拿掉"));
     for(int i=0;i<6;i++){
-        int y=168+i*48, sel=(i==a->opts_sel);
-        fill_round(c,40,y,640,44,12,sel?p.accent:rgb(36,37,43));
-        if(!sel)stroke_round(c,40,y,640,44,12,p.text,28);
-        draw_text(a,64,y+6,18,sel?rgb(20,20,24):p.text,labels[i]);
-        if(i==0&&a->opt_bios==2)
-            draw_text_right(a,640,y+10,14,sel?rgb(90,10,10):rgb(235,90,80),tr("BIOS 未找到"));
+        int y=186+i*46, sel=(i==a->opts_sel);
+        fill_round(c,40,y,640,42,12,sel?p.accent:rgb(36,37,43));
+        if(!sel)stroke_round(c,40,y,640,42,12,p.text,28);
         if(i==1||i==2){
-            draw_text_right(a,640,y+4,16,sel?rgb(20,20,24):p.dim,val[i]);
-            draw_text(a,64,y+26,11,sel?rgb(20,20,24):p.dim,tr("← → 或 A 切换"));
-        } else if(i>0){
-            draw_text_right(a,640,y+10,18,sel?rgb(20,20,24):p.text,val[i]);
+            draw_text(a,64,y+4,17,sel?rgb(20,20,24):p.text,labels[i]);
+            draw_text_right(a,658,y+11,16,sel?rgb(20,20,24):p.dim,val[i]);
+            draw_text(a,64,y+24,11,sel?rgb(20,20,24):p.dim,tr("← → 或 A 切换"));
+        } else {
+            draw_text(a,64,y+11,18,sel?rgb(20,20,24):p.text,labels[i]);
+            if(i==0&&a->opt_bios==2)
+                draw_text_right(a,658,y+12,14,sel?rgb(90,10,10):rgb(235,90,80),tr("BIOS 未找到"));
+            else if(i>0)
+                draw_text_right(a,658,y+11,17,sel?rgb(20,20,24):p.text,val[i]);
         }
     }
     /* state preview: thumbnail + when it was taken */
@@ -1176,20 +1217,22 @@ static void draw_gameopts(App*a){
         if(stat(sp,&st)==0){ struct tm tm; localtime_r(&st.st_mtime,&tm);
             strftime(when,sizeof(when),"%Y-%m-%d %H:%M",&tm);
             snprintf(sz,sizeof(sz),"%.1f MB",st.st_size/1048576.0); }
-        fill_round(c,40,462,160,160,12,rgb(30,31,36)); stroke_round(c,40,462,160,160,12,p.text,45);
+        fill_round(c,40,472,160,160,12,rgb(30,31,36)); stroke_round(c,40,472,160,160,12,p.text,45);
         if(a->opt_thumb){
-            int x=40+(160-a->opt_thumb_w)/2, y=462+(160-a->opt_thumb_h)/2;
+            int x=40+(160-a->opt_thumb_w)/2, y=472+(160-a->opt_thumb_h)/2;
             for(int yy=0;yy<a->opt_thumb_h;yy++)
                 memcpy(c->p+(size_t)(y+yy)*c->stride+x,a->opt_thumb+(size_t)yy*a->opt_thumb_w,(size_t)a->opt_thumb_w*sizeof(px_t));
-        } else draw_text_center(a,120,532,13,p.dim,tr("没有缩略图"));
-        draw_text(a,220,468,17,p.text,tr("存档预览"));
-        draw_text(a,220,496,14,p.dim,when);
-        draw_text(a,220,520,14,p.dim,sz);
-        draw_text(a,220,548,12,p.accent,tr("启动时从这一槽读取"));
+        } else draw_text_center(a,120,542,13,p.dim,tr("没有缩略图"));
+        draw_text(a,220,478,17,p.text,tr("存档预览"));
+        draw_text(a,220,506,14,p.dim,when);
+        draw_text(a,220,530,14,p.dim,sz);
+        draw_text(a,220,558,12,p.accent,tr("启动时从这一槽读取"));
     } else {
-        draw_text(a,40,500,15,p.dim,tr("还没有存档 · 游戏里按热键保存"));
+        draw_text(a,40,506,15,p.dim,tr("还没有存档 · 游戏里按热键保存"));
     }
-    draw_text_center(a,360,660,15,p.dim,tr("↑↓ 选择   A 执行   Y 详情   B 返回"));
+    static const char *hk[]={"↑↓","A","Y","B"};
+    static const char *hl[]={"选择","执行","详情","返回"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 static void opt_hide(App*a){
     int gi=a->opt_game;
@@ -1266,7 +1309,8 @@ static void draw_collpick(App*a){
         char b[32]; snprintf(b,sizeof(b),"%d",a->coll_start[i+1]-a->coll_start[i]);
         draw_text_right(a,660,y+14,15,p.dim,b);
     }
-    draw_text_center(a,360,660,15,p.dim,tr("A 加入/移出   X 新建   B 返回"));
+    const char*hk[]={"A","X","B"}, *hl[]={"加入/移出","新建","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void collpick_key(App*a,int key){
     int rows=a->ncoll+1;
@@ -1301,28 +1345,32 @@ static void sw_load(App*a){
         a->sw_gi[k]=gi; shown++;
         char p[900]; state_path_gi(a,gi,10,p,sizeof(p));
         struct stat st;
+        int w=0,h=0,c=0; unsigned char*rgba=NULL;
         if(stat(p,&st)==0&&S_ISREG(st.st_mode)){
             a->sw_auto[k]=1;
             struct tm tm; localtime_r(&st.st_mtime,&tm);
             snprintf(a->sw_when[k],sizeof(a->sw_when[k]),"%02d-%02d %02d:%02d",
                      tm.tm_mon+1,tm.tm_mday,tm.tm_hour,tm.tm_min);
             char tp[950]; snprintf(tp,sizeof(tp),"%s.png",p);
-            int w=0,h=0,c=0; unsigned char*rgba=stbi_load(tp,&w,&h,&c,3);
-            if(rgba&&w>0&&h>0){
-                const int bw=300,bh=188;
-                double sc=(double)bw/w; double sy=(double)bh/h; if(sy<sc)sc=sy;
-                int tw=(int)(w*sc),th=(int)(h*sc); if(tw<1)tw=1; if(th<1)th=1;
-                a->sw_thumb[k]=malloc((size_t)tw*th*sizeof(px_t));
-                if(a->sw_thumb[k]){
-                    a->sw_tw[k]=tw; a->sw_th[k]=th;
-                    for(int y=0;y<th;y++) for(int x=0;x<tw;x++){
-                        int sx=x*w/tw, sy2=y*h/th;
-                        const unsigned char*q=rgba+((size_t)sy2*w+sx)*3;
-                        a->sw_thumb[k][(size_t)y*tw+x]=rgb(q[0],q[1],q[2]);
-                    }
+            rgba=stbi_load(tp,&w,&h,&c,3);
+        }
+        /* Fall back to the game's cover art when there is no save-state screenshot
+         * so switcher cards stay visual instead of empty black boxes. */
+        if(!rgba&&a->games[gi].img[0]) rgba=stbi_load(a->games[gi].img,&w,&h,&c,3);
+        if(rgba&&w>0&&h>0){
+            const int bw=300,bh=188;
+            double sc=(double)bw/w; double sy=(double)bh/h; if(sy<sc)sc=sy;
+            int tw=(int)(w*sc),th=(int)(h*sc); if(tw<1)tw=1; if(th<1)th=1;
+            a->sw_thumb[k]=malloc((size_t)tw*th*sizeof(px_t));
+            if(a->sw_thumb[k]){
+                a->sw_tw[k]=tw; a->sw_th[k]=th;
+                for(int y=0;y<th;y++) for(int x=0;x<tw;x++){
+                    int sx=x*w/tw, sy2=y*h/th;
+                    const unsigned char*q=rgba+((size_t)sy2*w+sx)*3;
+                    a->sw_thumb[k][(size_t)y*tw+x]=rgb(q[0],q[1],q[2]);
                 }
-                stbi_image_free(rgba);
             }
+            stbi_image_free(rgba);
         }
         fprintf(stderr,"switcher: slot %d gi=%d auto=%d\n",k,gi,a->sw_auto[k]);
     }
@@ -1363,35 +1411,37 @@ static void draw_switcher(App*a){
     ui_page_header(a,p,tr("游戏切换"),tr("最近玩过 · A 继续 · X 重新开始"));
     for(int k=0;k<4;k++){
         int gi=a->sw_gi[k]; if(gi<0)continue;
-        int x=40+(k%2)*330, y=144+(k/2)*258, w=310, h=244;
+        int x=40+(k%2)*330, y=144+(k/2)*256, w=310, h=242;
         int sel=(k==a->sw_sel);
+        if(sel) fill_round_alpha(c,x-3,y-3,w+6,h+6,19,p.accent,28);
         fill_round(c,x,y,w,h,16,sel?mix(theme(a)->tile_top,p.accent,35):rgb(32,33,39));
         stroke_round(c,x,y,w,h,16,sel?p.accent:p.text,sel?230:35);
-        if(sel) stroke_round(c,x-2,y-2,w+4,h+4,18,p.accent,45);
-        fill_round(c,x+5,y+5,w-10,188,12,rgb(18,19,24));
+        fill_round(c,x+5,y+5,w-10,186,12,rgb(18,19,24));
         if(a->sw_thumb[k]){
-            int tx=x+5+(300-a->sw_tw[k])/2, ty=y+5+(188-a->sw_th[k])/2;
-            for(int yy=0;yy<a->sw_th[k];yy++)
+            int tx=x+5+(300-a->sw_tw[k])/2, ty=y+5+(186-a->sw_th[k])/2;
+            for(int yy=0;yy<a->sw_th[k]&&yy<186;yy++)
                 memcpy(c->p+(size_t)(ty+yy)*c->stride+tx,
                        a->sw_thumb[k]+(size_t)yy*a->sw_tw[k],
                        (size_t)a->sw_tw[k]*sizeof(px_t));
-        } else draw_text_center(a,x+w/2,y+90,15,p.dim,tr("无预览"));
+        } else draw_text_center(a,x+w/2,y+88,15,p.dim,tr("无预览"));
         if(a->sw_auto[k]){
             fill_round(c,x+14,y+14,92,26,8,p.accent);
             draw_text_center(a,x+60,y+18,13,rgb(20,20,24),tr("自动存档"));
         }
         char t[160];
         const char*tt=ui_fit_text(a,18,ui_disp_title(&a->games[gi]),w-20,t,sizeof(t));
-        draw_text(a,x+10,y+200,18,sel?p.text:(a->sw_auto[k]?p.text:p.dim),tt);
+        draw_text(a,x+10,y+198,18,sel?p.text:(a->sw_auto[k]?p.text:p.dim),tt);
         char st[80];
         if(a->sw_auto[k]) snprintf(st,sizeof(st),"%s · %s",tr("自动存档"),a->sw_when[k]);
         else snprintf(st,sizeof(st),"%s",tr("无自动存档 · A 从头开始"));
-        draw_text(a,x+10,y+224,12,p.dim,st);
+        draw_text(a,x+10,y+222,12,p.dim,st);
     }
     int pages=(a->nrecent+3)/4; if(pages<1)pages=1;
     char pn[32]; snprintf(pn,sizeof(pn),"%d / %d",a->sw_page+1,pages);
-    draw_text_right(a,680,676,14,p.dim,pn);
-    draw_text_center(a,360,676,14,p.dim,tr("A 继续   X 从头开始   L/R 翻页   B 返回"));
+    draw_text_right(a,680,670,14,p.dim,pn);
+    static const char *hk[]={"A","X","L/R","B"};
+    static const char *hl[]={"继续","重新开始","翻页","返回"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 /* ---- game info page: offline metadata + local screenshot ---------------- */
 static void meta_shot_clear(App*a){
@@ -1442,64 +1492,90 @@ void ui_game_info(App*a){
 }
 static void draw_paragraph(App*a,int x,int y,int w,int size,int lh,px_t col,const char*s,int maxlines){
     const unsigned char*p=(const unsigned char*)s;
-    char line[512]=""; int ll=0,ln=0;
+    char line[512]=""; int ll=0,ln=0,last_sp=-1;
     while(*p&&ln<maxlines){
         if(*p=='\n'){
             draw_text(a,x,y+ln*lh,size,col,line);
-            line[0]=0; ll=0; ln++; p++; continue;
+            line[0]=0; ll=0; last_sp=-1; ln++; p++; continue;
         }
         const unsigned char*st=p; int n=gi_next(&p);
-        if(ll+n>=(int)sizeof(line)-1){ draw_text(a,x,y+ln*lh,size,col,line); line[0]=0; ll=0; ln++; if(ln>=maxlines)break; }
+        if(ll+n>=(int)sizeof(line)-1){ draw_text(a,x,y+ln*lh,size,col,line); line[0]=0; ll=0; last_sp=-1; ln++; if(ln>=maxlines)break; }
         char tmp[512]; memcpy(tmp,line,ll); memcpy(tmp+ll,st,n); tmp[ll+n]=0;
         if(ll>0&&text_width(a,size,tmp)>w){
-            draw_text(a,x,y+ln*lh,size,col,line);
-            line[0]=0; ll=0; ln++;
-            if(ln>=maxlines)break;
-            memcpy(line,st,n); ll=n; line[ll]=0;
-        } else { memcpy(line+ll,st,n); ll+=n; line[ll]=0; }
+            /* Break ASCII/Latin runs at the last space instead of splitting a word. */
+            if(n==1&&st[0]>0x20&&st[0]<0x7F&&last_sp>0){
+                int tail_len=ll-(last_sp+1);
+                char tail[512];
+                if(tail_len>0) memcpy(tail,line+last_sp+1,(size_t)tail_len);
+                line[last_sp]=0;
+                draw_text(a,x,y+ln*lh,size,col,line);
+                ln++;
+                if(ln>=maxlines){ ll=0; break; }
+                ll=0; last_sp=-1;
+                if(tail_len>0){ memcpy(line,tail,(size_t)tail_len); ll=tail_len; }
+                memcpy(line+ll,st,n); ll+=n; line[ll]=0;
+            } else {
+                draw_text(a,x,y+ln*lh,size,col,line);
+                line[0]=0; ll=0; last_sp=-1; ln++;
+                if(ln>=maxlines)break;
+                if(!(n==1&&st[0]==' ')){ memcpy(line,st,n); ll=n; line[ll]=0; }
+            }
+        } else {
+            if(n==1&&st[0]==' ') last_sp=ll;
+            memcpy(line+ll,st,n); ll+=n; line[ll]=0;
+        }
     }
     if(ll>0&&ln<maxlines) draw_text(a,x,y+ln*lh,size,col,line);
 }
 static void draw_gameinfo(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    if(!a->games||a->opt_game<0||a->opt_game>=a->ngames){
+        ui_page_header(a,p,tr("游戏详情"),NULL);
+        draw_text_center(a,360,320,20,p.dim,"没有选中的游戏");
+        return;
+    }
     Game*g=&a->games[a->opt_game]; System*s=&a->systems[g->sys];
     ui_page_header(a,p,tr("游戏详情"),s->name);
-    char t[192]; const char*tt=ui_fit_text(a,26,ui_disp_title(g),640,t,sizeof(t));
-    draw_text(a,40,132,26,p.text,tt);
+    char t[192]; const char*tt=ui_fit_text(a,25,ui_disp_title(g),640,t,sizeof(t));
+    draw_text(a,40,136,25,p.text,tt);
     /* screenshot */
-    fill_round(c,40,196,300,200,14,rgb(20,21,26)); stroke_round(c,40,196,300,200,14,p.text,40);
+    fill_round(c,40,186,300,200,14,rgb(20,21,26)); stroke_round(c,40,186,300,200,14,p.text,40);
     if(a->meta_shot){
-        int tx=40+(300-a->meta_w)/2, ty=196+(200-a->meta_h)/2;
+        int tx=40+(300-a->meta_w)/2, ty=186+(200-a->meta_h)/2;
         for(int yy=0;yy<a->meta_h;yy++)
             memcpy(c->p+(size_t)(ty+yy)*c->stride+tx,a->meta_shot+(size_t)yy*a->meta_w,
                    (size_t)a->meta_w*sizeof(px_t));
-    } else draw_text_center(a,190,286,14,p.dim,tr("无截图"));
-    /* right-side fields */
+    } else draw_text_center(a,190,276,14,p.dim,tr("无截图"));
+    /* right-side fields inside a subtle card */
+    fill_round_alpha(c,358,186,322,200,14,p.text,8);
+    stroke_round(c,358,186,322,200,14,p.text,20);
     char b[320],date[40];
-    int y=204;
-    if(a->meta.genre[0]){ snprintf(b,sizeof(b),"%s: %s",tr("类型"),a->meta.genre); draw_text(a,370,y,16,p.dim,b); y+=34; }
+    int y=200;
+    if(a->meta.genre[0]){ char f[300]; snprintf(b,sizeof(b),"%s: %s",tr("类型"),a->meta.genre); draw_text(a,374,y,15,p.dim,ui_fit_text(a,15,b,290,f,sizeof(f))); y+=30; }
     if(a->meta.developer[0]){ char f[300]; snprintf(b,sizeof(b),"%s: %s",tr("开发"),a->meta.developer);
-        draw_text(a,370,y,16,p.dim,ui_fit_text(a,16,b,310,f,sizeof(f))); y+=34; }
+        draw_text(a,374,y,15,p.dim,ui_fit_text(a,15,b,290,f,sizeof(f))); y+=30; }
     if(a->meta.publisher[0]){ char f[300]; snprintf(b,sizeof(b),"%s: %s",tr("发行"),a->meta.publisher);
-        draw_text(a,370,y,16,p.dim,ui_fit_text(a,16,b,310,f,sizeof(f))); y+=34; }
+        draw_text(a,374,y,15,p.dim,ui_fit_text(a,15,b,290,f,sizeof(f))); y+=30; }
     if(a->meta.release[0]){ fmt_date(a->meta.release,date,sizeof(date)); snprintf(b,sizeof(b),"%s: %s",tr("发售"),date);
-        draw_text(a,370,y,16,p.dim,b); y+=34; }
+        draw_text(a,374,y,15,p.dim,b); y+=30; }
     if(a->meta.rating[0]){ double r=atof(a->meta.rating); snprintf(b,sizeof(b),"%s: %.1f / 5",tr("评分"),r*5.0);
-        draw_text(a,370,y,16,p.dim,b); y+=34; }
-    if(a->meta.players[0]){ snprintf(b,sizeof(b),"%s: %s",tr("人数"),a->meta.players); draw_text(a,370,y,16,p.dim,b); y+=34; }
-    if(a->meta.has_video){ snprintf(b,sizeof(b),"%s: %s · L %s",tr("视频"),tr("有"),tr("播放")); draw_text(a,370,y,16,p.dim,b); y+=34; }
+        draw_text(a,374,y,15,p.dim,b); y+=30; }
+    if(a->meta.players[0]){ snprintf(b,sizeof(b),"%s: %s",tr("人数"),a->meta.players); draw_text(a,374,y,15,p.dim,b); y+=30; }
+    if(a->meta.has_video){ snprintf(b,sizeof(b),"%s: %s · L %s",tr("视频"),tr("有"),tr("播放")); draw_text(a,374,y,15,p.dim,b); y+=30; }
     char sp[900];
     state_path_gi(a,a->opt_game,10,sp,sizeof(sp)); struct stat st;
     if(stat(sp,&st)==0){
         struct tm tm; localtime_r(&st.st_mtime,&tm);
         snprintf(b,sizeof(b),"%s: %s %02d-%02d %02d:%02d",tr("存档"),tr("自动存档"),tm.tm_mon+1,tm.tm_mday,tm.tm_hour,tm.tm_min);
-        draw_text(a,370,y,16,p.accent,b);
+        draw_text(a,374,y,15,p.accent,b);
     }
     /* description */
-    draw_text(a,40,416,15,p.accent,tr("简介"));
-    if(a->meta.has_desc) draw_paragraph(a,40,444,640,15,22,p.text,a->meta.desc,9);
-    else draw_text(a,40,444,14,p.dim,tr("没有简介 · 把 gamelist.xml 或 <游戏名>.txt 放到 ROM 目录"));
-    draw_text_center(a,360,676,14,p.dim,tr("A 开始游戏   X 收藏   Y 刮削   L 视频   B 返回"));
+    draw_text(a,40,406,15,p.accent,tr("简介"));
+    if(a->meta.has_desc) draw_paragraph(a,40,434,640,16,24,p.text,a->meta.desc,8);
+    else draw_text(a,40,434,14,p.dim,tr("没有简介 · 把 gamelist.xml 或 <游戏名>.txt 放到 ROM 目录"));
+    static const char *hk[]={"A","X","Y","L","B"};
+    static const char *hl[]={"开始","收藏","刮削","视频","返回"};
+    ui_footer_hints(a,p,664,hk,hl,5);
 }
 static void info_key(App*a,int key){
     if(key==K_B){ meta_shot_clear(a); a->screen=a->info_back; }
@@ -1551,7 +1627,6 @@ void ui_quickmenu(App*a){
     a->qm_sel=0;
     int gi=a->qm_game;
     if(gi>=0){
-        char stem[320]; path_stem(a->games[gi].rom,stem,sizeof(stem));
         int s=qm_newest_slot(save_dir(),a->games[gi].rom);
         a->qm_slot=s>=0?s:0;
         char msg[160];
@@ -1607,38 +1682,40 @@ static void draw_quickmenu(App*a){
     Game*g=gi>=0?&a->games[gi]:NULL;
     ui_page_header(a,p,tr("快捷菜单"),g?ui_disp_title(g):tr("已暂停"));
     if(g){
-        fill_round(c,40,132,640,92,16,rgb(30,31,38));
-        draw_text(a,64,148,20,p.accent,tr("游戏已暂停"));
+        fill_round(c,40,140,640,92,16,rgb(30,31,38));
+        stroke_round(c,40,140,640,92,16,p.text,22);
+        draw_text(a,64,154,20,p.accent,tr("游戏已暂停"));
         char st[220];
         char sp[900]; int s=qm_newest_slot(save_dir(),g->rom);
         if(s>=0){
-            char stem[320]; path_stem(g->rom,stem,sizeof(stem));
             state_path_gi(a,gi,s,sp,sizeof(sp)); struct stat sb;
             if(stat(sp,&sb)==0){
                 struct tm tm; localtime_r(&sb.st_mtime,&tm);
                 snprintf(st,sizeof(st),"slot %d · %02d-%02d %02d:%02d",s,tm.tm_mon+1,tm.tm_mday,tm.tm_hour,tm.tm_min);
             } else snprintf(st,sizeof(st),"%s","slot ?");
         } else snprintf(st,sizeof(st),"%s",tr("没有即时存档，继续会从头启动"));
-        draw_text(a,64,174,16,p.dim,st);
-        draw_text(a,64,198,13,p.dim,
+        draw_text(a,64,180,16,p.dim,st);
+        draw_text(a,64,204,13,p.dim,
             tr(s>=0?"暂停时已保存状态并截图":"从游戏内 MENU+SELECT 退出会自动存档"));
     }
     const char*labels[5]={tr("继续游戏"),tr("读取状态"),tr("保存到槽位"),tr("游戏详情"),tr("退出到菜单")};
     char vals[5][64];
-    int have_save=0;
-    if(g){ char sp[900]; state_path_gi(a,gi,a->qm_slot,sp,sizeof(sp)); have_save=access(sp,R_OK)==0; }
-    snprintf(vals[0],sizeof(vals[0]),"%s",tr(have_save?"最新存档":"从头开始"));
+    int have_auto=0;
+    if(g){ char sp[900]; state_path_gi(a,gi,10,sp,sizeof(sp)); have_auto=access(sp,R_OK)==0; }
+    snprintf(vals[0],sizeof(vals[0]),"%s",tr(have_auto?"最新存档":"从头开始"));
     snprintf(vals[1],sizeof(vals[1]),"%s %d",tr("槽"),a->qm_slot);
     snprintf(vals[2],sizeof(vals[2]),"%s %d",tr("槽"),a->qm_slot);
     snprintf(vals[3],sizeof(vals[3]),"%s",tr("A 查看"));
     snprintf(vals[4],sizeof(vals[4]),"%s",tr("回到游戏列表"));
     for(int i=0;i<5;i++){
-        int y=250+i*66, sel=(i==a->qm_sel);
-        if(sel) ui_sel_row(a,28,y-4,664,58);
-        draw_text(a,52,y+4,21,sel?p.text:p.dim,labels[i]);
-        draw_text_right(a,660,y+7,17,sel?p.text:p.dim,vals[i]);
+        int y=254+i*64, sel=(i==a->qm_sel);
+        if(sel) ui_sel_row(a,28,y,664,54);
+        draw_text(a,52,y+13,20,sel?p.text:p.dim,labels[i]);
+        draw_text_right(a,668,y+15,17,sel?p.text:p.dim,vals[i]);
     }
-    draw_text_center(a,360,648,14,p.dim,tr("↑↓ 选择   A 执行   读取/保存槽位用 ←→   B 返回"));
+    static const char *hk[]={"↑↓","A","←→","B"};
+    static const char *hl[]={"选择","执行","槽位","返回"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 /* ---- LAN save sharing ---------------------------------------------------
  * Starts `tsuchi --saveserve` as a detached child: an HTTP server for this
@@ -1938,7 +2015,9 @@ static void themes_key(App*a,int key){
 }
 static void draw_themes(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
-    char sub[160]; snprintf(sub,sizeof(sub),tr("%d 项 · 当前 %s"),ntrows,theme(a)->name);
+    const Theme *cur=theme(a);
+    const char *cname=(a->set.lang&&cur->name_en[0])?cur->name_en:cur->name;
+    char sub[160]; snprintf(sub,sizeof(sub),tr("%d 项 · 当前 %s"),ntrows,cname);
     ui_page_header(a,p,tr("主题管理"),sub);
     int n=ntrows, start=0;
     if(n==0){
@@ -1949,39 +2028,41 @@ static void draw_themes(App*a){
     if(start>n-7) start=n-7; if(start<0)start=0;
     for(int j=0;j<7;j++){
         int i=start+j; if(i>=n)break;
-        int y=130+j*66, sel=(i==a->themes_sel);
-        if(sel) ui_sel_row(a,28,y-4,664,58);
+        int y=146+j*64, sel=(i==a->themes_sel);
+        if(sel) ui_sel_row(a,28,y,664,56);
         ThemeRow*r=&trows[i];
         if(r->kind==TR_THEME){
             Theme*t=&a->themes[r->idx];
-            vgrad_round(c,52,y+4,48,44,8,t->bg_top,t->bg_bot);
-            fill_round(c,58,y+38,36,4,2,t->accent);
-            draw_text(a,116,y+2,21,sel?p.text:p.dim,r->name);
-            const char*sub=(r->idx==a->set.theme)?tr("使用中"):(strncmp(r->arg,"builtin:",8)?tr("本地主题"):tr("内置"));
-            draw_text(a,116,y+30,13,sel?p.dim:(r->idx==a->set.theme?p.accent:p.dim),sub);
+            vgrad_round(c,52,y+6,48,44,8,t->bg_top,t->bg_bot);
+            fill_round(c,58,y+40,36,4,2,t->accent);
+            draw_text(a,116,y+6,20,sel?p.text:p.dim,r->name);
+            const char*st=(r->idx==a->set.theme)?tr("使用中"):(strncmp(r->arg,"builtin:",8)?tr("本地主题"):tr("内置"));
+            draw_text(a,116,y+32,13,sel?p.dim:(r->idx==a->set.theme?p.accent:p.dim),st);
         } else if(r->kind==TR_ZIP){
-            fill_round(c,52,y+6,44,40,8,rgb(40,41,48));
-            draw_text_center(a,74,y+16,15,p.accent,"ZIP");
-            draw_text(a,116,y+2,20,sel?p.text:p.dim,r->name);
-            draw_text(a,116,y+30,13,p.dim,tr("本地主题包 · A 导入并应用"));
+            fill_round(c,52,y+8,44,40,8,rgb(40,41,48));
+            draw_text_center(a,74,y+18,15,p.accent,"ZIP");
+            draw_text(a,116,y+6,20,sel?p.text:p.dim,r->name);
+            draw_text(a,116,y+32,13,p.dim,tr("本地主题包 · A 导入并应用"));
         } else if(r->kind==TR_STORE){
-            fill_round(c,52,y+6,44,40,8,rgb(40,41,48));
-            draw_text_center(a,74,y+16,15,p.accent,"↓");
-            draw_text(a,116,y+2,20,sel?p.text:p.dim,r->name);
+            fill_round(c,52,y+8,44,40,8,rgb(40,41,48));
+            draw_text_center(a,74,y+18,15,p.accent,"↓");
+            draw_text(a,116,y+6,20,sel?p.text:p.dim,r->name);
             char u[120]; snprintf(u,sizeof(u),"%.110s",r->arg);
-            draw_text(a,116,y+30,12,p.dim,u);
+            draw_text(a,116,y+32,12,p.dim,u);
         } else {
-            fill_round(c,52,y+6,44,40,8,rgb(32,46,58));
-            draw_text_center(a,74,y+16,13,p.accent,"WEB");
-            draw_text(a,116,y+2,20,sel?p.text:p.dim,r->name);
+            fill_round(c,52,y+8,44,40,8,rgb(32,46,58));
+            draw_text_center(a,74,y+18,13,p.accent,"WEB");
+            draw_text(a,116,y+6,20,sel?p.text:p.dim,r->name);
             char u[120];
             snprintf(u,sizeof(u),"%s%s%s",r->sub[0]?r->sub:tr("在线目录"),
                      r->sub[0]?" · ":"",tr("A 下载并安装"));
-            draw_text(a,116,y+30,12,p.dim,u);
+            draw_text(a,116,y+32,12,p.dim,u);
         }
     }
-    ui_scrollbar(a,130,462,7,ntrows,a->themes_sel);
-    draw_text_center(a,360,648,14,p.dim,tr("↑↓ 选择   A 应用/导入/下载   X 刷新   Y 更新在线目录   B 返回"));
+    ui_scrollbar(a,146,448,7,ntrows,a->themes_sel);
+    static const char *hk[]={"A","X","Y","B"};
+    static const char *hl[]={"使用","刷新","在线目录","返回"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 void ui_themes(App*a){
     a->themes_back=a->screen;
@@ -2053,7 +2134,8 @@ static void draw_scrape(App*a){
         draw_text(a,64,y+38,15,sel?rgb(20,20,24):p.dim,vv);
     }
     draw_text_center(a,360,540,14,p.dim,tr("url 可用 %NAME% %CRC% %SYSTEM% %SYSTEMEID%；结果缓存到 gamelist.xml 和本地截图。"));
-    draw_text_center(a,360,676,14,p.dim,tr("A 刮削当前游戏   X 模板   B 返回"));
+    const char*hk[]={"A","X","B"}, *hl[]={"刮削","模板","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static const char *SKEYS[40]={
     "1","2","3","4","5","6","7","8","9","0",
@@ -2106,33 +2188,38 @@ static void draw_store(App*a){
     draw_text_center(a,360,340,22,p.text,"应用商店未安装");
     draw_text_center(a,360,380,16,p.dim,"TsuchiOS 不内置在线商店");
     draw_text_center(a,360,410,16,p.dim,"可通过 SSH 安装 APK / 工具");
-    draw_text_center(a,360,660,16,p.dim,"B 返回");
+    const char*hk[]={"B"}, *hl[]={"返回"};
+    ui_footer_hints(a,p,664,hk,hl,1);
 }
 static void draw_search(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     for(int y=0;y<SCREEN_H;y++) memcpy(c->p+(size_t)y*c->stride,a->bg+(size_t)y*SCREEN_W,SCREEN_W*sizeof(px_t));
     ui_header(a,p);
-    draw_text(a,40,54,30,p.text,"搜索");
-    draw_text(a,40,94,14,p.dim,"拼音首字母 / 英文 / 数字");
-    if(a->search_len>0){ char b[64]; snprintf(b,sizeof(b),tr("共 %d 条结果"),a->nresults); draw_text_right(a,660,94,14,p.dim,b); }
-    fill_round(c,40,116,640,50,14,rgb(28,29,35)); stroke_round(c,40,116,640,50,14,p.accent,a->search_focus==0?140:40);
-    draw_text(a,58,126,24,p.text,a->search_query);
-    draw_text(a,58+text_width(a,24,a->search_query)+2,126,24,p.accent,"|");
-    int ry=184;
-    if(a->search_len==0){ draw_text_center(a,360,ry+40,16,p.dim,"输入拼音首字母、英文或数字开始搜索"); }
-    else if(a->nresults==0){ draw_text_center(a,360,ry+40,16,p.dim,"没有找到匹配的游戏"); }
+    draw_text(a,40,52,30,p.text,"搜索");
+    fill_round(c,40,90,48,3,1,p.accent);
+    draw_text(a,40,98,14,p.dim,"拼音首字母 / 英文 / 数字");
+    if(a->search_len>0){ char b[64]; snprintf(b,sizeof(b),tr("共 %d 条结果"),a->nresults); draw_text_right(a,680,98,14,p.dim,b); }
+    fill_round(c,40,122,640,48,14,rgb(28,29,35)); stroke_round(c,40,122,640,48,14,p.accent,a->search_focus==0?150:40);
+    draw_text(a,58,131,24,p.text,a->search_query);
+    draw_text(a,58+text_width(a,24,a->search_query)+2,131,24,p.accent,"|");
+    int ry=188;
+    if(a->search_len==0){ draw_text_center(a,360,ry+46,16,p.dim,"输入拼音首字母、英文或数字开始搜索"); }
+    else if(a->nresults==0){ draw_text_center(a,360,ry+46,16,p.dim,"没有找到匹配的游戏"); }
     else {
         int start=0; if(a->search_sel>1)start=a->search_sel-1; if(start>a->nresults-4)start=a->nresults-4; if(start<0)start=0;
         for(int j=0;j<4;j++){
             int i=start+j; if(i>=a->nresults)break;
             int y=ry+j*46; int sel=(a->search_focus==1&&i==a->search_sel);
-            if(sel){ fill_round_alpha(c,44,y,632,42,10,p.text,22); fill_round(c,44,y,3,42,1,p.accent); }
+            if(sel) ui_sel_row(a,40,y,640,42);
             Game*g=&a->games[a->search_results[i]];
-            draw_text(a,62,y+4,20,sel?p.text:p.dim,ui_disp_title(g));
-            draw_text_right(a,660,y+7,15,p.dim,a->systems[g->sys].name);
+            char fit[192];
+            int sw=text_width(a,15,a->systems[g->sys].name);
+            const char*tt=ui_fit_text(a,20,ui_disp_title(g),584-sw,fit,sizeof(fit));
+            draw_text(a,60,y+8,20,sel?p.text:p.dim,tt);
+            draw_text_right(a,662,y+11,15,p.dim,a->systems[g->sys].name);
         }
     }
-    int x0=40,y0=420,kw=60,kh=48,gap=4;
+    int x0=40,y0=416,kw=60,kh=48,gap=4;
     for(int i=0;i<40;i++){
         int col=i%10,row=i/10; int x=x0+col*(kw+gap),y=y0+row*(kh+gap); int sel=(a->search_focus==0&&i==a->search_key);
         fill_round(c,x,y,kw,kh,10,sel?p.accent:mix(p.text,0,190));
@@ -2140,7 +2227,9 @@ static void draw_search(App*a){
         int is_special=(i==38||i==39);
         draw_text_center(a,x+kw/2,y+(is_special?14:9),is_special?15:20,sel?rgb(20,20,24):p.text,SKEYS[i]);
     }
-    draw_text_center(a,360,658,16,p.dim,"A 输入/启动   B 返回   X 退格   Y 清空   START 切换");
+    static const char *hk[]={"A","B","X","Y","START"};
+    static const char *hl[]={"输入","返回","退格","清空","切换"};
+    ui_footer_hints(a,p,664,hk,hl,5);
     ui_toast(a,p,now_sec());
 }
 static void draw_backdrop(App*a){
@@ -2152,24 +2241,33 @@ static void draw_tasks(App*a){
     ui_page_header(a,p,"维护","不删除游戏和存档");
     int n=task_count(); if(n<1) n=0;
     if(task_sel<0) task_sel=0; if(n>0&&task_sel>=n) task_sel=n-1;
-    int compact=n>4;
-    int rh=compact?54:70, y0=compact?108:132;
-    for(int i=0;i<n;i++){
-        int y=y0+i*rh, h=rh-6, sel=(i==task_sel);
+    const int vis=6, y0=144, rh=56;
+    int top=task_sel-3;
+    if(top<0) top=0;
+    if(top>n-vis) top=n-vis;
+    if(top<0) top=0;
+    for(int j=0;j<vis;j++){
+        int i=top+j; if(i>=n) break;
+        int y=y0+j*rh, h=50, sel=(i==task_sel);
         if(sel) ui_sel_row(a,28,y,664,h);
-        else fill_round(c,28,y,664,h,12,rgb(32,33,40));
-        draw_text(a,48,y+4,compact?18:22,sel?p.text:p.dim,task_title(i));
-        draw_text(a,48,y+(compact?24:38),compact?13:15,p.dim,task_blurb(i));
+        else fill_round_alpha(c,28,y,664,h,12,p.text,8);
+        draw_text(a,48,y+4,18,sel?p.text:p.dim,task_title(i));
+        draw_text(a,48,y+26,13,p.dim,task_blurb(i));
     }
-    int logy=y0+n*rh+6;
-    int logmax=(660-(logy+28))/22;
-    if(logmax>8) logmax=8;
-    if(logmax<2) logmax=2;
-    draw_text(a,40,logy,16,p.accent,"进度");
-    if(task_nlog<=0) draw_text(a,40,logy+28,16,p.dim,"还没有运行");
-    for(int i=0;i<task_nlog&&i<logmax;i++)
-        draw_text(a,40,logy+28+i*22,16,p.text,task_log[i]);
-    draw_text_center(a,360,676,16,p.dim,"A 执行   ↑↓ 选择   B 返回");
+    ui_scrollbar(a,y0,vis*rh-6,vis,n,task_sel);
+    int logy=y0+vis*rh+10;
+    fill_round_alpha(c,28,logy,664,150,14,p.text,8);
+    stroke_round(c,28,logy,664,150,14,p.text,20);
+    draw_text(a,46,logy+10,15,p.accent,"进度");
+    if(task_nlog<=0) draw_text(a,46,logy+36,15,p.dim,"还没有运行");
+    for(int i=0;i<task_nlog&&i<5;i++){
+        char fit[120];
+        const char *ln=ui_fit_text(a,15,task_log[i],624,fit,sizeof(fit));
+        draw_text(a,46,logy+36+i*21,15,p.text,ln);
+    }
+    static const char *hk[]={"A","↑↓","B"};
+    static const char *hl[]={"执行","选择","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void tasks_key(App*a,int key){
     int n=task_count(); if(n<1) n=1;
@@ -2261,7 +2359,8 @@ static void draw_browse(App*a){
         }
     }
     if(browse_trunc) draw_text(a,40,630,15,p.dim,"只显示前 300 项");
-    draw_text_center(a,360,676,16,p.dim,"A 打开   ↑↓ 选择   B 返回");
+    const char*hk[]={"A","↑↓","B"}, *hl[]={"打开","选择","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void browse_key(App*a,int key){
     if(key==K_UP){ if(browse_sel>0) browse_sel--; a->dirty=1; }
@@ -2303,7 +2402,8 @@ static void draw_pm(App*a){
     draw_text(a,40,480,18,p.text,ready?
         "三项运行时都在。屏幕上能不能画出窗口还要上机看。":
         "还缺文件。这一页不会去安装。");
-    draw_text_center(a,360,676,16,p.dim,"B 返回");
+    const char*hk[]={"B"}, *hl[]={"返回"};
+    ui_footer_hints(a,p,664,hk,hl,1);
 }
 static int bios_back;
 static void bios_open(App*a, int back){
@@ -2352,7 +2452,8 @@ static void draw_bios(App*a){
         draw_text_right(a,670,y+8,16,ok?p.accent:p.dim,right);
     }
     if(n>shown||trunc) draw_text(a,40,y0+shown*40,15,p.dim,"只显示前 12 行");
-    draw_text_center(a,360,676,16,p.dim,"B 返回");
+    const char*hk[]={"B"}, *hl[]={"返回"};
+    ui_footer_hints(a,p,664,hk,hl,1);
 }
 static char added_path[40][200];
 static int added_n, added_sel, added_trunc;
@@ -2413,7 +2514,8 @@ static void draw_added(App*a){
         }
     }
     if(added_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
-    draw_text_center(a,360,676,16,p.dim,"A 启动   ↑↓ 选择   B 返回");
+    const char*hk[]={"A","↑↓","B"}, *hl[]={"启动","选择","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static char shot_name[40][160];
 static int shot_n, shot_sel, shot_trunc, shot_view;
@@ -2498,7 +2600,8 @@ static void draw_shots(App*a){
         shot_decode();
         if(shot_px) shot_blit(&a->canvas,40,150,640,480);
         else draw_text_center(a,360,360,20,p.dim,"打不开这张图");
-        draw_text_center(a,360,676,16,p.dim,"B 返回列表");
+        const char*hk[]={"B"}, *hl[]={"返回列表"};
+        ui_footer_hints(a,p,664,hk,hl,1);
         return;
     }
     ui_page_header(a,p,"截图","新的在前。不删除");
@@ -2519,7 +2622,8 @@ static void draw_shots(App*a){
         }
     }
     if(shot_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 张");
-    draw_text_center(a,360,676,16,p.dim,"A 查看   X 再截一张   B 返回");
+    const char*hk[]={"A","X","B"}, *hl[]={"查看","再截一张","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void shots_key(App*a,int key){
     if(shot_view){
@@ -2609,7 +2713,8 @@ static void draw_hidden(App*a){
         }
     }
     if(hidden_trunc) draw_text(a,40,628,15,p.dim,"只显示前 40 个");
-    draw_text_center(a,360,676,16,p.dim,"A 放回列表   ↑↓ 选择   B 返回");
+    const char*hk[]={"A","↑↓","B"}, *hl[]={"放回列表","选择","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void hidden_key(App*a,int key){
     if(key==K_UP){ if(hidden_sel>0) hidden_sel--; a->dirty=1; }
@@ -2700,8 +2805,14 @@ static void draw_library(App*a){
         }
     }
     if(lib_trunc) draw_text(a,40,600,15,p.dim,"只显示前 40 个");
-    draw_text_center(a,360,640,15,p.dim,"L/R 换一项   不删游戏文件");
-    draw_text_center(a,360,676,16,p.dim,lib_sec==2?"A 清掉这条记录   ↑↓ 选择   B 返回":"↑↓ 选择   B 返回");
+    draw_text_center(a,360,636,14,p.dim,"不删游戏文件");
+    if(lib_sec==2){
+        const char*hk[]={"A","L/R","↑↓","B"}, *hl[]={"清理","切换","选择","返回"};
+        ui_footer_hints(a,p,664,hk,hl,4);
+    } else {
+        const char*hk[]={"L/R","↑↓","B"}, *hl[]={"切换","选择","返回"};
+        ui_footer_hints(a,p,664,hk,hl,3);
+    }
 }
 static void library_key(App*a,int key){
     if(key==K_L||key==K_LEFT){ lib_sec=(lib_sec+2)%3; lib_sel=0; library_reload(a); a->dirty=1; }
@@ -2737,7 +2848,7 @@ void ui_render(App*a){
     if(!a->canvas.p)return;
     /* Page change -> snapshot the frame that is still on screen, then let
      * disp_present() cross-fade it into the new page. */
-    if(a->screen!=a->fade_screen){
+    if((int)a->screen!=a->fade_screen){
         if(a->prevbuf && a->fade_screen>=0 && a->canvas.p && !motion_off){
             int stride=a->canvas.stride;
             for(int y=0;y<SCREEN_H;y++)
@@ -3161,18 +3272,20 @@ static void draw_settings(App*a){
     if(top>maxs)top=maxs; if(top<0)top=0;
     a->set_scroll=top;
     int hly=SET_TOP+(int)(hy-top)+8;
-    /* One rounded card for the current row: a soft accent wash and a solid
+    /* One rounded card for the current row: a soft accent wash and an inset
      * left edge, instead of a full-width white bar that reads as a table. */
-    fill_round_alpha(c,32,hly-8,656,SET_ITEM_H-6,14,p.accent,22);
-    stroke_round(c,32,hly-8,656,SET_ITEM_H-6,14,p.accent,70);
-    fill_round(c,32,hly-8,4,SET_ITEM_H-6,2,p.accent);
+    fill_round_alpha(c,32,hly-8,656,SET_ITEM_H-6,14,p.accent,24);
+    stroke_round(c,32,hly-8,656,SET_ITEM_H-6,14,p.accent,84);
+    fill_round(c,34,hly-2,3,SET_ITEM_H-18,2,p.accent);
     int y=0,n=0;
     for(int i=0;i<SET_N;i++){
         const SetRow*r=&SET_TABLE[i];
         if(SET_HIDDEN(i)) continue;
         int sy=SET_TOP+(int)(y-top);
         if(r->id==ST_HEAD){
-            if(sy>SET_TOP-32&&sy<SET_BOT-18){
+            /* Do not draw an orphaned section heading at the bottom when none
+             * of its items fit inside the visible scroll band. */
+            if(sy>SET_TOP-32&&sy+SET_HEAD_H+8<SET_BOT-24){
                 int lw=text_width(a,17,r->label);
                 draw_text(a,42,sy+15,17,p.accent,r->label);
                 fill_rect_alpha(c,42+lw+14,sy+24,636-lw,1,p.text,24);
@@ -3190,7 +3303,9 @@ static void draw_settings(App*a){
     float total=(float)set_total_h();
     if(total>view){ int th=(int)(view*view/total), ty=SET_TOP+(int)((view-th)*top/maxs);
         fill_round_alpha(c,700,SET_TOP,4,(int)view,2,p.text,16); fill_round(c,700,ty,4,th,2,p.accent); }
-    draw_text_center(a,360,662,15,p.dim,tr("A 确认    B 返回    ↑↓ 选择    ←→ 调整    L/R 分组"));
+    static const char *hk[]={"A","B","↑↓","←→","L/R"};
+    static const char *hl[]={"确认","返回","选择","调整","分组"};
+    ui_footer_hints(a,p,664,hk,hl,5);
 }
 /* jump straight to a row, scroll settled (render tool, remote control) */
 void ui_settings_jump(App*a,int row){
@@ -3266,13 +3381,16 @@ static void settings_key(App*a,int key){
     if(key==K_UP){ a->settings_row=(a->settings_row+n-1)%n; a->dirty=1; }
     else if(key==K_DOWN){ a->settings_row=(a->settings_row+1)%n; a->dirty=1; }
     else if(key==K_L||key==K_R){
-        /* jump to the previous/next section's first row */
+        /* jump to the previous/next section's first visible row */
         int cur=set_row_id(a->settings_row), idx=0;
         for(int i=0;i<SET_N;i++) if(SET_TABLE[i].id==cur){ idx=i; break; }
         int heads[16],nh=0; for(int i=0;i<SET_N&&nh<16;i++) if(SET_TABLE[i].id==ST_HEAD) heads[nh++]=i;
         int sec=0; for(int h=0;h<nh;h++) if(heads[h]<idx) sec=h;
         sec+=key==K_R?1:-1; if(sec<0)sec=nh-1; if(sec>=nh)sec=0;
-        a->settings_row=set_row_of(SET_TABLE[heads[sec]+1].id); a->dirty=1;
+        for(int j=heads[sec]+1;j<SET_N&&SET_TABLE[j].id!=ST_HEAD;j++){
+            if(!SET_HIDDEN(j)){ a->settings_row=set_row_of(SET_TABLE[j].id); break; }
+        }
+        a->dirty=1;
     }
     else if(key==K_LEFT||key==K_RIGHT) settings_adjust(a,set_row_id(a->settings_row),key==K_RIGHT?1:-1,0);
     else if(key==K_A) settings_adjust(a,set_row_id(a->settings_row),1,1);
@@ -3281,7 +3399,7 @@ static void settings_key(App*a,int key){
 
 /* ---------------- 按键映射: which physical button drives each one --------- */
 static void draw_keymap(App*a){
-    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    Pal p=ui_pal(a);
     ui_page_header(a,p,"按键映射","左边是游戏里的按键，右边是按下的实体键；界面和游戏都生效");
     for(int i=0;i<LB_COUNT;i++){
         int y=154+i*46, sel=(i==a->key_sel);
@@ -3292,8 +3410,10 @@ static void draw_keymap(App*a){
         draw_value(a,p,y-1,sel,b,1);
         if(ph!=i) draw_text(a,560,y+4,15,p.accent2,"已改");
     }
-    draw_text_center(a,360,612,15,p.dim,sysconf_get(SC_AB_SWAP)||sysconf_get(SC_XY_SWAP)?"A/B、X/Y 对调在此之上生效":"");
-    draw_text_center(a,360,660,16,p.dim,"←→ 换实体键   Y 全部恢复   B 返回");
+    draw_text_center(a,360,618,15,p.dim,sysconf_get(SC_AB_SWAP)||sysconf_get(SC_XY_SWAP)?"A/B、X/Y 对调在此之上生效":"");
+    static const char *hk[]={"←→","Y","B"};
+    static const char *hl[]={"调整","重置","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void keymap_key(App*a,int key){
     if(key==K_UP){ a->key_sel=(a->key_sel+LB_COUNT-1)%LB_COUNT; a->dirty=1; }
@@ -3308,7 +3428,7 @@ static void keymap_key(App*a,int key){
 
 /* ---------------- 游戏热键: MENU + button inside RetroArch ---------------- */
 static void draw_hotkeys(App*a){
-    Pal p=ui_pal(a); Canvas*c=&a->canvas;
+    Pal p=ui_pal(a);
     ui_page_header(a,p,"游戏热键","游戏中按住 MENU 再按对应键；下次启动游戏生效");
     for(int i=0;i<HK_COUNT;i++){
         int y=156+i*50, sel=(i==a->hk_sel);
@@ -3320,7 +3440,9 @@ static void draw_hotkeys(App*a){
     int y=156+HK_COUNT*50+16;
     draw_text(a,60,y,17,p.dim,"固定：MENU + 音量 调亮度，MENU + ←/→ 切换存档位，音量键 调音量");
     draw_text(a,60,y+30,17,p.dim,"长按电源键：存档并退出游戏，然后打开电源菜单");
-    draw_text_center(a,360,660,16,p.dim,"←→ 换按键   Y 恢复默认   B 返回");
+    static const char *hk[]={"←→","Y","B"};
+    static const char *hl[]={"调整","重置","返回"};
+    ui_footer_hints(a,p,664,hk,hl,3);
 }
 static void hotkeys_key(App*a,int key){
     if(key==K_UP){ a->hk_sel=(a->hk_sel+HK_COUNT-1)%HK_COUNT; a->dirty=1; }
@@ -3351,7 +3473,9 @@ static void draw_time(App*a){
         draw_text_center(a,xs[i],y+100,16,p.dim,names[i]);
         if(sel){ draw_text_center(a,xs[i],y-34,20,p.accent,"▲"); draw_text_center(a,xs[i],y+128,20,p.accent,"▼"); }
     }
-    draw_text_center(a,360,660,16,p.dim,"↑↓ 调整   ←→ 选择   A 保存   B 取消");
+    static const char *hk[]={"↑↓","←→","A","B"};
+    static const char *hl[]={"调整","选择","确认","取消"};
+    ui_footer_hints(a,p,664,hk,hl,4);
 }
 static void time_key(App*a,int key){
     int *v=a->time_v;
@@ -3362,6 +3486,8 @@ static void time_key(App*a,int key){
         static const int lo[5]={2024,1,1,0,0}, hi[5]={2099,12,31,23,59};
         int top=i==2?days_in(v[0],v[1]):hi[i];
         v[i]+=d; if(v[i]>top)v[i]=lo[i]; if(v[i]<lo[i])v[i]=top;
+        int md=days_in(v[0],v[1]);
+        if(v[2]>md) v[2]=md;
     }
     else if(key==K_A){
         if(v[2]>days_in(v[0],v[1])) v[2]=days_in(v[0],v[1]);
@@ -3378,12 +3504,14 @@ static void time_key(App*a,int key){
 static void draw_power(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_dim(a,170);
-    fill_round(c,190,200,340,334,24,rgb(26,27,32)); stroke_round(c,190,200,340,334,24,p.text,30);
+    fill_round_alpha(c,184,204,352,340,28,0,90);
+    fill_round(c,190,200,340,334,24,rgb(26,27,32)); stroke_round(c,190,200,340,334,24,p.text,36);
     draw_text_center(a,360,224,22,p.text,"电源");
     static const char*items[4]={"休眠","重启","关机","取消"};
     for(int i=0;i<4;i++){
-        int y=272+i*52, sel=(i==a->power_sel);
+        int y=270+i*52, sel=(i==a->power_sel);
         fill_round(c,226,y,268,42,12,sel?p.accent:rgb(36,37,43));
+        if(!sel) stroke_round(c,226,y,268,42,12,p.text,24);
         draw_text_center(a,360,y+10,19,sel?rgb(20,20,24):p.text,items[i]);
     }
     draw_text_center(a,360,496,14,p.dim,"↑↓ 选择   A 确认   B 取消");

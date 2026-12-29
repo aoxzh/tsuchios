@@ -13,6 +13,8 @@ void ui_scrollbar(App *a, int y, int h, int shown, int total, int sel);
 void ui_header(App *a, Pal p);
 void ui_page_header(App *a, Pal p, const char *title, const char *sub);
 const char *ui_fit_text(App *a, int size, const char *s, int maxw, char *out, int n);
+void ui_footer_hints(App *a, Pal p, int y, const char *const *keys, const char *const *labels, int n);
+void ui_sys_badge(App *a, Pal p, int x, int y, int size, const char *id, int sel);
 void ui_hints(App *a, Pal p, double now);
 void ui_toast(App *a, Pal p, double now);
 

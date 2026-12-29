@@ -85,8 +85,10 @@ void ui_draw_ai(App*a){
         draw_text_center(a,360,520,15,p.accent,tr("先让 agent 读 osctl agents，再让它动手"));
     }
     char pn[24]; snprintf(pn,sizeof(pn),"%d / 4",pg+1);
-    draw_text_right(a,680,676,15,p.dim,pn);
-    draw_text_center(a,360,676,15,p.dim,tr("← → 翻页   B 返回"));
+    draw_text_right(a,680,670,15,p.dim,pn);
+    static const char *hk[]={"←→","B"};
+    static const char *hl[]={"翻页","返回"};
+    ui_footer_hints(a,p,664,hk,hl,2);
 }
 void ui_ai_key(App*a,int key){
     if(key==K_LEFT) a->ai_page=(a->ai_page+3)%4;
@@ -120,11 +122,13 @@ void ui_draw_setup(App*a){
         int y=150+i*70, sel=(i==a->setup_sel);
         fill_round(c,40,y,640,58,14,sel?p.accent:rgb(36,37,43));
         if(!sel)stroke_round(c,40,y,640,58,14,p.text,28);
-        draw_text(a,64,y+12,20,sel?rgb(20,20,24):p.text,labels[i]);
+        draw_text(a,64,y+14,20,sel?rgb(20,20,24):p.text,labels[i]);
         draw_text_right(a,640,y+16,18,sel?rgb(20,20,24):(i==4?p.accent:p.dim),v[i]);
     }
     draw_text_center(a,360,590,14,p.dim,tr("语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。"));
-    draw_text_center(a,360,676,15,p.dim,tr("A 进入   B 完成"));
+    static const char *hk[]={"A","B"};
+    static const char *hl[]={"打开","完成"};
+    ui_footer_hints(a,p,664,hk,hl,2);
 }
 void ui_setup_key(App*a,int key){
     if(key==K_UP) a->setup_sel=(a->setup_sel+4)%5;
