@@ -144,6 +144,11 @@ void ui_open_screen(App*a,int sc){
         if(a->list&&a->nlist>0&&a->opt_game<0) a->opt_game=a->list[a->list_pos];
         ui_cheats_open(a); break;
     case SCR_NETPLAY: ui_netplay_open(a); break;
+    case SCR_SAVEMGR:
+        if(a->list&&a->nlist>0&&(a->opt_game<0||a->opt_game>=a->ngames)) a->opt_game=a->list[a->list_pos];
+        ui_savemgr_open(a, SCR_APPS); break;
+    case SCR_PLAYLIST: ui_m3u_open(a); break;
+    case SCR_PICK: ui_pick_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0){ a->opt_game=a->list[a->list_pos]; ui_game_info(a); }
         else ui_show_toast(a,"没有选中的游戏");
@@ -512,6 +517,7 @@ static void draw_confirm(App*a){
     else if(a->confirm_action==6){ msg="清除游玩记录？"; sub="删除最近记录和游戏时长，保留游戏、存档、收藏"; }
     else if(a->confirm_action==7){ msg="启动这款游戏？"; sub="确认后才会开始"; }
     else if(a->confirm_action==8){ msg="恢复这个备份？"; sub="写回设置和密钥。不删游戏和存档"; }
+    else if(a->confirm_action==9){ msg="删除这个即时存档？"; sub="只删这一槽和它的缩略图，不删记忆档"; }
     else msg="确定关机？";
     draw_text_center(a,360,284,24,p.text,msg);
     draw_text_center(a,360,326,16,p.dim,sub);
@@ -547,7 +553,7 @@ static const Tile APP_TILES[12]={
 #define APP_TILE_N ((int)(sizeof(APP_TILES)/sizeof(APP_TILES[0])))
 /* ---------------- apps: built-ins + discovered launch.sh folders --------- */
 static void app_add(App*a,const char*name,const char*sub,const char*run,const char*icon){
-    if(a->app_count>=32)return;
+    if(a->app_count>=48)return;
     int i=a->app_count++;
     snprintf(a->app_name[i],40,"%s",name);
     snprintf(a->app_sub[i],64,"%s",sub);
@@ -567,6 +573,9 @@ static void apps_scan(App*a){
     app_add(a,"最近加入","按文件时间，不是游玩记录","@added","sm_recent.png");
     app_add(a,"已隐藏","从列表拿掉的游戏，A 放回","@hidden","sm_game.png");
     app_add(a,"游戏库检查","同名、缺文件、失效记录","@library","sm_info.png");
+    app_add(a,"存档管理","预览、删除、恢复槽位","@savemgr","sm_files.png");
+    app_add(a,"多碟列表","为多碟游戏生成 .m3u","@m3u","sm_game.png");
+    app_add(a,"随机挑选","全部 / 没玩过 / 玩得最少","@pick","sm_game.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","查看已保存的画面","@shot","ap_image.png");
     app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
@@ -713,6 +722,9 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@added")){ added_open(a); return; }
     if(!strcmp(run,"@hidden")){ hidden_open(a); return; }
     if(!strcmp(run,"@library")){ library_open(a); return; }
+    if(!strcmp(run,"@savemgr")){ ui_savemgr_open(a, SCR_INSTALLED); return; }
+    if(!strcmp(run,"@m3u")){ ui_m3u_open(a); return; }
+    if(!strcmp(run,"@pick")){ ui_pick_open(a); return; }
     if(!strcmp(run,"@shot")){ shots_open(a); return; }
     if(!strcmp(run,"@cores")){
         ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
@@ -831,12 +843,27 @@ static int search_hit_cmp(const void *pa,const void *pb){
     if(a->gi!=b->gi)return a->gi<b->gi?-1:1;
     return 0;
 }
+static int ascii_has_ci(const char *s, char q0){
+    if(!s) return 0;
+    unsigned char want=(unsigned char)q0;
+    if(want>='A'&&want<='Z') want=(unsigned char)(want+32);
+    for(; *s; s++){
+        unsigned char c=(unsigned char)*s;
+        if(c>='A'&&c<='Z') c=(unsigned char)(c+32);
+        if(c==want) return 1;
+    }
+    return 0;
+}
 /* lower score = better: initials prefix > full pinyin prefix > title prefix >
  * initials substring > full pinyin substring > title substring */
 static int search_score(App*a,int gi,const char*q,int n){
     const char *ini=(a->sini&&gi<a->search_count)?a->sini[gi]:NULL;
     const char *py=(a->spy&&gi<a->search_count)?a->spy[gi]:NULL;
     const char *title=ui_disp_title(&a->games[gi]);
+    /* The query is ASCII. A title whose pinyin and letters never contain the
+     * first query byte cannot match, so skip the substring scans. */
+    if(n>0 && !ascii_has_ci(ini,q[0]) && !ascii_has_ci(py,q[0]) && !ascii_has_ci(title,q[0]))
+        return -1;
     if(ini&&!strncmp(ini,q,n))return 0;
     if(py&&!strncmp(py,q,n))return 1;
     if(!strncasecmp(title,q,n))return 2;
@@ -852,8 +879,7 @@ static void search_update(App*a){
     char q[32]; int n=a->search_len; if(n>28)n=28;
     for(int i=0;i<n;i++){ char c=a->search_query[i]; q[i]=(c>='A'&&c<='Z')?(char)(c+32):c; } q[n]=0;
     if(n<=0)return;
-    SearchHit *hits=malloc((size_t)a->ngames*sizeof(*hits));
-    if(!hits)return;
+    static SearchHit hits[MAX_GAMES];
     int nh=0;
     for(int gi=0;gi<a->ngames;gi++){
         int hidden=a->hide&&a->hide[gi];
@@ -872,7 +898,6 @@ static void search_update(App*a){
         for(int i=0;i<take;i++)a->search_results[i]=hits[i].gi;
         a->nresults=take;
     }
-    free(hits);
 }
 void ui_search_set(App*a,const char*q){
     snprintf(a->search_query,sizeof(a->search_query),"%s",q?q:"");
@@ -1426,7 +1451,7 @@ static void gameopts_key(App*a,int key){
             a->screen=SCR_HOME; a->dirty=1; ui_launch(a); return;
         }
         else if(a->opts_sel==GOPT_CORE) opt_core_step(a,1);
-        else if(a->opts_sel==GOPT_SLOT) opt_slot_step(a,1);
+        else if(a->opts_sel==GOPT_SLOT){ ui_savemgr_open(a, SCR_GAMEOPTS); return; }
         else if(a->opts_sel==GOPT_CHEATS){ ui_cheats_open(a); return; }
         else if(a->opts_sel==GOPT_COLL){ ui_collection_pick(a); return; }
         else if(a->opts_sel==GOPT_FAV) opt_fav_toggle(a);
@@ -3102,6 +3127,9 @@ void ui_render(App*a){
         else if(a->screen==SCR_CHEEVOS){ ui_draw_cheevos(a); }
         else if(a->screen==SCR_CHEATS){ ui_draw_cheats(a); }
         else if(a->screen==SCR_NETPLAY){ ui_draw_netplay(a); }
+        else if(a->screen==SCR_SAVEMGR){ ui_draw_savemgr(a); }
+        else if(a->screen==SCR_PLAYLIST){ ui_draw_m3u(a); }
+        else if(a->screen==SCR_PICK){ ui_draw_pick(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -4126,6 +4154,10 @@ void ui_key(App*a,int key,int down){
             else if(a->confirm_action==4){ factory_reset(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==5){ FILE*f=fopen("/data/usb-storage-once","w"); if(f)fclose(f); settings_save(a); disp_shutdown(a); sync(); system("reboot"); }
             else if(a->confirm_action==6){ ui_history_clear(a); a->screen=a->confirm_back; a->dirty=1; }
+            else if(a->confirm_action==9){
+                if(ui_savemgr_delete_confirmed(a)==0) ui_show_toast(a,"%s",tr("已删除存档"));
+                else ui_show_toast(a,"%s",tr("删除失败"));
+            }
             else if(a->confirm_action==8){
                 char lines[8][TASK_LINE]; int nl=0;
                 task_run("restore",a->config,lines,8,&nl);
@@ -4181,6 +4213,9 @@ void ui_key(App*a,int key,int down){
         return;
     }
     if(a->screen==SCR_NETPLAY){ ui_netplay_key(a,key); return; }
+    if(a->screen==SCR_SAVEMGR){ ui_savemgr_key(a,key); return; }
+    if(a->screen==SCR_PLAYLIST){ ui_m3u_key(a,key); return; }
+    if(a->screen==SCR_PICK){ ui_pick_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

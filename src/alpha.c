@@ -100,13 +100,16 @@ static int fold_rank(const char *fold){
     if(c>='0'&&c<='9') return 26;
     return 27;
 }
+int alpha_cmp_folded(const char *fa, const char *fb){
+    int ra=fold_rank(fa), rb=fold_rank(fb);
+    if(ra!=rb) return ra<rb?-1:1;
+    return strcmp(fa?fa:"", fb?fb:"");
+}
 int alpha_cmp(const char *a, const char *b){
     char fa[512], fb[512];
     alpha_fold(a, fa, (int)sizeof(fa));
     alpha_fold(b, fb, (int)sizeof(fb));
-    int ra=fold_rank(fa), rb=fold_rank(fb);
-    if(ra!=rb) return ra<rb?-1:1;
-    return strcmp(fa, fb);
+    return alpha_cmp_folded(fa, fb);
 }
 
 int alpha_find(int n, char letter, char (*bucket_at)(int index, void *ctx), void *ctx){

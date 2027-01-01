@@ -70,8 +70,8 @@ modules must not call UI code.
 |---|---|---|
 | Entry | `main.c` | Argument parsing, asset/config discovery, process modes (`--powerd`, `--get/--set`, screenshot, tests). |
 | Composition | `ui.c` | Event loop, navigation, redraw policy, shared screen state. The composition root. |
-| UI pages | `ui_draw.c`, `ui_books.c`, `ui_ssh.c`, `ui_bt.c`, `ui_net.c`, `ui_ai.c`, `ui_info.c` | Shared drawing vocabulary and self-contained pages extracted from `ui.c`; `ui_internal.h` is the subsystem-private contract. |
-| Domain | `data.c`, `alpha.c`, `browse.c`, `tasks.c`, `webdash.c`, `pmcheck.c`, `metadata.c`, `scraper.c`, `themepack.c`, `collections.c`, `quickmenu.c`, `saveshare.c`, `video.c` | ROM library, folder browse, pinyin letter-jump keys, maintenance tasks, LAN status page, PortMaster file check, offline/online metadata, themes, collections, RetroArch control, LAN save sharing, video playback. Headless and host-testable. |
+| UI pages | `ui_draw.c`, `ui_books.c`, `ui_ssh.c`, `ui_bt.c`, `ui_net.c`, `ui_ai.c`, `ui_info.c`, `ui_cheats.c`, `ui_cheevos.c`, `ui_netplay.c`, `ui_savemgr.c`, `ui_m3u.c`, `ui_pick.c` | Shared drawing vocabulary and self-contained pages extracted from `ui.c`; `ui_internal.h` is the subsystem-private contract. |
+| Domain | `data.c`, `alpha.c`, `browse.c`, `tasks.c`, `webdash.c`, `pmcheck.c`, `metadata.c`, `scraper.c`, `themepack.c`, `collections.c`, `quickmenu.c`, `saveshare.c`, `video.c`, `savemgr.c`, `m3u.c`, `pick.c` | ROM library, folder browse, pinyin letter-jump keys, maintenance tasks, LAN status page, PortMaster file check, offline/online metadata, themes, collections, RetroArch control, LAN save sharing, video playback, save-state delete/copy, multi-disc playlist helper, random picker. Headless and host-testable. |
 | Platform | `disp.c`, `gfx.c`, `input.c`, `hw.c`, `power.c`, `sfx.c`, `wifi.c`, `bt.c`, `sysconf.c` | Framebuffer and scaling, drawing/text, evdev, hardware knobs, power daemon, audio, Wi-Fi, Bluetooth, settings file. |
 | Shared | `util.c`, `screens.c` | Small string/path/file helpers; the single page-name registry used by state JSON, FIFO and `osctl`. |
 

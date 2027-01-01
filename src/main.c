@@ -85,6 +85,10 @@ static void usage(const char *p){
     fprintf(stderr,"       %s --tmode-get FILE ROM | --tmode-set FILE ROM 0|1|2 | --tmode-clear FILE ROM\n",p);
     fprintf(stderr,"       %s --hide-list FILE | --hide-add FILE ROM | --hide-remove FILE ROM\n",p);
     fprintf(stderr,"       %s --saves DIR ROM    list save slots: slot, bytes, thumbnail\n",p);
+    fprintf(stderr,"       %s --saves-del DIR ROM SLOT   delete one save slot and its thumbnail\n",p);
+    fprintf(stderr,"       %s --saves-copy DIR ROM FROM TO   copy one save slot onto another\n",p);
+    fprintf(stderr,"       %s --m3u              multi-disc sets that have no .m3u yet\n",p);
+    fprintf(stderr,"       %s --m3u-make FOLDER STEM   write FOLDER/STEM.m3u for one scanned set\n",p);
     fprintf(stderr,"       %s --dupes            folded titles that belong to more than one ROM\n",p);
     fprintf(stderr,"       %s --missing          playlist entries whose files are not in the same folder\n",p);
     fprintf(stderr,"       %s --stale            list rows whose ROM path is gone\n",p);
@@ -185,6 +189,8 @@ int main(int argc,char**argv){
     int tm_op=0; const char *tm_file=NULL,*tm_rom=NULL; int tm_mode_n=-1;
     int hide_op=0; const char *hide_file=NULL,*hide_rom=NULL;
     int saves_mode=0; const char *saves_path=NULL,*saves_rom=NULL;
+    int saves_del=0, saves_copy=0, saves_slot=0, saves_from=0, saves_to=0;
+    int m3u_mode=0, m3u_make=0; const char *m3u_folder=NULL, *m3u_stem=NULL;
     int dupes_mode=0;
     int missing_mode=0;
     int stale_mode=0;
@@ -364,6 +370,10 @@ int main(int argc,char**argv){
         else if(!strcmp(argv[i],"--hide-add")&&i+2<argc){ hide_op=2; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--hide-remove")&&i+2<argc){ hide_op=3; hide_file=argv[++i]; hide_rom=argv[++i]; }
         else if(!strcmp(argv[i],"--saves")&&i+2<argc){ saves_mode=1; saves_path=argv[++i]; saves_rom=argv[++i]; }
+        else if(!strcmp(argv[i],"--saves-del")&&i+3<argc){ saves_del=1; saves_path=argv[++i]; saves_rom=argv[++i]; saves_slot=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--saves-copy")&&i+4<argc){ saves_copy=1; saves_path=argv[++i]; saves_rom=argv[++i]; saves_from=atoi(argv[++i]); saves_to=atoi(argv[++i]); }
+        else if(!strcmp(argv[i],"--m3u")) m3u_mode=1;
+        else if(!strcmp(argv[i],"--m3u-make")&&i+2<argc){ m3u_make=1; m3u_folder=argv[++i]; m3u_stem=argv[++i]; }
         else if(!strcmp(argv[i],"--dupes")) dupes_mode=1;
         else if(!strcmp(argv[i],"--missing")) missing_mode=1;
         else if(!strcmp(argv[i],"--stale")) stale_mode=1;
@@ -623,6 +633,38 @@ int main(int argc,char**argv){
         if(n<0) return 1;
         for(int i=0;i<n;i++)
             printf("%d\t%lld\t%d\n",slots[i].slot,slots[i].bytes,slots[i].png);
+        return 0;
+    }
+    if(saves_del){
+        if(save_slot_delete(saves_path,saves_rom,saves_slot)!=0) return 1;
+        printf("deleted\n");
+        return 0;
+    }
+    if(saves_copy){
+        if(save_slot_copy(saves_path,saves_rom,saves_from,saves_to)!=0) return 1;
+        printf("copied\n");
+        return 0;
+    }
+    if(m3u_mode||m3u_make){
+        const char *roots[4];
+        int nr=browse_roots(roots,4);
+        M3uGroup groups[32];
+        int trunc=0;
+        int n=m3u_scan(roots,nr,groups,32,&trunc);
+        if(n<0) return 1;
+        if(m3u_make){
+            for(int i=0;i<n;i++){
+                if(!strcmp(groups[i].folder,m3u_folder)&&!strcasecmp(groups[i].stem,m3u_stem)){
+                    if(m3u_write(&groups[i])!=0) return 1;
+                    printf("%s/%s.m3u\n",groups[i].folder,groups[i].stem);
+                    return 0;
+                }
+            }
+            return 1;
+        }
+        for(int i=0;i<n;i++)
+            printf("%s\t%s\t%d\n",groups[i].folder,groups[i].stem,groups[i].ndisc);
+        if(trunc) fprintf(stderr,"m3u: truncated\n");
         return 0;
     }
     if(hide_op){
