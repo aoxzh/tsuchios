@@ -7,7 +7,7 @@ It is designed to work equally well in two ways:
 - **In your hands:** a clean game library with box art, collections, themes, Wi-Fi, standby, and an in-game pause menu.
 - **Driven remotely by an AI agent:** every device carries its own manual and exposes a full CLI (`osctl`) over SSH and ADB. Start with `osctl doctor`; everything you can do with physical buttons can also be driven via `osctl ui key`.
 
-Created by [@aoxzh](https://x.com/aoxzh). Current release: **0.5.6**.
+Created by [@aoxzh](https://x.com/aoxzh). Current release: **0.5.7**.
 
 ## Downloads
 

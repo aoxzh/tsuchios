@@ -14,7 +14,7 @@ From cold power-on, you land in the game list in roughly two seconds, with SSH, 
 
 ## Downloads
 
-Current release: **0.5.6** ([release notes](docs/release-0.5.6.md)). Grab the latest build from the [Releases page](../../releases/latest):
+Current release: **0.5.7** ([release notes](docs/release-0.5.7.md)). Grab the latest build from the [Releases page](../../releases/latest):
 
 | File | Purpose |
 |---|---|
@@ -292,7 +292,7 @@ Technical docs in this repo:
 - [Architecture map & source-of-truth rules](docs/architecture.md)
 - [In-game menu & HUD overlay](docs/ingame.md)
 - [Hardware validation checklist](docs/hardware-validation.md)
-- [Release notes 0.5.6](docs/release-0.5.6.md) · [0.5.5](docs/release-0.5.5.md) · [0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
+- [Release notes 0.5.7](docs/release-0.5.7.md) · [0.5.6](docs/release-0.5.6.md) · [0.5.5](docs/release-0.5.5.md) · [0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
 - [Agent control design](docs/agent-control.md) · [On-device agent manual](os/overlay/usr/share/os/AGENTS.md)
 - [Save sharing](docs/saveshare.md) · [Themes](docs/themes.md) · [Metadata scraper](docs/scraper.md)
 - [Why 32-bit RetroArch](docs/retroarch-arch.md) · [H700 peers & save/resume notes](docs/h700-peers.md)
