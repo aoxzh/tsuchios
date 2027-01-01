@@ -57,6 +57,35 @@ int main(int argc, char **argv){
     CHECK(n==1);
     CHECK(trunc==1);
 
+    /* .cht parser, toggle, atomic save, and enabled counter */
+    char zrom[512], zcht[512], resolved[512];
+    CHECK(join(zrom,sizeof(zrom),gba,"Zelda.gba")==0);
+    CHECK(join(zcht,sizeof(zcht),gba,"Zelda.cht")==0);
+    touch(zcht,
+        "cheats = 2\n"
+        "cheat0_desc = \"Infinite Hearts\"\n"
+        "cheat0_code = \"02001234:14\"\n"
+        "cheat0_enable = false\n"
+        "cheat1_desc = \"Max Rupees\"\n"
+        "cheat1_code = \"02005678:03E7\"\n"
+        "cheat1_enable = true\n");
+    CHECK(cheat_path_for_rom(zrom,resolved,sizeof(resolved))==0);
+    CHECK(strcmp(resolved,zcht)==0);
+    CheatEntry entries[8];
+    int cn=cheat_load(zcht,entries,8);
+    CHECK(cn==2);
+    CHECK(strcmp(entries[0].desc,"Infinite Hearts")==0);
+    CHECK(entries[0].enabled==0);
+    CHECK(strcmp(entries[1].desc,"Max Rupees")==0);
+    CHECK(entries[1].enabled==1);
+    int tot=0;
+    CHECK(cheat_enabled_count(zcht,&tot)==1);
+    CHECK(tot==2);
+    entries[0].enabled=1;
+    CHECK(cheat_save(zcht,entries,cn)==0);
+    CHECK(cheat_enabled_count(zcht,&tot)==2);
+    CHECK(cheat_load("../bad.cht",entries,8)<0);
+
     if(failures){
         fprintf(stderr,"%d checks failed\n",failures);
         return 1;

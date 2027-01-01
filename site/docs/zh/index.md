@@ -7,7 +7,7 @@ TsuchiOS 是一套专为全志 H700 掌机打造的轻量级 Linux 系统，已�
 - **日常手持游玩**：流畅的游戏列表、封面展示、自定义合集、多套主题、Wi-Fi 联网、待机唤醒以及游戏内快捷菜单。
 - **AI Agent 远程操控**：设备自带完整说明书，并通过 SSH / ADB 提供 `osctl` 控制面。连上后运行 `osctl doctor` 即可自检；手柄按键能做的操作，都可以用 `osctl ui key` 远程执行。
 
-作者 [@aoxzh](https://x.com/aoxzh)，当前版本：**0.5.5**。
+作者 [@aoxzh](https://x.com/aoxzh)，当前版本：**0.5.6**。
 
 ## 下载
 

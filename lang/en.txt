@@ -743,3 +743,35 @@ CPU 性能	CPU mode
 游玩状态显示	Rich presence
 未设置	Not set
 编辑	Edit
+金手指	Cheats
+已启 %d / %d	%d / %d on
+无 .cht 文件	No .cht file
+房主地址	Host address
+联机昵称	Netplay nickname
+输入房主局域网 IP（如 192.0.2.42）	Enter host LAN IP (e.g. 192.0.2.42)
+输入局域网联机昵称	Enter LAN Netplay nickname
+局域网联机	LAN Netplay
+%s · 已启用 %d / %d	%s · %d / %d enabled
+未找到同名 .cht 金手指文件	No matching .cht cheat file found
+将 <游戏名>.cht 放到 ROM 同目录即可在此开关	Place <rom>.cht beside the ROM to toggle cheats here
+全部关闭	Disable all
+保存失败	Save failed
+已全部关闭	All cheats disabled
+房主地址已保存	Host address saved
+昵称已保存	Nickname saved
+房主模式 · %s:%d	Host mode · %s:%d
+客户端模式 · %s:%d	Client mode · %s:%d
+同一局域网下双机同步联机（RetroArch Netplay）	Sync multiplayer on the same LAN (RetroArch Netplay)
+已就绪：作为房主开房（本机 %s:%d）	Ready: Hosting room on %s:%d
+已就绪：启动游戏后自动加入 %s:%d	Ready: Joining %s:%d on game launch
+请先填写房主 IP 地址	Set the host IP address first
+局域网联机未开启	LAN Netplay is off
+两台设备需连接同一 Wi-Fi，并使用完全相同的 ROM 文件与模拟核心	Both handhelds need the same Wi-Fi, identical ROM, and same core
+联机模式	Mode
+端口	Port
+昵称	Nickname
+延迟帧数	Delay frames
+观战模式	Spectator mode
+房主 (Host)	Host
+加入 (Client)	Client
+%d 帧	%d frames

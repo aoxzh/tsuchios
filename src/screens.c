@@ -52,6 +52,8 @@ static const ScreenDef SCREENS[] = {
     {SCR_HIDDEN,     "hidden",    NULL,    1},
     {SCR_LIBRARY,    "library",   NULL,    1},
     {SCR_CHEEVOS,    "cheevos",   NULL,    1},
+    {SCR_CHEATS,     "cheats",    NULL,    1},
+    {SCR_NETPLAY,    "netplay",   NULL,    1},
 };
 
 #define SCREEN_N ((int)(sizeof(SCREENS) / sizeof(SCREENS[0])))

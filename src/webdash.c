@@ -12,6 +12,7 @@
 #include "paths.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <netinet/in.h>
 #include <poll.h>
 #include <signal.h>
@@ -20,7 +21,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -220,32 +223,93 @@ static void page(int fd,const char *config,const char *state){
     char st[4096];
     int n=webdash_status(config,state,st,sizeof(st));
     if(n<0){ respond(fd,500,"text/plain","status failed\n",14); return; }
-    char *html=malloc(16384);
+    char *html=malloc(24576);
     if(!html){ respond(fd,500,"text/plain","oom\n",4); return; }
     /* notr: the page is a fixed bilingual document, not a launcher string. */
-    int o=snprintf(html,16384,
-        "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
+    int o=snprintf(html,24576,
+        "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\">"
         "<title>TsuchiOS</title>"
-        "<style>body{background:#16171c;color:#eee;font:16px system-ui,sans-serif;padding:24px;max-width:720px;margin:auto}"
-        "section{background:#202128;border:1px solid #33353f;border-radius:14px;padding:16px 20px;margin:16px 0}"
-        "button{background:#c4784a;color:#1b1b1f;border:0;border-radius:9px;padding:8px 14px;margin:4px 8px 4px 0;font-weight:600}"
-        "pre{white-space:pre-wrap;color:#ddd}small{color:#999}</style>"
-        "<h2>TsuchiOS</h2>"
-        "<p><a href=\"/library\">Library / 游戏库</a></p>" /* notr */
+        "<style>"
+        ":root{--bg:#121318;--card:#1c1e26;--line:#2d303c;--txt:#f0f1f4;--dim:#9aa0ae;--acc:#e06c50;--ok:#4ec880;--info:#5e9cf2}"
+        "*{box-sizing:border-box}body{background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,sans-serif;padding:20px;max-width:980px;margin:auto}"
+        "a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}"
+        "header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}"
+        ".brand{display:flex;align-items:center;gap:10px}.brand h1{margin:0;font-size:24px;letter-spacing:-.02em}"
+        ".pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#262934;color:var(--txt);border:1px solid var(--line)}"
+        ".pill.ok{background:rgba(78,200,128,.14);color:var(--ok);border-color:rgba(78,200,128,.35)}"
+        ".pill.info{background:rgba(94,156,242,.14);color:var(--info);border-color:rgba(94,156,242,.35)}"
+        ".pill.warn{background:rgba(224,108,80,.14);color:var(--acc);border-color:rgba(224,108,80,.35)}"
+        ".nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{padding:7px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-weight:600;font-size:13px}"
+        ".nav a:hover{border-color:var(--acc);text-decoration:none}"
+        ".kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}"
+        ".kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}"
+        ".kpi .k{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}.kpi .v{font-size:20px;font-weight:700;margin-top:4px}.kpi .sub{font-size:12px;color:var(--dim);margin-top:4px}"
+        ".grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}"
+        "section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}"
+        "section h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;justify-content:space-between}"
+        ".bar-row{display:grid;grid-template-columns:72px 1fr 48px;gap:10px;align-items:center;margin:7px 0;font-size:13px}"
+        ".track{height:8px;background:#272a35;border-radius:999px;overflow:hidden}.fill{height:100%%;background:linear-gradient(90deg,var(--acc),#f09673);border-radius:999px}"
+        ".shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}"
+        ".shot{display:block;background:#15171e;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:11px;color:var(--dim)}"
+        ".shot img{width:100%%;aspect-ratio:1/1;object-fit:cover;display:block}.shot span{display:block;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+        ".list-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #252834;font-size:13px}.list-row:last-child{border-bottom:0}"
+        "button{background:var(--acc);color:#18181c;border:0;border-radius:9px;padding:8px 14px;margin:4px 8px 4px 0;font-weight:700;cursor:pointer;font-size:13px}button:hover{filter:brightness(1.08)}"
+        "pre{white-space:pre-wrap;color:#cfd4df;background:#14161c;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:320px}"
+        "small{color:var(--dim)}details summary{cursor:pointer;color:var(--dim);font-size:13px;font-weight:600}"
+        "</style>"
+        "<header><div class=brand><h1>TsuchiOS</h1><span id=devpill class=pill>H700</span></div>"
+        "<div class=nav><a href=\"/library\">Library / 游戏库</a>" /* notr */
+        "<a id=sharelnk href=\"#\">Save Share / 存档共享 :8787</a></div></header>" /* notr */
         "<p><small>Status on this LAN. No password — turn it off when you are done. "
         "局域网状态。没有密码，用完请关闭。</small></p>" /* notr */
-        "<section><h3>Status / 状态</h3><pre id=s>loading</pre></section>" /* notr */
+        "<div class=kpis>"
+        "<div class=kpi><div class=k>Battery &amp; Clock / 电量与时钟</div><div class=v id=kbat>--</div><div class=sub id=kclk>--</div></div>" /* notr */
+        "<div class=kpi><div class=k>Game Library / 游戏库</div><div class=v id=klib>--</div><div class=sub id=kcht>--</div></div>" /* notr */
+        "<div class=kpi><div class=k>RetroAchievements / 复古成就</div><div class=v id=kchv>--</div><div class=sub id=kchvs>--</div></div>" /* notr */
+        "<div class=kpi><div class=k>LAN Netplay / 局域网联机</div><div class=v id=knp>--</div><div class=sub id=knps>--</div></div>" /* notr */
+        "</div>"
+        "<div class=grid2>"
+        "<section><h3>Systems / 机种分布 <small id=syscnt></small></h3><div id=bars><small>Loading...</small></div></section>" /* notr */
+        "<section><h3>Most Played / 常玩游戏</h3><div id=played><small>Loading...</small></div></section>" /* notr */
+        "</div>"
+        "<section><h3>Screenshots / 游戏截图 <small id=shotcnt></small></h3><div id=shots class=shots><small>Loading...</small></div></section>" /* notr */
         "<section><h3>Maintenance / 维护</h3>" /* notr */
         "<p><small>These do not delete games or saves. 不删除游戏和存档。</small></p>" /* notr */
         "<button data-id=check>Check config</button>"
         "<button data-id=clear-scan>Clear scan cache</button>"
         "<button data-id=clear-catalog>Clear theme cache</button>"
         "<button data-id=space>Free space</button>"
-        "<pre id=m></pre></section>"
-        "<script>async function load(){const r=await fetch('/api/status');document.getElementById('s').textContent=JSON.stringify(await r.json(),null,2)}"
+        "<pre id=m style=display:none></pre></section>"
+        "<section><details><summary>Status JSON / 原始状态数据</summary><pre id=s>loading</pre></details></section>" /* notr */
+        "<script>"
+        "document.getElementById('sharelnk').href='http://'+location.hostname+':8787/';"
+        "const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));"
+        "const fmtT=s=>{const h=Math.floor(s/3600),m=Math.floor((s%%3600)/60);return h?h+'h '+m+'m':m+'m'};"
+        "async function jget(u){try{const r=await fetch(u);return r.ok?await r.json():null}catch(e){return null}}"
+        "async function load(){"
+        "const [st,dev,cnt,chv,np,sht,cht]=await Promise.all([jget('/api/status'),jget('/api/device'),jget('/api/counts'),jget('/api/cheevos'),jget('/api/netplay'),jget('/api/shots'),jget('/api/cheats')]);"
+        "if(st){document.getElementById('s').textContent=JSON.stringify(st,null,2);"
+        "document.getElementById('kbat').textContent=st.battery==null?'N/A':st.battery+'%%';"
+        "document.getElementById('kclk').textContent=(st.clock||'')+(st.version?' · '+st.version:'');"
+        "const pl=st.played||[];const pe=document.getElementById('played');"
+        "pe.innerHTML=pl.length?pl.slice(0,6).map(x=>'<div class=list-row><span>'+esc((x.rom||'').split('/').pop())+'</span><span style=color:var(--dim)>'+fmtT(x.seconds||0)+' ('+(x.launches||0)+'x)</span></div>').join(''):'<small>No play history yet</small>';}"
+        "if(dev&&dev.model){document.getElementById('devpill').textContent=dev.model;}"
+        "if(cnt&&cnt.rows){const tot=cnt.rows.reduce((a,b)=>a+(b.count||0),0);const mx=Math.max(1,...cnt.rows.map(x=>x.count||0));"
+        "document.getElementById('klib').textContent=tot+' ROMs';"
+        "document.getElementById('syscnt').textContent=cnt.rows.length+' systems';"
+        "document.getElementById('bars').innerHTML=cnt.rows.length?cnt.rows.slice(0,10).map(x=>'<div class=bar-row><a href=\"/library?path='+encodeURIComponent(x.system)+'\">'+esc(x.system)+'</a><div class=track><div class=fill style=\"width:'+Math.round((x.count||0)*100/mx)+'%%\"></div></div><span style=text-align:right;color:var(--dim)>'+x.count+'</span></div>').join(''):'<small>No ROMs found</small>';}"
+        "if(cht&&cht.paths){document.getElementById('kcht').textContent=cht.paths.length+' games with .cht cheats';}"
+        "if(chv){document.getElementById('kchv').innerHTML=chv.enable?'<span class=\"pill ok\">'+(chv.hardcore?'Hardcore':'Enabled')+'</span>':'<span class=pill>Off</span>';"
+        "document.getElementById('kchvs').textContent=chv.username?('User: '+chv.username):'Not configured';}"
+        "if(np){const cl=np.mode==='host'?'ok':(np.mode==='client'?'info':'');"
+        "document.getElementById('knp').innerHTML='<span class=\"pill '+cl+'\">'+(np.mode||'off').toUpperCase()+'</span>';"
+        "document.getElementById('knps').textContent=np.mode==='client'?(np.host_ip+':'+np.port):(np.mode==='host'?('Port '+np.port+' · '+np.nickname):'Disabled');}"
+        "if(sht&&sht.rows){document.getElementById('shotcnt').textContent=sht.rows.length+' files';"
+        "document.getElementById('shots').innerHTML=sht.rows.length?sht.rows.slice(0,8).map(x=>'<a class=shot target=_blank href=\"/api/shot-file?name='+encodeURIComponent(x.name)+'\"><img loading=lazy src=\"/api/shot-file?name='+encodeURIComponent(x.name)+'\"><span>'+esc(x.name)+'</span></a>').join(''):'<small>No screenshots yet</small>';}}"
         "load();document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{"
+        "const m=document.getElementById('m');m.style.display='block';m.textContent='Running...';"
         "const r=await fetch('/api/task/'+b.dataset.id,{method:'POST'});"
-        "document.getElementById('m').textContent=await r.text();load()});</script>");
+        "m.textContent=await r.text();load()});</script>");
     if(o<0) o=0;
     respond(fd,200,"text/html; charset=utf-8",html,o);
     free(html);
@@ -437,12 +501,72 @@ static void handle(int fd,const char *config,const char *state){
     query_val(target,"h",gh,sizeof(gh));
     char romq[360];
     query_val(target,"rom",romq,sizeof(romq));
+    char shotname[160];
+    query_val(target,"name",shotname,sizeof(shotname));
     char *qq=strchr(target,'?'); if(qq) *qq=0;
     if(!strcmp(method,"GET")&&(!strcmp(target,"/")||!strcmp(target,"/index.html"))){
         page(fd,config,state); return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/library")){
         library_page(fd,rel,filt); return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/device")){
+        const DeviceProfile *dp=device_profile();
+        char et[64], em[96], body[320];
+        json_esc(dp->target,et,sizeof(et));
+        json_esc(dp->model,em,sizeof(em));
+        int dn=snprintf(body,sizeof(body),
+            "{\"ok\":true,\"target\":\"%s\",\"model\":\"%s\",\"rotation_ccw\":%d,"
+            "\"has_wifi\":%s,\"has_bt\":%s,\"has_lid\":%s,\"led_rings\":%d,\"has_sticks\":%d}\n",
+            et,em,dp->rotation_ccw,dp->has_wifi?"true":"false",dp->has_bt?"true":"false",
+            dp->has_lid?"true":"false",dp->led_rings,dp->has_sticks);
+        if(dn<0||dn>=(int)sizeof(body)){ respond(fd,500,"text/plain","oom\n",4); return; }
+        respond(fd,200,"application/json",body,dn);
+        return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/cheevos")){
+        char body[512];
+        int cn=cheevos_status_json(config,body,sizeof(body));
+        if(cn<0){ respond(fd,500,"text/plain","failed\n",7); return; }
+        respond(fd,200,"application/json",body,cn);
+        return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/netplay")){
+        char body[512];
+        int nn=netplay_status_json(config,body,sizeof(body));
+        if(nn<0){ respond(fd,500,"text/plain","failed\n",7); return; }
+        respond(fd,200,"application/json",body,nn);
+        return;
+    }
+    if(!strcmp(method,"GET")&&!strcmp(target,"/api/shot-file")){
+        const char *dir=shots_folder();
+        if(!dir||!shotname[0]||shotname[0]=='.'||strchr(shotname,'/')||strchr(shotname,'\\')||strstr(shotname,"..")){
+            respond(fd,400,"text/plain","bad name\n",9); return;
+        }
+        const char *dot=strrchr(shotname,'.');
+        const char *ct=NULL;
+        if(dot&&!strcasecmp(dot,".png")) ct="image/png";
+        else if(dot&&(!strcasecmp(dot,".jpg")||!strcasecmp(dot,".jpeg"))) ct="image/jpeg";
+        else if(dot&&!strcasecmp(dot,".bmp")) ct="image/bmp";
+        if(!ct){ respond(fd,400,"text/plain","bad type\n",9); return; }
+        char full[640];
+        if(snprintf(full,sizeof(full),"%s/%s",dir,shotname)>=(int)sizeof(full)){
+            respond(fd,400,"text/plain","bad name\n",9); return;
+        }
+        int sfd=open(full,O_RDONLY|O_NOFOLLOW);
+        if(sfd<0){ respond(fd,404,"text/plain","not found\n",10); return; }
+        struct stat st;
+        if(fstat(sfd,&st)!=0||!S_ISREG(st.st_mode)||st.st_size<=0||st.st_size>8*1024*1024){
+            close(sfd); respond(fd,404,"text/plain","not found\n",10); return;
+        }
+        char *buf=malloc((size_t)st.st_size);
+        if(!buf){ close(sfd); respond(fd,500,"text/plain","oom\n",4); return; }
+        ssize_t got=read(sfd,buf,(size_t)st.st_size);
+        close(sfd);
+        if(got!=st.st_size){ free(buf); respond(fd,500,"text/plain","read failed\n",12); return; }
+        respond(fd,200,ct,buf,(long)got);
+        free(buf);
+        return;
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/geometry")){
         int w=atoi(gw), h=atoi(gh);

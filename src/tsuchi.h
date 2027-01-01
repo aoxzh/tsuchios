@@ -142,8 +142,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
                SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32, SCR_BIOS = 33,
                SCR_ADDED = 34, SCR_SHOTS = 35, SCR_HIDDEN = 36, SCR_LIBRARY = 37,
-               SCR_CHEEVOS = 38,
-               SCR_COUNT = 39 } Screen;
+               SCR_CHEEVOS = 38, SCR_CHEATS = 39, SCR_NETPLAY = 40,
+               SCR_COUNT = 41 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -783,6 +783,31 @@ int cheevos_load(const char *config_dir, CheevosCfg *out);
 int cheevos_save(const char *config_dir, const CheevosCfg *cfg);
 int cheevos_write_ra_cfg(const CheevosCfg *cfg, const char *out_path);
 int cheevos_status_json(const char *config_dir, char *out, int cap);
+
+/* cheats.c — per-game RetroArch .cht reader/writer (headless) */
+typedef struct {
+    char desc[96];
+    char code[128];
+    int enabled;
+} CheatEntry;
+int cheat_path_for_rom(const char *rom, char *out, int cap);
+int cheat_load(const char *cht_path, CheatEntry *out, int max);
+int cheat_save(const char *cht_path, const CheatEntry *entries, int count);
+int cheat_enabled_count(const char *cht_path, int *total_out);
+
+/* netplay.c — LAN Netplay configuration (headless) */
+typedef struct {
+    int mode;            /* 0 off, 1 host, 2 client */
+    int port;            /* 1024..65535, default 55435 */
+    int frames;          /* 0..10 delay frames */
+    int spectator;       /* 0|1 (client mode) */
+    char host_ip[64];
+    char nickname[48];
+} NetplayCfg;
+int netplay_load(const char *config_dir, NetplayCfg *out);
+int netplay_save(const char *config_dir, const NetplayCfg *cfg);
+int netplay_write_ra_cfg(const NetplayCfg *cfg, const char *out_path);
+int netplay_status_json(const char *config_dir, char *out, int cap);
 
 /* power.c — tsuchi --powerd */
 int powerd_main(const char *config);

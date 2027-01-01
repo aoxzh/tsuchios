@@ -280,7 +280,7 @@ int main(int argc,char **argv){
     pid_t srv=fork();
     if(srv==0){ _exit(webdash_serve(cfg,state,port,8)); }
     usleep(300000);
-    char out[8192];
+    char out[16384];
     CHECK(http(port,"GET","/api/status",out,sizeof(out))>0);
     CHECK(strstr(out,"200 OK")!=NULL);
     CHECK(strstr(out,"\"scan_cache\":true")!=NULL);
@@ -642,6 +642,20 @@ int main(int argc,char **argv){
     CHECK(strstr(out,"notes.txt")==NULL);
     snprintf(path,sizeof(path),"%s/history.txt",cfg);
     CHECK(access(path,F_OK)==0);
+    CHECK(http(port,"GET","/api/device",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"ok\":true")!=NULL);
+    CHECK(strstr(out,"\"model\":")!=NULL);
+    CHECK(http(port,"GET","/api/cheevos",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"has_password\":false")!=NULL);
+    CHECK(http(port,"GET","/api/netplay",out,sizeof(out))>0);
+    CHECK(strstr(out,"\"mode\":\"off\"")!=NULL);
+    CHECK(http(port,"GET","/api/shot-file?name=shot.png",out,sizeof(out))>0);
+    CHECK(strstr(out,"200 OK")!=NULL);
+    CHECK(strstr(out,"image/png")!=NULL);
+    CHECK(http(port,"GET","/api/shot-file?name=readme.txt",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
+    CHECK(http(port,"GET","/api/shot-file?name=../shot.png",out,sizeof(out))>0);
+    CHECK(strstr(out,"400")!=NULL);
 
     kill(srv,SIGTERM);
     waitpid(srv,NULL,0);

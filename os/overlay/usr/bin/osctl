@@ -1634,7 +1634,7 @@ logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos cheats netplay
 ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
@@ -1647,6 +1647,7 @@ power status|sleep|wake      standby (Wi-Fi/SSH stay up) or wake it
 game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (RetroArch command port)
 save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
 cheevos status|on|off|hardcore <0|1>|user <name>|pass <pw>   RetroAchievements account (mode 0600)
+netplay status|off|host|client <ip>|port <n>|nick <name>|frames <0-10>|spectator <0|1>   LAN Netplay
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 shots                        saved screenshots, newest first: seconds<TAB>name. No image bytes
@@ -1858,6 +1859,66 @@ cmd_cheevos() {
 	esac
 }
 
+cmd_netplay() {
+	local sub="${1:-status}" cfg="${TSUCHI_CONFIG:-/data/tsuchi}/netplay.conf"
+	local m=0 p=55435 f=1 s=0 h="" n="TsuchiPlayer"
+	if [ -f "$cfg" ]; then
+		while IFS='=' read -r k v; do
+			case "$k" in
+				mode) m="$v" ;;
+				port) p="$v" ;;
+				frames) f="$v" ;;
+				spectator) s="$v" ;;
+				host_ip) h="$v" ;;
+				nickname) [ -n "$v" ] && n="$v" ;;
+			esac
+		done < "$cfg"
+	fi
+	write_np() {
+		mkdir -p "$(dirname "$cfg")" 2>/dev/null || true
+		local tmp="${cfg}.tmp"
+		{
+			printf '# TsuchiOS LAN Netplay configuration\n'
+			printf 'mode=%s\n' "$m"
+			printf 'port=%s\n' "$p"
+			printf 'frames=%s\n' "$f"
+			printf 'spectator=%s\n' "$s"
+			printf 'host_ip=%s\n' "$(printf '%s' "$h" | tr -d '"\\\r\n'\'';')"
+			printf 'nickname=%s\n' "$(printf '%s' "$n" | tr -d '"\\\r\n'\'';')"
+		} > "$tmp" && mv -f "$tmp" "$cfg"
+	}
+	case "$sub" in
+		status)
+			local ms=off sb=false
+			[ "$m" = 1 ] && ms=host
+			[ "$m" = 2 ] && ms=client
+			[ "$s" = 1 ] && sb=true
+			printf '{"mode":"%s","port":%s,"frames":%s,"spectator":%s,"host_ip":"%s","nickname":"%s"}\n' \
+				"$ms" "$p" "$f" "$sb" "$(printf '%s' "$h" | tr -d '"\\\r\n'\'';')" "$(printf '%s' "$n" | tr -d '"\\\r\n'\'';')"
+			;;
+		off)  m=0; write_np; audit "netplay off"; cmd_netplay status ;;
+		host) m=1; write_np; audit "netplay host"; cmd_netplay status ;;
+		client)
+			[ -n "${2:-}" ] || usage "netplay client <host_ip>"
+			m=2; h="$2"; write_np; audit "netplay client $h"; cmd_netplay status ;;
+		port)
+			case "${2:-}" in ''|*[!0-9]*) usage "netplay port <1024-65535>" ;; esac
+			[ "$2" -ge 1024 ] && [ "$2" -le 65535 ] || usage "netplay port <1024-65535>"
+			p="$2"; write_np; audit "netplay port $p"; cmd_netplay status ;;
+		frames)
+			case "${2:-}" in ''|*[!0-9]*) usage "netplay frames <0-10>" ;; esac
+			[ "$2" -ge 0 ] && [ "$2" -le 10 ] || usage "netplay frames <0-10>"
+			f="$2"; write_np; audit "netplay frames $f"; cmd_netplay status ;;
+		nick)
+			[ -n "${2:-}" ] || usage "netplay nick <name>"
+			n="$2"; write_np; audit "netplay nick $n"; cmd_netplay status ;;
+		spectator)
+			[ "${2:-}" = 0 ] || [ "${2:-}" = 1 ] || usage "netplay spectator <0|1>"
+			s="$2"; write_np; audit "netplay spectator $s"; cmd_netplay status ;;
+		*) usage "netplay status|off|host|client <ip>|port <n>|nick <name>|frames <0-10>|spectator <0|1>" ;;
+	esac
+}
+
 case "$cmd" in
 	info) cmd_info ;;
 	doctor) cmd_doctor ;;
@@ -1936,6 +1997,7 @@ case "$cmd" in
 	game|ingame) cmd_game "$@" ;;
 	save|saves) cmd_save "$@" ;;
 	cheevos) cmd_cheevos "$@" ;;
+	netplay) cmd_netplay "$@" ;;
 	apps) cmd_apps ;;
 	cores) cmd_cores ;;
 	guide) cat "$AGENTS_MD" 2>/dev/null || die "missing $AGENTS_MD" ;;

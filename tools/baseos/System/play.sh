@@ -904,6 +904,67 @@ if [ -f "$_chf" ]; then
     fi
 fi
 
+# Per-game RetroArch .cht cheats beside the ROM (<stem>.cht).
+# Only activates when at least one cheat*_enable = true entry is toggled on.
+CHEATS_CFG=
+_rom_dir=$(dirname "$ROM")
+_rom_base=$(basename "$ROM")
+_rom_stem=${_rom_base%.*}
+_rom_cht="$_rom_dir/${_rom_stem}.cht"
+if [ -f "$_rom_cht" ] && grep -Eq '^[[:space:]]*cheat[0-9]+_enable[[:space:]]*=[[:space:]]*"?(true|1)"?' "$_rom_cht" 2>/dev/null; then
+    mkdir -p /tmp/tsuchi-cheats 2>/dev/null || true
+    cp "$_rom_cht" "/tmp/tsuchi-cheats/${_rom_stem}.cht" 2>/dev/null || true
+    CHEATS_CFG=/tmp/tsuchi-cheats.cfg
+    {
+        printf 'cheat_database_path = "/tmp/tsuchi-cheats"\n'
+        printf 'apply_cheats_after_load = "true"\n'
+    } > "$CHEATS_CFG"
+    echo "play: cheats enabled file=$_rom_cht" >> "$LOG" 2>/dev/null
+fi
+
+# LAN Netplay (<config>/netplay.conf): mode 1 = Host (-H), mode 2 = Client (-C <ip>).
+NETPLAY_CFG=
+NETPLAY_MODE=0 NETPLAY_PORT=55435 NETPLAY_HOST= NETPLAY_NICK=TsuchiPlayer
+_npf="${TSUCHI_CONFIG:-/data/tsuchi}/netplay.conf"
+if [ -f "$_npf" ]; then
+    _np_m=0 _np_p=55435 _np_f=1 _np_s=0 _np_h= _np_n=TsuchiPlayer
+    while IFS='=' read -r _k _v; do
+        case "$_k" in
+            ''|'#'*) continue ;;
+            mode)      _np_m=$_v ;;
+            port)      _np_p=$_v ;;
+            frames)    _np_f=$_v ;;
+            spectator) _np_s=$_v ;;
+            host_ip)   _np_h=$_v ;;
+            nickname)  _np_n=$_v ;;
+        esac
+    done < "$_npf"
+    case "$_np_p" in ''|*[!0-9]*) _np_p=55435 ;; esac
+    case "$_np_f" in ''|*[!0-9]*) _np_f=1 ;; esac
+    _np_h=$(printf '%s' "$_np_h" | tr -d '"\\\r\n'\'';')
+    _np_n=$(printf '%s' "$_np_n" | tr -d '"\\\r\n'\'';')
+    [ -n "$_np_n" ] || _np_n=TsuchiPlayer
+    if [ "$_np_m" = 1 ] || { [ "$_np_m" = 2 ] && [ -n "$_np_h" ]; }; then
+        NETPLAY_MODE=$_np_m
+        NETPLAY_PORT=$_np_p
+        NETPLAY_HOST=$_np_h
+        NETPLAY_NICK=$_np_n
+        NETPLAY_CFG=/tmp/tsuchi-netplay.cfg
+        _np_mb=false; [ "$_np_m" = 2 ] && _np_mb=true
+        _np_sb=false; [ "$_np_m" = 2 ] && [ "$_np_s" = 1 ] && _np_sb=true
+        {
+            printf 'netplay_mode = "%s"\n' "$_np_mb"
+            printf 'netplay_ip_port = "%s"\n' "$_np_p"
+            printf 'netplay_nickname = "%s"\n' "$_np_n"
+            printf 'netplay_delay_frames = "%s"\n' "$_np_f"
+            printf 'netplay_start_as_spectator = "%s"\n' "$_np_sb"
+            printf 'netplay_use_mitm_server = "false"\n'
+            [ "$_np_m" = 2 ] && printf 'netplay_ip_address = "%s"\n' "$_np_h"
+        } > "$NETPLAY_CFG"
+        echo "play: netplay mode=$_np_m port=$_np_p host=$_np_h" >> "$LOG" 2>/dev/null
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -1056,10 +1117,17 @@ if [ -n "$STOCK" ]; then
         [ -n "$FDAUTO_CFG" ] && _app=${_app:+$_app|}$FDAUTO_CFG
         [ -n "$TMODE_CFG" ] && _app=${_app:+$_app|}$TMODE_CFG
         [ -n "$CHEEVOS_CFG" ] && _app=${_app:+$_app|}$CHEEVOS_CFG
+        [ -n "$CHEATS_CFG" ] && _app=${_app:+$_app|}$CHEATS_CFG
+        [ -n "$NETPLAY_CFG" ] && _app=${_app:+$_app|}$NETPLAY_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"
         [ -n "$ENTRY" ] && set -- "$@" "--entryslot=$ENTRY"
+        if [ "$NETPLAY_MODE" = 1 ]; then
+            set -- "$@" -H --port "$NETPLAY_PORT" --nick "$NETPLAY_NICK"
+        elif [ "$NETPLAY_MODE" = 2 ] && [ -n "$NETPLAY_HOST" ]; then
+            set -- "$@" -C "$NETPLAY_HOST" --port "$NETPLAY_PORT" --nick "$NETPLAY_NICK"
+        fi
         if [ -n "$AUTO" ]; then
             printf 'savestate_auto_load = "true"\n' > /tmp/tsuchi-autoload.cfg
             echo "play: continue from auto save" >> "$LOG" 2>/dev/null
