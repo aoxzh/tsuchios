@@ -52,7 +52,7 @@ static int disc_parse(const char *stem, int *disc, char *base, int cap){
                     /* 碟 or 盘 */
                     tmp[i]=0; trim_sep(tmp);
                     if(!tmp[0]||v<1||v>9) return 0;
-                    snprintf(base,(size_t)cap,"%s",tmp);
+                    snprintf(base,(size_t)cap,"%.*s",cap-1,tmp);
                     *disc=v; return 1;
                 }
             }
@@ -87,7 +87,7 @@ static int disc_parse(const char *stem, int *disc, char *base, int cap){
     n=strlen(tmp);
     if(n>0 && tmp[n-1]=='('){ tmp[n-1]=0; trim_sep(tmp); }
     if(!tmp[0]) return 0;
-    snprintf(base,(size_t)cap,"%s",tmp);
+    snprintf(base,(size_t)cap,"%.*s",cap-1,tmp);
     *disc=best_v;
     return 1;
 }
@@ -119,21 +119,21 @@ static void consider(Group *g, int *n, int max, int *trunc,
     int disc=0; char base[120];
     if(!disc_parse(stem,&disc,base,(int)sizeof(base))) return;
     char m3u[400];
-    snprintf(m3u,sizeof(m3u),"%s/%s.m3u",folder,base);
+    if(snprintf(m3u,sizeof(m3u),"%s/%s.m3u",folder,base)>=(int)sizeof(m3u)) return;
     if(access(m3u,F_OK)==0) return;
     int at=group_find(g,*n,folder,base);
     if(at<0){
         if(*n>=max){ if(trunc)*trunc=1; return; }
         at=(*n)++;
         memset(&g[at],0,sizeof(g[at]));
-        snprintf(g[at].folder,sizeof(g[at].folder),"%s",folder);
-        snprintf(g[at].stem,sizeof(g[at].stem),"%s",base);
+        snprintf(g[at].folder,sizeof(g[at].folder),"%.*s",(int)sizeof(g[at].folder)-1,folder);
+        snprintf(g[at].stem,sizeof(g[at].stem),"%.*s",(int)sizeof(g[at].stem)-1,base);
     }
     for(int i=0;i<g[at].ndisc;i++) if(g[at].disc_no[i]==disc) return;
     if(g[at].ndisc>=M3U_MAX_DISC) return;
     int i=g[at].ndisc++;
     g[at].disc_no[i]=disc;
-    snprintf(g[at].file[i],sizeof(g[at].file[i]),"%s",name);
+    snprintf(g[at].file[i],sizeof(g[at].file[i]),"%.*s",(int)sizeof(g[at].file[i])-1,name);
 }
 static void scan_dir(const char *dir, Group *g, int *n, int max, int *trunc){
     DIR *d=opendir(dir);
@@ -161,7 +161,7 @@ int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *trunca
         while((e=readdir(d))){
             if(e->d_name[0]=='.'||skip_top(e->d_name)) continue;
             char dir[512];
-            snprintf(dir,sizeof(dir),"%s/%s",root,e->d_name);
+            if(snprintf(dir,sizeof(dir),"%s/%s",root,e->d_name)>=(int)sizeof(dir)) continue;
             struct stat st;
             if(stat(dir,&st)||!S_ISDIR(st.st_mode)) continue;
             scan_dir(dir,g,&n,max,&trunc);
@@ -171,8 +171,8 @@ int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *trunca
             struct dirent *se;
             while((se=readdir(sd))){
                 if(se->d_name[0]=='.') continue;
-                char sub[640];
-                snprintf(sub,sizeof(sub),"%s/%s",dir,se->d_name);
+                char sub[800];
+                if(snprintf(sub,sizeof(sub),"%s/%s",dir,se->d_name)>=(int)sizeof(sub)) continue;
                 if(stat(sub,&st)||!S_ISDIR(st.st_mode)) continue;
                 scan_dir(sub,g,&n,max,&trunc);
             }
