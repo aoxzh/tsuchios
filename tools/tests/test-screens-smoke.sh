@@ -16,7 +16,7 @@ command -v "$QEMU" >/dev/null || { echo "SKIP: no $QEMU"; exit 0; }
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/cfg"
-screens=$(sed -n 's/^[[:space:]]*{SCR_[A-Z_]*, *"\([^"]*\)".*/\1/p' "$R/src/screens.c")
+screens=$(sed -n 's/^[[:space:]]*{SCR_[A-Z0-9_]*, *"\([^"]*\)".*/\1/p' "$R/src/screens.c")
 [ -n "$screens" ] || { echo "FAIL: no screen names in src/screens.c"; exit 1; }
 n=0
 for s in $screens; do

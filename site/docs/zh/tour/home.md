@@ -68,7 +68,7 @@ osctl ui state
 |---|---|
 | **开始游戏** | 启动游戏；若开启了 **启动前确认** 会先弹出确认框（`osctl launch` 仍直接启动）。下方若指定了存档槽，则会从该槽位直接续玩。PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 等需要 BIOS 的机种若缺固件，此行会以高亮色提醒，但不会阻止启动（可用 `osctl bios` 查看详细列表）。 |
 | **核心** | 按左/右键为该游戏单独指定 libretro 核心（保存在 `game-cores.txt`，由 `play.sh` 与 `osctl overrides` 读取）。同目录下的 `.ips`/`.bps` 补丁和 `.cht` 金手指文件可用 `osctl patches` 和 `osctl cheats` 查看。 |
-| **存档槽位** | 浏览并选择 `.stateN` 槽位；若 RetroArch 生成过缩略图，可同时预览画面与保存时间（`0` 对应 `.state`，`10` 对应自动存档）。也支持通过 `osctl saves "<ROM路径>"` 和 `GET /api/saves?stem=` 查询。 |
+| **存档槽位** | 左/右切换 `.stateN` 槽位；若 RetroArch 生成过缩略图，可同时预览画面与保存时间（`0` 对应 `.state`，`10` 对应自动存档）。按 **A** 打开存档管理：预览、启动、删除，或把某一槽恢复到槽 0。也支持通过 `osctl saves "<ROM路径>"` 查询，以及 `osctl saves delete` / `osctl saves copy`。 |
 | **合集** | 将该游戏加入或移出自定义合集。 |
 | **收藏** | 标星收藏，便于在开启「只显示收藏」后快速筛选。 |
 | **隐藏** | 从游戏列表、最近游玩、合集和搜索中隐藏该游戏，不会删除 ROM 文件。随时可在 **应用 → 已隐藏** 中恢复（对应 `osctl hide`）。 |

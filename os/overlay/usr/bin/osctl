@@ -277,10 +277,36 @@ cmd_dupes() {
 	"$bin" --dupes
 }
 cmd_saves() {
-	[ -n "${1:-}" ] || usage "saves <rom>"
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
 	dir=${TSUCHI_SAVES:-/mnt/sdcard/Saves}
-	"$bin" --saves "$dir" "$1"
+	case "${1:-}" in
+		delete)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "saves delete <rom> <slot>"
+			audit saves delete "$2" "$3"
+			"$bin" --saves-del "$dir" "$2" "$3"
+			;;
+		copy)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] && [ -n "${4:-}" ] || usage "saves copy <rom> <from> <to>"
+			audit saves copy "$2" "$3" "$4"
+			"$bin" --saves-copy "$dir" "$2" "$3" "$4"
+			;;
+		"") usage "saves <rom> | saves delete <rom> <slot> | saves copy <rom> <from> <to>" ;;
+		*)
+			"$bin" --saves "$dir" "$1"
+			;;
+	esac
+}
+cmd_playlist() {
+	bin=$(launcher_bin) || die "launcher binary not found on the cards"
+	case "${1:-list}" in
+		list|"") "$bin" --m3u ;;
+		make)
+			[ -n "${2:-}" ] && [ -n "${3:-}" ] || usage "playlist make <folder> <stem>"
+			audit playlist make "$2" "$3"
+			"$bin" --m3u-make "$2" "$3"
+			;;
+		*) usage "playlist | playlist make <folder> <stem>" ;;
+	esac
 }
 cmd_hide() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
@@ -1634,7 +1660,7 @@ logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos cheats netplay
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos cheats netplay savemgr playlist pick
 ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
@@ -1766,6 +1792,10 @@ hide list                    ROM paths left out of the game list (hidden.txt)
 hide add <rom>               hide that ROM from the game list; the folder browser can still open it
 hide remove <rom>            show that ROM in the game list again
 saves <rom>                  list RetroArch save slots for that ROM: slot, bytes, thumbnail 0/1
+saves delete <rom> <slot>    delete that save slot and its thumbnail; does not delete SRAM
+saves copy <rom> <from> <to> copy one save slot onto another, thumbnail included
+playlist                     multi-disc sets with no .m3u yet: folder<TAB>stem<TAB>discs
+playlist make <folder> <stem>  write folder/stem.m3u for one scanned set; does not delete discs
 dupes                        ROM files whose folded titles match: key<TAB>path
 missing                      playlist rows whose file is not in the same folder: playlist<TAB>name
 stale                        list rows whose ROM is gone: history, fav, hidden, or collection, then the path
@@ -1970,6 +2000,7 @@ case "$cmd" in
 	zones) cmd_zones "$@" ;;
 	hide) cmd_hide "$@" ;;
 	saves) cmd_saves "$@" ;;
+	playlist) cmd_playlist "$@" ;;
 	dupes) cmd_dupes "$@" ;;
 	missing) cmd_missing "$@" ;;
 	stale) cmd_stale "$@" ;;

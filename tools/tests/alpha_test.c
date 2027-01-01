@@ -41,6 +41,15 @@ int main(void){
 
     /* Letters sort before numbers. Pinyin sits with the same Latin letter. */
     CHECK(alpha_cmp("Apple", "Banana") < 0);
+    {
+        char fa[64], fb[64];
+        alpha_fold("Apple", fa, (int)sizeof(fa));
+        alpha_fold("Banana", fb, (int)sizeof(fb));
+        CHECK(alpha_cmp_folded(fa, fb) == alpha_cmp("Apple", "Banana"));
+        alpha_fold("马里奥", fa, (int)sizeof(fa));
+        alpha_fold("Metroid", fb, (int)sizeof(fb));
+        CHECK(alpha_cmp_folded(fa, fb) == alpha_cmp("马里奥", "Metroid"));
+    }
     CHECK(alpha_cmp("Zelda", "1942") < 0);
     CHECK(alpha_cmp("马里奥", "Metroid") < 0);
     CHECK(alpha_cmp("mario", "马里奥") > 0); /* maliao < mario */

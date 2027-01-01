@@ -68,7 +68,7 @@ Press **X** on any game to open its options page:
 |---|---|
 | **Start game** | Launches the game (or asks first if **Confirm launch** is enabled; `osctl launch` always starts immediately). If a save slot is selected below, it resumes from that slot. Systems that require BIOS files (PS, PCE CD, Sega CD, Saturn, 3DO, PCFX, NeoCD, NDS) highlight this row in red when a BIOS is missing, though launching is never blocked (`osctl bios` checks the same files). |
 | **Core** | Press Left/Right to override the libretro core for this game (`game-cores.txt`, read by `play.sh` and `osctl overrides`). Sidecar patches (`.ips`/`.bps`) and cheat files (`.cht`) can be inspected via `osctl patches` and `osctl cheats`. |
-| **Save state** | Pick a `.stateN` slot with thumbnail and timestamp previews when available (`0` = `.state`, `10` = auto-save). Also inspectable via `osctl saves "<rom>"` and `GET /api/saves?stem=`. |
+| **Save state** | Left/Right cycles `.stateN` slots with thumbnail and timestamp previews (`0` = `.state`, `10` = auto-save). **A** opens the save-state manager: preview, launch, delete, or restore a slot onto slot 0. Also inspectable via `osctl saves "<rom>"` and `GET /api/saves?stem=`. Delete or copy with `osctl saves delete` / `osctl saves copy`. |
 | **Collections** | Add or remove the game from your custom collections. |
 | **Favorite** | Star the game so it appears when **Favorites only** is turned on. |
 | **Hide** | Removes the game from the game list, Recent, collections, and search without deleting the ROM file. Restore hidden titles anytime under **Apps → Hidden** (`osctl hide`). |

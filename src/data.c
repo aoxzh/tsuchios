@@ -304,15 +304,55 @@ static void hide_playlist_members(RawSys *r){
         if(has_ext(f,".m3u")||has_ext(f,".cue")||has_ext(f,".gdi")) playlist_refs(f,&refs,&nref,&cap);
     }
     if(!nref){ free(refs); return; }
+    /* Hash the referenced basenames once. A linear scan of every ROM against
+     * every playlist row made a 2k-file folder with hundreds of discs take
+     * hundreds of milliseconds on a cold rescan. */
+    int slots=1; while(slots<nref*2 && slots<8192) slots<<=1;
+    if(slots<16) slots=16;
+    int *tab=malloc(sizeof(int)*(size_t)slots);
+    if(!tab){
+        int w=0;
+        for(int i=0;i<r->n;i++){
+            const char *b=path_basename(r->files[i]); int hit=0;
+            for(int k=0;k<nref;k++) if(!strcasecmp(b,refs[k])){ hit=1; break; }
+            if(hit && !has_ext(b,".m3u")){ free(r->files[i]); continue; }
+            r->files[w++]=r->files[i];
+        }
+        r->n=w;
+        free(refs);
+        return;
+    }
+    for(int i=0;i<slots;i++) tab[i]=-1;
+    for(int k=0;k<nref;k++){
+        unsigned h=2166136261u;
+        for(const unsigned char *p=(const unsigned char*)refs[k];*p;p++){
+            unsigned char c=*p; if(c>='A'&&c<='Z') c=(unsigned char)(c+32);
+            h=(h^c)*16777619u;
+        }
+        unsigned slot=h&(unsigned)(slots-1);
+        while(tab[slot]>=0) slot=(slot+1)&(unsigned)(slots-1);
+        tab[slot]=k;
+    }
     int w=0;
     for(int i=0;i<r->n;i++){
         const char *b=path_basename(r->files[i]); int hit=0;
-        for(int k=0;k<nref;k++) if(!strcasecmp(b,refs[k])){ hit=1; break; }
+        unsigned h=2166136261u;
+        for(const unsigned char *p=(const unsigned char*)b;*p;p++){
+            unsigned char c=*p; if(c>='A'&&c<='Z') c=(unsigned char)(c+32);
+            h=(h^c)*16777619u;
+        }
+        unsigned slot=h&(unsigned)(slots-1);
+        int guard=0;
+        while(tab[slot]>=0 && guard++<slots){
+            if(!strcasecmp(b,refs[tab[slot]])){ hit=1; break; }
+            slot=(slot+1)&(unsigned)(slots-1);
+        }
         /* an .m3u is never hidden: it is the entry the others collapse into */
         if(hit && !has_ext(b,".m3u")){ free(r->files[i]); continue; }
         r->files[w++]=r->files[i];
     }
     r->n=w;
+    free(tab);
     free(refs);
 }
 
@@ -397,37 +437,53 @@ static void *validate_worker(void *arg){
     return NULL;
 }
 
+static int buf_take(const unsigned char *buf, size_t n, size_t *off, void *dst, size_t k){
+    if(!buf||!off||*off+k>n) return -1;
+    memcpy(dst, buf+*off, k);
+    *off+=k;
+    return 0;
+}
 static int index_cache_load(App*a){
     char path[512]; cache_file(a,path,sizeof(path));
     FILE*f=fopen(path,"rb"); if(!f) return -1;
-    char magic[4]; unsigned int ver=0,rm[2]={0,0},nr=0;
-    if(fread(magic,1,4,f)!=4||memcmp(magic,"EMBI",4)){ fclose(f); return -1; }
-    if(fread(&ver,4,1,f)!=1||ver!=4){ fclose(f); return -1; }
-    if(fread(rm,4,2,f)!=2){ fclose(f); return -1; }
-    unsigned int nest=0;
-    if(fread(&nest,4,1,f)!=1){ fclose(f); return -1; }
-    if(nest!=(sysconf_get(SC_SCAN_NESTED)?1u:0u)){ fclose(f); return -1; }
-    for(int i=0;i<2;i++) if(path_mtime(ROOTS[i])!=rm[i]){ fclose(f); return -1; }
-    if(fread(&nr,4,1,f)!=1||nr>MAX_SYSTEMS){ fclose(f); return -1; }
+    if(fseek(f,0,SEEK_END)!=0){ fclose(f); return -1; }
+    long flen=ftell(f);
+    if(flen<24||flen>32*1024*1024){ fclose(f); return -1; }
+    if(fseek(f,0,SEEK_SET)!=0){ fclose(f); return -1; }
+    unsigned char *blob=malloc((size_t)flen);
+    if(!blob){ fclose(f); return -1; }
+    if(fread(blob,1,(size_t)flen,f)!=(size_t)flen){ free(blob); fclose(f); return -1; }
+    fclose(f);
+    size_t off=0, n=(size_t)flen;
+    char magic[4]; unsigned int ver=0,rm[2]={0,0},nr=0,nest=0;
+    if(buf_take(blob,n,&off,magic,4)||memcmp(magic,"EMBI",4)){ free(blob); return -1; }
+    if(buf_take(blob,n,&off,&ver,4)||ver!=4){ free(blob); return -1; }
+    if(buf_take(blob,n,&off,rm,8)){ free(blob); return -1; }
+    if(buf_take(blob,n,&off,&nest,4)){ free(blob); return -1; }
+    if(nest!=(sysconf_get(SC_SCAN_NESTED)?1u:0u)){ free(blob); return -1; }
+    for(int i=0;i<2;i++) if(path_mtime(ROOTS[i])!=rm[i]){ free(blob); return -1; }
+    if(buf_take(blob,n,&off,&nr,4)||nr>MAX_SYSTEMS){ free(blob); return -1; }
     for(unsigned i=0;i<nr;i++){
         char id[24]; unsigned char ri=0;
         unsigned int mt=0,cnt=0;
-        if(fread(id,1,24,f)!=24||fread(&ri,1,1,f)!=1||fread(&mt,4,1,f)!=1||fread(&cnt,4,1,f)!=1){ fclose(f); raw_free(); return -1; }
+        if(buf_take(blob,n,&off,id,24)||buf_take(blob,n,&off,&ri,1)||buf_take(blob,n,&off,&mt,4)||buf_take(blob,n,&off,&cnt,4)){
+            free(blob); raw_free(); return -1;
+        }
         id[23]=0;
-        if(cnt>2048||ri>1){ fclose(f); raw_free(); return -1; }
+        if(cnt>2048||ri>1){ free(blob); raw_free(); return -1; }
         RawSys *r=raw_add(id);
-        if(!r){ fclose(f); raw_free(); return -1; }
+        if(!r){ free(blob); raw_free(); return -1; }
         r->root=ri; r->mt=mt;
         for(unsigned k=0;k<cnt;k++){
             unsigned short len=0;
-            if(fread(&len,2,1,f)!=1||len>=480){ fclose(f); raw_free(); return -1; }
-            char buf[480];
-            if(fread(buf,1,len,f)!=len){ fclose(f); raw_free(); return -1; }
-            buf[len]=0;
-            r->files[r->n++]=strdup(buf);
+            if(buf_take(blob,n,&off,&len,2)||len>=480){ free(blob); raw_free(); return -1; }
+            char tmp[480];
+            if(buf_take(blob,n,&off,tmp,len)){ free(blob); raw_free(); return -1; }
+            tmp[len]=0;
+            r->files[r->n++]=strdup(tmp);
         }
     }
-    fclose(f);
+    free(blob);
     /* Directories are validated in parallel: 57 cold stats on a slow card are
      * ~2 s sequential, ~0.4 s when the kernel can queue them. */
     {
@@ -940,11 +996,13 @@ static const char *sort_title(App *a, int gi){
     if(gi<0||gi>=a->ngames) return "";
     return disp_name(a->games[gi].title_clean, a->games[gi].title, sysconf_get(SC_SHOW_FILE));
 }
-static int cmp_name(const void *x, const void *y){
-    int i=*(const int*)x, j=*(const int*)y; App *a=sort_app;
-    int c=alpha_cmp(sort_title(a,i), sort_title(a,j));
+#define SORT_FOLD 160
+typedef struct { int gi; char fold[SORT_FOLD]; } NameKey;
+static int cmp_namekey(const void *x, const void *y){
+    const NameKey *a=x, *b=y;
+    int c=alpha_cmp_folded(a->fold, b->fold);
     if(c) return c;
-    return i<j?-1:1;
+    return a->gi<b->gi?-1:a->gi>b->gi;
 }
 static int cmp_sorted(const void*x,const void*y){
     int i=*(const int*)x, j=*(const int*)y; App*a=sort_app;
@@ -962,7 +1020,20 @@ static int cmp_sorted(const void*x,const void*y){
 static void sort_list(App*a,int*l,int n){
     if(n<2) return;
     sort_app=a;
-    if(a->set.sort==SORT_NAME){ qsort(l,(size_t)n,sizeof(int),cmp_name); return; }
+    if(a->set.sort==SORT_NAME){
+        /* Fold each title once. alpha_cmp used to rebuild pinyin on every
+         * qsort comparison, which dominated system switches on large lists. */
+        NameKey *keys=malloc(sizeof(NameKey)*(size_t)n);
+        if(!keys) return;
+        for(int i=0;i<n;i++){
+            keys[i].gi=l[i];
+            alpha_fold(sort_title(a,l[i]), keys[i].fold, SORT_FOLD);
+        }
+        qsort(keys,(size_t)n,sizeof(NameKey),cmp_namekey);
+        for(int i=0;i<n;i++) l[i]=keys[i].gi;
+        free(keys);
+        return;
+    }
     sort_rank=malloc(sizeof(int)*(size_t)(a->ngames?a->ngames:1)); if(!sort_rank) return;
     for(int i=0;i<a->ngames;i++) sort_rank[i]=HISTORY_MAX;
     for(int k=0;k<a->nrecent;k++) if(a->recent[k]>=0&&a->recent[k]<a->ngames) sort_rank[a->recent[k]]=k;

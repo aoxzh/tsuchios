@@ -42,6 +42,9 @@ Selecting the **Apps** tile opens a scrolling list containing built-in utilities
 | **Recently added** | Lists ROMs by file modification time, newest first (**A** launches; same order as `osctl added`). |
 | **Hidden** | Lists games hidden from the library (**A** restores the selected entry; never deletes files). Matches `osctl hide list`. |
 | **Library check** | Three tabs switched with **L/R**: **Same name** (`osctl dupes`), **Missing files** (`osctl missing` for broken `.m3u`/`.cue`/`.gdi` references), and **Stale entries** (`osctl stale` for history/favorites/hidden/collection rows pointing to removed ROMs; press **A** to clear a single stale entry). Never deletes ROM files. |
+| **Save states** | Preview, launch, delete, or restore RetroArch slots for the selected game. Same list as `osctl saves`. Delete asks first and never removes SRAM. |
+| **Multi-disc playlists** | Finds Disc 1 / Disc 2 sets that have no `.m3u` yet. **A** writes the playlist. Disc files are not deleted. CLI: `osctl playlist` / `osctl playlist make`. |
+| **Random pick** | **L/R** switches All / Unplayed / Least played. **X** rerolls, **A** launches. |
 | **Restart frontend** | Restarts the launcher cleanly. |
 
 Stock apps (RetroArch, PPSSPP, Drastic, OpenBOR, media players, file manager, etc.) only appear when their binaries actually exist under `/mnt/system/stock` or `/mnt/vendor`.

@@ -775,3 +775,35 @@ CPU 性能	CPU mode
 房主 (Host)	Host
 加入 (Client)	Client
 %d 帧	%d frames
+删除这个即时存档？	Delete this save state?
+只删这一槽和它的缩略图，不删记忆档	Only this slot and its thumbnail are removed. SRAM stays.
+存档管理	Save states
+预览、删除、恢复槽位	Preview, delete, restore slots
+多碟列表	Multi-disc playlists
+为多碟游戏生成 .m3u	Write an .m3u for multi-disc games
+随机挑选	Random pick
+全部 / 没玩过 / 玩得最少	All / unplayed / least played
+已删除存档	Save deleted
+删除失败	Delete failed
+%d 组待生成	%d sets to write
+没有需要合并的多碟游戏	No multi-disc sets need a playlist
+已有 .m3u 的碟片不会再列出来	Sets that already have an .m3u are left out
+%d 张碟 · %s	%d discs · %s
+生成 .m3u	Write .m3u
+已写入 %s.m3u	Wrote %s.m3u
+写入失败或文件已存在	Write failed, or the file already exists
+全部	All
+还没玩过	Unplayed
+玩得最少	Least played
+这一组里没有可挑选的游戏	No games in this group
+再抽一次	Reroll
+换一组	Change group
+%s · %d 个槽位	%s · %d slots
+还没有即时存档	No save states yet
+游戏里保存后会显示在这里	Saves made in-game show up here
+无缩略图	No thumbnail
+从此档启动	Launch this slot
+删除	Delete
+恢复到槽 0	Restore to slot 0
+已经是槽 0	Already slot 0
+已恢复到槽 0	Restored to slot 0

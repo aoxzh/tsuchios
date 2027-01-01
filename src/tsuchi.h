@@ -143,7 +143,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32, SCR_BIOS = 33,
                SCR_ADDED = 34, SCR_SHOTS = 35, SCR_HIDDEN = 36, SCR_LIBRARY = 37,
                SCR_CHEEVOS = 38, SCR_CHEATS = 39, SCR_NETPLAY = 40,
-               SCR_COUNT = 41 } Screen;
+               SCR_SAVEMGR = 41, SCR_PLAYLIST = 42, SCR_PICK = 43,
+               SCR_COUNT = 44 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -248,7 +249,7 @@ typedef struct App {
     char bt_note[80];
     /* app list (built-ins + discovered launch.sh folders) and SSH page */
     int app_count, app_sel;
-    char app_name[32][40], app_sub[32][64], app_run[32][256], app_icon[32][32];
+    char app_name[48][40], app_sub[48][64], app_run[48][256], app_icon[48][32];
     int ssh_on, ssh_default, ssh_sel, pass_kind;   /* pass_kind: 0 wifi, 1 ssh */
     char toast[128]; double toast_until; double toast_start;
     Anim row_anim, rail_anim, hl_anim;
@@ -354,6 +355,8 @@ void build_list(App *a);
 void alpha_fold(const char *title, char *out, int cap);
 char alpha_bucket(const char *title);
 int  alpha_cmp(const char *a, const char *b);
+/* Same order as alpha_cmp, using keys already produced by alpha_fold. */
+int  alpha_cmp_folded(const char *fa, const char *fb);
 int  alpha_find(int n, char letter, char (*bucket_at)(int index, void *ctx), void *ctx);
 int  alpha_seek(int n, int pos, int dir, char (*bucket_at)(int index, void *ctx), void *ctx);
 void alpha_search_keys(const char *title, char *full, int fcap, char *ini, int icap);
@@ -525,6 +528,25 @@ typedef struct { int slot; long long bytes; int png; } SaveSlot;
 int saves_for_stem(const char *dir, const char *stem, SaveSlot *out, int max);
 int saves_for_rom(const char *dir, const char *rom, SaveSlot *out, int max);
 const char *saves_dir(void);
+/* Delete one slot and its thumbnail. Copy one slot onto another, thumbnail too.
+ * SRAM is never touched. Paths containing ".." are rejected. */
+int save_slot_path(const char *dir, const char *stem, int slot, char *out, int cap);
+int save_slot_delete(const char *dir, const char *rom, int slot);
+int save_slot_copy(const char *dir, const char *rom, int from, int to);
+/* Multi-disc sets that have no .m3u yet. Does not delete a ROM. */
+typedef struct {
+    char folder[240];
+    char stem[120];
+    int ndisc;
+    int disc_no[8];
+    char file[8][160];
+} M3uGroup;
+int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *truncated);
+int m3u_write(const M3uGroup *g);
+/* Pick one game index from ids[]. mode 0 any, 1 never played, 2 least played. */
+int pick_choose(int n, const int *ids, const unsigned char *hide,
+                const uint16_t *play_count, const uint32_t *play_secs,
+                int mode, unsigned seed, int *out_gi);
 /* Folded-title collisions under the ROM roots. Each line is key<TAB>path. */
 int dupe_scan(const char **roots, int nroots, char lines[][240], int max, int *truncated);
 /* Missing files named by .m3u, .cue, or .gdi in the same folder. */
