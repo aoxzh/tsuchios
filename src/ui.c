@@ -139,6 +139,7 @@ void ui_open_screen(App*a,int sc){
     case SCR_SHOTS: shots_open(a); break;
     case SCR_HIDDEN: hidden_open(a); break;
     case SCR_LIBRARY: library_open(a); break;
+    case SCR_CHEEVOS: ui_cheevos_open(a); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0){ a->opt_game=a->list[a->list_pos]; ui_game_info(a); }
         else ui_show_toast(a,"没有选中的游戏");
@@ -1141,6 +1142,104 @@ static const char *bios_dir(void){
 static int bios_check(const char*id){
     return bios_status(bios_dir(),id);
 }
+enum {
+    GOPT_START = 0, GOPT_CORE, GOPT_SLOT, GOPT_COLL, GOPT_FAV,
+    GOPT_GOV, GOPT_ASPECT, GOPT_ISCALE, GOPT_VSMOOTH, GOPT_REWIND, GOPT_ASAVE, GOPT_VTHREAD,
+    GOPT_HIDE, GOPT_N
+};
+static int opt_gov = -1, opt_aspect = -1, opt_iscale = -1, opt_vsmooth = -1;
+static int opt_rewind = -1, opt_asave = -1, opt_vthread = -1;
+static void opt_cfg_path(App*a, const char*name, char*out, size_t n){
+    snprintf(out, n, "%s/%s", a->config, name);
+}
+static void opt_tuning_load(App*a, const char*rom){
+    char p[600];
+    opt_cfg_path(a,"game-gov.txt",p,sizeof(p));    opt_gov=gov_lookup(p,rom);
+    opt_cfg_path(a,"game-aspect.txt",p,sizeof(p)); opt_aspect=aspect_lookup(p,rom);
+    opt_cfg_path(a,"game-scale.txt",p,sizeof(p));  opt_iscale=iscale_lookup(p,rom);
+    opt_cfg_path(a,"game-smooth.txt",p,sizeof(p)); opt_vsmooth=vsmooth_lookup(p,rom);
+    opt_cfg_path(a,"game-rewind.txt",p,sizeof(p)); opt_rewind=rewind_lookup(p,rom);
+    opt_cfg_path(a,"game-asave.txt",p,sizeof(p));  opt_asave=asave_lookup(p,rom);
+    opt_cfg_path(a,"game-thread.txt",p,sizeof(p)); opt_vthread=vthread_lookup(p,rom);
+}
+static int opt_cycle_table(int cur, const int *vals, int n, int dir){
+    int idx=0;
+    for(int i=0;i<n;i++) if(vals[i]==cur){ idx=i; break; }
+    return vals[(idx+dir+n)%n];
+}
+static void opt_tuning_step(App*a, int row, int dir){
+    if(a->opt_game<0||a->opt_game>=a->ngames) return;
+    const char *rom=a->games[a->opt_game].rom;
+    char p[600];
+    static const int GOV_V[]={-1,0,1,2};
+    static const int ASP_V[]={-1,0,1,5,22};
+    static const int TRI_V[]={-1,0,1};
+    static const int ASV_V[]={-1,0,1,2,3};
+    if(row==GOPT_GOV){
+        opt_gov=opt_cycle_table(opt_gov,GOV_V,4,dir);
+        opt_cfg_path(a,"game-gov.txt",p,sizeof(p)); gov_set(p,rom,opt_gov);
+    } else if(row==GOPT_ASPECT){
+        opt_aspect=opt_cycle_table(opt_aspect,ASP_V,5,dir);
+        opt_cfg_path(a,"game-aspect.txt",p,sizeof(p)); aspect_set(p,rom,opt_aspect);
+    } else if(row==GOPT_ISCALE){
+        opt_iscale=opt_cycle_table(opt_iscale,TRI_V,3,dir);
+        opt_cfg_path(a,"game-scale.txt",p,sizeof(p)); iscale_set(p,rom,opt_iscale);
+    } else if(row==GOPT_VSMOOTH){
+        opt_vsmooth=opt_cycle_table(opt_vsmooth,TRI_V,3,dir);
+        opt_cfg_path(a,"game-smooth.txt",p,sizeof(p)); vsmooth_set(p,rom,opt_vsmooth);
+    } else if(row==GOPT_REWIND){
+        opt_rewind=opt_cycle_table(opt_rewind,TRI_V,3,dir);
+        opt_cfg_path(a,"game-rewind.txt",p,sizeof(p)); rewind_set(p,rom,opt_rewind);
+    } else if(row==GOPT_ASAVE){
+        opt_asave=opt_cycle_table(opt_asave,ASV_V,5,dir);
+        opt_cfg_path(a,"game-asave.txt",p,sizeof(p)); asave_set(p,rom,opt_asave);
+    } else if(row==GOPT_VTHREAD){
+        opt_vthread=opt_cycle_table(opt_vthread,TRI_V,3,dir);
+        opt_cfg_path(a,"game-thread.txt",p,sizeof(p)); vthread_set(p,rom,opt_vthread);
+    }
+    a->dirty=1;
+}
+static int opt_tuning_count(void){
+    return (opt_gov>=0)+(opt_aspect>=0)+(opt_iscale>=0)+(opt_vsmooth>=0)+
+           (opt_rewind>=0)+(opt_asave>=0)+(opt_vthread>=0);
+}
+static const char *opt_tuning_val(int row){
+    if(row==GOPT_GOV){
+        if(opt_gov==0) return tr("省电");
+        if(opt_gov==1) return tr("均衡");
+        if(opt_gov==2) return tr("性能");
+        return tr("默认");
+    }
+    if(row==GOPT_ASPECT){
+        if(opt_aspect==0) return "4:3";
+        if(opt_aspect==1) return "16:9";
+        if(opt_aspect==5) return "1:1";
+        if(opt_aspect==22) return tr("核心默认");
+        return tr("默认");
+    }
+    if(row==GOPT_ISCALE) return opt_iscale<0?tr("默认"):(opt_iscale?tr("开"):tr("关"));
+    if(row==GOPT_VSMOOTH) return opt_vsmooth<0?tr("默认"):(opt_vsmooth?tr("平滑"):tr("锐利"));
+    if(row==GOPT_REWIND) return opt_rewind<0?tr("默认"):(opt_rewind?tr("开"):tr("关"));
+    if(row==GOPT_ASAVE){
+        if(opt_asave==0) return tr("关闭");
+        if(opt_asave==1) return tr("仅退出存");
+        if(opt_asave==2) return tr("仅启动读");
+        if(opt_asave==3) return tr("存并读");
+        return tr("默认");
+    }
+    if(row==GOPT_VTHREAD) return opt_vthread<0?tr("默认"):(opt_vthread?tr("开"):tr("关"));
+    return "";
+}
+static int opt_tuning_active(int row){
+    if(row==GOPT_GOV) return opt_gov>=0;
+    if(row==GOPT_ASPECT) return opt_aspect>=0;
+    if(row==GOPT_ISCALE) return opt_iscale>=0;
+    if(row==GOPT_VSMOOTH) return opt_vsmooth>=0;
+    if(row==GOPT_REWIND) return opt_rewind>=0;
+    if(row==GOPT_ASAVE) return opt_asave>=0;
+    if(row==GOPT_VTHREAD) return opt_vthread>=0;
+    return 0;
+}
 void ui_game_options(App*a){
     if(!a->list||a->nlist<=0)return;
     int gi=a->list[a->list_pos];
@@ -1156,6 +1255,7 @@ void ui_game_options(App*a){
         /* an override from another runtime: keep it visible and selectable */
         if(!found&&a->nopt_cores<20){ snprintf(a->opt_cores[a->nopt_cores++],48,"%s",a->opt_core); a->opt_core_sel=a->nopt_cores; }
     }
+    opt_tuning_load(a,a->games[gi].rom);
     opt_slot_scan(a);
     a->opts_sel=0; a->screen=SCR_GAMEOPTS; a->dirty=1;
 }
@@ -1193,59 +1293,92 @@ static void draw_gameopts(App*a){
     }
     Game*g=&a->games[a->opt_game]; System*s=&a->systems[g->sys];
     ui_page_header(a,p,tr("游戏选项"),s->name);
-    char t[192]; const char*tt=ui_fit_text(a,23,ui_disp_title(g),640,t,sizeof(t));
-    draw_text(a,40,132,23,p.text,tt);
+    char t[192]; const char*tt=ui_fit_text(a,22,ui_disp_title(g),640,t,sizeof(t));
+    draw_text(a,40,130,22,p.text,tt);
     char meta[320], mfit[320];
-    snprintf(meta,sizeof(meta),"%s · %s",s->id,path_basename(g->rom));
-    draw_text(a,40,162,13,p.dim,ui_fit_text(a,13,meta,640,mfit,sizeof(mfit)));
-    const char*labels[6]={tr("开始游戏"),tr("核心"),tr("存档"),tr("合集"),tr("收藏"),tr("隐藏")};
-    char val[6][64];
-    snprintf(val[0],64,"%s",tr("A 启动"));
-    snprintf(val[1],64,"%s",opt_core_name(a));
-    opt_slot_text(a,val[2],64);
-    opt_coll_text(a,val[3],64);
-    snprintf(val[4],64,"%s",(a->fav&&a->fav[a->opt_game])?tr("是"):tr("否"));
-    snprintf(val[5],64,"%s",tr("从列表拿掉"));
-    for(int i=0;i<6;i++){
-        int y=186+i*46, sel=(i==a->opts_sel);
-        fill_round(c,40,y,640,42,12,sel?p.accent:rgb(36,37,43));
-        if(!sel)stroke_round(c,40,y,640,42,12,p.text,28);
-        if(i==1||i==2){
-            draw_text(a,64,y+4,17,sel?rgb(20,20,24):p.text,labels[i]);
-            draw_text_right(a,658,y+11,16,sel?rgb(20,20,24):p.dim,val[i]);
-            draw_text(a,64,y+24,11,sel?rgb(20,20,24):p.dim,tr("← → 或 A 切换"));
+    int ovr_n=opt_tuning_count()+(a->opt_core[0]?1:0);
+    if(ovr_n>0) snprintf(meta,sizeof(meta),tr("%s · %s · 已覆盖 %d 项"),s->id,path_basename(g->rom),ovr_n);
+    else snprintf(meta,sizeof(meta),"%s · %s",s->id,path_basename(g->rom));
+    draw_text(a,40,158,13,ovr_n>0?p.accent:p.dim,ui_fit_text(a,13,meta,640,mfit,sizeof(mfit)));
+    const char*labels[GOPT_N]={
+        tr("开始游戏"),tr("核心"),tr("存档"),tr("合集"),tr("收藏"),
+        tr("CPU 性能"),tr("画面比例"),tr("整数缩放"),tr("像素平滑"),tr("游戏回溯"),tr("自动续玩"),tr("多线程视频"),
+        tr("隐藏")
+    };
+    char val[GOPT_N][64];
+    snprintf(val[GOPT_START],64,"%s",tr("A 启动"));
+    snprintf(val[GOPT_CORE],64,"%s",opt_core_name(a));
+    opt_slot_text(a,val[GOPT_SLOT],64);
+    opt_coll_text(a,val[GOPT_COLL],64);
+    snprintf(val[GOPT_FAV],64,"%s",(a->fav&&a->fav[a->opt_game])?tr("是"):tr("否"));
+    for(int r=GOPT_GOV;r<=GOPT_VTHREAD;r++) snprintf(val[r],64,"%s",opt_tuning_val(r));
+    snprintf(val[GOPT_HIDE],64,"%s",tr("从列表拿掉"));
+    const int vis=6;
+    int top=a->opts_sel-2;
+    if(top<0) top=0;
+    if(top>GOPT_N-vis) top=GOPT_N-vis;
+    for(int j=0;j<vis;j++){
+        int i=top+j;
+        int y=184+j*46, sel=(i==a->opts_sel);
+        int is_cycle=(i==GOPT_CORE||i==GOPT_SLOT||(i>=GOPT_GOV&&i<=GOPT_VTHREAD));
+        int is_active=(i==GOPT_CORE&&a->opt_core[0])||opt_tuning_active(i)||(i==GOPT_FAV&&a->fav&&a->fav[a->opt_game]);
+        if(i==GOPT_START&&sel){
+            fill_round(c,32,y,656,40,12,p.accent);
+            draw_text(a,54,y+10,18,rgb(20,20,24),labels[i]);
+            if(a->opt_bios==2)
+                draw_text_right(a,664,y+11,14,rgb(90,10,10),tr("BIOS 未找到"));
+            else
+                draw_text_right(a,664,y+11,16,rgb(20,20,24),val[i]);
+            continue;
+        }
+        fill_round(c,32,y,656,40,12,rgb(30,31,38));
+        if(sel) ui_sel_row(a,32,y,656,40);
+        else stroke_round(c,32,y,656,40,12,p.text,22);
+        draw_text(a,54,y+10,18,sel?p.text:(is_active?p.text:p.dim),labels[i]);
+        if(i==GOPT_START&&a->opt_bios==2){
+            draw_text_right(a,664,y+11,14,rgb(235,90,80),tr("BIOS 未找到"));
+        } else if(is_cycle){
+            char vb[80];
+            if(sel) snprintf(vb,sizeof(vb),"\xE2\x80\xB9 %s \xE2\x80\xBA",val[i]);
+            else snprintf(vb,sizeof(vb),"%s",val[i]);
+            draw_text_right(a,664,y+11,16,sel?p.text:(is_active?p.accent:p.dim),vb);
+        } else if(i==GOPT_COLL){
+            draw_text_right(a,648,y+11,16,sel?p.text:p.dim,val[i]);
+            draw_text_right(a,668,y+10,16,sel?p.accent:p.dim,"\xE2\x80\xBA");
         } else {
-            draw_text(a,64,y+11,18,sel?rgb(20,20,24):p.text,labels[i]);
-            if(i==0&&a->opt_bios==2)
-                draw_text_right(a,658,y+12,14,sel?rgb(90,10,10):rgb(235,90,80),tr("BIOS 未找到"));
-            else if(i>0)
-                draw_text_right(a,658,y+11,17,sel?rgb(20,20,24):p.text,val[i]);
+            draw_text_right(a,664,y+11,16,sel?p.text:(is_active?p.accent:p.dim),val[i]);
         }
     }
-    /* state preview: thumbnail + when it was taken */
+    ui_scrollbar(a,184,vis*46-6,vis,GOPT_N,a->opts_sel);
+    /* state preview card: thumbnail + when it was taken */
     int slot=opt_slot_value(a);
+    fill_round(c,32,470,656,166,14,rgb(26,27,34));
+    stroke_round(c,32,470,656,166,14,p.text,30);
     if(slot>=0){
         char sp[900]; state_path(a,slot,sp,sizeof(sp));
         struct stat st; char when[64]="",sz[32]="";
         if(stat(sp,&st)==0){ struct tm tm; localtime_r(&st.st_mtime,&tm);
             strftime(when,sizeof(when),"%Y-%m-%d %H:%M",&tm);
             snprintf(sz,sizeof(sz),"%.1f MB",st.st_size/1048576.0); }
-        fill_round(c,40,472,160,160,12,rgb(30,31,36)); stroke_round(c,40,472,160,160,12,p.text,45);
+        fill_round(c,46,482,144,142,10,rgb(18,19,24)); stroke_round(c,46,482,144,142,10,p.text,36);
         if(a->opt_thumb){
-            int x=40+(160-a->opt_thumb_w)/2, y=472+(160-a->opt_thumb_h)/2;
-            for(int yy=0;yy<a->opt_thumb_h;yy++)
-                memcpy(c->p+(size_t)(y+yy)*c->stride+x,a->opt_thumb+(size_t)yy*a->opt_thumb_w,(size_t)a->opt_thumb_w*sizeof(px_t));
-        } else draw_text_center(a,120,542,13,p.dim,tr("没有缩略图"));
-        draw_text(a,220,478,17,p.text,tr("存档预览"));
-        draw_text(a,220,506,14,p.dim,when);
-        draw_text(a,220,530,14,p.dim,sz);
-        draw_text(a,220,558,12,p.accent,tr("启动时从这一槽读取"));
+            int tw=a->opt_thumb_w, th=a->opt_thumb_h;
+            int cw=tw<140?tw:140, ch=th<138?th:138;
+            int x=46+(144-cw)/2, y=482+(142-ch)/2;
+            for(int yy=0;yy<ch;yy++)
+                memcpy(c->p+(size_t)(y+yy)*c->stride+x,a->opt_thumb+(size_t)yy*tw,(size_t)cw*sizeof(px_t));
+        } else draw_text_center(a,118,546,13,p.dim,tr("没有缩略图"));
+        draw_text(a,210,492,17,p.text,tr("存档预览"));
+        draw_text(a,210,522,14,p.dim,when);
+        draw_text(a,210,546,14,p.dim,sz);
+        draw_text(a,210,578,13,p.accent,tr("启动时从这一槽读取"));
     } else {
-        draw_text(a,40,506,15,p.dim,tr("还没有存档 · 游戏里按热键保存"));
+        draw_text(a,54,518,16,p.dim,tr("还没有存档 · 游戏里按热键保存"));
+        draw_text(a,54,552,13,p.dim,tr("单游戏参数（CPU / 比例 / 整数缩放 / 回溯等）仅作用于本游戏"));
     }
-    static const char *hk[]={"↑↓","A","Y","B"};
-    static const char *hl[]={"选择","执行","详情","返回"};
-    ui_footer_hints(a,p,664,hk,hl,4);
+    static const char *hk[]={"↑↓","←→","A","Y","B"};
+    static const char *hl[]={"选择","调整","执行","详情","返回"};
+    ui_footer_hints(a,p,664,hk,hl,5);
 }
 static void opt_hide(App*a){
     int gi=a->opt_game;
@@ -1267,23 +1400,26 @@ static void opt_hide(App*a){
     a->dirty=1;
 }
 static void gameopts_key(App*a,int key){
-    if(key==K_UP) a->opts_sel=(a->opts_sel+5)%6;
-    else if(key==K_DOWN) a->opts_sel=(a->opts_sel+1)%6;
-    else if(key==K_LEFT&&a->opts_sel==1) opt_core_step(a,-1);
-    else if(key==K_RIGHT&&a->opts_sel==1) opt_core_step(a,1);
-    else if(key==K_LEFT&&a->opts_sel==2) opt_slot_step(a,-1);
-    else if(key==K_RIGHT&&a->opts_sel==2) opt_slot_step(a,1);
+    if(key==K_UP) a->opts_sel=(a->opts_sel+GOPT_N-1)%GOPT_N;
+    else if(key==K_DOWN) a->opts_sel=(a->opts_sel+1)%GOPT_N;
+    else if(key==K_LEFT||key==K_RIGHT){
+        int d=(key==K_RIGHT)?1:-1;
+        if(a->opts_sel==GOPT_CORE) opt_core_step(a,d);
+        else if(a->opts_sel==GOPT_SLOT) opt_slot_step(a,d);
+        else if(a->opts_sel>=GOPT_GOV&&a->opts_sel<=GOPT_VTHREAD) opt_tuning_step(a,a->opts_sel,d);
+    }
     else if(key==K_A){
-        if(a->opts_sel==0){
+        if(a->opts_sel==GOPT_START){
             int slot=opt_slot_value(a);
             if(slot>=0) opt_entry_write(a,slot);
             a->screen=SCR_HOME; a->dirty=1; ui_launch(a); return;
         }
-        else if(a->opts_sel==1) opt_core_step(a,1);
-        else if(a->opts_sel==2) opt_slot_step(a,1);
-        else if(a->opts_sel==3){ ui_collection_pick(a); return; }
-        else if(a->opts_sel==4) opt_fav_toggle(a);
-        else { opt_hide(a); return; }
+        else if(a->opts_sel==GOPT_CORE) opt_core_step(a,1);
+        else if(a->opts_sel==GOPT_SLOT) opt_slot_step(a,1);
+        else if(a->opts_sel==GOPT_COLL){ ui_collection_pick(a); return; }
+        else if(a->opts_sel==GOPT_FAV) opt_fav_toggle(a);
+        else if(a->opts_sel>=GOPT_GOV&&a->opts_sel<=GOPT_VTHREAD) opt_tuning_step(a,a->opts_sel,1);
+        else if(a->opts_sel==GOPT_HIDE){ opt_hide(a); return; }
     }
     else if(key==K_X) opt_fav_toggle(a);
     else if(key==K_Y){ ui_game_info(a); return; }
@@ -2173,8 +2309,8 @@ static const char *PASS_KEYS[2][40]={
 };
 static void draw_wifipass(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
-    const char *title=a->pass_kind==1?"SSH 密码":a->pass_kind==2?tr("新建合集"):a->pass_kind==3?tr("蓝牙 PIN"):"WiFi 密码";
-    const char *sub=a->pass_kind==1?"写入 TF1 的 baseos.conf":a->pass_kind==2?tr("输入合集名称"):a->pass_kind==3?tr("输入配对码"):"输入 WiFi 密码";
+    const char *title=a->pass_kind==1?"SSH 密码":a->pass_kind==2?tr("新建合集"):a->pass_kind==3?tr("蓝牙 PIN"):a->pass_kind==4?tr("成就用户名"):a->pass_kind==5?tr("成就密码"):"WiFi 密码";
+    const char *sub=a->pass_kind==1?"写入 TF1 的 baseos.conf":a->pass_kind==2?tr("输入合集名称"):a->pass_kind==3?tr("输入配对码"):a->pass_kind==4?tr("输入 RetroAchievements 用户名"):a->pass_kind==5?tr("输入 RetroAchievements 密码"):"输入 WiFi 密码";
     ui_page_header(a,p,title,sub);
     fill_round(c,40,128,640,56,13,rgb(20,21,26)); stroke_round(c,40,128,640,56,13,p.accent,150);
     char show[40]; const char *pass=a->wifi_pass;
@@ -2197,7 +2333,7 @@ static void draw_wifipass(App*a){
     draw_text_right(a,680,492,15,p.dim,a->wifi_pass_shift?"大写":"小写");
     draw_text_center(a,360,600,16,p.dim,"A 输入   B 返回   X 退格   L 大小写   R 符号");
     draw_text_center(a,360,632,18,p.accent,
-        a->pass_kind==2?tr("START 创建"):a->pass_kind==1?tr("START 保存"):a->pass_kind==3?tr("START 配对"):tr("START 连接"));
+        a->pass_kind==2?tr("START 创建"):(a->pass_kind==1||a->pass_kind==4||a->pass_kind==5)?tr("START 保存"):a->pass_kind==3?tr("START 配对"):tr("START 连接"));
 }
 static void draw_store(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
@@ -2951,6 +3087,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_SHOTS){ draw_shots(a); }
         else if(a->screen==SCR_HIDDEN){ draw_hidden(a); }
         else if(a->screen==SCR_LIBRARY){ draw_library(a); }
+        else if(a->screen==SCR_CHEEVOS){ ui_draw_cheevos(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -3092,6 +3229,7 @@ enum {
     ST_LARGETEXT,
     ST_SCRAPER,
     ST_SAVESHARE,
+    ST_CHEEVOS,
     ST_HEAD = 100
 };
 typedef struct { int id; const char *label; } SetRow;
@@ -3100,7 +3238,7 @@ static const SetRow SET_TABLE[]={
     {ST_THEME,"主题"},{ST_THEMES,"主题管理"},{ST_ICONS,"图标"},{ST_SORT,"排序"},{ST_SHOWFILE,"显示文件名"},{ST_LANG,"语言"},
     {ST_FAV,"只显示收藏"},{ST_INTRO,"开机动画"},{ST_BATPCT,"电量百分比"},{ST_LOWBAT,"低电量变色"},
     {ST_HEAD,"游戏"},
-    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_BOOTLAST,"开机进入上次游戏"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_SCRAPER,"在线刮削"},
+    {ST_AUTOSAVE,"自动存档"},{ST_AUTORESUME,"启动续玩"},{ST_BOOTLAST,"开机进入上次游戏"},{ST_SCANNEST,"扫描子目录"},{ST_CONFIRM_LAUNCH,"启动前确认"},{ST_CHEEVOS,"复古成就"},{ST_SCRAPER,"在线刮削"},
     {ST_SAVESHARE,"存档共享"},
     {ST_HEAD,"显示与声音"},
     {ST_BRIGHT,"亮度"},{ST_VOLUME,"音量"},{ST_UISOUND,"界面音效"},{ST_CTEMP,"色温"},{ST_LED,"灯光"},{ST_LEDB,"灯光亮度"},
@@ -3272,6 +3410,7 @@ static void draw_set_row(App*a,Pal p,int id,int y,int sel){
     case ST_LARGETEXT: draw_toggle(a,p,300,y+2,sysconf_get(SC_LARGE_TEXT)); break;
     case ST_SCRAPER: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_SAVESHARE: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
+    case ST_CHEEVOS: draw_text_right(a,SET_VAL_R,y+3,20,sel?p.accent:p.dim,"›"); break;
     case ST_BRIGHT:{ int v=(a->set.brightness-20)*100/235; snprintf(b,sizeof(b),"%d%%",v<0?0:v); draw_slider(a,p,300,y+15,v,b); break; }
     case ST_VOLUME:{ snprintf(b,sizeof(b),"%d%%",a->set.volume); draw_slider(a,p,300,y+15,a->set.volume,b); break; }
     case ST_UISOUND: draw_toggle(a,p,300,y+2,ui_sound_on(sysconf_get(SC_UI_SOUND))); break;
@@ -3385,6 +3524,7 @@ static void settings_adjust(App*a,int id,int d,int is_a){
     case ST_LARGETEXT: sc_toggle(a,SC_LARGE_TEXT); text_scale_set(a, sysconf_get(SC_LARGE_TEXT)?115:100); a->dirty=1; break;
     case ST_SCRAPER: if(is_a){ ui_scrape(a); return; } break;
     case ST_SAVESHARE: if(is_a){ ui_saveshare(a); return; } break;
+    case ST_CHEEVOS: if(is_a){ ui_cheevos_open(a); return; } break;
     case ST_MOTION: a->set.reduce_motion=!a->set.reduce_motion; motion_off=a->set.reduce_motion; settings_save(a); a->dirty=1; break;
     case ST_CONTRAST: a->set.high_contrast=!a->set.high_contrast; settings_save(a); build_bg(a); a->dirty=1; break;
     case ST_BRIGHT: if(is_a)break; { int v=a->set.brightness+d*10; if(v<20)v=20; if(v>255)v=255; a->set.brightness=v; disp_brightness(a,v); settings_save(a); a->dirty=1; } break;
@@ -3887,10 +4027,13 @@ void ui_key(App*a,int key,int down){
         else if(key==K_X){ if(a->wifi_pass_len>0){ a->wifi_pass_len--; a->wifi_pass[a->wifi_pass_len]=0; } }
         else if(key==K_L){ a->wifi_pass_shift=!a->wifi_pass_shift; }
         else if(key==K_R){ a->wifi_pass_sym=!a->wifi_pass_sym; a->wifi_pass_key=0; }
-        else if(key==K_B){ a->screen=a->pass_kind==2?SCR_COLLPICK:a->pass_kind==3?SCR_BT:SCR_NET; }
+        else if(key==K_B){
+            a->screen=(a->pass_kind==1)?SCR_SSH:(a->pass_kind==2)?SCR_COLLPICK:(a->pass_kind==3)?SCR_BT:(a->pass_kind==4||a->pass_kind==5)?SCR_CHEEVOS:SCR_NET;
+        }
         else if(key==K_START||key==K_MODE){
             if(a->pass_kind==1) ui_ssh_connect_pass(a);
             else if(a->pass_kind==3) ui_bt_connect_pin(a);
+            else if(a->pass_kind==4||a->pass_kind==5) ui_cheevos_apply_osk(a);
             else net_connect_pass(a);
         }
         a->dirty=1;
@@ -4012,6 +4155,7 @@ void ui_key(App*a,int key,int down){
     if(a->screen==SCR_SHOTS){ shots_key(a,key); return; }
     if(a->screen==SCR_HIDDEN){ hidden_key(a,key); return; }
     if(a->screen==SCR_LIBRARY){ library_key(a,key); return; }
+    if(a->screen==SCR_CHEEVOS){ ui_cheevos_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

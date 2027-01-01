@@ -1634,7 +1634,7 @@ logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos
 ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
@@ -1646,6 +1646,7 @@ collections list|add NAME|toggle NAME ROM|remove NAME ROM
 power status|sleep|wake      standby (Wi-Fi/SSH stay up) or wake it
 game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (RetroArch command port)
 save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
+cheevos status|on|off|hardcore <0|1>|user <name>|pass <pw>   RetroAchievements account (mode 0600)
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 shots                        saved screenshots, newest first: seconds<TAB>name. No image bytes
@@ -1803,6 +1804,60 @@ cmd_help() {
 
 cmd=${1:-help}
 shift 2>/dev/null || :
+cmd_cheevos() {
+	local sub="${1:-status}" cfg="${TSUCHI_CONFIG:-/data/tsuchi}/cheevos.conf"
+	local en=0 hc=0 rp=1 u="" p=""
+	if [ -f "$cfg" ]; then
+		while IFS='=' read -r k v; do
+			case "$k" in
+				enable) en="$v" ;;
+				hardcore) hc="$v" ;;
+				rich_presence) rp="$v" ;;
+				username) u="$v" ;;
+				password) p="$v" ;;
+			esac
+		done < "$cfg"
+	fi
+	write_ch() {
+		mkdir -p "$(dirname "$cfg")" 2>/dev/null || true
+		local tmp="${cfg}.tmp"
+		(
+			umask 077
+			{
+				printf '# RetroAchievements configuration (mode 0600)\n'
+				printf 'enable=%s\n' "$en"
+				printf 'hardcore=%s\n' "$hc"
+				printf 'rich_presence=%s\n' "$rp"
+				printf 'username=%s\n' "$(printf '%s' "$u" | tr -d '"\\\r\n')"
+				printf 'password=%s\n' "$(printf '%s' "$p" | tr -d '"\\\r\n')"
+			} > "$tmp"
+		) && mv -f "$tmp" "$cfg"
+	}
+	case "$sub" in
+		status)
+			local enb=false hcb=false rpb=false hpb=false
+			[ "$en" = 1 ] && enb=true
+			[ "$hc" = 1 ] && hcb=true
+			[ "$rp" != 0 ] && rpb=true
+			[ -n "$p" ] && hpb=true
+			printf '{"enable":%s,"hardcore":%s,"rich_presence":%s,"username":"%s","has_password":%s}\n' \
+				"$enb" "$hcb" "$rpb" "$(printf '%s' "$u" | tr -d '"\\\r\n')" "$hpb"
+			;;
+		on)  en=1; write_ch; audit "cheevos on"; cmd_cheevos status ;;
+		off) en=0; write_ch; audit "cheevos off"; cmd_cheevos status ;;
+		hardcore)
+			[ "${2:-}" = 0 ] || [ "${2:-}" = 1 ] || usage "cheevos hardcore <0|1>"
+			hc="$2"; write_ch; audit "cheevos hardcore $hc"; cmd_cheevos status ;;
+		user)
+			[ -n "${2:-}" ] || usage "cheevos user <username>"
+			u="$2"; write_ch; audit "cheevos user"; cmd_cheevos status ;;
+		pass)
+			[ -n "${2:-}" ] || usage "cheevos pass <password>"
+			p="$2"; write_ch; audit "cheevos pass"; cmd_cheevos status ;;
+		*) usage "cheevos status|on|off|hardcore <0|1>|user <name>|pass <pw>" ;;
+	esac
+}
+
 case "$cmd" in
 	info) cmd_info ;;
 	doctor) cmd_doctor ;;
@@ -1880,6 +1935,7 @@ case "$cmd" in
 	power) cmd_power "$@" ;;
 	game|ingame) cmd_game "$@" ;;
 	save|saves) cmd_save "$@" ;;
+	cheevos) cmd_cheevos "$@" ;;
 	apps) cmd_apps ;;
 	cores) cmd_cores ;;
 	guide) cat "$AGENTS_MD" 2>/dev/null || die "missing $AGENTS_MD" ;;

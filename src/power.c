@@ -205,6 +205,63 @@ static void step_volume(int d){
     FILE *f=fopen(TS_VOLUME,"w"); if(f){ fprintf(f,"%d\n",vol); fclose(f); }
 }
 
+static int bat_read(int *pct, int *charging){
+    if(pct) *pct=-1;
+    if(charging) *charging=0;
+    static const char *caps[]={
+        "/sys/class/power_supply/axp2202-battery/capacity",
+        "/sys/class/power_supply/battery/capacity",
+        NULL
+    };
+    for(int i=0;caps[i];i++){
+        FILE *f=fopen(caps[i],"r"); if(!f) continue;
+        int v=-1; if(fscanf(f,"%d",&v)!=1) v=-1;
+        fclose(f);
+        if(v>=0&&v<=100){ if(pct) *pct=v; break; }
+    }
+    static const char *sts[]={
+        "/sys/class/power_supply/axp2202-battery/status",
+        "/sys/class/power_supply/battery/status",
+        NULL
+    };
+    for(int i=0;sts[i];i++){
+        FILE *f=fopen(sts[i],"r"); if(!f) continue;
+        char b[32]=""; if(!fgets(b,sizeof(b),f)) b[0]=0;
+        fclose(f);
+        if(strstr(b,"Charging")||strstr(b,"Full")){ if(charging) *charging=1; break; }
+        if(b[0]) break;
+    }
+    return (pct && *pct>=0) ? 0 : -1;
+}
+
+static int soc_temp_c(void){
+    FILE *f=fopen("/sys/class/thermal/thermal_zone0/temp","r");
+    if(!f) return -1;
+    int v=-1; if(fscanf(f,"%d",&v)!=1) v=-1;
+    fclose(f);
+    if(v<=0) return -1;
+    return v>1000 ? v/1000 : v;
+}
+
+/* Live in-game status toast over RetroArch's OSD (MENU + X): clock, battery,
+ * charging state, and SoC temperature without needing a display compositor. */
+static void show_ingame_status(void){
+    time_t now=time(NULL); struct tm tm; localtime_r(&now,&tm);
+    char clk[20]="";
+    clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),clk,sizeof(clk));
+    int pct=-1, chg=0;
+    bat_read(&pct,&chg);
+    int temp=soc_temp_c();
+    char msg[96];
+    if(pct>=0 && temp>0)
+        snprintf(msg,sizeof(msg),"%s  |  Battery %d%%%s  |  %dC",clk,pct,chg?" CHG":"",temp);
+    else if(pct>=0)
+        snprintf(msg,sizeof(msg),"%s  |  Battery %d%%%s",clk,pct,chg?" CHG":"");
+    else
+        snprintf(msg,sizeof(msg),"%s",clk);
+    ra_message("%s",msg);
+}
+
 /* Clamshell lid state on SP models (RG35XX SP, RG34XX SP, RG SP):
  * 1 = closed, 0 = open, -1 = not a clamshell or sensor unavailable.
  * Vendor H700 SP kernels expose hallkey = 0 when closed, 1 when open. */
@@ -259,6 +316,11 @@ static int standby_wait(void){
         if(key) break;
         if(deadline&&ms()>=deadline){
             plog("standby %dh: powering off",off_h);
+            if(pid&&!port){
+                ra_command("SAVE_FILES",NULL,0); usleep(250000);
+                ra_quit(); usleep(400000);
+            }
+            sync();
             if(system("/usr/sbin/poweroff >/dev/null 2>&1 &")){}
             rc=3; break;
         }
@@ -278,6 +340,10 @@ static void do_sleep(const char *why){
     if(sysconf_get(SC_RUMBLE)) hw_rumble(60);
     int game=in_game()&&!in_port(), unpause=0;
     if(game){
+        if(sysconf_get(SC_AUTO_SAVE)){
+            ra_command("SAVE_STATE",NULL,0); usleep(350000);
+            ra_command("SAVE_FILES",NULL,0); usleep(150000);
+        }
         char st[64]=""; ra_command("GET_STATUS",st,sizeof(st));
         if(strstr(st,"PLAYING")){ ra_command("PAUSE_TOGGLE",NULL,0); unpause=1; }
     }
@@ -419,8 +485,9 @@ int powerd_main(const char *config){
     remove(TS_SCREENOFF); remove(TS_STANDBY); screen_off=0;
     plog("powerd start, %d input nodes",nfd);
 
-    uint64_t last_act=ms(), power_down=0, last_scan=ms(), last_hdmi=0, last_lid=0;
+    uint64_t last_act=ms(), power_down=0, last_scan=ms(), last_hdmi=0, last_lid=0, last_bat=0;
     int long_fired=0, menu_down=0, menu_combo=0, hdmi_last=-2, lid_last=lid_closed();
+    int low_warned=0, crit_warned=0;
     long stamp=0;
     while(!quit){
         if(reload||sysconf_stamp(cfgdir)!=stamp){ reload=0; stamp=sysconf_stamp(cfgdir); sysconf_load(cfgdir); }
@@ -482,6 +549,11 @@ int powerd_main(const char *config){
                         int qpid=game_pid(NULL);
                         if(qpid){ menu_combo=1; quickmenu_game(qpid); continue; }
                     }
+                    /* MENU + X: live in-game clock, battery & temperature OSD toast */
+                    if(e->value==1&&menu_down&&!menu_combo&&in_game()&&!in_port()&&
+                       e->code==phys_evcode(LB_X)){
+                        menu_combo=1; show_ingame_status(); continue;
+                    }
                     if(e->value==1&&menu_down) menu_combo=1;
                     if(e->code==KEY_VOLUMEUP||e->code==KEY_VOLUMEDOWN){
                         if(e->value==0) continue;
@@ -503,6 +575,32 @@ int powerd_main(const char *config){
             } else if(lc>=0){
                 if(lc==0 && lid_last==1 && screen_off) screen_set(0);
                 lid_last=lc;
+            }
+        }
+        /* In-game low-battery OSD warning & critical auto-save protection. */
+        if(now-last_bat>=30000){
+            last_bat=now;
+            int pct=-1, chg=0;
+            if(in_game()&&!in_port()&&bat_read(&pct,&chg)==0){
+                int thr=sysconf_get(SC_LOW_BAT);
+                if(chg){
+                    low_warned=0; crit_warned=0;
+                } else if(pct<=5 && !crit_warned){
+                    crit_warned=1; low_warned=1;
+                    if(sysconf_get(SC_RUMBLE)) hw_rumble(120);
+                    ra_message("Critical battery %d%% - saving state",pct);
+                    ra_command("SAVE_STATE",NULL,0);
+                    ra_command("SAVE_FILES",NULL,0);
+                    plog("critical battery %d%% in game: auto-saved state",pct);
+                } else if(thr>0 && pct<=thr && !low_warned){
+                    low_warned=1;
+                    if(sysconf_get(SC_RUMBLE)) hw_rumble(60);
+                    ra_message("Low battery %d%%",pct);
+                    plog("low battery %d%% in game",pct);
+                } else {
+                    if(thr>0 && pct>thr+3) low_warned=0;
+                    if(pct>8) crit_warned=0;
+                }
             }
         }
         /* long press fires while the key is still held */

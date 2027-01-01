@@ -8,9 +8,10 @@ As an everyday retro handheld OS, TsuchiOS covers roughly **60%** of MustardOS A
 ## What's already built
 
 - **Fast browsing & search:** `L2`/`R2` letter jump (`osctl ui letter M`, Chinese grouped by pinyin), Recent history, Favorites, up to 8 custom collections, three sort modes, and play-time tracking.
-- **Per-game control:** per-game core overrides, save-state previews, hide/unhide (`Game options → Hide` / `Apps → Hidden`), and optional boot-to-last-game (`Settings → Games → Boot to last game`).
+- **Per-game control:** scrollable **Game Options** (`X`) with per-game core override, CPU performance mode, aspect ratio, integer scaling, bilinear filter, rewind, auto save/resume, threaded video, save-state previews, hide/unhide (`Game options → Hide` / `Apps → Hidden`), and optional boot-to-last-game (`Settings → Games → Boot to last game`).
 - **Library tools:** folder browser (`Apps → Folder`), optional two-level subfolder scanning (`scan_nested`), and Library Check (`Apps → Library check`) for duplicate titles, missing playlist tracks, and stale entries.
 - **Visuals & accessibility:** full theme system (colors, backgrounds, 4 icon packs, fonts, sounds, folder/zip/catalog import), English & Chinese UI, 115% large text, high contrast, and reduced motion.
+- **RetroAchievements & in-game safety:** native **Settings → Games → RetroAchievements** screen (`cheevos.conf`, mode `0600`, Hardcore & Rich Presence, `osctl cheevos`), `MENU + X` live in-game clock/battery/temperature OSD toast, automatic in-game low-battery alerts + critical (`<= 5%`) auto-save, and safe auto-save before sleep.
 - **Utilities & LAN tools:** optional metadata scraper, video previews, LAN save sharing (`:8787`), read-only LAN status & library browser (`:8765`), and the in-game pause menu (`MENU + SELECT`) with static HUD.
 - **PortMaster runtime prep:** bash, Python, and Mali fbdev SDL2 are bundled in the image and smoke-tested under QEMU (physical-screen validation still pending).
 
@@ -22,9 +23,9 @@ Items that require real H700 hardware to confirm are explicitly marked as needin
 |---|---|
 | **Expanded maintenance tasks** | **Apps → Maintenance** handles config checks, scan/catalog cache cleanup, free space, history clearing, settings backup, and rescanning. It does not yet include filesystem repair or the full muOS Task Toolkit. |
 | **Richer web console** | `/library` browses and filters ROMs under `Roms/` read-only, and safe maintenance tasks (`check`, `clear-scan`, `clear-catalog`, `space`) work from the browser. Launching games and destructive/backup tasks remain disabled over HTTP. |
-| **Live in-game battery/clock HUD** | Because RetroArch owns the GL display, live metrics cannot ride on a static PNG overlay; `SHOW_MSG` currently covers volume and brightness only. |
+| **Always-on in-game HUD** | Live clock/battery/temperature is available on demand via `MENU + X` and automatic low-battery OSD toasts via `SHOW_MSG`; a persistent live corner overlay still requires a display compositor. |
 | **PortMaster on real hardware** | Userspace components pass offline QEMU checks, but 64-bit Mali `fb0` rendering, `uinput`, audio, and power-button exit still need verification on a physical CubeXX. |
-| **Native UI for cheats / netplay / achievements** | Available inside RetroArch's own menu (`MENU`), not yet surfaced as dedicated launcher screens. |
+| **Native UI for cheats & netplay** | RetroAchievements now has a native settings screen and CLI (`osctl cheevos`); cheats and netplay remain inside RetroArch's own menu (`MENU`). |
 | **Automatic save sync (Syncthing)** | Save transfer is currently manual over LAN (`:8787`). |
 | **HDMI, RGB LED colors, Wi-Fi after sleep** | Implemented following muOS's H700 device-tree paths; awaiting final physical hardware sign-off. |
 

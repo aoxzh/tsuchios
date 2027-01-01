@@ -869,6 +869,41 @@ if [ -f "$_tmf" ]; then
     esac
 fi
 
+# RetroAchievements (<config>/cheevos.conf, mode 0600).
+# Only emitted when enable=1 and username is non-empty; password is never logged.
+CHEEVOS_CFG=
+_chf="${TSUCHI_CONFIG:-/data/tsuchi}/cheevos.conf"
+if [ -f "$_chf" ]; then
+    _ch_en=0 _ch_hc=0 _ch_rp=1 _ch_u= _ch_p=
+    while IFS='=' read -r _k _v; do
+        case "$_k" in
+            ''|'#'*) continue ;;
+            enable)        _ch_en=$_v ;;
+            hardcore)      _ch_hc=$_v ;;
+            rich_presence) _ch_rp=$_v ;;
+            username)      _ch_u=$_v ;;
+            password)      _ch_p=$_v ;;
+        esac
+    done < "$_chf"
+    if [ "$_ch_en" = 1 ] && [ -n "$_ch_u" ]; then
+        CHEEVOS_CFG=/tmp/tsuchi-cheevos.cfg
+        _ch_hc_b=false; [ "$_ch_hc" = 1 ] && _ch_hc_b=true
+        _ch_rp_b=true;  [ "$_ch_rp" = 0 ] && _ch_rp_b=false
+        (
+            umask 077
+            {
+                printf 'cheevos_enable = "true"\n'
+                printf 'cheevos_username = "%s"\n' "$(printf '%s' "$_ch_u" | tr -d '"\\\r\n')"
+                printf 'cheevos_password = "%s"\n' "$(printf '%s' "$_ch_p" | tr -d '"\\\r\n')"
+                printf 'cheevos_hardcore_mode_enable = "%s"\n' "$_ch_hc_b"
+                printf 'cheevos_richpresence_enable = "%s"\n' "$_ch_rp_b"
+                printf 'cheevos_verbose_enable = "true"\n'
+            } > "$CHEEVOS_CFG"
+        )
+        echo "play: cheevos enabled user=$_ch_u hardcore=$_ch_hc" >> "$LOG" 2>/dev/null
+    fi
+fi
+
 # One-shot save-state slot from the launcher's 游戏选项 page. RetroArch's
 # --entryslot=N loads <rom>.stateN (or the matching .entry state) at startup.
 # Consume the file here so a later normal launch starts from the beginning.
@@ -1020,6 +1055,7 @@ if [ -n "$STOCK" ]; then
         [ -n "$RCTL_CFG" ] && _app=${_app:+$_app|}$RCTL_CFG
         [ -n "$FDAUTO_CFG" ] && _app=${_app:+$_app|}$FDAUTO_CFG
         [ -n "$TMODE_CFG" ] && _app=${_app:+$_app|}$TMODE_CFG
+        [ -n "$CHEEVOS_CFG" ] && _app=${_app:+$_app|}$CHEEVOS_CFG
         set -- --core "$name"
         [ -n "$SHADER_ARG" ] && set -- "$@" "$SHADER_ARG"
         [ -n "$_app" ] && set -- "$@" "--appendconfig=$_app"

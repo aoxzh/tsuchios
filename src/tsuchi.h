@@ -142,7 +142,8 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_THEMES = 26, SCR_SCRAPE = 27, SCR_QUICKMENU = 28, SCR_SAVESHARE = 29,
                SCR_TASKS = 30, SCR_BROWSE = 31, SCR_PM = 32, SCR_BIOS = 33,
                SCR_ADDED = 34, SCR_SHOTS = 35, SCR_HIDDEN = 36, SCR_LIBRARY = 37,
-               SCR_COUNT = 38 } Screen;
+               SCR_CHEEVOS = 38,
+               SCR_COUNT = 39 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -769,6 +770,19 @@ void hw_apply_all(App *a);
 /* intro.c — opening animation */
 void intro_play(App *a);
 void intro_frames(App *a, const char *prefix);
+
+/* cheevos.c — RetroAchievements configuration (mode 0600, headless) */
+typedef struct {
+    int enable;
+    int hardcore;
+    int rich_presence;
+    char username[64];
+    char password[96];
+} CheevosCfg;
+int cheevos_load(const char *config_dir, CheevosCfg *out);
+int cheevos_save(const char *config_dir, const CheevosCfg *cfg);
+int cheevos_write_ra_cfg(const CheevosCfg *cfg, const char *out_path);
+int cheevos_status_json(const char *config_dir, char *out, int cap);
 
 /* power.c — tsuchi --powerd */
 int powerd_main(const char *config);

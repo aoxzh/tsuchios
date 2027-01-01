@@ -397,7 +397,6 @@ A/B、X/Y 对调在此之上生效	The A/B and X/Y swaps apply on top of this
 是	Yes
 否	No
 A 启动	A Start
-← → 或 A 切换	← → or A to change
 自动（按机种）	Auto (per system)
 # Accessibility
 无障碍	Accessibility
@@ -705,3 +704,42 @@ SSH 设置	SSH settings
 此机型未内置蓝牙模块	This model has no built-in Bluetooth module
 无内置 Wi-Fi	No built-in Wi-Fi
 此机型未内置 Wi-Fi（可外接 USB 网卡）	This model has no built-in Wi-Fi (USB adapter supported)
+默认	Default
+核心默认	Core provided
+开	On
+关	Off
+平滑	Smooth
+锐利	Sharp
+仅退出存	Save only
+仅启动读	Load only
+存并读	Save & load
+%s · %s · 已覆盖 %d 项	%s · %s · %d overrides
+CPU 性能	CPU mode
+画面比例	Aspect ratio
+整数缩放	Integer scale
+像素平滑	Bilinear filter
+游戏回溯	Rewind
+自动续玩	Auto save / resume
+多线程视频	Threaded video
+单游戏参数（CPU / 比例 / 整数缩放 / 回溯等）仅作用于本游戏	Per-game overrides (CPU, aspect, integer scale, rewind) apply to this title only
+成就用户名	RA Username
+成就密码	RA Password
+输入 RetroAchievements 用户名	Enter RetroAchievements username
+输入 RetroAchievements 密码	Enter RetroAchievements password
+复古成就	RetroAchievements
+用户名已保存	Username saved
+密码已保存	Password saved
+已启用	Enabled
+请填写账号和密码	Enter username and password
+连接 retroachievements.org 解锁复古游戏成就	Sign in to retroachievements.org to earn retro achievements
+成就已就绪 · 硬核模式	Achievements ready · Hardcore
+成就已就绪 · 常规模式	Achievements ready · Softcore
+尚未启用成就	Achievements disabled
+硬核模式会在 RetroArch 中禁用读档、回溯与作弊	Hardcore disables state loads, rewind, and cheats in RetroArch
+账号信息以 0600 权限保存在本地，启动 RetroArch 时自动生效	Credentials are saved locally (mode 0600) and applied on RetroArch launch
+启用成就	Enable achievements
+用户名	Username
+硬核模式	Hardcore mode
+游玩状态显示	Rich presence
+未设置	Not set
+编辑	Edit
