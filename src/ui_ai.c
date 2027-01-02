@@ -121,7 +121,9 @@ static void setup_done(App*a){
 void ui_draw_setup(App*a){
     Pal p=ui_pal(a); Canvas*c=&a->canvas;
     ui_page_header(a,p,tr("首次设置"),tr("第一次开机，先设好这几样"));
-    char v[5][64];
+    RuntimeInfo rt;
+    runtime_probe(NULL, &rt);
+    char v[6][64];
     snprintf(v[0],sizeof(v[0]),"%s",a->set.lang?"English":"中文");
     if(a->wifi) snprintf(v[1],sizeof(v[1]),"%s",a->wifi_ssid[0]?a->wifi_ssid:tr("已连接"));
     else if(!device_profile()->has_wifi) snprintf(v[1],sizeof(v[1]),"%s",tr("无内置"));
@@ -129,34 +131,39 @@ void ui_draw_setup(App*a){
     time_t tt=time(NULL); struct tm tm; localtime_r(&tt,&tm);
     v[2][0]=0;
     clock_format(tm.tm_hour,tm.tm_min,sysconf_get(SC_HOUR12),v[2],(int)sizeof(v[2]));
-    snprintf(v[3],sizeof(v[3]),tr("%d 款 / %d 机种"),a->ngames,a->nsys);
-    snprintf(v[4],sizeof(v[4]),"%s",tr("开始使用"));
-    const char*labels[5]={tr("语言"),tr("Wi-Fi"),tr("时间"),tr("游戏库"),tr("完成")};
-    for(int i=0;i<5;i++){
-        int y=150+i*70, sel=(i==a->setup_sel);
-        if(i==4){
-            y+=10;
-            fill_round(c,40,y,640,58,14,sel?p.accent:rgb(32,33,40));
-            if(!sel) stroke_round(c,40,y,640,58,14,p.accent,120);
+    if(rt.ready) snprintf(v[3],sizeof(v[3]),tr("已就绪 · %d 个核心"),rt.core_count);
+    else snprintf(v[3],sizeof(v[3]),"%s",tr("未安装 · 按 A 查看"));
+    snprintf(v[4],sizeof(v[4]),tr("%d 款 / %d 机种"),a->ngames,a->nsys);
+    snprintf(v[5],sizeof(v[5]),"%s",tr("开始使用"));
+    const char*labels[6]={tr("语言"),tr("Wi-Fi"),tr("时间"),tr("模拟器核心"),tr("游戏库"),tr("完成")};
+    px_t okc=rgb(78,200,128), warnc=rgb(235,168,72);
+    for(int i=0;i<6;i++){
+        int y=140+i*66, sel=(i==a->setup_sel);
+        if(i==5){
+            y+=6;
+            fill_round(c,40,y,640,56,14,sel?p.accent:rgb(32,33,40));
+            if(!sel) stroke_round(c,40,y,640,56,14,p.accent,120);
             draw_text(a,64,y+14,20,sel?rgb(20,20,24):p.accent,labels[i]);
             draw_text_right(a,652,y+16,18,sel?rgb(20,20,24):p.accent,v[i]);
         } else {
-            fill_round(c,40,y,640,56,12,rgb(32,33,40));
-            if(sel) ui_sel_row(a,40,y,640,56);
-            else stroke_round(c,40,y,640,56,12,p.text,26);
+            fill_round(c,40,y,640,54,12,rgb(32,33,40));
+            if(sel) ui_sel_row(a,40,y,640,54);
+            else stroke_round(c,40,y,640,54,12,p.text,26);
             draw_text(a,64,y+14,20,sel?p.text:p.dim,labels[i]);
-            draw_text_right(a,634,y+15,18,sel?p.text:p.dim,v[i]);
+            px_t vc=sel?p.text:p.dim;
+            if(i==3) vc=rt.ready?okc:warnc;
+            draw_text_right(a,634,y+15,17,vc,v[i]);
             draw_text_right(a,660,y+14,18,sel?p.accent:p.dim,"\xE2\x80\xBA");
         }
     }
-    draw_text_center(a,360,596,14,p.dim,tr("语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。"));
+    draw_text_center(a,360,612,13,p.dim,tr("语言、网络、时间与模拟器状态都可以随时在设置或应用里查看。"));
     static const char *hk[]={"A","B"};
     static const char *hl[]={"打开","完成"};
     ui_footer_hints(a,p,664,hk,hl,2);
 }
 void ui_setup_key(App*a,int key){
-    if(key==K_UP) a->setup_sel=(a->setup_sel+4)%5;
-    else if(key==K_DOWN) a->setup_sel=(a->setup_sel+1)%5;
+    if(key==K_UP) a->setup_sel=(a->setup_sel+5)%6;
+    else if(key==K_DOWN) a->setup_sel=(a->setup_sel+1)%6;
     else if(key==K_A){
         int s=a->setup_sel;
         if(s==0) ui_set_lang(a,!a->set.lang);
@@ -167,7 +174,8 @@ void ui_setup_key(App*a,int key){
             a->time_v[3]=tm.tm_hour; a->time_v[4]=tm.tm_min;
             a->setup_return=1; a->time_sel=0; a->screen=SCR_TIME;
         }
-        else if(s==3) a->screen=SCR_HOME;
+        else if(s==3){ ui_cores_open(a, SCR_SETUP); return; }
+        else if(s==4) a->screen=SCR_HOME;
         else setup_done(a);
     }
     else if(key==K_B) setup_done(a);

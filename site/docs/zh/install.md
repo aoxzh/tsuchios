@@ -48,20 +48,24 @@ osctl update <网址或本地路径> --reboot
 
 当底层系统已是最新版本、只想替换新版启动器或主题资源时，直接使用 `-pack.zip` 即可：依次执行 `osctl syscard rw`、覆盖文件到 `/mnt/system`、`osctl syscard ro`，最后运行 `osctl frontend restart` 生效。
 
-## 提取原厂游戏运行时
+## 一键安装原厂游戏运行时（免手算分区 / 免逐个装核心）
 
-出于许可合规考虑，发布镜像不包含 RetroArch、libretro 核心、ROM 或原厂专有程序。当前已验证的运行时来自社区 Anbernic H700 原厂系统修改版中的 32 位 RetroArch：
+出于许可合规考虑，发布镜像不包含 RetroArch、libretro 核心、ROM 或原厂专有程序。不过**不需要手动逐个安装模拟器**，从社区 Anbernic H700 原厂系统修改版镜像里可以一次提取全部 91 个核心 + 滤镜 + PPSSPP/Drastic（新手推荐直接看 [5 分钟快速上手](quickstart.md)）：
 
 - [Anbernic-H700-RG-xx-StockOS-Modification 发布页](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases)
 - Anbernic 官方固件：<https://win.anbernic.com/download/>
 
-在 Linux 或 WSL 电脑上挂载原厂镜像的 rootfs 和 appfs，运行提取脚本：
+在 Linux / WSL 上运行**一条命令**即可自动识别分区、提取并推送（无需手动 `mount` 或计算偏移量）：
 
 ```sh
-bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
+# 自动提取并无线推送到掌机（自动解锁/加锁 TF1 + 初始化游戏目录）
+sudo bash tools/stock/make_runtime.sh --image <原厂镜像.img/.img.gz/.zip> --push tsuchi.local
+
+# 或者直接写入插在读卡器里的 SD 卡（TF2 游戏卡也支持，免 SSH）
+sudo bash tools/stock/make_runtime.sh --image <原厂镜像.img/.img.gz/.zip> --card /media/$USER/TSUCHIOS
 ```
 
-将生成的 `work/stock/` 目录复制到 TF1 的 `/mnt/system/stock/`。PPSSPP、Drastic 等原厂应用只有在检测到对应可执行文件时才会出现在应用列表中。
+如果已有提取好的 `stock/` 目录或 `tsuchi-runtime.tar.gz` 压缩包，也可以直接拷贝到**游戏卡（TF2）根目录**：`stock/` 即插即用，压缩包会在下次开机时自动导入。BIOS 文件直接放入游戏卡 `Bios/` 目录即可生效。
 
 ## 目录结构一览
 

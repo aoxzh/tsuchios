@@ -67,6 +67,7 @@ plugins:
           build: true
           nav_translations:
             Home: 首页
+            Quickstart (5 min): 5 分钟快速上手
             Install and update: 安装与更新
             Grand Tour: 界面导览
             Tour map: 导览地图
@@ -88,6 +89,7 @@ plugins:
 
 nav:
   - Home: index.md
+  - Quickstart (5 min): quickstart.md
   - Install and update: install.md
   - Grand Tour:
       - tour/index.md

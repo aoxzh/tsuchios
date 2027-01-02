@@ -201,13 +201,21 @@ static const char *core_for(const char *id){
 int cores_installed_count(void){
     static const char *dirs[]={
         "/mnt/system/stock/deep/retro/cores",
+        "/mnt/sdcard/stock/deep/retro/cores",
         "/mnt/vendor/deep/retro/cores",
         "/mnt/system/Emus/h700",
         "/mnt/sdcard/Emus/h700",
         NULL
     };
-    int n=0;
+    struct { dev_t dev; ino_t ino; } seen[8];
+    int nseen=0, n=0;
     for(int i=0;dirs[i];i++){
+        struct stat st;
+        if(stat(dirs[i],&st)!=0||!S_ISDIR(st.st_mode)) continue;
+        int dup=0;
+        for(int k=0;k<nseen;k++) if(seen[k].dev==st.st_dev&&seen[k].ino==st.st_ino){ dup=1; break; }
+        if(dup) continue;
+        if(nseen<8){ seen[nseen].dev=st.st_dev; seen[nseen].ino=st.st_ino; nseen++; }
         DIR *d=opendir(dirs[i]); if(!d) continue;
         struct dirent *e;
         while((e=readdir(d))){

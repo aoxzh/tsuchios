@@ -57,10 +57,25 @@ int shot_list(const char *dir, char lines[][240], int max, int *trunc){
         struct stat st;
         if(stat(path,&st)||!S_ISREG(st.st_mode)||st.st_size<=0) continue;
         if(nl>=sizeof(found[0].name)){ cut=1; continue; }
-        if(n>=64){ cut=1; continue; }
-        memcpy(found[n].name,e->d_name,nl+1);
-        found[n].mt=(long long)st.st_mtime;
-        n++;
+        long long mt=(long long)st.st_mtime;
+        if(n<64){
+            memcpy(found[n].name,e->d_name,nl+1);
+            found[n].mt=mt;
+            n++;
+        } else {
+            cut=1;
+            /* Keep the 64 newest entries regardless of readdir order. */
+            int old=0;
+            for(int k=1;k<64;k++){
+                if(found[k].mt<found[old].mt ||
+                   (found[k].mt==found[old].mt && strcmp(found[k].name,found[old].name)>0))
+                    old=k;
+            }
+            if(mt>found[old].mt || (mt==found[old].mt && strcmp(e->d_name,found[old].name)<0)){
+                memcpy(found[old].name,e->d_name,nl+1);
+                found[old].mt=mt;
+            }
+        }
     }
     closedir(d);
     if(n>1) qsort(found,(size_t)n,sizeof(Item),by_new);
@@ -72,8 +87,30 @@ int shot_list(const char *dir, char lines[][240], int max, int *trunc){
     if(trunc) *trunc=cut;
     return outn;
 }
+static int dir_has_shots(const char *dir){
+    DIR *d=opendir(dir);
+    if(!d) return 0;
+    struct dirent *e;
+    int hit=0;
+    while((e=readdir(d))){
+        if(image_name(e->d_name)){ hit=1; break; }
+    }
+    closedir(d);
+    return hit;
+}
 const char *shots_folder(void){
     const char *e=getenv("TSUCHI_SHOTS");
     if(e&&*e) return strstr(e,"..")?NULL:e;
-    return "/mnt/sdcard/tsuchi/screenshots";
+    static const char *cands[]={
+        "/mnt/sdcard/Screenshots",
+        "/mnt/sdcard/tsuchi/screenshots",
+        "/mnt/sdcard/screenshots",
+        NULL
+    };
+    for(int i=0;cands[i];i++) if(dir_has_shots(cands[i])) return cands[i];
+    for(int i=0;cands[i];i++){
+        struct stat st;
+        if(stat(cands[i],&st)==0&&S_ISDIR(st.st_mode)) return cands[i];
+    }
+    return "/mnt/sdcard/Screenshots";
 }

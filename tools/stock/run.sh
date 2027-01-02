@@ -20,18 +20,25 @@
 #   TSUCHI_STOCK   runtime dir        (default /mnt/system/stock)
 #   TSUCHI_CONFIG  writable dir       (default /data/retroarch)
 
-STOCK=${TSUCHI_STOCK:-/mnt/system/stock}
+_self_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+if [ -n "${TSUCHI_STOCK:-}" ]; then
+	STOCK=$TSUCHI_STOCK
+elif [ -n "$_self_dir" ] && [ -x "$_self_dir/deep/retro/retroarch" ]; then
+	STOCK=$_self_dir
+else
+	STOCK=/mnt/system/stock
+fi
 R="$STOCK/deep/retro"          # stock appfs layout, so /mnt/vendor can alias it
 BIN="$R/retroarch"
 
 [ -x "$BIN" ] || {
-	echo "run.sh: $BIN not found (is TF1 mounted at /mnt/system?)" >&2
+	echo "run.sh: $BIN not found (is TF1/TF2 mounted with stock/?)" >&2
 	exit 127
 }
 
 # Stock apps and cores hardcode /mnt/vendor/deep/retro; point it at our tree.
 # /mnt is on the writable rootfs, so the alias is cheap (recreated per boot).
-if [ ! -e /mnt/vendor ]; then
+if [ -L /mnt/vendor ] || [ ! -e /mnt/vendor ]; then
 	ln -sfn "$STOCK" /mnt/vendor 2>/dev/null || true
 fi
 
@@ -45,9 +52,15 @@ fi
 [ -n "$CONFIG" ] || CONFIG=/tmp/retroarch
 mkdir -p "$CONFIG/saves" "$CONFIG/states" 2>/dev/null
 
-# First run copies the tuned config; the stock one points at /mnt/vendor.
+# First run copies the tuned config; rewrite /mnt/system/stock paths when
+# running directly from a TF2 drop-in /mnt/sdcard/stock directory.
 CFG="$CONFIG/retroarch.cfg"
-[ -f "$CFG" ] || cp "$STOCK/retroarch-baseos.cfg" "$CFG" 2>/dev/null || true
+if [ ! -f "$CFG" ]; then
+	cp "$STOCK/retroarch-baseos.cfg" "$CFG" 2>/dev/null || true
+fi
+if [ "$STOCK" != "/mnt/system/stock" ] && [ -f "$CFG" ]; then
+	sed "s|/mnt/system/stock|$STOCK|g" "$STOCK/retroarch-baseos.cfg" > "$CFG" 2>/dev/null || true
+fi
 
 # BaseOS has no udev daemon; RetroArch's udev input driver needs the joypad
 # properties in /run/udev/data before it initialises.

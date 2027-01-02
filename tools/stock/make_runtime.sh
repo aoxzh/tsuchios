@@ -1,21 +1,25 @@
 #!/bin/bash
-# Extract the stock 32-bit RetroArch runtime from the Anbernic stock-mod image
-# into a plain directory tree (no ext4 image, no loop mount on the handheld).
+# Extract the stock 32-bit RetroArch runtime from an Anbernic H700 Stock /
+# StockOS-Mod image into a plain directory tree (no ext4 image, no loop mount
+# on the handheld).
 #
-# Why a directory and not an image: the runtime is read-only data, the card is
-# FAT, and a 3.8 GB ext4 image on FAT means loop-mount, resize and fsck
-# problems for zero benefit. A directory can be updated one file at a time.
+# Easiest usage (one command — automatically detects partitions inside the
+# stock image, extracts RetroArch + 91 cores + shaders + overlays + PPSSPP /
+# Drastic, and optionally installs straight to an SD card or over SSH):
 #
-# Input is a machine with the stock image attached, typically WSL:
+#   # Extract from a StockOS .img / .img.gz / .img.xz / .zip and push via SSH:
+#   sudo bash tools/stock/make_runtime.sh --image RGCUBEXX-mod.img --push tsuchi.local
 #
-#   # stock rootfs (Ubuntu 22.04, has /usr/lib32 + /usr/lib/arm-linux-gnueabihf)
-#   sudo mount -o ro,loop,offset=$((222298112)) RGCUBEXX-...-mod-v3.9.9.img /mnt/stock
-#   # stock appfs (has deep/retro/retroarch + 91 cores + shaders + overlays)
-#   sudo mount -o ro,loop,offset=$((7738490880)) RGCUBEXX-...-mod-v3.9.9.img /mnt/appfs
+#   # Or extract directly onto an inserted SD card (TF2 games card or TF1):
+#   sudo bash tools/stock/make_runtime.sh --image RGCUBEXX-mod.img --card /media/$USER/TSUCHIOS
 #
+#   # Or produce a single drop-in archive (copy to SD card root and reboot):
+#   sudo bash tools/stock/make_runtime.sh --image RGCUBEXX-mod.img --archive work/tsuchi-runtime.tar.gz
+#
+# Manual mount mode is still supported:
 #   bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
 #
-# Output: work/stock/  (copy to the handheld as /mnt/system/stock/)
+# Output: work/stock/  (copy to /mnt/system/stock/ on TF1 or /mnt/sdcard/stock/ on TF2)
 #
 # Licences: RetroArch is GPLv3 and each libretro core carries its own licence,
 # so these binaries are NOT committed to git. This script rebuilds them from
@@ -25,21 +29,40 @@ set -euo pipefail
 
 ROOT=
 APPFS=
+IMAGE=
+CARD_DST=
+PUSH_HOST=
+ARCHIVE_OUT=
 OUT=$(cd "$(dirname "$0")/../.." && pwd)/work/stock
 CORES=all
 ASSETS=1
 APPS=1
 
+TMP_WORK=
+MOUNTED_DIRS=()
+
+cleanup() {
+	for m in "${MOUNTED_DIRS[@]}"; do
+		umount "$m" 2>/dev/null || true
+	done
+	[ -z "$TMP_WORK" ] || rm -rf "$TMP_WORK" 2>/dev/null || true
+}
+trap cleanup EXIT
+
 usage() {
-	sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
 	exit "${1:-0}"
 }
 
 while [ $# -gt 0 ]; do
 	case "$1" in
+	--image) IMAGE=$2; shift 2 ;;
 	--root) ROOT=$2; shift 2 ;;
 	--appfs) APPFS=$2; shift 2 ;;
 	--out) OUT=$2; shift 2 ;;
+	--card) CARD_DST=$2; shift 2 ;;
+	--push) PUSH_HOST=$2; shift 2 ;;
+	--archive) ARCHIVE_OUT=$2; shift 2 ;;
 	--cores) CORES=$2; shift 2 ;;
 	--no-assets) ASSETS=0; shift ;;
 	--no-apps) APPS=0; shift ;;
@@ -47,6 +70,107 @@ while [ $# -gt 0 ]; do
 	*) echo "unknown argument: $1" >&2; usage 64 ;;
 	esac
 done
+
+# Auto-discover rootfs and appfs partitions inside a stock .img / archive.
+if [ -n "$IMAGE" ]; then
+	[ -f "$IMAGE" ] || { echo "image not found: $IMAGE" >&2; exit 1; }
+	TMP_WORK=$(mktemp -d)
+	RAW_IMG="$IMAGE"
+	case "$IMAGE" in
+		*.gz)
+			echo "== decompressing $(basename "$IMAGE") ..."
+			RAW_IMG="$TMP_WORK/stock.img"
+			gzip -dc "$IMAGE" > "$RAW_IMG"
+			;;
+		*.xz)
+			echo "== decompressing $(basename "$IMAGE") ..."
+			RAW_IMG="$TMP_WORK/stock.img"
+			xz -dc "$IMAGE" > "$RAW_IMG"
+			;;
+		*.zip)
+			echo "== unpacking $(basename "$IMAGE") ..."
+			unzip -q "$IMAGE" -d "$TMP_WORK/unz"
+			RAW_IMG=$(find "$TMP_WORK/unz" -type f -name '*.img' | head -n1)
+			[ -n "$RAW_IMG" ] || { echo "no .img inside $IMAGE" >&2; exit 1; }
+			;;
+	esac
+
+	echo "== scanning partition table in $(basename "$RAW_IMG")"
+	OFFSETS=$(python3 - "$RAW_IMG" <<'PY'
+import struct, sys
+p = sys.argv[1]
+offsets = set()
+with open(p, "rb") as f:
+    mbr = f.read(512)
+    if len(mbr) == 512 and mbr[510:512] == b"\x55\xaa":
+        for i in range(4):
+            e = mbr[446 + i*16 : 462 + i*16]
+            ptype = e[4]
+            lba, secs = struct.unpack("<II", e[8:16])
+            if ptype and lba and secs and ptype not in (0x05, 0x0f, 0xee):
+                offsets.add(lba * 512)
+            elif ptype in (0x05, 0x0f) and lba:
+                base = lba
+                cur = base
+                for _ in range(32):
+                    f.seek(cur * 512)
+                    ebr = f.read(512)
+                    if len(ebr) < 512 or ebr[510:512] != b"\x55\xaa":
+                        break
+                    e0 = ebr[446:462]
+                    t0 = e0[4]
+                    l0, s0 = struct.unpack("<II", e0[8:16])
+                    if t0 and s0:
+                        offsets.add((cur + l0) * 512)
+                    e1 = ebr[462:478]
+                    l1 = struct.unpack("<I", e1[8:12])[0]
+                    if not l1:
+                        break
+                    cur = base + l1
+    f.seek(512)
+    hdr = f.read(92)
+    if len(hdr) == 92 and hdr[0:8] == b"EFI PART":
+        part_lba, nparts, esz = struct.unpack("<QII", hdr[72:88])
+        f.seek(part_lba * 512)
+        for _ in range(min(nparts, 128)):
+            pe = f.read(esz)
+            if len(pe) < 56:
+                break
+            if pe[0:16] == b"\x00" * 16:
+                continue
+            first_lba, last_lba = struct.unpack("<QQ", pe[32:48])
+            if first_lba and last_lba >= first_lba:
+                offsets.add(first_lba * 512)
+for off in sorted(offsets):
+    print(off)
+PY
+)
+	[ -n "$OFFSETS" ] || { echo "could not read partition table from $RAW_IMG" >&2; exit 1; }
+	idx=0
+	for off in $OFFSETS; do
+		idx=$((idx + 1))
+		mp="$TMP_WORK/p$idx"
+		mkdir -p "$mp"
+		if mount -o "ro,loop,offset=$off" "$RAW_IMG" "$mp" 2>/dev/null; then
+			MOUNTED_DIRS+=("$mp")
+			if [ -z "$ROOT" ] && [ -d "$mp/usr/lib32" ]; then
+				ROOT="$mp"
+				echo "   found stock rootfs at offset $off"
+			fi
+			if [ -z "$APPFS" ] && [ -x "$mp/deep/retro/retroarch" ]; then
+				APPFS="$mp"
+				echo "   found stock appfs  at offset $off"
+			fi
+			if [ -z "$APPFS" ] && [ -x "$mp/mnt/vendor/deep/retro/retroarch" ]; then
+				APPFS="$mp/mnt/vendor"
+				echo "   found stock appfs  at offset $off (mnt/vendor)"
+			fi
+		fi
+		[ -n "$ROOT" ] && [ -n "$APPFS" ] && break
+	done
+	[ -n "$ROOT" ] || { echo "could not locate stock rootfs (usr/lib32) inside $IMAGE — run with sudo?" >&2; exit 1; }
+	[ -n "$APPFS" ] || { echo "could not locate stock appfs (deep/retro/retroarch) inside $IMAGE" >&2; exit 1; }
+fi
 
 [ -n "$ROOT" ] && [ -n "$APPFS" ] || usage 64
 RETRO="$APPFS/deep/retro"
@@ -182,5 +306,47 @@ chmod 0755 "$OUT/run.sh"
 
 echo
 du -sh "$OUT"/* 2>/dev/null | sort -h | tail -12
-echo
-echo "== next: scp -r $OUT root@<device>:/mnt/system/   (TF1 p7 remounted rw)"
+
+if [ -n "$ARCHIVE_OUT" ]; then
+	echo
+	echo "== packing drop-in archive: $ARCHIVE_OUT"
+	mkdir -p "$(dirname "$ARCHIVE_OUT")"
+	tar -C "$(dirname "$OUT")" -czf "$ARCHIVE_OUT" "$(basename "$OUT")"
+	echo "== copy $ARCHIVE_OUT to the root of your SD card as tsuchi-runtime.tar.gz and reboot"
+fi
+
+if [ -n "$CARD_DST" ]; then
+	echo
+	echo "== installing runtime onto SD card: $CARD_DST"
+	[ -d "$CARD_DST" ] || { echo "card path not found: $CARD_DST" >&2; exit 1; }
+	rm -rf "$CARD_DST/stock"
+	cp -r "$OUT" "$CARD_DST/stock"
+	for _sys in FC SFC GB GBC GBA MD PS PSP NDS N64 PCE PCECD SEGACD \
+	            NEOGEO ARCADE FBNEO DREAMCAST SATURN PORTS; do
+		mkdir -p "$CARD_DST/Roms/$_sys"
+	done
+	mkdir -p "$CARD_DST/Bios" "$CARD_DST/Saves" "$CARD_DST/Screenshots" "$CARD_DST/Cheats"
+	sync
+	echo "== done! Drop ROMs into $CARD_DST/Roms/<SYSTEM>/ and BIOS into $CARD_DST/Bios/"
+fi
+
+if [ -n "$PUSH_HOST" ]; then
+	case "$PUSH_HOST" in
+		*@*) _target="$PUSH_HOST" ;;
+		*)   _target="root@$PUSH_HOST" ;;
+	esac
+	echo
+	echo "== pushing runtime to $_target:/mnt/system/stock/ ..."
+	ssh "$_target" "osctl syscard rw && rm -rf /mnt/system/stock && mkdir -p /mnt/system/stock"
+	tar -C "$OUT" -cf - . | ssh "$_target" "tar -C /mnt/system/stock -xf -"
+	ssh "$_target" "sync && osctl syscard ro && (osctl runtime init-dirs >/dev/null 2>&1 || true) && osctl frontend restart"
+	echo "== done! Emulators installed and launcher restarted on $_target"
+fi
+
+if [ -z "$ARCHIVE_OUT" ] && [ -z "$CARD_DST" ] && [ -z "$PUSH_HOST" ]; then
+	echo
+	echo "== next (pick the easiest option):"
+	echo "   1. Copy $OUT to your games card (TF2) root as stock/   (no SSH needed)"
+	echo "   2. Or push over SSH:  bash $0 --root ... --push tsuchi.local"
+	echo "   3. Or pack a drop-in archive: --archive work/tsuchi-runtime.tar.gz"
+fi

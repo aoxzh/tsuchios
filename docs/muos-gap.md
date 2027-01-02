@@ -6,39 +6,38 @@
 
 ## 一句话结论
 
-**整体大约 60%**（游戏列表已能按字母跳：L2/R2，中文走拼音。更早的轮次补了最近玩过、排序、时长、多碟、合集、单游戏核心、存档槽、主题、刮削、游戏内快捷菜单、存档共享、无障碍，见 [settings-parity.md](settings-parity.md)）。「开机 → 选游戏 → 玩 → 回来」这条主线已经能用，而且有几处比 muOS 强
-（1.4 秒开机、agent 控制、中文和拼音搜索、A/B 系统更新）。还没对齐的主要是：
+**整体大约 80%+**（已补齐最近玩过、排序、时长、多碟 `.m3u` 生成、合集、单游戏核心与 7 项常用参数 UI、存档管理、金手指逐项开关 UI、局域网联机 Netplay、原生 RetroAchievements 成就、随机挑选、`MENU + X` 游戏内状态提示、低电/休眠自动存档、开机自动建目录与模拟器核心管理页、主题、刮削、游戏内快捷菜单、存档共享、无障碍，见 [settings-parity.md](settings-parity.md)）。「开机 → 选游戏 → 玩 → 回来」这条主线已经完整，而且有几处比 muOS 强
+（1.4 秒开机、agent 控制、中文和拼音搜索、A/B 系统更新）。还没完全对齐的主要是：
 
-1. **游戏内体验**：muOS 自己写了 Libretro 播放器 Pickles；我们用的是原厂 32 位 RetroArch。
-   暂停菜单（MENU+SELECT）和静态 HUD 已经有了；实时电量/时钟叠加层还没有。作弊仍不启用，只是 `osctl cheats` 能列出旁边的 `.cht`。联机和成就仍在 RetroArch 自己的菜单里。
-2. **维护工具**：应用 → **维护** 有检查配置、清扫描缓存、清主题目录缓存、剩余空间、清除游玩记录、备份设置、重新扫描，步骤写在页面下方；`osctl task` 是同一套。剩余空间只报告。清除游玩记录会先确认。备份写到游戏卡 `Backup/`，不含日志和存档。不删 ROM、存档和收藏。仍然不做 fsck。网页不能备份。
-3. **生态**：PortMaster 的运行时已经打进镜像。应用 → PortMaster 只检查 bash / Python / SDL2 在不在，不安装、不启动；64 位窗口还没上机证实。局域网状态页（`osctl web`，端口 8765）能看状态，`/library` 和启动器里的「目录」能在 `Roms/` 下按文件夹看，不能走出这个根，也没有登录。实时电量/时钟叠加层仍然没有。
+1. **游戏内体验**：muOS 自己写了 Libretro 播放器 Pickles；我们用的是原厂 32 位 RetroArch（现支持 TF1/TF2 即插即用与一键自动提取）。暂停菜单（`MENU+SELECT`）、静态 HUD、`MENU + X` 实时电量/时钟/温度 OSD、低电提醒与休眠自动存档、金手指逐项开关 UI（`SCR_CHEATS`）、局域网联机 UI（`SCR_NETPLAY`）、原生 RetroAchievements UI（`SCR_CHEEVOS`）均已落地；常驻角落实时悬浮条仍需合成器。
+2. **维护与初始化工具**：首次开机自动建好全部 `Roms/`、`Bios/`、`Saves/`、`Screenshots/`、`Cheats/` 目录，支持游戏卡根目录放置 `tsuchi-runtime.tar.gz` 开机自动导入运行时；应用 → **模拟器核心** 可查看 16 个主流机种核心状态、一键初始化目录与跳转 BIOS 检查；应用 → **维护** 提供检查配置、清缓存、剩余空间、清除游玩记录、备份/恢复与重扫。仍然不做 fsck。网页不能备份。
+3. **生态**：PortMaster 的运行时已经打进镜像。应用 → PortMaster 目前检查 bash / Python / SDL2 是否就绪；64 位窗口还没上机证实。局域网控制台（`osctl web`，端口 8765）已升级为双语深色仪表盘（设备、电量、机种分布、常玩榜单、截图画廊、成就/联机状态、只读游戏库 `/library` 与安全维护按钮）。
 
 ## 逐项对照
 
 ### 1. 前端 / 导航
 | muOS | TsuchiOS | 说明 |
 |---|---|---|
-| 按目录浏览所有卡和 U 盘 | ✅ 本轮 | 应用 → 目录：在 `Roms/` 里进子文件夹。A 打开文件夹；ROM 用该机种目录的核心启动（含子文件夹）。`osctl games` 同样列出下面两层。`osctl counts` 和 `GET /api/counts` 按机种文件夹汇总数量，两张卡上的同名目录加在一起。不是游戏扩展名的文件不启动、也不计入。不浏览 ROM 根以外的路径 |
+| 按目录浏览所有卡和 U 盘 | ✅ | 应用 → 目录：在 `Roms/` 里进子文件夹。A 打开文件夹；ROM 用该机种目录的核心启动（含子文件夹）。`osctl games` 同样列出下面两层。`osctl counts` 和 `GET /api/counts` 按机种文件夹汇总数量，两张卡上的同名目录加在一起。不是游戏扩展名的文件不启动、也不计入。不浏览 ROM 根以外的路径 |
 | 搜索 | ✅ | 拼音、首字母、别名搜索，比 muOS 更适合中文库。隐藏的游戏不出现。打开「只显示收藏」时只搜收藏。目录浏览仍能打开隐藏的文件 |
 | 收藏 / 合集（Collection） | ✅ | 收藏 +「只显示收藏」；最多 8 个自定义合集，按 ROM 路径存。`osctl fav` 读 `fav.txt`。启动器按 `fav.txt` 恢复收藏。ROM 已经不在卡上的路径会留在 `fav.txt` 里，游戏库检查的失效记录能看到，按 A 清掉。把文件放回后，星标还在。游戏选项 → 隐藏，或 `osctl hide add`，把一款从游戏列表拿掉（`hidden.txt`）。应用 → 已隐藏，或 `osctl ui screen hidden`，按 A 放回。目录浏览仍可打开。不删文件 |
-| 历史（Previously Played） | ✅ 本轮 | 「最近」放在 rail 最前面，按游玩记录。应用 → 最近加入，或 `osctl ui screen added`，另按文件修改时间列出 ROM，新的在前，不是游玩记录，不删除。`osctl added` 和 `GET /api/added` 是同一份。设置 → 游戏 → 开机进入上次游戏（`boot_last`，默认关）在重新开机后打开上次玩的 ROM；退出游戏回到启动器，不会再自动打开 |
-| 排序（字母 / 最近 / 最常玩） | ✅ 本轮 | 设置 → 排序：名称（英文不区分大小写，中文按拼音）/ 最近玩 / 玩得最久 |
-| 随机（Shuffle） | ✅ 本轮 | 游戏列表里按 SELECT 跳到当前列表的随机一款。应用 → 随机挑选，或 `osctl ui screen pick`，可在全部 / 还没玩过 / 玩得最少之间切换，X 再抽，A 启动 |
+| 历史（Previously Played） | ✅ | 「最近」放在 rail 最前面，按游玩记录。应用 → 最近加入，或 `osctl ui screen added`，另按文件修改时间列出 ROM，新的在前，不是游玩记录，不删除。`osctl added` 和 `GET /api/added` 是同一份。设置 → 游戏 → 开机进入上次游戏（`boot_last`，默认关）在重新开机后打开上次玩的 ROM；退出游戏回到启动器，不会再自动打开 |
+| 排序（字母 / 最近 / 最常玩） | ✅ | 设置 → 排序：名称（英文不区分大小写，中文按拼音）/ 最近玩 / 玩得最久 |
+| 随机（Shuffle） | ✅ | 游戏列表里按 SELECT 跳到当前列表的随机一款。应用 → 随机挑选，或 `osctl ui screen pick`，可在全部 / 还没玩过 / 玩得最少之间切换，X 再抽，A 启动 |
 | 翻页跳转 | ✅ | ←→ 整页翻；L2/R2 跳到上一个/下一个字母组（名称排序按拼音分组，中文和英文混排）。`osctl ui letter M` 直接跳到该组 |
-| 多文件游戏当作一项（m3u/cue/gdi 自动隐藏子文件） | ✅ 本轮 | 扫描时读 .m3u/.cue/.gdi，隐藏它们引用的文件，只留播放列表这一项。应用 → 多碟列表，或 `osctl playlist`，找出还没有 `.m3u` 的 Disc 1 / Disc 2 组合；A 或 `osctl playlist make` 写入播放列表，不删碟片。应用 → 游戏库检查，或 `osctl ui screen library`，在机器上列出同名 ROM、播放列表缺的文件，以及游玩记录、收藏、隐藏列表、合集里已经不在的路径。**A** 只清掉失效记录。`osctl dupes` 列出折成同一个名字的 ROM。`osctl missing` 和 `GET /api/missing` 列出播放列表点名、但同目录里没有的文件。`osctl stale` 列出失效记录。都不删 ROM。`osctl tracks <列表>` 和 `GET /api/tracks?path=` 列出列表里的每一项，并标出文件在不在。名字里的 `..` 会被忽略 |
-| 游戏列表 + 封面预览 | ✅ 本轮重做 | 左边名字、右边封面，没有封面就不画。`osctl sidecar` 和 `GET /api/sidecar` 列出旁边没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，打包封面仍可能有图 |
+| 多文件游戏当作一项（m3u/cue/gdi 自动隐藏子文件） | ✅ | 扫描时读 .m3u/.cue/.gdi，隐藏它们引用的文件，只留播放列表这一项。应用 → 多碟列表，或 `osctl playlist`，找出还没有 `.m3u` 的多碟组合（支持 `(Disc N)` / `[Disc N]` / `第N碟` / `盘N`）；A 或 `osctl playlist make` 写入播放列表，不删碟片。应用 → 游戏库检查列出同名 ROM、缺失碟片与失效记录 |
+| 游戏列表 + 封面预览 | ✅ | 左边名字、右边封面，没有封面就不画。`osctl sidecar` 和 `GET /api/sidecar` 列出旁边没有 `Imgs/<名字>.png` 的 ROM。不读 `covers.pack`，打包封面仍可能有图 |
 
 ### 2. 模拟
 | muOS | TsuchiOS | 说明 |
 |---|---|---|
-| Libretro 播放器（Pickles） | ◐ | 原厂 32 位 RetroArch + 91 个核心，Mali GPU 硬件 GL；游戏内 **MENU+SELECT** 打开暂停式快捷菜单（存档/截图/退出，继续时读档），实时叠加层仍未做 |
-| 按机种 / 目录 / 单个游戏指定核心 | ✅ | 机种默认核心 + 游戏选项（X）里按单个游戏覆盖，存在 `<config>/game-cores.txt`，`play.sh` 读同一份。`osctl overrides` 和 `GET /api/overrides` 列出这份文件。核心名必须是普通名字，路径里有 `..` 的行会丢掉。不启动游戏 |
-| 单游戏设置（governor、视频线程等） | ◐ | 每个游戏可用 `osctl gov set` 记下省电/均衡/性能，`play.sh` 在启动时写入 CPU governor。`osctl vthread set <rom> 0|1` 记下 RetroArch 的 `video_threaded`。`osctl iscale set <rom> 0|1` 记下整数缩放（`video_scale_integer`）。`osctl amute set <rom> 0|1` 记下静音（`audio_mute`，1 是静音）。`osctl vsmooth set <rom> 0|1` 记下双线性过滤（`video_smooth`，0 是锐利像素，1 是模糊）。`osctl rewind set <rom> 0|1` 记下回溯（`rewind_enable`，0 关，1 开）。`osctl ffwd set <rom> 0|2|3|4|5` 记下快进上限（`fastforward_ratio`，0 是不限，2–5 是几倍；按住快进时才用，开局不会自动加速）。`osctl gvol set <rom> <-12..12>` 记下音量偏移（`audio_volume`，单位分贝；0 也会记下，没有记录才沿用 RetroArch）。不改启动器音量。`osctl aspect set <rom> 0|1|5|22` 记下画面比例（`aspect_ratio_index`：0 是 4:3，1 是 16:9，5 是 1:1，22 是核心自己的比例）。不改整数缩放。`osctl rotate set <rom> 0|1|2|3` 记下画面旋转（`video_rotation`：0 不转，1 是顺时针 90 度，2 是 180 度，3 是 270 度）。不改画面比例。`osctl ahead set <rom> 0|1|2|3|4` 记下提前运行（0 关闭 `run_ahead_enabled`，1–4 同时写 `run_ahead_frames`）。不开启第二核心实例。`osctl fdelay set <rom> 0..8` 记下帧延迟（`video_frame_delay`，单位毫秒；0 也会记下）。不改提前运行。`osctl asave set <rom> 0|1|2|3` 记下这一款的自动存档和启动续玩（0 都关，1 只在退出时存，2 只在启动时读，3 都开），盖过全局开关。没有记录就沿用全局设置。不删存档。`osctl crop set <rom> 0|1` 记下过扫描（`video_crop_overscan`：0 保留整幅，1 裁掉边缘）。不改画面比例。`osctl latency set <rom> 32|64|96|128` 记下音频延迟（`audio_latency`，单位毫秒）。不改音量和静音。`osctl vsync set <rom> 0|1` 记下垂直同步（`video_vsync`：0 关，1 开）。不改过扫描和音频延迟。`osctl audsync set <rom> 0|1` 记下音频同步（`audio_sync`：0 关，1 开）。不改音频延迟和垂直同步。`osctl bfi set <rom> 0|1` 记下黑帧插入（`video_black_frame_insertion`：0 关，1 在两帧之间插一帧黑）。不改垂直同步和音频同步。`osctl rstep set <rom> 1|2|4|6|8` 记下回溯步长（`rewind_granularity`，单位帧）。不改回溯开关。`osctl ffskip set <rom> 0|1` 记下快进跳帧（`fastforward_frameskip`：0 不跳，1 快进时跳帧）。不改快进倍数。`osctl hsync set <rom> 0|1|2|3` 记下硬同步（0 关闭 `video_hard_sync`，1–3 同时写 `video_hard_sync_frames`）。不改垂直同步。`osctl arate set <rom> 44100|48000` 记下采样率（`audio_out_rate`，单位赫兹）。不改延迟、音量、静音和音频同步。`osctl chain set <rom> 2|3` 记下交换链张数（`video_max_swapchain_images`：2 延迟更低，3 更顺）。不改垂直同步和硬同步。`osctl sindex set <rom> 0|1` 记下存档槽是否递增（`savestate_auto_index`：0 停在当前槽，1 每次存档后进下一槽）。不改自动存档和启动续玩，不删存档。`osctl skew set <rom> 0|2|5|10` 记下时序容差（`audio_max_timing_skew`，5 是 0.05）。不改延迟、采样率和音频同步。`osctl sram set <rom> 0|10|30|60|300` 记下记忆体自动保存间隔（`autosave_interval`，单位秒；0 也会记下，表示不按定时器写入）。不改即时存档的自动存、启动续玩和槽位递增，不删存档。`osctl vswap set <rom> 1|2|3|4` 记下交换间隔（`video_swap_interval`：1 每次刷新换一帧，2、3、4 隔那么多次）。不改垂直同步、硬同步和交换链张数。`osctl ipoll set <rom> 0|1|2` 记下输入轮询（`input_poll_type_behavior`：0 提前，1 正常，2 延后）。不改帧延迟、提前运行和硬同步。`osctl rbuf set <rom> 10|20|50|100` 记下回溯缓冲（`rewind_buffer_size`，单位兆字节）。不改回溯开关和回溯步长。`osctl resamp set <rom> 0|1` 记下重采样（`audio_resampler`：0 是 sinc，1 是 nearest）。不改延迟、采样率、音频同步、音量和静音。`osctl mlat set <rom> 1|2|3` 记下最大帧延迟（`video_max_frame_latency`：1 队列最短，3 等更久）。不改垂直同步、硬同步、交换间隔、交换链和帧延迟。`osctl tper set <rom> 2|4|6|8|10` 记下连发间隔（`input_turbo_period`，单位帧）。不改连发模式，不绑定连发键。`osctl rctl set <rom> 0|1` 记下动态码率（`audio_rate_control`：0 关，1 开）。不改音频同步、延迟、采样率、重采样、时序容差、音量和静音。`osctl fdauto set <rom> 0|1` 记下自动帧延迟（`video_frame_delay_auto`：0 关，1 开）。不改手动帧延迟、最大帧延迟、提前运行和硬同步。`osctl tmode set <rom> 0|1|2` 记下连发模式（`input_turbo_mode`：0 按住，1 单键，2 切换）。不改连发间隔，不绑定连发键。没有记录就沿用 RetroArch 自己的设置。实时画面叠加层仍未做 |
-| 存档（多槽位、截图预览） | ✅ | 游戏选项（X）里列出 `.stateN` 槽位、时间和缩略图。左/右换槽，A 打开存档管理：预览、从该槽启动、删除（先确认）、恢复到槽 0。`osctl saves <rom>` 列出槽位；`osctl saves delete` / `copy` 删除或复制。不下载存档，不删记忆档。需要 BIOS 的机种在「开始游戏」行标红。应用 → 固件检查，或关于页按 Y，列出 PS、PCE CD、Sega CD、Saturn、3DO、PCFX、NeoCD、NDS 缺了哪些文件。`osctl bios`、`osctl ui screen bios` 和 `GET /api/bios` 是同一份。不下载、不阻止启动 |
+| Libretro 播放器（Pickles） | ◐ | 原厂 32 位 RetroArch + 91 个核心，Mali GPU 硬件 GL；支持 TF1 与 TF2 即插即用及一键提取脚本（`make_runtime.sh --image --push/--card`）；内置 **应用 → 模拟器核心**（`SCR_CORES`）展示就绪状态与一键目录初始化；游戏内 **MENU+SELECT** 打开快捷菜单、**MENU+X** 弹出实时电量/时钟/温度 OSD |
+| 按机种 / 目录 / 单个游戏指定核心 | ✅ | 机种默认核心 + 游戏选项（X）里按单个游戏覆盖，存在 `<config>/game-cores.txt`，`play.sh` 读同一份。`osctl overrides` 和 `GET /api/overrides` 列出这份文件 |
+| 单游戏设置（governor、视频线程等） | ✅ | 游戏选项（X）内置可滚动微调面板（CPU 性能 / 画面比例 / 整数缩放 / 像素平滑 / 回溯 / 自动续玩 / 多线程视频），另通过 `osctl` 与 `play.sh` 支持完整 25+ 项单游戏 RetroArch 覆盖 |
+| 存档（多槽位、截图预览） | ✅ | 游戏选项（X）里列出 `.stateN` 槽位、时间和缩略图。左/右换槽，A 打开存档管理（`SCR_SAVEMGR`）：预览、从该槽启动、删除（先确认）、恢复到槽 0。BIOS 文件可直接放在游戏卡 `Bios/` 目录，启动时自动与原厂固件合并；应用 → 固件检查或核心页按 Y 随时查看缺失项 |
 | 滤镜 / 遮罩 | ✅ | 每个机种有默认设置（`shaders.conf`），RetroArch 里可以改 |
-| 作弊、IPS/BPS 软补丁、联机、成就 | ◐ | RetroArch 自带作弊、联机和成就。`osctl patches` 和 `GET /api/patches` 只列出 ROM 旁边同名的 `.ips` / `.bps`。`osctl cheats` 和 `GET /api/cheats` 只列出旁边同名的 `.cht`。不读取文件内容，不启用作弊，不应用补丁，不启动游戏 |
-| PSP / NDS 独立模拟器 | ✅ | 原厂 PPSSPP / Drastic（应用页） |
+| 作弊、IPS/BPS 软补丁、联机、成就 | ✅ | 游戏选项 → 金手指（`SCR_CHEATS`）直接解析并逐项开关同目录 `.cht` 文件，`play.sh` 启动时自动载入；设置 → 游戏 → 局域网联机（`SCR_NETPLAY`）支持主机/客户端/端口/延迟帧/观战配置；设置 → 游戏 → 复古成就（`SCR_CHEEVOS`）原生配置 RetroAchievements 账号与硬核模式（0600 权限）；`osctl patches` 列出同目录 `.ips`/`.bps` |
+| PSP / NDS 独立模拟器 | ✅ | 原厂 PPSSPP / Drastic（应用页，核心管理页显示就绪状态） |
 
 ### 3. 封面和元数据
 | muOS | TsuchiOS | 说明 |

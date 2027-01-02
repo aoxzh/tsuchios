@@ -149,6 +149,7 @@ void ui_open_screen(App*a,int sc){
         ui_savemgr_open(a, SCR_APPS); break;
     case SCR_PLAYLIST: ui_m3u_open(a); break;
     case SCR_PICK: ui_pick_open(a); break;
+    case SCR_CORES: ui_cores_open(a, SCR_INSTALLED); break;
     case SCR_GAMEINFO:
         if(a->list&&a->nlist>0){ a->opt_game=a->list[a->list_pos]; ui_game_info(a); }
         else ui_show_toast(a,"没有选中的游戏");
@@ -578,7 +579,7 @@ static void apps_scan(App*a){
     app_add(a,"随机挑选","全部 / 没玩过 / 玩得最少","@pick","sm_game.png");
     app_add(a,"设置向导","语言 / 网络 / 时间 / 游戏库","@setup","sm_settings.png");
     app_add(a,"截图","查看已保存的画面","@shot","ap_image.png");
-    app_add(a,"模拟器核心","TF1 卡上的 libretro 核心","@cores","sm_game.png");
+    app_add(a,"模拟器核心","查看核心状态、安装指引与目录初始化","@cores","sm_game.png");
     app_add(a,"维护","检查、清缓存、重新扫描","@tasks","sm_settings.png");
     app_add(a,"网页状态","局域网状态页 · 8765","@web","sm_system.png");
     app_add(a,"目录","按文件夹浏览 ROM","@browse","sm_files.png");
@@ -726,13 +727,11 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@m3u")){ ui_m3u_open(a); return; }
     if(!strcmp(run,"@pick")){ ui_pick_open(a); return; }
     if(!strcmp(run,"@shot")){ shots_open(a); return; }
-    if(!strcmp(run,"@cores")){
-        ui_show_toast(a,tr("TF1 核心: %d 个"),cores_installed_count());
-        return;
-    }
+    if(!strcmp(run,"@cores")){ ui_cores_open(a, SCR_INSTALLED); return; }
     if(!strcmp(run,"@reload")){ settings_save(a); fav_save(a); exit(0); }
     run_cmd_inline(a,run);
 }
+void ui_bios_open(App *a, int back){ bios_open(a, back); }
 void ui_return_installed(App *a){
     if(a->app_count<=0) apps_scan(a);
     a->screen=SCR_INSTALLED;
@@ -3142,6 +3141,7 @@ void ui_render(App*a){
         else if(a->screen==SCR_SAVEMGR){ ui_draw_savemgr(a); }
         else if(a->screen==SCR_PLAYLIST){ ui_draw_m3u(a); }
         else if(a->screen==SCR_PICK){ ui_draw_pick(a); }
+        else if(a->screen==SCR_CORES){ ui_draw_cores(a); }
         else if(a->screen==SCR_SCRAPE){ draw_scrape(a); }
     }
 }
@@ -4233,6 +4233,7 @@ void ui_key(App*a,int key,int down){
     }
     if(a->screen==SCR_PLAYLIST){ ui_m3u_key(a,key); return; }
     if(a->screen==SCR_PICK){ ui_pick_key(a,key); return; }
+    if(a->screen==SCR_CORES){ ui_cores_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){
         int old=a->grid_sel;
         if(key==K_LEFT)a->grid_sel--; else if(key==K_RIGHT)a->grid_sel++;

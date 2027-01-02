@@ -144,7 +144,7 @@ typedef enum { SCR_HOME = 0, SCR_SETTINGS = 1, SCR_SYSTEMS = 2, SCR_CONFIRM = 3,
                SCR_ADDED = 34, SCR_SHOTS = 35, SCR_HIDDEN = 36, SCR_LIBRARY = 37,
                SCR_CHEEVOS = 38, SCR_CHEATS = 39, SCR_NETPLAY = 40,
                SCR_SAVEMGR = 41, SCR_PLAYLIST = 42, SCR_PICK = 43,
-               SCR_COUNT = 44 } Screen;
+               SCR_CORES = 44, SCR_COUNT = 45 } Screen;
 enum {
     K_UP = 2001, K_DOWN, K_LEFT, K_RIGHT,
     K_A = 2010, K_B, K_X, K_Y, K_L, K_R, K_START, K_SELECT, K_MODE,
@@ -582,6 +582,17 @@ int pm_need_count(void);
 const char *pm_need_path(int i);
 int pm_need_ok(const char *root, int i);
 int pm_ready(const char *root);
+/* Emulator runtime probing and games-card folder scaffold (src/runtime.c). */
+typedef struct {
+    int ready;
+    int core_count;
+    int has_ppsspp;
+    int has_drastic;
+    char root[320];
+} RuntimeInfo;
+int runtime_probe(const char *override_root, RuntimeInfo *out);
+int runtime_core_present(const char *root, const char *core_name);
+int runtime_init_dirs(const char *card_root);
 int game_find_rom(App *a, const char *rom);
 /* LAN status page. No authentication. POST is limited to check, clear-scan
  * and clear-catalog. seconds<=0 runs until the process is killed. */

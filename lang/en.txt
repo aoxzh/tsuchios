@@ -162,7 +162,6 @@ SSH 服务	SSH
 截图	Screenshot
 查看已保存的画面	View saved pictures
 模拟器核心	Emulator cores
-TF1 卡上的 libretro 核心	libretro cores on card 1
 重启前端	Restart launcher
 重新加载 tsuchi	Reload tsuchi
 原厂 32 位模拟器	Stock 32-bit emulators
@@ -523,7 +522,6 @@ A 开启后，本机存档可通过局域网下载	A starts sharing; saves are d
 完成	Done
 开始使用	Start using it
 %d 款 / %d 机种	%d games / %d systems
-语言可以随时在 设置 → 语言 改；网络和时间也都在设置里。	Language can be changed in Settings → Language; network and time live there too.
 SSH 已开启	SSH on
 SSH 已关闭	SSH off
 SSH 入口	SSH
@@ -569,7 +567,6 @@ START 配对	START pair
 <本机 IP>	<device IP>
 <本机IP>	<device IP>
 START 保存	START save
-TF1 核心: %d 个	TF1 cores: %d
 TXT 书籍 · 书架	TXT books - shelf
 TsuchiOS 不内置在线商店	TsuchiOS has no built-in store
 gamelist/截图缓存	gamelist/screenshot cache
@@ -807,3 +804,21 @@ CPU 性能	CPU mode
 恢复到槽 0	Restore to slot 0
 已经是槽 0	Already slot 0
 已恢复到槽 0	Restored to slot 0
+查看核心状态、安装指引与目录初始化	Core readiness, setup guide, and folder init
+已就绪 · %d 个核心	Ready · %d cores
+未安装 · 按 A 查看	Not installed · Press A
+语言、网络、时间与模拟器状态都可以随时在设置或应用里查看。	Language, Wi-Fi, time, and cores can always be changed in Settings or Apps.
+已就绪 · %d 个核心 · %s	Ready · %d cores · %s
+未检测到模拟器运行时	Emulator runtime not detected
+RetroArch 运行时已就绪（共 %d 个核心）	RetroArch runtime ready (%d cores)
+位置: %s · 独立应用: PPSSPP %s / Drastic %s	Path: %s · Standalone: PPSSPP %s / Drastic %s
+按 X 可一键补齐 Roms / Bios / Saves 目录，按 Y 检查 BIOS 固件	Press X to create Roms / Bios / Saves folders, Y to check BIOS
+尚未安装模拟器运行时	Emulator runtime not installed yet
+最简方式：把 stock/ 或 tsuchi-runtime.tar.gz 放到游戏卡根目录重启	Easiest: copy stock/ or tsuchi-runtime.tar.gz to SD card root and reboot
+电脑一键脚本：make_runtime.sh --image <原厂镜像> --push tsuchi.local	One-command PC script: make_runtime.sh --image <stock.img> --push tsuchi.local
+已就绪	Ready
+未安装	Missing
+初始化目录	Init folders
+已创建 %d 个游戏与固件目录	Created %d Roms / Bios folders
+所有默认目录已存在	All default folders already exist
+未找到可写的游戏卡	No writable games card found

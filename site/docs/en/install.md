@@ -48,20 +48,24 @@ osctl update <url-or-file> --reboot
 
 If your rootfs is already up to date and you only want a newer launcher or assets, use `-pack.zip` with the same sequence: `osctl syscard rw`, copy files onto `/mnt/system`, `osctl syscard ro`, and `osctl frontend restart`.
 
-## Stock RetroArch runtime
+## One-command emulator runtime setup (all 91 cores at once)
 
-The release image does not redistribute RetroArch, libretro cores, ROMs, or vendor binaries. The tested runtime is the 32-bit RetroArch build from the community Anbernic H700 Stock OS Modification:
+The release image does not redistribute RetroArch, libretro cores, ROMs, or vendor binaries — however, **you never need to install emulators one by one**. See the [5-Minute Quickstart](quickstart.md) for the shortest walkthrough, or run one automated command on a community Anbernic H700 Stock OS Modification image:
 
 - [Anbernic-H700-RG-xx-StockOS-Modification releases](https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification/releases)
 - Official firmware: <https://win.anbernic.com/download/>
 
-On Linux or WSL, mount the stock rootfs and appfs, then extract the runtime:
+On Linux or WSL, `--image` automatically detects the partitions inside the `.img` / `.img.gz` / `.img.xz` / `.zip`, extracts RetroArch + 91 cores + shaders + PPSSPP/Drastic, and installs in one step:
 
 ```sh
-bash tools/stock/make_runtime.sh --root /mnt/stock --appfs /mnt/appfs
+# Extract and push straight to the handheld over SSH (handles syscard rw/ro + folder init)
+sudo bash tools/stock/make_runtime.sh --image <stock-image> --push tsuchi.local
+
+# Or write directly to an SD card in your card reader (TF2 drop-in works without SSH)
+sudo bash tools/stock/make_runtime.sh --image <stock-image> --card /media/$USER/TSUCHIOS
 ```
 
-Copy the resulting `work/stock/` directory to `/mnt/system/stock/` on TF1. Stock apps like PPSSPP and Drastic only show up in the Apps list when their binaries are actually present on the card.
+If you already have an extracted `stock/` folder or a `tsuchi-runtime.tar.gz` archive, drop it onto the root of your games card (TF2): `stock/` works immediately without touching read-only TF1, and `tsuchi-runtime.tar.gz` auto-imports on next boot. User BIOS files go straight into `Bios/` on your games card.
 
 ## Partition & folder layout
 

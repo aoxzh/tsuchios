@@ -57,6 +57,7 @@ static const ScreenDef SCREENS[] = {
     {SCR_SAVEMGR,    "savemgr",   NULL,    1},
     {SCR_PLAYLIST,   "playlist",  NULL,    1},
     {SCR_PICK,       "pick",      NULL,    1},
+    {SCR_CORES,      "cores",     NULL,    1},
 };
 
 #define SCREEN_N ((int)(sizeof(SCREENS) / sizeof(SCREENS[0])))

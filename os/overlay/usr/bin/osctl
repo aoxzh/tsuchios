@@ -130,7 +130,7 @@ cmd_doctor() {
 	fails=$(readf /run/os-frontend-fails)
 	[ "${fails:-0}" -lt 3 ] 2>/dev/null || add error "launcher failed $fails times in a row"
 	grep -q ' /data ext4 ' /proc/mounts || add error "/data is not the ext4 data partition: nothing persists this boot"
-	[ -d /mnt/system/stock/deep/retro ] || add warn "stock RetroArch runtime missing on the system card"
+	[ -d /mnt/system/stock/deep/retro ] || [ -d /mnt/sdcard/stock/deep/retro ] || add warn "stock RetroArch runtime missing (copy stock/ to TF1 or TF2)"
 	[ -n "$(wlan_ip)" ] || add warn "no Wi-Fi address"
 	grep -qs '^[[:space:]]*ssh_password[[:space:]]*=' /mnt/system/baseos.conf \
 		|| add warn "SSH still uses the default password; set ssh_password= in baseos.conf"
@@ -193,12 +193,20 @@ cmd_counts() {
 }
 cmd_shots() {
 	bin=$(launcher_bin) || die "launcher binary not found on the cards"
-	dir=${TSUCHI_SHOTS:-/mnt/sdcard/tsuchi/screenshots}
+	if [ -n "${TSUCHI_SHOTS:-}" ]; then
+		dir=$TSUCHI_SHOTS
+	elif [ -d /mnt/sdcard/Screenshots ]; then
+		dir=/mnt/sdcard/Screenshots
+	elif [ -d /mnt/sdcard/tsuchi/screenshots ]; then
+		dir=/mnt/sdcard/tsuchi/screenshots
+	else
+		dir=/mnt/sdcard/Screenshots
+	fi
 	case "$dir" in *..*) die "bad screenshot directory" ;; esac
 	"$bin" --shots "$dir"
 }
 cmd_shot() {
-	dir=/mnt/sdcard/screenshots
+	dir=/mnt/sdcard/Screenshots
 	[ -w /mnt/sdcard ] || dir=/tmp
 	mkdir -p "$dir" 2>/dev/null
 	stamp=$(date +%Y%m%d-%H%M%S 2>/dev/null || echo now)
@@ -1645,7 +1653,7 @@ cmd_apps() {
 # stock/deep/retro/cores (play.sh's authority); Emus/h700 covers the stock OS
 # layout and a games card that carries its own Emus tree.
 cmd_cores() {
-	for d in /mnt/system/stock/deep/retro/cores /mnt/vendor/deep/retro/cores \
+	for d in /mnt/system/stock/deep/retro/cores /mnt/sdcard/stock/deep/retro/cores /mnt/vendor/deep/retro/cores \
 	         /mnt/system/Emus/h700 /mnt/sdcard/Emus/h700; do
 		[ -d "$d" ] || continue
 		for f in "$d"/*.so; do
@@ -1654,13 +1662,103 @@ cmd_cores() {
 	done | sort -u
 }
 
+cmd_runtime() {
+	sub=${1:-status}; shift 2>/dev/null || :
+	case "$sub" in
+		status)
+			rt_path=
+			for d in /mnt/system/stock /mnt/sdcard/stock /mnt/vendor; do
+				[ -x "$d/deep/retro/retroarch" ] && { rt_path=$d; break; }
+			done
+			n_cores=$(cmd_cores | wc -l | tr -d ' ')
+			printf '{"ready":%s,"path":%s,"cores":%s,"ppsspp":%s,"drastic":%s,"roms_dir":%s,"bios_dir":%s}\n' \
+				"$([ -n "$rt_path" ] && echo true || echo false)" \
+				"$(js "$rt_path")" "$(jnum "$n_cores")" \
+				"$(jbool test -d "${rt_path:-/nonexistent}/deep/ppsspp")" \
+				"$(jbool test -d "${rt_path:-/nonexistent}/deep/drastic")" \
+				"$(jbool test -d /mnt/sdcard/Roms)" \
+				"$(jbool test -d /mnt/sdcard/Bios)"
+			;;
+		init-dirs)
+			root=${1:-/mnt/sdcard}
+			case "$root" in *..*) die "bad target path" ;; esac
+			[ -d "$root" ] || die "directory not found: $root"
+			audit runtime init-dirs "$root"
+			created=0
+			for _sys in FC SFC GB GBC GBA MD PS PSP NDS N64 PCE PCECD SEGACD \
+			            NEOGEO ARCADE FBNEO DREAMCAST SATURN PORTS; do
+				if [ ! -d "$root/Roms/$_sys" ]; then
+					mkdir -p "$root/Roms/$_sys" || die "cannot create $root/Roms/$_sys"
+					created=$((created + 1))
+				fi
+			done
+			for _d in Bios Saves Screenshots Cheats; do
+				if [ ! -d "$root/$_d" ]; then
+					mkdir -p "$root/$_d" || die "cannot create $root/$_d"
+					created=$((created + 1))
+				fi
+			done
+			printf '{"ok":true,"root":%s,"created":%s}\n' "$(js "$root")" "$(jnum "$created")"
+			;;
+		import)
+			src=${1:-}
+			if [ -z "$src" ]; then
+				for cand in /mnt/sdcard/tsuchi-runtime.tar.gz /mnt/sdcard/tsuchi-runtime.tgz /mnt/sdcard/tsuchi-runtime.zip /mnt/sdcard/stock; do
+					[ -e "$cand" ] && { src=$cand; break; }
+				done
+			fi
+			[ -n "$src" ] && [ -e "$src" ] || die "no runtime archive or stock/ folder found on /mnt/sdcard"
+			case "$src" in *..*) die "bad source path" ;; esac
+			audit runtime import "$src"
+			dst=/mnt/system/stock
+			need_ro=0
+			if mountpoint -q /mnt/system 2>/dev/null; then
+				cmd_syscard rw >/dev/null 2>&1 && need_ro=1
+			fi
+			if [ ! -w /mnt/system ]; then
+				dst=/mnt/sdcard/stock
+			fi
+			tmp=/tmp/tsuchi-rt-import
+			rm -rf "$tmp" && mkdir -p "$tmp"
+			if [ -d "$src" ]; then
+				if [ -x "$src/deep/retro/retroarch" ]; then
+					rm -rf "$dst" && mkdir -p "$dst" && cp -r "$src/." "$dst/" || { [ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1; die "copy failed"; }
+				else
+					[ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1
+					die "not a valid stock/ directory (missing deep/retro/retroarch)"
+				fi
+			else
+				case "$src" in
+					*.tar.gz|*.tgz) tar -xzf "$src" -C "$tmp" || { rm -rf "$tmp"; [ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1; die "tar extract failed"; } ;;
+					*.zip) unzip -oq "$src" -d "$tmp" || { rm -rf "$tmp"; [ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1; die "unzip failed"; } ;;
+					*) rm -rf "$tmp"; [ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1; die "unsupported archive format: $src" ;;
+				esac
+				found=
+				[ -x "$tmp/stock/deep/retro/retroarch" ] && found="$tmp/stock"
+				[ -z "$found" ] && [ -x "$tmp/deep/retro/retroarch" ] && found="$tmp"
+				if [ -z "$found" ]; then
+					rm -rf "$tmp"
+					[ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1
+					die "archive does not contain deep/retro/retroarch"
+				fi
+				rm -rf "$dst" && mkdir -p "$dst" && cp -r "$found/." "$dst/"
+				rm -rf "$tmp"
+			fi
+			sync
+			[ "$need_ro" = 1 ] && cmd_syscard ro >/dev/null 2>&1 || true
+			printf '{"ok":true,"installed_to":%s,"cores":%s}\n' "$(js "$dst")" "$(jnum "$(cmd_cores | wc -l | tr -d ' ')")"
+			;;
+		*) usage "runtime status|init-dirs [dir]|import [archive-or-dir]" ;;
+	esac
+}
+
 HELP='info                         device, cards, battery, Wi-Fi, services (JSON)
 doctor                       health check and evidence; run this first (JSON)
 logs boot|frontend|agent|kernel [n]   persistent logs (boot = startup trail)
 cards                        card layout, mounts, free space (JSON)
 ui state                     launcher page and selection (JSON)
 ui key <k> [k...]            up down left right a b x y l r l2 r2 start select mode volup voldown esc
-ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos cheats netplay savemgr playlist pick
+ui screen <page>             home apps systems net bt ssh info about system settings search installed ai setup switcher gameinfo gameopts themes scrape quickmenu saveshare keymap hotkeys time power collpick store tasks browse pmcheck bios added shots hidden library cheevos cheats netplay savemgr playlist pick cores
 ui letter <A-Z|#>            jump the current game list to that letter (pinyin). # is digits and symbols
 ui launch <text>             start the first game whose title matches
 ui open <app>                run an app from the apps page
@@ -1674,6 +1772,7 @@ game status|save|load|shot|menu|pause|fast|reset|exit   in-game quick actions (R
 save status|on [port]|off|peer <host[:port]>|pc <host[:port]>|send <host[:port]> <file>   LAN save sharing (HTTP 8787)
 cheevos status|on|off|hardcore <0|1>|user <name>|pass <pw>   RetroAchievements account (mode 0600)
 netplay status|off|host|client <ip>|port <n>|nick <name>|frames <0-10>|spectator <0|1>   LAN Netplay
+runtime status|init-dirs|import [path]   check emulators, create Roms/Bios/Saves dirs, or import runtime
 apps | cores                 discovered apps and libretro cores
 shot [file]                  screenshot: BMP via the launcher, raw fb0 without it (JSON)
 shots                        saved screenshots, newest first: seconds<TAB>name. No image bytes
@@ -2029,6 +2128,7 @@ case "$cmd" in
 	save|saves) cmd_save "$@" ;;
 	cheevos) cmd_cheevos "$@" ;;
 	netplay) cmd_netplay "$@" ;;
+	runtime) cmd_runtime "$@" ;;
 	apps) cmd_apps ;;
 	cores) cmd_cores ;;
 	guide) cat "$AGENTS_MD" 2>/dev/null || die "missing $AGENTS_MD" ;;

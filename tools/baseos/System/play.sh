@@ -93,7 +93,7 @@ esac
 # the per-system core table lives in one place.
 if [ "$MODE" = list ]; then
     _stock=
-    for d in "$CARD/stock" /mnt/system/stock /mnt/vendor; do
+    for d in "$CARD/stock" /mnt/system/stock /mnt/sdcard/stock /mnt/vendor; do
         [ -x "$d/deep/retro/retroarch" ] && { _stock="$d"; break; }
     done
     [ -n "$_stock" ] || exit 0
@@ -1060,13 +1060,38 @@ shader_args() {
 	return 0
 }
 
-# --- runtime 1: stock 32-bit RetroArch on card 1 -----------------------------
+# --- runtime 1: stock 32-bit RetroArch on TF1 or drop-in TF2 ----------------
 # run.sh owns the loader/LD_LIBRARY_PATH/HOME setup; play.sh only picks a core.
 STOCK=""
-for d in "$CARD/stock" /mnt/system/stock /mnt/vendor; do
+for d in "$CARD/stock" /mnt/system/stock /mnt/sdcard/stock /mnt/vendor; do
     [ -x "$d/deep/retro/retroarch" ] && { STOCK="$d"; break; }
 done
 if [ -n "$STOCK" ]; then
+    # Merge stock BIOS with user-supplied BIOS on the writable games card
+    # (/mnt/sdcard/Bios or /mnt/sdcard/bios) so users never have to remount TF1
+    # read-write just to drop PS1/NDS/SegaCD/Saturn BIOS files.
+    BIOS_CFG=
+    _ubios=
+    for _bd in "${TSUCHI_BIOS:-}" /mnt/sdcard/Bios /mnt/sdcard/bios; do
+        [ -n "$_bd" ] && [ -d "$_bd" ] || continue
+        for _bf in "$_bd"/*; do
+            [ -e "$_bf" ] && { _ubios=$_bd; break 2; }
+        done
+    done
+    if [ -n "$_ubios" ]; then
+        rm -rf /tmp/tsuchi-bios 2>/dev/null || true
+        mkdir -p /tmp/tsuchi-bios 2>/dev/null || true
+        if [ -d "$STOCK/deep/retro/system" ]; then
+            for _sf in "$STOCK/deep/retro/system"/*; do
+                [ -e "$_sf" ] && ln -sfn "$_sf" "/tmp/tsuchi-bios/${_sf##*/}" 2>/dev/null || true
+            done
+        fi
+        for _uf in "$_ubios"/*; do
+            [ -e "$_uf" ] && ln -sfn "$_uf" "/tmp/tsuchi-bios/${_uf##*/}" 2>/dev/null || true
+        done
+        BIOS_CFG=/tmp/tsuchi-bios.cfg
+        printf 'system_directory = "/tmp/tsuchi-bios"\n' > "$BIOS_CFG"
+    fi
     for want in $CANDS; do
         case "$want" in
             *_libretro.so) name=${want%_libretro.so} ;;
@@ -1081,6 +1106,7 @@ if [ -n "$STOCK" ]; then
         _ovr="${TSUCHI_CONFIG:-/data/tsuchi}/retroarch-override.cfg"
         _app=
         [ -f "$_ovr" ] && _app=$_ovr
+        [ -n "$BIOS_CFG" ] && _app=${_app:+$_app|}$BIOS_CFG
         [ -n "$OVERLAY_CFG" ] && _app=${_app:+$_app|}$OVERLAY_CFG
         [ -n "$VTHREAD_CFG" ] && _app=${_app:+$_app|}$VTHREAD_CFG
         [ -n "$ISCALE_CFG" ] && _app=${_app:+$_app|}$ISCALE_CFG

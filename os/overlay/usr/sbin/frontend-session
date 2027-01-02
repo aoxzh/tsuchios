@@ -128,6 +128,31 @@ SYSTEM_FRONTEND=/mnt/system/System/launch_frontend.sh
 if mountpoint -q "$SD" 2>/dev/null; then
 	select_boot_log
 	flush_early_boot_log
+	# First-boot games-card scaffold (like muOS): create the standard Roms,
+	# Bios, Saves, Screenshots, and Cheats folders once so users know exactly
+	# where to drop files without creating 20 folders by hand.
+	if [ ! -d "$SD/Roms" ] && [ -w "$SD" ]; then
+		for _sys in FC SFC GB GBC GBA MD PS PSP NDS N64 PCE PCECD SEGACD \
+		            NEOGEO ARCADE FBNEO DREAMCAST SATURN PORTS; do
+			mkdir -p "$SD/Roms/$_sys" 2>/dev/null || true
+		done
+		mkdir -p "$SD/Bios" "$SD/Saves" "$SD/Screenshots" "$SD/Cheats" 2>/dev/null || true
+		log "initialised default Roms/Bios/Saves/Screenshots/Cheats folders on $SD"
+	fi
+	# Drop-in emulator runtime archive (tsuchi-runtime.tar.gz / .zip) on the
+	# games card root: install automatically on boot, then mark .installed.
+	for _rtpkg in "$SD/tsuchi-runtime.tar.gz" "$SD/tsuchi-runtime.tgz" "$SD/tsuchi-runtime.zip"; do
+		[ -f "$_rtpkg" ] || continue
+		important_splash 70 "INSTALLING EMULATOR RUNTIME"
+		log "importing drop-in runtime from $_rtpkg"
+		if [ -x /usr/bin/osctl ] && /usr/bin/osctl runtime import "$_rtpkg" >> "$LOG" 2>&1; then
+			mv "$_rtpkg" "${_rtpkg}.installed" 2>/dev/null || true
+			log "runtime imported successfully"
+		else
+			log "runtime import failed for $_rtpkg"
+		fi
+		break
+	done
 	# PortMaster on the games card: the first boot unpacks it, later boots
 	# only compare the glue files. In the background, at low priority: the
 	# menu must not wait for a 40 MB unzip onto FAT.

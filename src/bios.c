@@ -44,23 +44,44 @@ static const Spec *find_spec(const char *id){
         if(!strcmp(specs[i].id,id)) return &specs[i];
     return NULL;
 }
+static const char *const BIOS_DEFAULTS[]={
+    "/mnt/sdcard/Bios",
+    "/mnt/sdcard/bios",
+    "/mnt/system/stock/deep/retro/system",
+    "/mnt/sdcard/stock/deep/retro/system",
+    "/data/retroarch/system",
+    NULL
+};
+static int file_ok_any(const char *dir, const char *name){
+    if(dir){
+        if(file_ok(dir, name)) return 1;
+        int is_def=0;
+        for(int i=0;BIOS_DEFAULTS[i];i++) if(!strcmp(dir,BIOS_DEFAULTS[i])){ is_def=1; break; }
+        if(!is_def) return 0;
+        for(int i=0;BIOS_DEFAULTS[i];i++)
+            if(file_ok(BIOS_DEFAULTS[i],name)) return 1;
+        return 0;
+    }
+    const char *e=getenv("TSUCHI_BIOS");
+    if(e&&*e) return dir_safe(e)?file_ok(e,name):0;
+    for(int i=0;BIOS_DEFAULTS[i];i++)
+        if(file_ok(BIOS_DEFAULTS[i],name)) return 1;
+    return 0;
+}
 const char *bios_folder(void){
     const char *e=getenv("TSUCHI_BIOS");
     if(e&&*e) return strstr(e,"..")?NULL:e;
-    static const char *c[]={
-        "/mnt/system/stock/deep/retro/system",
-        "/mnt/sdcard/Bios","/mnt/sdcard/bios","/data/retroarch/system",NULL};
-    for(int i=0;c[i];i++) if(access(c[i],R_OK)==0) return c[i];
+    for(int i=0;BIOS_DEFAULTS[i];i++) if(access(BIOS_DEFAULTS[i],R_OK)==0) return BIOS_DEFAULTS[i];
     return NULL;
 }
 int bios_status(const char *dir, const char *id){
     const Spec *s=find_spec(id);
     if(!s) return 0;
     if(s->all){
-        for(int i=0;s->names[i];i++) if(!file_ok(dir,s->names[i])) return 2;
+        for(int i=0;s->names[i];i++) if(!file_ok_any(dir,s->names[i])) return 2;
         return 1;
     }
-    for(int i=0;s->names[i];i++) if(file_ok(dir,s->names[i])) return 1;
+    for(int i=0;s->names[i];i++) if(file_ok_any(dir,s->names[i])) return 1;
     return 2;
 }
 static int put_row(char *dst, int cap, const char *id, const char *st, const char *file){
@@ -83,7 +104,7 @@ int bios_report(const char *dir, char rows[][96], int max, int *trunc){
         if(sp->all){
             int miss=0;
             for(int i=0;sp->names[i];i++){
-                if(file_ok(dir,sp->names[i])) continue;
+                if(file_ok_any(dir,sp->names[i])) continue;
                 miss=1;
                 if(n<max){ if(put_row(rows[n],96,sp->id,"missing",sp->names[i])==0) n++; else cut=1; }
                 else cut=1;
@@ -94,7 +115,7 @@ int bios_report(const char *dir, char rows[][96], int max, int *trunc){
             }
         } else {
             int hit=0;
-            for(int i=0;sp->names[i];i++) if(file_ok(dir,sp->names[i])) hit=1;
+            for(int i=0;sp->names[i];i++) if(file_ok_any(dir,sp->names[i])) hit=1;
             if(n<max){ if(put_row(rows[n],96,sp->id,hit?"ok":"missing",NULL)==0) n++; else cut=1; }
             else cut=1;
         }

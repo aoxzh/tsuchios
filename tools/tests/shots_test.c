@@ -54,6 +54,20 @@ int main(int argc, char **argv){
     CHECK(strstr(lines[0],"new.png")!=NULL);
     CHECK(shot_list("/no/such/shots",lines,8,&trunc)==0);
 
+    /* Regression: >64 screenshots must keep the newest entries, not first 64 by readdir. */
+    for(int i=0;i<75;i++){
+        char nm[64];
+        snprintf(nm,sizeof(nm),"shot_%03d.png",i);
+        CHECK(join(path,sizeof(path),argv[1],nm)==0);
+        touch(path,"p");
+        stamp(path,4000+i);
+    }
+    n=shot_list(argv[1],lines,8,&trunc);
+    CHECK(n==8);
+    CHECK(trunc==1);
+    CHECK(strstr(lines[0],"shot_074.png")!=NULL);
+    CHECK(strstr(lines[7],"shot_067.png")!=NULL);
+
     if(failures){
         fprintf(stderr,"%d checks failed\n",failures);
         return 1;
