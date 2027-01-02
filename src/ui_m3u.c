@@ -6,18 +6,24 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 
 #define M3U_UI_MAX 32
 
 static M3uGroup mu_items[M3U_UI_MAX];
 static int mu_n, mu_sel, mu_trunc;
 
-void ui_m3u_open(App *a){
+static void m3u_rescan(void){
     const char *roots[4];
     int nr=browse_roots(roots, 4);
     mu_n=m3u_scan(roots, nr, mu_items, M3U_UI_MAX, &mu_trunc);
     if(mu_n<0) mu_n=0;
+    if(mu_sel>=mu_n) mu_sel=mu_n>0?mu_n-1:0;
+    if(mu_sel<0) mu_sel=0;
+}
+void ui_m3u_open(App *a){
     mu_sel=0;
+    m3u_rescan();
     a->screen=SCR_PLAYLIST;
     a->dirty=1;
 }
@@ -60,9 +66,7 @@ void ui_draw_m3u(App *a){
 }
 void ui_m3u_key(App *a, int key){
     if(key==K_B){
-        if(a->app_count<=0) { /* stay consistent with other app pages */ }
-        a->screen=SCR_INSTALLED;
-        a->dirty=1;
+        ui_return_installed(a);
         return;
     }
     if(mu_n<=0) return;
@@ -70,8 +74,14 @@ void ui_m3u_key(App *a, int key){
     else if(key==K_DOWN) mu_sel=(mu_sel+1)%mu_n;
     else if(key==K_A){
         if(m3u_write(&mu_items[mu_sel])==0){
+            if(a->config[0]){
+                char cache[512];
+                int kn=snprintf(cache, sizeof(cache), "%s/index.cache", a->config);
+                if(kn>0 && kn<(int)sizeof(cache)) unlink(cache);
+            }
             ui_show_toast(a, tr("已写入 %s.m3u"), mu_items[mu_sel].stem);
-            ui_m3u_open(a);
+            m3u_rescan();
+            a->dirty=1;
             return;
         }
         ui_show_toast(a, "%s", tr("写入失败或文件已存在"));

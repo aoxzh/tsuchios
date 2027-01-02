@@ -292,7 +292,7 @@ static void page(int fd,const char *config,const char *state){
         "document.getElementById('kbat').textContent=st.battery==null?'N/A':st.battery+'%%';"
         "document.getElementById('kclk').textContent=(st.clock||'')+(st.version?' · '+st.version:'');"
         "const pl=st.played||[];const pe=document.getElementById('played');"
-        "pe.innerHTML=pl.length?pl.slice(0,6).map(x=>'<div class=list-row><span>'+esc((x.rom||'').split('/').pop())+'</span><span style=color:var(--dim)>'+fmtT(x.seconds||0)+' ('+(x.launches||0)+'x)</span></div>').join(''):'<small>No play history yet</small>';}"
+        "pe.innerHTML=pl.length?pl.slice(0,6).map(x=>'<div class=list-row><span>'+esc((x.rom||'').split('/').pop())+'</span><span style=color:var(--dim)>'+fmtT(x.secs||x.seconds||0)+' ('+(x.launches||0)+'x)</span></div>').join(''):'<small>No play history yet</small>';}"
         "if(dev&&dev.model){document.getElementById('devpill').textContent=dev.model;}"
         "if(cnt&&cnt.rows){const tot=cnt.rows.reduce((a,b)=>a+(b.count||0),0);const mx=Math.max(1,...cnt.rows.map(x=>x.count||0));"
         "document.getElementById('klib').textContent=tot+' ROMs';"
@@ -561,10 +561,16 @@ static void handle(int fd,const char *config,const char *state){
         }
         char *buf=malloc((size_t)st.st_size);
         if(!buf){ close(sfd); respond(fd,500,"text/plain","oom\n",4); return; }
-        ssize_t got=read(sfd,buf,(size_t)st.st_size);
+        size_t off=0, want=(size_t)st.st_size;
+        while(off<want){
+            ssize_t r=read(sfd,buf+off,want-off);
+            if(r<0){ if(errno==EINTR) continue; break; }
+            if(r==0) break;
+            off+=(size_t)r;
+        }
         close(sfd);
-        if(got!=st.st_size){ free(buf); respond(fd,500,"text/plain","read failed\n",12); return; }
-        respond(fd,200,ct,buf,(long)got);
+        if(off!=want){ free(buf); respond(fd,500,"text/plain","read failed\n",12); return; }
+        respond(fd,200,ct,buf,(long)off);
         free(buf);
         return;
     }
@@ -1126,11 +1132,9 @@ static void handle(int fd,const char *config,const char *state){
     }
     if(!strcmp(method,"GET")&&!strcmp(target,"/api/overrides")){
         if(!config||strstr(config,"..")){ respond(fd,400,"text/plain","bad config\n",11); return; }
-        size_t cl=strlen(config);
-        if(cl+15>sizeof(char)*512){ respond(fd,500,"text/plain","no config\n",10); return; }
         char p[512];
-        memcpy(p,config,cl);
-        memcpy(p+cl,"/game-cores.txt",15);
+        int pk=snprintf(p,sizeof(p),"%s/game-cores.txt",config);
+        if(pk<=0||pk>=(int)sizeof(p)){ respond(fd,500,"text/plain","no config\n",10); return; }
         char lines[20][240];
         int trunc=0;
         int n=core_overrides(p,lines,20,&trunc);
@@ -1340,6 +1344,7 @@ static void handle(int fd,const char *config,const char *state){
         char *js=malloc(8192);
         if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
         int o=snprintf(js,8192,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
         for(int i=0;i<n&&o<7600;i++){
             char *tab=strchr(lines[i],'\t');
             if(!tab) continue;
@@ -1347,9 +1352,9 @@ static void handle(int fd,const char *config,const char *state){
             char ek[80], ep[240];
             json_esc(lines[i],ek,sizeof(ek));
             json_esc(tab+1,ep,sizeof(ep));
-            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"key\":\"%s\",\"path\":\"%s\"}",i?",":"",ek,ep);
+            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"key\":\"%s\",\"path\":\"%s\"}",wrote?",":"",ek,ep);
             if(w<0||o+w>=8192) break;
-            o+=w;
+            o+=w; wrote++;
         }
         if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
         respond(fd,200,"application/json",js,o);
@@ -1366,6 +1371,7 @@ static void handle(int fd,const char *config,const char *state){
         char *js=malloc(8192);
         if(!js){ respond(fd,500,"text/plain","oom\n",4); return; }
         int o=snprintf(js,8192,"{\"ok\":true,\"truncated\":%s,\"rows\":[",trunc?"true":"false");
+        int wrote=0;
         for(int i=0;i<n&&o<7600;i++){
             char *tab=strchr(lines[i],'\t');
             if(!tab) continue;
@@ -1373,9 +1379,9 @@ static void handle(int fd,const char *config,const char *state){
             char ep[240], em[80];
             json_esc(lines[i],ep,sizeof(ep));
             json_esc(tab+1,em,sizeof(em));
-            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"playlist\":\"%s\",\"missing\":\"%s\"}",i?",":"",ep,em);
+            int w=snprintf(js+o,(size_t)(8192-o),"%s{\"playlist\":\"%s\",\"missing\":\"%s\"}",wrote?",":"",ep,em);
             if(w<0||o+w>=8192) break;
-            o+=w;
+            o+=w; wrote++;
         }
         if(o<8000) o+=snprintf(js+o,(size_t)(8192-o),"]}");
         respond(fd,200,"application/json",js,o);

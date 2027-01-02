@@ -14,7 +14,7 @@ TsuchiOS 是一套完整的掌机操作系统，由三部分组成：基于 Anbe
 
 ## 下载
 
-当前最新版本：**0.5.7**（[更新日志](docs/release-0.5.7.md)）。请前往 [Releases 页面](../../releases/latest) 获取：
+当前最新版本：**0.5.8**（[更新日志](docs/release-0.5.8.md)）。请前往 [Releases 页面](../../releases/latest) 获取：
 
 | 文件 | 说明 |
 |---|---|
@@ -292,7 +292,7 @@ python3 -m mkdocs serve -f site/mkdocs.yml
 - [架构地图与单一事实来源规则](docs/architecture.md)
 - [游戏内菜单与 HUD 叠加层](docs/ingame.md)
 - [实机验证清单](docs/hardware-validation.md)
-- 发布说明：[0.5.7](docs/release-0.5.7.md) · [0.5.6](docs/release-0.5.6.md) · [0.5.5](docs/release-0.5.5.md) · [0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
+- 发布说明：[0.5.8](docs/release-0.5.8.md) · [0.5.7](docs/release-0.5.7.md) · [0.5.6](docs/release-0.5.6.md) · [0.5.5](docs/release-0.5.5.md) · [0.5.4](docs/release-0.5.4.md) · [0.5.3](docs/release-0.5.3.md) · [0.5.2](docs/release-0.5.2.md) · [0.5.1](docs/release-0.5.1.md) · [0.5.0](docs/release-0.5.0.md) · [0.4.0](docs/release-0.4.0.md)
 - [Agent 控制面设计](docs/agent-control.md) · [设备内置 Agent 手册](os/overlay/usr/share/os/AGENTS.md)
 - [存档共享](docs/saveshare.md) · [主题系统](docs/themes.md) · [元数据刮削](docs/scraper.md)
 - [为什么选用 32 位 RetroArch](docs/retroarch-arch.md) · [H700 同类系统与存档/续玩调研](docs/h700-peers.md)

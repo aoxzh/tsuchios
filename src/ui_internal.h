@@ -57,5 +57,7 @@ void ui_m3u_key(App *a, int key);
 void ui_pick_open(App *a);
 void ui_draw_pick(App *a);
 void ui_pick_key(App *a, int key);
+void ui_return_installed(App *a);
+void ui_fmt_bytes(long long bytes, char *out, int cap);
 double ui_free_gb(const char *path);
 const char *ui_disp_title(Game *g);

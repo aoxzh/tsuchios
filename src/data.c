@@ -307,9 +307,9 @@ static void hide_playlist_members(RawSys *r){
     /* Hash the referenced basenames once. A linear scan of every ROM against
      * every playlist row made a 2k-file folder with hundreds of discs take
      * hundreds of milliseconds on a cold rescan. */
-    int slots=1; while(slots<nref*2 && slots<8192) slots<<=1;
-    if(slots<16) slots=16;
-    int *tab=malloc(sizeof(int)*(size_t)slots);
+    int slots=16;
+    while(slots<nref*2 && slots<(1<<20)) slots<<=1;
+    int *tab=(nref<slots)?malloc(sizeof(int)*(size_t)slots):NULL;
     if(!tab){
         int w=0;
         for(int i=0;i<r->n;i++){
@@ -330,8 +330,12 @@ static void hide_playlist_members(RawSys *r){
             h=(h^c)*16777619u;
         }
         unsigned slot=h&(unsigned)(slots-1);
-        while(tab[slot]>=0) slot=(slot+1)&(unsigned)(slots-1);
-        tab[slot]=k;
+        int dup=0, guard=0;
+        while(tab[slot]>=0 && guard++<slots){
+            if(!strcasecmp(refs[tab[slot]],refs[k])){ dup=1; break; }
+            slot=(slot+1)&(unsigned)(slots-1);
+        }
+        if(!dup && tab[slot]<0) tab[slot]=k;
     }
     int w=0;
     for(int i=0;i<r->n;i++){
@@ -614,7 +618,7 @@ static int build_index(App*a){
             } else {
                 /* artwork shipped next to the ROM? */
                 char img[512];
-                const char *dot=strrchr(base,'.'); int st=(int)(dot?dot-base:strlen(base));
+                const char *dot=strrchr(base,'.'); int st=(int)(dot?(size_t)(dot-base):strlen(base));
                 snprintf(img,sizeof(img),"%.*s/Imgs/%.*s.png",(int)(strlen(path)-strlen(base)-1),path,st,base);
                 if(access(img,R_OK)==0 && strlen(img)<sizeof(g->img)){
                     memcpy(g->img,img,strlen(img)+1);

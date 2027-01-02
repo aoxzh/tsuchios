@@ -59,7 +59,10 @@ static void reload(App *a){
     thumb_load(a);
 }
 void ui_savemgr_open(App *a, int back){
-    if(a->opt_game<0 && a->list && a->nlist>0) a->opt_game=a->list[a->list_pos];
+    if(back!=SCR_GAMEOPTS || a->opt_game<0 || a->opt_game>=a->ngames){
+        if(a->list && a->nlist>0 && a->list_pos>=0 && a->list_pos<a->nlist)
+            a->opt_game=a->list[a->list_pos];
+    }
     sm_back=back;
     sm_pending=-1;
     reload(a);
@@ -107,8 +110,9 @@ void ui_draw_savemgr(App *a){
         if(sm_slots[i].slot==10) snprintf(lab,sizeof(lab),"%s", tr("自动存档"));
         else snprintf(lab,sizeof(lab), tr("槽 %d"), sm_slots[i].slot);
         draw_text(a, 48, y+12, 18, sel?p.text:p.dim, lab);
-        char meta[64];
-        snprintf(meta,sizeof(meta), "%.1f MB%s", sm_slots[i].bytes/1048576.0, sm_slots[i].png?" · PNG":"");
+        char sz[32], meta[64];
+        ui_fmt_bytes(sm_slots[i].bytes, sz, (int)sizeof(sz));
+        snprintf(meta,sizeof(meta), "%s%s", sz, sm_slots[i].png?" · PNG":"");
         draw_text_right(a, 412, y+14, 14, p.dim, meta);
     }
     ui_scrollbar(a, 142, vis*52-6, vis, sm_n, sm_sel);
@@ -120,7 +124,7 @@ void ui_draw_savemgr(App *a){
     } else {
         draw_text_center(a, 568, 240, 16, p.dim, tr("无缩略图"));
     }
-    if(sm_sel>=0 && sm_sel<sm_n && a->opt_game>=0){
+    if(sm_sel>=0 && sm_sel<sm_n && a->games && a->opt_game>=0 && a->opt_game<a->ngames){
         char stem[160], path[700];
         path_stem(a->games[a->opt_game].rom, stem, sizeof(stem));
         if(save_slot_path(saves_dir(), stem, sm_slots[sm_sel].slot, path, (int)sizeof(path))==0){
@@ -140,15 +144,15 @@ void ui_draw_savemgr(App *a){
 void ui_savemgr_key(App *a, int key){
     if(key==K_B){
         thumb_clear();
-        a->screen=sm_back>0?sm_back:SCR_APPS;
-        a->dirty=1;
+        if(sm_back==SCR_INSTALLED) ui_return_installed(a);
+        else { a->screen=sm_back>0?sm_back:SCR_APPS; a->dirty=1; }
         return;
     }
     if(sm_n<=0) return;
     if(key==K_UP){ sm_sel=(sm_sel+sm_n-1)%sm_n; thumb_load(a); }
     else if(key==K_DOWN){ sm_sel=(sm_sel+1)%sm_n; thumb_load(a); }
     else if(key==K_A){
-        if(a->opt_game<0||a->opt_game>=a->ngames) return;
+        if(!a->games||a->opt_game<0||a->opt_game>=a->ngames) return;
         int slot=sm_slots[sm_sel].slot;
         char p[600], a2[600];
         snprintf(p,sizeof(p),"%s/entry-slot", a->config);
@@ -160,15 +164,18 @@ void ui_savemgr_key(App *a, int key){
             remove(a2);
             FILE *f=fopen(p,"w"); if(f){ fprintf(f,"%d\n", slot); fclose(f); }
         }
+        thumb_clear();
         ui_launch_game(a, a->opt_game);
         return;
     } else if(key==K_X){
+        if(!a->games||a->opt_game<0||a->opt_game>=a->ngames) return;
         sm_pending=sm_slots[sm_sel].slot;
         a->confirm_action=9;
         a->confirm_sel=0;
         a->confirm_back=SCR_SAVEMGR;
         a->screen=SCR_CONFIRM;
     } else if(key==K_Y){
+        if(!a->games||a->opt_game<0||a->opt_game>=a->ngames) return;
         int from=sm_slots[sm_sel].slot;
         if(from==0){ ui_show_toast(a, "%s", tr("已经是槽 0")); }
         else if(save_slot_copy(saves_dir(), a->games[a->opt_game].rom, from, 0)==0){

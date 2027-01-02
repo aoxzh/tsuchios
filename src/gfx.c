@@ -381,8 +381,8 @@ void draw_icon(Canvas*c,Icon*ic,int x,int y,int size,px_t tint,int alpha){
 /* ---------------- background / glow ---------------- */
 /* ---------------- themes ---------------- */
 static const Theme BUILTIN[2]={
-    { "石墨","Graphite", 0,0,0,0, 0,0,0, 0,0, 0,0 },
-    { "深蓝","Navy",     0,0,0,0, 0,0,0, 0,0, 0,0 },
+    { .name="石墨", .name_en="Graphite" },
+    { .name="深蓝", .name_en="Navy" },
 };
 static void builtin_colors(Theme*t,int i){
     if(i==0){
@@ -639,7 +639,7 @@ void draw_placeholder_card(App*a,Canvas*c,int x,int y,Game*g){
     const Theme*T=theme(a);
     px_t top=T->card_top, bot=T->card_bot, accent=T->accent;
     vgrad_round(c,x,y,CARD_W,CARD_H,16,top,bot);
-    System*s=(g->sys>=0&&g->sys<(uint32_t)a->nsys)?&a->systems[g->sys]:NULL;
+    System*s=(g->sys<(uint32_t)a->nsys)?&a->systems[g->sys]:NULL;
     Icon*ic=s?icon_get(a,s->icon):NULL;
     if(ic) draw_icon(c,ic,x+CARD_W-150,y+26,138,rgb(255,255,255),34);
     fill_round(c,x+28,y+34,32,3,1,accent);

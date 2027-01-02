@@ -299,6 +299,7 @@ int main(int argc,char **argv){
     CHECK(http(port,"GET","/",out,sizeof(out))>0);
     CHECK(strstr(out,"No password")!=NULL);
     CHECK(strstr(out,"/api/task/")!=NULL);
+    CHECK(strstr(out,"x.secs")!=NULL);
     CHECK(http(port,"POST","/api/task/rescan",out,sizeof(out))>0);
     CHECK(strstr(out,"403")!=NULL);
     CHECK(http(port,"POST","/api/task/clear-history",out,sizeof(out))>0);

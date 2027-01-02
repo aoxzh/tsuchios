@@ -35,7 +35,7 @@ static int classify(const char *stem, const char *name, int *slot){
         if(num[i]<'0'||num[i]>'9') return -1;
         v=v*10+(num[i]-'0');
     }
-    if(v<1||v>99) return -1;
+    if(v<1||v>99||v==10) return -1;
     *slot=v;
     return png;
 }
@@ -49,14 +49,20 @@ int saves_for_stem(const char *dir, const char *stem, SaveSlot *out, int max){
     if(!dir||!out||max<=0||!stem_ok(stem)) return -1;
     DIR *d=opendir(dir);
     if(!d) return 0;
+    /* Only keep entries belonging to this ROM so a Saves folder with hundreds
+     * of other games never truncates this game's slots. */
     char names[64][160];
     int nn=0;
     struct dirent *e;
-    while((e=readdir(d))&&nn<64){
+    while((e=readdir(d))){
         size_t L=strlen(e->d_name);
         if(L==0||L>=sizeof(names[0])) continue;
-        memcpy(names[nn],e->d_name,L+1);
-        nn++;
+        int slot=0;
+        if(classify(stem,e->d_name,&slot)<0) continue;
+        if(nn<64){
+            memcpy(names[nn],e->d_name,L+1);
+            nn++;
+        }
     }
     closedir(d);
     SaveSlot tmp[24];

@@ -733,6 +733,18 @@ static void app_run(App*a,int i){
     if(!strcmp(run,"@reload")){ settings_save(a); fav_save(a); exit(0); }
     run_cmd_inline(a,run);
 }
+void ui_return_installed(App *a){
+    if(a->app_count<=0) apps_scan(a);
+    a->screen=SCR_INSTALLED;
+    a->dirty=1;
+}
+void ui_fmt_bytes(long long bytes, char *out, int cap){
+    if(!out||cap<=0) return;
+    if(bytes<0) bytes=0;
+    if(bytes>=1048576LL) snprintf(out,(size_t)cap,"%.1f MB",bytes/1048576.0);
+    else if(bytes>=1024LL) snprintf(out,(size_t)cap,"%.0f KB",bytes/1024.0);
+    else snprintf(out,(size_t)cap,"%lld B",bytes);
+}
 /* KEY=value from a release file (/etc/os-release, /etc/baseos-release),
  * quotes stripped; "" when missing */
 static void json_escape(const char*in,char*out,size_t n){
@@ -1395,7 +1407,7 @@ static void draw_gameopts(App*a){
         struct stat st; char when[64]="",sz[32]="";
         if(stat(sp,&st)==0){ struct tm tm; localtime_r(&st.st_mtime,&tm);
             strftime(when,sizeof(when),"%Y-%m-%d %H:%M",&tm);
-            snprintf(sz,sizeof(sz),"%.1f MB",st.st_size/1048576.0); }
+            ui_fmt_bytes((long long)st.st_size,sz,(int)sizeof(sz)); }
         fill_round(c,46,482,144,142,10,rgb(18,19,24)); stroke_round(c,46,482,144,142,10,p.text,36);
         if(a->opt_thumb){
             int tw=a->opt_thumb_w, th=a->opt_thumb_h;
@@ -4213,7 +4225,12 @@ void ui_key(App*a,int key,int down){
         return;
     }
     if(a->screen==SCR_NETPLAY){ ui_netplay_key(a,key); return; }
-    if(a->screen==SCR_SAVEMGR){ ui_savemgr_key(a,key); return; }
+    if(a->screen==SCR_SAVEMGR){
+        ui_savemgr_key(a,key);
+        if(a->screen==SCR_GAMEOPTS && a->games && a->opt_game>=0 && a->opt_game<a->ngames)
+            opt_slot_scan(a);
+        return;
+    }
     if(a->screen==SCR_PLAYLIST){ ui_m3u_key(a,key); return; }
     if(a->screen==SCR_PICK){ ui_pick_key(a,key); return; }
     if(a->screen==SCR_SYSTEMS){

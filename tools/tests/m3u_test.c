@@ -45,6 +45,29 @@ int main(int argc, char **argv){
     CHECK(n==0);
     CHECK(m3u_scan(NULL,0,g,8,&trunc)<0);
 
+    /* Regression: [Disc N], Chinese markers (第N盘 / 盘N), and many single-disc
+     * files must not starve real multi-disc sets when max is small. */
+    for(int i=0;i<40;i++){
+        snprintf(p,sizeof(p),"%s/SingleOnly_%02d (Disc 1).chd",sys,i);
+        touch(p);
+    }
+    snprintf(p,sizeof(p),"%s/Chrono Cross [Disc 1].chd",sys); touch(p);
+    snprintf(p,sizeof(p),"%s/Chrono Cross [Disc 2].chd",sys); touch(p);
+    snprintf(p,sizeof(p),"%s/寄生前夜 盘1.chd",sys); touch(p);
+    snprintf(p,sizeof(p),"%s/寄生前夜 盘2.chd",sys); touch(p);
+    snprintf(p,sizeof(p),"%s/生化危机2 (第1盘).chd",sys); touch(p);
+    snprintf(p,sizeof(p),"%s/生化危机2 (第2盘).chd",sys); touch(p);
+    n=m3u_scan(roots,1,g,8,&trunc);
+    CHECK(n==3);
+    CHECK(trunc==0);
+    int seen_cc=0, seen_pe=0, seen_re=0;
+    for(int i=0;i<n;i++){
+        if(!strcmp(g[i].stem,"Chrono Cross")&&g[i].ndisc==2) seen_cc=1;
+        if(!strcmp(g[i].stem,"寄生前夜")&&g[i].ndisc==2) seen_pe=1;
+        if(!strcmp(g[i].stem,"生化危机2")&&g[i].ndisc==2) seen_re=1;
+    }
+    CHECK(seen_cc && seen_pe && seen_re);
+
     if(failures){ fprintf(stderr,"%d checks failed\n",failures); return 1; }
     printf("m3u ok\n");
     return 0;

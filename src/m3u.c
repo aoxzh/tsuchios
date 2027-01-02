@@ -32,31 +32,57 @@ static void trim_sep(char *s){
     size_t n=strlen(s);
     while(n>0 && (s[n-1]==' '||s[n-1]=='-'||s[n-1]=='_'||s[n-1]=='.')) s[--n]=0;
 }
+static void trim_open_bracket(char *s){
+    trim_sep(s);
+    size_t n=strlen(s);
+    if(n>0 && (s[n-1]=='(' || s[n-1]=='[')){
+        s[n-1]=0; trim_sep(s);
+    } else if(n>=3 && (unsigned char)s[n-3]==0xEF && (unsigned char)s[n-2]==0xBC && (unsigned char)s[n-1]==0x88){
+        /* full-width '（' */
+        s[n-3]=0; trim_sep(s);
+    }
+}
+static int is_cn_disc_unit(const char *s, size_t j, size_t n){
+    if(j+2>=n) return 0;
+    unsigned char d0=(unsigned char)s[j], d1=(unsigned char)s[j+1], d2=(unsigned char)s[j+2];
+    /* 碟 (E7 A2 9F), 盘 (E7 9B 98), 盤 (E7 9B A4) */
+    return (d0==0xE7 && d1==0xA2 && d2==0x9F)
+        || (d0==0xE7 && d1==0x9B && (d2==0x98 || d2==0xA4));
+}
 /* Pull a disc number out of a file stem. Returns 1 on success. */
 static int disc_parse(const char *stem, int *disc, char *base, int cap){
     if(!stem||!disc||!base||cap<2) return 0;
     char tmp[200];
     snprintf(tmp,sizeof(tmp),"%s",stem);
     size_t n=strlen(tmp);
-    /* Chinese: 第N碟 / 第N盘 / 盘N / 碟N */
-    for(size_t i=0;i<n;i++){
+    /* Chinese: 第N碟 / 第N盘 / 第N盤 / 盘N / 碟N / 盤N */
+    int cn_at=-1, cn_v=0;
+    for(size_t i=0;i+2<n;i++){
         unsigned char c0=(unsigned char)tmp[i];
-        if(c0==0xE7 && i+2<n && (unsigned char)tmp[i+1]==0xAC && (unsigned char)tmp[i+2]==0xAC){
+        if(c0==0xE7 && (unsigned char)tmp[i+1]==0xAC && (unsigned char)tmp[i+2]==0xAC){
             /* 第 */
             size_t j=i+3; int v=0, digits=0;
             while(j<n && tmp[j]>='0'&&tmp[j]<='9' && digits<2){ v=v*10+(tmp[j]-'0'); j++; digits++; }
-            if(digits && j+2<n+1){
-                unsigned char d0=(unsigned char)tmp[j];
-                if((d0==0xE7 && (unsigned char)tmp[j+1]==0xA2 && ((unsigned char)tmp[j+2]==0x9F || (unsigned char)tmp[j+2]==0x98))
-                   || (d0==0xE7 && (unsigned char)tmp[j+1]==0x9B && (unsigned char)tmp[j+2]==0x98)){
-                    /* 碟 or 盘 */
-                    tmp[i]=0; trim_sep(tmp);
-                    if(!tmp[0]||v<1||v>9) return 0;
-                    snprintf(base,(size_t)cap,"%.*s",cap-1,tmp);
-                    *disc=v; return 1;
-                }
+            if(digits && is_cn_disc_unit(tmp, j, n) && v>=1 && v<=9){
+                cn_at=(int)i; cn_v=v;
+            }
+        } else if(is_cn_disc_unit(tmp, i, n)){
+            /* 盘N / 碟N / 盤N */
+            size_t j=i+3;
+            while(j<n && (tmp[j]==' '||tmp[j]=='_'||tmp[j]=='-'||tmp[j]=='.')) j++;
+            int v=0, digits=0;
+            while(j<n && tmp[j]>='0'&&tmp[j]<='9' && digits<2){ v=v*10+(tmp[j]-'0'); j++; digits++; }
+            if(digits && v>=1 && v<=9){
+                cn_at=(int)i; cn_v=v;
             }
         }
+    }
+    if(cn_at>=0){
+        tmp[cn_at]=0;
+        trim_open_bracket(tmp);
+        if(!tmp[0]) return 0;
+        snprintf(base,(size_t)cap,"%.*s",cap-1,tmp);
+        *disc=cn_v; return 1;
     }
     /* ASCII markers, last match wins so "Game Disc 1" keeps "Game". */
     static const char *marks[]={"disc","disk","cd",NULL};
@@ -82,10 +108,8 @@ static int disc_parse(const char *stem, int *disc, char *base, int cap){
     }
     if(!found) return 0;
     tmp[best_at]=0;
-    /* drop a trailing '(' left by "(Disc 1)" */
-    trim_sep(tmp);
-    n=strlen(tmp);
-    if(n>0 && tmp[n-1]=='('){ tmp[n-1]=0; trim_sep(tmp); }
+    /* drop a trailing '(' or '[' left by "(Disc 1)" or "[Disc 1]" */
+    trim_open_bracket(tmp);
     if(!tmp[0]) return 0;
     snprintf(base,(size_t)cap,"%.*s",cap-1,tmp);
     *disc=best_v;
@@ -100,6 +124,11 @@ typedef struct {
     char file[M3U_MAX_DISC][160];
 } Group;
 
+typedef struct {
+    Group *items;
+    int n, cap, trunc;
+} GroupVec;
+
 static int group_find(Group *g, int n, const char *folder, const char *stem){
     for(int i=0;i<n;i++)
         if(!strcmp(g[i].folder,folder)&&!strcasecmp(g[i].stem,stem)) return i;
@@ -111,8 +140,7 @@ static int by_disc(const void *a, const void *b){
     if(c) return c;
     return strcasecmp(x->stem,y->stem);
 }
-static void consider(Group *g, int *n, int max, int *trunc,
-                     const char *folder, const char *name){
+static void consider(GroupVec *gv, const char *folder, const char *name){
     if(!disc_image(name)) return;
     char stem[160];
     path_stem(name,stem,sizeof(stem));
@@ -121,27 +149,35 @@ static void consider(Group *g, int *n, int max, int *trunc,
     char m3u[400];
     if(snprintf(m3u,sizeof(m3u),"%s/%s.m3u",folder,base)>=(int)sizeof(m3u)) return;
     if(access(m3u,F_OK)==0) return;
-    int at=group_find(g,*n,folder,base);
+    int at=group_find(gv->items,gv->n,folder,base);
     if(at<0){
-        if(*n>=max){ if(trunc)*trunc=1; return; }
-        at=(*n)++;
-        memset(&g[at],0,sizeof(g[at]));
-        snprintf(g[at].folder,sizeof(g[at].folder),"%.*s",(int)sizeof(g[at].folder)-1,folder);
-        snprintf(g[at].stem,sizeof(g[at].stem),"%.*s",(int)sizeof(g[at].stem)-1,base);
+        if(gv->n>=gv->cap){
+            if(gv->cap>=2048){ gv->trunc=1; return; }
+            int ncap=gv->cap?gv->cap*2:64;
+            if(ncap>2048) ncap=2048;
+            Group *ng=realloc(gv->items,(size_t)ncap*sizeof(Group));
+            if(!ng){ gv->trunc=1; return; }
+            gv->items=ng;
+            gv->cap=ncap;
+        }
+        at=gv->n++;
+        memset(&gv->items[at],0,sizeof(gv->items[at]));
+        snprintf(gv->items[at].folder,sizeof(gv->items[at].folder),"%.*s",(int)sizeof(gv->items[at].folder)-1,folder);
+        snprintf(gv->items[at].stem,sizeof(gv->items[at].stem),"%.*s",(int)sizeof(gv->items[at].stem)-1,base);
     }
-    for(int i=0;i<g[at].ndisc;i++) if(g[at].disc_no[i]==disc) return;
-    if(g[at].ndisc>=M3U_MAX_DISC) return;
-    int i=g[at].ndisc++;
-    g[at].disc_no[i]=disc;
-    snprintf(g[at].file[i],sizeof(g[at].file[i]),"%.*s",(int)sizeof(g[at].file[i])-1,name);
+    for(int i=0;i<gv->items[at].ndisc;i++) if(gv->items[at].disc_no[i]==disc) return;
+    if(gv->items[at].ndisc>=M3U_MAX_DISC) return;
+    int i=gv->items[at].ndisc++;
+    gv->items[at].disc_no[i]=disc;
+    snprintf(gv->items[at].file[i],sizeof(gv->items[at].file[i]),"%.*s",(int)sizeof(gv->items[at].file[i])-1,name);
 }
-static void scan_dir(const char *dir, Group *g, int *n, int max, int *trunc){
+static void scan_dir(const char *dir, GroupVec *gv){
     DIR *d=opendir(dir);
     if(!d) return;
     struct dirent *e;
     while((e=readdir(d))){
         if(e->d_name[0]=='.') continue;
-        consider(g,n,max,trunc,dir,e->d_name);
+        consider(gv,dir,e->d_name);
     }
     closedir(d);
 }
@@ -149,9 +185,10 @@ int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *trunca
     if(!roots||!out||max<=0) return -1;
     for(int r=0;r<nroots;r++) if(roots[r]&&strstr(roots[r],"..")) return -1;
     if(truncated) *truncated=0;
-    Group *g=calloc((size_t)max,sizeof(Group));
-    if(!g) return -1;
-    int n=0, trunc=0;
+    GroupVec gv={0};
+    gv.cap=max<64?64:max;
+    gv.items=calloc((size_t)gv.cap,sizeof(Group));
+    if(!gv.items) return -1;
     for(int r=0;r<nroots;r++){
         const char *root=roots[r];
         if(!root||!root[0]) continue;
@@ -164,7 +201,7 @@ int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *trunca
             if(snprintf(dir,sizeof(dir),"%s/%s",root,e->d_name)>=(int)sizeof(dir)) continue;
             struct stat st;
             if(stat(dir,&st)||!S_ISDIR(st.st_mode)) continue;
-            scan_dir(dir,g,&n,max,&trunc);
+            scan_dir(dir,&gv);
             /* one nested level, same as scan_nested */
             DIR *sd=opendir(dir);
             if(!sd) continue;
@@ -174,13 +211,15 @@ int m3u_scan(const char **roots, int nroots, M3uGroup *out, int max, int *trunca
                 char sub[800];
                 if(snprintf(sub,sizeof(sub),"%s/%s",dir,se->d_name)>=(int)sizeof(sub)) continue;
                 if(stat(sub,&st)||!S_ISDIR(st.st_mode)) continue;
-                scan_dir(sub,g,&n,max,&trunc);
+                scan_dir(sub,&gv);
             }
             closedir(sd);
         }
         closedir(d);
     }
     /* keep groups with at least two discs, sorted by disc number */
+    Group *g=gv.items;
+    int n=gv.n, trunc=gv.trunc;
     int w=0;
     for(int i=0;i<n;i++){
         if(g[i].ndisc<2) continue;

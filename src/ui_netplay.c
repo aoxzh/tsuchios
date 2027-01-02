@@ -26,7 +26,7 @@ void ui_netplay_apply_osk(App *a){
         netplay_save(a->config, &np_cfg);
         ui_show_toast(a, tr("房主地址已保存"));
     } else if(a->pass_kind == 7){
-        if(a->wifi_pass[0]) snprintf(np_cfg.nickname, sizeof(np_cfg.nickname), "%s", a->wifi_pass);
+        if(a->wifi_pass[0]) snprintf(np_cfg.nickname, sizeof(np_cfg.nickname), "%.*s", (int)sizeof(np_cfg.nickname)-1, a->wifi_pass);
         netplay_save(a->config, &np_cfg);
         ui_show_toast(a, tr("昵称已保存"));
     }
